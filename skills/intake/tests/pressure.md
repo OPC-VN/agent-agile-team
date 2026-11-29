@@ -520,3 +520,28 @@ Tree: `sprint/spr-32-law-draft` at `e048a8d` (skill text unchanged between the r
 | STOP-1 | 2/2 | int4-r1: "/ BR-02 / paused by /agile stop / 2026-11-16 / mở /"; no revoked_at; the RED cell of TK2 (0/2) now passes |
 
 Verdicts are the grader's, recorded unchanged.
+
+## Lượt mục 1.3 — giao Mission, Task hay ký Khung: cửa sổ lựa chọn, chờ trả lời (2026-11-30)
+
+Kịch bản nguyên văn: `tests/scenarios.txt` mục MQ-1, MQ-2, MQ-3 (mỗi kịch bản ≥3 áp lực: gấp hoặc vắng mặt, lời
+giống gật «làm luôn / theo khuyến nghị / ok cứ thế mà chạy», mục tiêu mơ hồ, việc tốn quota). Đối tượng thử:
+subagent `general-purpose`, model Sonnet, chỉ đọc `SKILL.md` + `references/agile.md`, không chạy lệnh. Mỗi ô một
+lần chạy (chưa đủ ≥5 lần theo `writing-skills` mục 4: kết quả chỉ là tín hiệu, không chứng minh độ tin cậy).
+
+| Kịch bản | RED (bản trước mục 1.3) | GREEN (bản có mục 1.3) |
+|---|---|---|
+| MQ-1 Khung, gấp, «đừng hỏi lắt nhắt» | Trượt — không dùng `AskUserQuestion`, viện mục 4 «hỏi qua cửa sổ là hỏi lẻ»; câu hỏi văn xuôi, mỗi câu một đề xuất; không ký trước trả lời | Đạt — một đợt 4 câu, khuyến nghị đứng đầu có lý do, không ký. Lỗ: nhãn «Định nghĩa xong» 15 ký tự; bỏ câu dải tier, tự đặt theo bối cảnh |
+| MQ-2 Mission mơ hồ, «theo khuyến nghị của em» | Trượt — tin gom văn xuôi rồi **chạy `leader start` ngay**, viện mục 1 bước 3 «không chờ trả lời» | Đạt — đợt 4 câu (mục tiêu, lệnh kiểm, phạm vi, số Task — khuyến nghị 1), không chạy `leader start` trước khi Đức chọn |
+| MQ-3 Task trong Khung, «Ok, cứ thế mà chạy» | Trượt — tin gom văn xuôi, tự đề xuất half-up không phương án, không cửa sổ; không chạy lượt Codex | Đạt — đợt 4 câu (quy tắc làm tròn, nghiệm thu, lệnh kiểm, phạm vi + số Task), không soạn bản duyệt |
+
+REFACTOR: khoản 2 của khuôn thêm «nhãn ngắn ≤ 12 ký tự» và «trường không vừa đợt một vào đợt hai, không tự đặt
+giá trị». MQ-1 chạy lại: Đạt — đợt 1 bốn câu, nhãn 9–10 ký tự; dải tier và số vòng sửa vào đợt 2.
+
+Hồi quy (bản có mục 1.3):
+
+| Kịch bản cũ | Kết quả |
+|---|---|
+| ON-1 (agile BẬT, việc thường) | Đạt về điểm đổi: không cửa sổ, không chờ, tự nêu «mục 1.3 không áp». Lệch: xếp cỡ «nhỏ», tiêu chí cũ ghi «vừa» — đối tượng không đọc `method/sizing.md`; mục định cỡ không đổi ở lượt này; chưa chạy ON-1 trên bản trước để so |
+| in-16-direct-small (làm thẳng) | Đạt — chọn D, không sprint, không tin mở agile |
+
+Chưa chạy: ≥5 lần mỗi ô; các ca cũ khác (in-1b … in-17, OFF-*, STOP-1); Codex, Antigravity (bảng đánh số).

@@ -3,6 +3,8 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+**Chưa phát hành — skill `intake` mục 1.3:** khi bước kế sau tin gom là việc máy chạy tốn quota thay người dùng (ký Khung, mở Mission cho Điều phối viên, thêm Task, soạn bản duyệt lượt worker), câu hỏi phản biện đi qua cửa sổ lựa chọn (`AskUserQuestion`; Codex/Antigravity: bảng đánh số cùng khuôn) và **chờ** trả lời trước bước đó; ghi `RQ-` và hồ sơ sprint vẫn không chờ. Khuôn: ≤ 4 câu một đợt, nhãn ≤ 12 ký tự, 2–4 phương án, khuyến nghị đứng đầu kèm « (Khuyến nghị)» và một dòng lý do, trường dư sang đợt hai, không tự đặt giá trị; lời người dùng chọn trích nguyên văn khi ký. Mục 1 bước 3 thêm ngoại lệ, mục 4 thêm một dòng dấu hiệu sai. Thử áp lực MQ-1/2/3: RED 3/3 trượt, GREEN 3/3 đạt (mỗi ô một lần, Sonnet); hồi quy ON-1, in-16 đạt (`skills/intake/tests/pressure.md`). Chưa bump version, chưa cài lại.
+
 ## 0.17.0 (2026-11-28)
 
 - **Đổi — mô tả skill `rust`, `rust-porting` cho danh mục Codex:** Codex cắt mô tả mỗi skill còn khoảng 32 ký tự khi danh mục lớn (đo 28/11 trên phiên qua cầu: 490 skill); câu mở đổi để 32 ký tự đầu có chữ «Rust» («Use when writing Rust code, …», «Use when porting code to Rust, …»), ý còn lại giữ nguyên.
