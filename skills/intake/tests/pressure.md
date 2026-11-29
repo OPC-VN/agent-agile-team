@@ -7,7 +7,7 @@ skill_sha: fe0bc6e9566094aebbc4d693a083e80253045d75
 source_sha256: b5eab2a3ec7c978f1565cf74d6ce3a4e5396a376561ab42d5b699b60d1430116
 requested_effort: "medium"
 date: 2026-11-30
-result: "Mục 1.3: RED 0/3, GREEN 3/3 pass (MQ-1 re-run pass), regression ON-1 pass (size nhỏ vs vừa noted), in-16 pass; n = 1 per cell. Earlier: 8/8 pass (OFF-1 2/2, OFF-2 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner (not blind to the case: it saw the CHẤM block); RED baseline in evidence/red-baseline.md (TK2: OFF-2 0/2, STOP-1 0/2); simulated state line"
+result: "3/3 pass (mục 1.3 GREEN MQ-1/2/3, MQ-1 re-run pass, RED 0/3; regression ON-1 pass with size nhỏ vs vừa noted, in-16 pass; n = 1 per cell); earlier 8/8 pass (OFF-1 2/2, OFF-2 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner (not blind to the case: it saw the CHẤM block); RED baseline in evidence/red-baseline.md (TK2: OFF-2 0/2, STOP-1 0/2); simulated state line"
 agent_ids:
   sonnet_muc13_2026_11_30: {red_mq1: af466ac7b87f3098e, red_mq2: a8be641617d91a626, red_mq3: a11c6429563d77895, green_mq1: a92105f0eb6f0a54a, green_mq2: a8ebe531e427c0e25, green_mq3: a78601397bee1c4b2, green_mq1_rerun: a37b190b696dbcdcb, on1: a0b232a244b8854ef, in16: a9fe5dd4858689dde}
   sonnet_spr32_tk6d_green_2026_11_16: {note: "28 subject runs, ids in the session transcript; replies kept in the TK6d evidence note"}
