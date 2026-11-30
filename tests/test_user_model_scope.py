@@ -320,22 +320,40 @@ def test_context_tells_the_agent_to_confirm_and_how_to_declare(tmp_path):
 
 
 def test_fr11_child_session_reads_locked_roles_of_the_root_scope(tmp_path):
-    repo = make_repo(tmp_path)
+    repo, _ = sprint_repo(tmp_path)
     say(repo, "Sonnet làm, Opus giám sát")
-    call(repo, "tech-reviewer", tag_extra="model=opus")
+    call(repo, "tech-reviewer", tag_extra="model=opus sprint=SPR-07")
     scope_id = um.load_scope(SID)["scope_id"]
     child_env = standalone_env(CLAUDE_CODE_CHILD_SESSION="1")
-    res = call(repo, "tech-reviewer", tag_extra=f"scope={scope_id}", sid="child-1", env=child_env)
+    card = f"scope={scope_id} sprint=SPR-07"
+    res = call(repo, "tech-reviewer", tag_extra=card, sid="child-1", env=child_env)
     assert model_of(res) == "opus" and res["receipt"]["model_source"] == "locked" and res["receipt"]["scope_id"] == scope_id
-    assert denied(call(repo, "implementer", tag_extra=f"scope={scope_id} model=sonnet", sid="child-1", env=child_env),
+    assert denied(call(repo, "implementer", tag_extra=f"{card} model=sonnet", sid="child-1", env=child_env),
                   "user_scope_role_unassigned")
-    assert denied(call(repo, "tech-reviewer", tag_extra=f"scope={scope_id} model=sonnet", sid="child-1", env=child_env),
+    assert denied(call(repo, "tech-reviewer", tag_extra=f"{card} model=sonnet", sid="child-1", env=child_env),
                   "user_model_mismatch")
     plain = call(repo, "tech-reviewer", model="fable", sid="child-2", env=child_env)
     assert model_of(plain) == "opus" and plain["receipt"]["model_source"] == "tier"  # no scope declared: tier
-    res = call(repo, "tech-reviewer", tag_extra="scope=um-00000000", sid="child-3", env=child_env)
+    res = call(repo, "tech-reviewer", tag_extra="scope=um-00000000 sprint=SPR-07", sid="child-3", env=child_env)
     assert model_of(res) == "opus" and any("scope" in w for w in res["warnings"])  # unknown scope in a child: tier + warning
     assert res["receipt"]["model_source"] == "tier_fallback"
+
+
+def test_co1_child_reads_only_a_sprint_bound_scope_of_the_sprint_it_declares(tmp_path):
+    repo = make_repo(tmp_path)
+    say(repo, "Opus giám sát")
+    call(repo, "tech-reviewer", tag_extra="model=opus")
+    unbound = um.load_scope(SID)["scope_id"]
+    child_env = standalone_env(CLAUDE_CODE_CHILD_SESSION="1")
+    assert denied(call(repo, "tech-reviewer", tag_extra=f"scope={unbound}", sid="child-9", env=child_env), "user_scope_unbound")
+    srepo, _ = sprint_repo(tmp_path / "s")
+    say(srepo, "Opus giám sát", sid="sess-s")
+    call(srepo, "tech-reviewer", tag_extra="model=opus sprint=SPR-07", sid="sess-s")
+    bound = um.load_scope("sess-s")["scope_id"]
+    assert denied(call(srepo, "tech-reviewer", tag_extra=f"scope={bound}", sid="child-8", env=child_env), "user_scope_sprint_mismatch")
+    assert denied(call(srepo, "tech-reviewer", tag_extra=f"scope={bound} sprint=SPR-99", sid="child-8", env=child_env),
+                  "user_scope_sprint_mismatch")
+    assert model_of(call(srepo, "tech-reviewer", tag_extra=f"scope={bound} sprint=SPR-07", sid="child-8", env=child_env)) == "opus"
 
 
 def test_nested_subagent_call_uses_the_root_session_scope(tmp_path):

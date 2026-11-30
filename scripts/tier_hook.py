@@ -29,7 +29,8 @@ Flow when agile is ON:
      (`[AAT role=<role> model=<alias>]` or `tool_input.model`), never another; no model for an unlocked role is denied
      `user_model_unassigned` (ask the user), a different model `user_model_mismatch`, `model=tier reason=no_reply|role_not_named`
      falls back to the tier for an unlocked role only (`tier_fallback`, warned). `sprint=SPR-NN` binds the scope to an open sprint;
-     `scope=um-xxxxxxxx` lets a child session read the locks of the root scope. No scope -> exactly the tier flow below
+     `scope=um-xxxxxxxx` lets a child session read the locks of the root scope, only when that scope is bound to a sprint and
+     the child also declares the same `sprint=` (CO1: `user_scope_unbound`, `user_scope_sprint_mismatch`). No scope -> exactly the tier flow below
      (`model_source` = `tier`), whatever `tool_input.model` says.
   4. Any resolution error is a `deny`; the reason names the code and a way out (`/agent-agile-team:agile stop`, or fix the cause).
 
@@ -405,6 +406,14 @@ def _user_scope(payload: dict, extras: dict, warnings: list, env) -> dict:
         if scope is None:
             warnings.append(f"tier hook: user model scope {declared[:20]!r} not found or closed; tier model used")
             return {**none, "child": True, "fallback": True}
+        # CO1: a child follows the user's words only for the SPRINT they were given for; the scope must be bound to an open
+        # sprint and the child must name that sprint (an unrelated session's scope cannot be borrowed by its id alone)
+        if not scope.get("sprint"):
+            return {**none, "deny": {"code": "user_scope_unbound", "message": f"scope {declared} is not bound to a sprint; a child "
+                                     "session reads only a sprint-bound scope (root session: declare sprint=SPR-NN)"}}
+        if extras.get("sprint") != scope["sprint"]:
+            return {**none, "deny": {"code": "user_scope_sprint_mismatch", "message": f"scope {declared} belongs to {scope['sprint']}; "
+                                     f"declare sprint={scope['sprint']} with it"}}
         return {**none, "scope": scope, "child": True}
     except Exception:  # noqa: BLE001 - a broken scope means the tier
         return none
@@ -423,8 +432,27 @@ def on_user_prompt(payload: dict, env=None) -> dict | None:
     return um.on_user_prompt(payload, env, aliases, roles)
 
 
+def table_source(env=None) -> str | None:
+    """Which tier table produced the model (SPR-40 CO2): the snapshot path, revision, time and its tiers input, or the user table.
+    Never raises; None when it cannot be told."""
+    try:
+        mode = tr.detect_mode(os.environ if env is None else env)
+    except Exception:  # noqa: BLE001
+        return None
+    if mode.get("mode") == "opcos":
+        snap = mode.get("snapshot") or {}
+        tiers = next((i.get("path") for i in snap.get("inputs") or [] if isinstance(i, dict) and i.get("kind") == "tiers"), None)
+        return (f"tier table: snapshot {mode.get('source')} (revision {snap.get('revision')}, generated {snap.get('generated_at')}, "
+                f"tiers input {tiers})")
+    return f"tier table: {mode.get('source')}"
+
+
 def _deny(rec: dict, code: str, message: str, warnings: list, env=None) -> dict:
     rec.update(decision="deny", error_code=code)
+    if code == "model_unmappable" or code == "model_tier_unavailable":
+        source = table_source(env)
+        if source:
+            message = f"{message} [{source}]"
     reason = f"agile tier: {code}: {message}. Subagent not started (agile is ON, tier is mandatory). {exit_hint(code, env)}"
     out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
     return {"output": out, "receipt": rec, "mandatory": True, "write": True, "warnings": warnings}

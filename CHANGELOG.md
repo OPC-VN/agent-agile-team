@@ -3,6 +3,8 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+**Chưa phát hành — việc còn mở của SPR-40:** phiên con chỉ đọc phạm vi model của người dùng khi phạm vi đó đã gắn sprint và phiên con khai đúng `sprint=` (chặn `user_scope_unbound`, `user_scope_sprint_mismatch`; trước đó biết mã phạm vi của phiên bất kỳ là mượn được khoá); lời chặn `model_unmappable`/`model_tier_unavailable` ghi nguồn bảng tier (`table_source`). Test: `tests/test_user_model_scope.py::test_co1_*`, `tests/test_tier_hook.py::test_co2_*`.
+
 ## 0.18.0 (2026-11-30)
 
 - **Thêm — lời người dùng nêu model đè tier (SPR-40, RQ-156):** hook mới `UserPromptSubmit` (cùng `scripts/tier_hook.py`) ghi model người dùng gõ vào phạm vi theo phiên (`scripts/user_model.py`); `tier_hook.py` cho vai chạy đúng model người giao (khoá vai → model, chỉ trong số model người đã gõ; tên họ quy ra bản mới nhất trong bảng alias), chặn `user_model_unassigned`/`user_model_mismatch`/`user_model_locked` để agent hỏi lại, `model=tier reason=no_reply` khi người không phản hồi; tên model chỉ tính khi là lời giao việc (`vai=model`, động từ giao hoặc việc đi kèm; bỏ câu than, phủ định, câu hỏi, tin có thẻ chuyển tiếp ở bất kỳ đâu); chỉ thẻ khai `model=` mới khoá vai (`tool_input.model` không); model ngoài Claude và tên vai lạ được báo lại; thẻ vai nhận thêm `model=`, `sprint=`, `reason=`, `scope=`; phiên con đọc khoá qua `scope=`; biên nhận thêm `model_source`, `scope_id`, `user_model_quote`, `in_user_scope`. Không nêu model thì như cũ. Test: `tests/test_user_model_scope.py`.

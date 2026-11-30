@@ -468,3 +468,18 @@ def test_broken_catalog_denies_unknown_tags_but_direct_passes(tmp_path):
 def test_agile_off_ignores_malformed_tags(tmp_path):
     off = make_repo(tmp_path / "off", on=False)
     assert th.decide(payload(off, "general-purpose", prompt="[AAT qa]"), standalone_env()) is None
+
+
+def test_co2_unmappable_deny_names_the_tier_table_source(tmp_path):
+    """SPR-40 CO2: the deny says WHICH table/snapshot produced the model (a snapshot overwritten by a test run shows at once)."""
+    repo = make_repo(tmp_path)
+    snap, tiers = make_snapshot(tmp_path)
+    env = {"AGENT_AGILE_TIER_SNAPSHOT": str(snap), "AGENT_AGILE_ROLE_CATALOG": str(GOLD / "catalog.json")}
+    reason = out_of(th.decide(payload(repo, "implementer"), env))["permissionDecisionReason"]
+    assert "model_unmappable" in reason and str(snap) in reason and "revision 1" in reason and str(tiers) in reason
+    table = tmp_path / "t.json"
+    old = json.loads(DEFAULTS.read_text(encoding="utf-8"))
+    old["tiers"]["4"]["models"]["claude"] = "claude-fable-5-1"
+    table.write_text(json.dumps(old), encoding="utf-8")
+    reason = out_of(th.decide(payload(repo, "gate-delegate"), standalone_env(table=table)))["permissionDecisionReason"]
+    assert "model_unmappable" in reason and str(table) in reason
