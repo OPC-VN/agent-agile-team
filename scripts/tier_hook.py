@@ -34,15 +34,23 @@ Flow when agile is ON:
      (`model_source` = `tier`), whatever `tool_input.model` says.
   4. Any resolution error is a `deny`; the reason names the code and a way out (`/agent-agile-team:agile stop`, or fix the cause).
 
-Receipt: one JSONL line per run, append, no prompt text and no secret. Place: `tier-receipts.jsonl` in the folder of the newest open
-sprint (`agile_state.open_sprints`); without an open sprint `<repo root or cwd>/.tmp/tier-receipts.jsonl`, and only when `git check-ignore`
-(3 s timeout) confirms the file is ignored; an error or doubt means no write and a warning.
-Fields: schema, ts, session_id, sprint, role, tier, requested_model, actual_model (always null: the hook does not see the real model),
-model_identity_status (always `unverified`; the real model of Claude comes from modelUsage, OUTSIDE v1), enforcement `hook`, resolver,
+Receipt: one JSONL line per run, append, no prompt text and no secret. Place: `tier-receipts.jsonl` in the folder of the open sprint
+the role tag DECLARES (`[AAT role=<role> sprint=SPR-NN]`, the sprint must be open in `agile_state.open_sprints`); no declared open
+sprint -> `<repo root or cwd>/.tmp/tier-receipts.jsonl` with `sprint` null (never "the newest open sprint": RF1 of OpcOS SPR-102),
+and only when `git check-ignore` (3 s timeout) confirms the file is ignored; an error or doubt means no write and a warning.
+Fields: schema, ts, session_id, tool_use_id, sprint, role, tier, requested_model, actual_model (null on this PreToolUse line: the hook
+does not see the real model yet), model_identity_status (`unverified` on this line), enforcement `hook`, resolver,
 snapshot_revision, role_source agent|tag|null, decision allow|deny|pass|pass_direct, error_code, claude_code_version (from `claude_code_version` of the event or the env
 `CLAUDE_CODE_VERSION` when it looks like a version, else null; never guessed), alias_table_source (`default` or `env`).
 A write failure never breaks the turn; on a mandatory turn it adds a warning (`systemMessage`) for an allow or deny decision, once per
 session_id (marker file in the temp folder, or `AGENT_AGILE_TIER_WARN_DIR`); never for a `pass`.
+
+Real model (SubagentStop, same script): after an `allow` receipt is written, a pending note keyed by `tool_use_id` is kept in the temp
+folder (`AGENT_AGILE_TIER_WARN_DIR` or the OS temp, sub-folder `agent-agile-tier-pending`). When the subagent stops, the hook reads
+`<session>/subagents/agent-<id>.meta.json` (`toolUseId`) and the first real `message.model` of `agent-<id>.jsonl` (layout measured
+30/11/2026, Claude Code desktop), then appends a second line next to the first: `event` `subagent_stop`, tool_use_id, agent_id,
+requested_model, forced_model, actual_model, model_identity_status `verified` (the real id maps to the forced alias) | `mismatch` |
+`unknown` (no model line: never guessed). No pending note, agile OFF or an incomplete event -> nothing written, no output.
 
 Known trade-off: when the role catalog is unusable, roles that only inherit a core role (python-reviewer, the specialists ...) are not
 forced to a model, because the nine core roles are the only names the hook can still recognise (accepted).
@@ -206,8 +214,19 @@ def exit_hint(code: str, env=None) -> str:
     return f"Fix the cause named above, or {stop}."
 
 
-def receipt_target(payload: dict):
-    """(path, sprint, fallback). Folder of the newest open sprint, else <root or cwd>/.tmp (fallback True)."""
+def declared_sprint(payload: dict) -> str | None:
+    """`sprint=SPR-NN` of the role tag on the first line of the brief, or None."""
+    tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    try:
+        _role, extras, _bad = first_line_card(_text(tool_input.get("prompt")))
+    except Exception:  # noqa: BLE001
+        return None
+    return _text((extras or {}).get("sprint"))
+
+
+def receipt_target(payload: dict, sprint: str | None = None):
+    """(path, sprint, fallback). The folder of the open sprint the tag DECLARES (`sprint=SPR-NN`), else <root or cwd>/.tmp
+    (fallback True, sprint None). No declared sprint is never charged to "the newest open sprint" (RF1 of OpcOS SPR-102)."""
     cwd = _text(payload.get("cwd")) or os.getcwd()
     root = None
     try:
@@ -215,12 +234,105 @@ def receipt_target(payload: dict):
 
         found = st.open_sprints(cwd)
         root = found.get("root")
-        if root is not None and found.get("sprints"):
-            top = found["sprints"][0]
-            return Path(root) / top["folder"] / RECEIPT_NAME, top["sprint"], False
+        if root is not None and sprint:
+            for item in found.get("sprints") or []:
+                if item.get("sprint") == sprint:
+                    return Path(root) / item["folder"] / RECEIPT_NAME, sprint, False
     except Exception:  # noqa: BLE001
         pass
     return Path(root or cwd) / ".tmp" / RECEIPT_NAME, None, True
+
+
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,120}$")
+
+
+def _pending_dir() -> Path:
+    import tempfile
+
+    return Path(os.environ.get("AGENT_AGILE_TIER_WARN_DIR") or tempfile.gettempdir()) / "agent-agile-tier-pending"
+
+
+def remember_pending(tool_use_id, path: Path, receipt: dict, forced_model) -> None:
+    """Note where the PreToolUse receipt went, so SubagentStop can add the real model next to it. Best effort, never raises."""
+    if not (isinstance(tool_use_id, str) and _SAFE_ID_RE.match(tool_use_id)):
+        return
+    try:
+        folder = _pending_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        note = {"path": str(path), "sprint": receipt.get("sprint"), "role": receipt.get("role"), "tier": receipt.get("tier"),
+                "forced_model": forced_model, "session_id": receipt.get("session_id")}
+        (folder / f"{tool_use_id}.json").write_text(json.dumps(note, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def first_model(transcript: Path, limit: int = 5000) -> str | None:
+    """`message.model` of the first real assistant line of a subagent transcript (`<synthetic>` skipped). None when absent."""
+    try:
+        with open(transcript, encoding="utf-8") as fh:
+            for i, line in enumerate(fh):
+                if i >= limit:
+                    break
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                msg = item.get("message") if isinstance(item, dict) else None
+                model = msg.get("model") if isinstance(msg, dict) else None
+                if isinstance(model, str) and model and not model.startswith("<") and msg.get("role") == "assistant":
+                    return model
+    except OSError:
+        return None
+    return None
+
+
+def on_subagent_stop(payload: dict, env=None) -> tuple[Path, dict] | None:
+    """SubagentStop: read the real model of the subagent from its transcript and return (receipt path, record) to append next to
+    the PreToolUse receipt. None when agile is OFF, the event is incomplete, or no PreToolUse receipt of this hook is pending."""
+    env = os.environ if env is None else env
+    on, problem = agile_state_for(payload)
+    if problem is not None or not on:
+        return None
+    agent_id = payload.get("agent_id")
+    if not (isinstance(agent_id, str) and _SAFE_ID_RE.match(agent_id)):
+        return None
+    agent_path = _text(payload.get("agent_transcript_path"))
+    if agent_path:
+        transcript = Path(agent_path)
+    else:
+        session = _text(payload.get("transcript_path"))
+        if not session:
+            return None
+        transcript = Path(session).with_suffix("") / "subagents" / f"agent-{agent_id}.jsonl"
+    try:
+        meta = json.loads(transcript.with_name(f"agent-{agent_id}.meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    tool_use_id = meta.get("toolUseId") if isinstance(meta, dict) else None
+    if not (isinstance(tool_use_id, str) and _SAFE_ID_RE.match(tool_use_id)):
+        return None
+    pending = _pending_dir() / f"{tool_use_id}.json"
+    try:
+        note = json.loads(pending.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    actual = first_model(transcript)
+    forced = note.get("forced_model")
+    if actual is None:
+        status = "unknown"
+    else:
+        aliases, _keys, _warn = model_aliases(env)
+        status = "verified" if forced and aliases.get(actual) == forced else "mismatch"
+    rec = {"schema": 1, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": "subagent_stop",
+           "session_id": _text(payload.get("session_id")) or note.get("session_id"), "sprint": note.get("sprint"),
+           "role": note.get("role"), "tier": note.get("tier"), "tool_use_id": tool_use_id, "agent_id": agent_id,
+           "requested_model": _text(meta.get("model")), "forced_model": forced, "actual_model": actual,
+           "model_identity_status": status, "enforcement": "hook", "model_source_of_truth": "subagent transcript message.model"}
+    try:
+        pending.unlink()
+    except OSError:
+        pass
+    return Path(note["path"]), rec
 
 
 def tmp_is_ignored(path: Path) -> bool:
@@ -278,7 +390,7 @@ def decide(payload: dict, env=None) -> dict | None:
            "sprint": None, "role": None, "tier": None, "requested_model": _text(tool_input.get("model")), "actual_model": None,
            "model_identity_status": "unverified", "enforcement": "hook", "resolver": None, "snapshot_revision": None,
            "decision": "pass", "error_code": None, "claude_code_version": claude_code_version(payload, env),
-           "alias_table_source": "default", "role_source": None,
+           "alias_table_source": "default", "role_source": None, "tool_use_id": _text(payload.get("tool_use_id")),
            "model_source": None, "scope_id": None, "user_model_quote": None, "in_user_scope": None}
     if problem is not None:
         rec["error_code"] = "agile_state_unreadable"
@@ -470,6 +582,11 @@ def main(stdin=None, stdout=None) -> int:
             if prompt_out:
                 stdout.write(json.dumps(prompt_out, ensure_ascii=False) + "\n")
             return 0
+        if payload.get("hook_event_name") == "SubagentStop":
+            done = on_subagent_stop(payload)
+            if done is not None:
+                write_receipt(*done)
+            return 0
         result = decide(payload)
     except Exception:  # noqa: BLE001 - never break a turn on a hook bug
         return 0
@@ -477,13 +594,16 @@ def main(stdin=None, stdout=None) -> int:
         return 0
     notes = list(result.get("warnings") or [])
     if result.get("write", True):
-        path, sprint, fallback = receipt_target(payload)
+        path, sprint, fallback = receipt_target(payload, declared_sprint(payload))
         result["receipt"]["sprint"] = sprint
         err = None
         if fallback and not tmp_is_ignored(path):
-            err = "no open sprint and .tmp is not confirmed git-ignored"
+            err = "no declared open sprint and .tmp is not confirmed git-ignored"
         else:
             err = write_receipt(path, result["receipt"])
+        if err is None and result["receipt"]["decision"] == "allow":
+            forced = (result.get("output") or {}).get("hookSpecificOutput", {}).get("updatedInput", {}).get("model")
+            remember_pending(result["receipt"].get("tool_use_id"), path, result["receipt"], forced)
         if err and result["mandatory"] and result["receipt"]["decision"] not in ("pass", "pass_direct") and _first_warning(result["receipt"]["session_id"]):
             notes.append(f"tier hook: receipt not written ({err})")
     output = result["output"]

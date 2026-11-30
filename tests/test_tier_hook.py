@@ -254,15 +254,110 @@ def test_receipt_is_written_honestly_in_the_fallback_folder(tmp_path, monkeypatc
     assert len((repo / ".tmp" / th.RECEIPT_NAME).read_text(encoding="utf-8").splitlines()) == 2
 
 
-def test_receipt_goes_to_the_open_sprint_folder(tmp_path, monkeypatch):
-    repo = make_repo(tmp_path)
-    (repo / ".agile.json").write_text('{"schema": 1}', encoding="utf-8")
-    folder = repo / "docs" / "plans" / "2026-11-22-demo"
+def _open_sprint(repo, code, slug):
+    folder = repo / "docs" / "plans" / f"2026-11-22-{slug}"
     folder.mkdir(parents=True)
-    (folder / "PROGRESS.md").write_text("---\nsprint: SPR-07\nstatus: in_progress\ntitle: demo\n---\n", encoding="utf-8")
-    run_main(payload(repo, "python-reviewer"), standalone_env(), monkeypatch)
+    (folder / "PROGRESS.md").write_text(f"---\nsprint: {code}\nstatus: in_progress\ntitle: {slug}\n---\n", encoding="utf-8")
+    return folder
+
+
+def test_receipt_goes_to_the_sprint_the_tag_declares(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    (repo / ".agile.json").write_text('{"schema": 1}', encoding="utf-8")
+    folder = _open_sprint(repo, "SPR-07", "demo")
+    other = _open_sprint(repo, "SPR-09", "newer")
+    run_main(payload(repo, "Explore", prompt="[AAT role=researcher sprint=SPR-07]\nread it"), standalone_env(), monkeypatch)
     rec = json.loads((folder / th.RECEIPT_NAME).read_text(encoding="utf-8").splitlines()[0])
-    assert rec["sprint"] == "SPR-07" and not (repo / ".tmp" / th.RECEIPT_NAME).exists()
+    assert rec["sprint"] == "SPR-07" and not (other / th.RECEIPT_NAME).exists()
+    assert not (repo / ".tmp" / th.RECEIPT_NAME).exists()
+
+
+def test_receipt_without_a_declared_sprint_is_not_charged_to_an_open_sprint(tmp_path, monkeypatch):
+    # RF1 of OpcOS SPR-102, seen again 30/11: a progress report with open sprints charged its receipts to the newest one
+    repo = make_repo(tmp_path, git=True)
+    (repo / ".agile.json").write_text('{"schema": 1}', encoding="utf-8")
+    folder = _open_sprint(repo, "SPR-07", "demo")
+    run_main(payload(repo, "Explore", prompt="[AAT role=researcher]\nread it"), standalone_env(), monkeypatch)
+    assert not (folder / th.RECEIPT_NAME).exists()
+    rec = json.loads((repo / ".tmp" / th.RECEIPT_NAME).read_text(encoding="utf-8").splitlines()[0])
+    assert rec["sprint"] is None and rec["role"] == "researcher"
+
+
+def test_receipt_for_a_declared_sprint_that_is_not_open_falls_back(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    (repo / ".agile.json").write_text('{"schema": 1}', encoding="utf-8")
+    folder = _open_sprint(repo, "SPR-07", "demo")
+    run_main(payload(repo, "Explore", prompt="[AAT role=researcher sprint=SPR-99]\nread it"), standalone_env(), monkeypatch)
+    assert not (folder / th.RECEIPT_NAME).exists()
+    assert json.loads((repo / ".tmp" / th.RECEIPT_NAME).read_text(encoding="utf-8").splitlines()[0])["sprint"] is None
+
+
+# ---- real model of the subagent, read when it stops (SubagentStop) ----
+def _agent_files(tmp_path, agent_id, models, tool_use_id="toolu_1", requested="haiku"):
+    """Claude Code transcript tree measured 30/11/2026: <session>.jsonl + <session>/subagents/agent-<id>.{jsonl,meta.json}."""
+    session = tmp_path / "proj" / "sess-1.jsonl"
+    sub = session.with_suffix("") / "subagents"
+    sub.mkdir(parents=True, exist_ok=True)
+    session.write_text("", encoding="utf-8")
+    lines = [{"type": "user", "message": {"role": "user", "content": "x"}}]
+    lines += [{"type": "assistant", "isSidechain": True, "agentId": agent_id, "message": {"role": "assistant", "model": m}} for m in models]
+    (sub / f"agent-{agent_id}.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    (sub / f"agent-{agent_id}.meta.json").write_text(json.dumps({"toolUseId": tool_use_id, "model": requested}), encoding="utf-8")
+    return session, sub / f"agent-{agent_id}.jsonl"
+
+
+def _stop_payload(repo, session, agent_id, agent_path=None):
+    p = {"hook_event_name": "SubagentStop", "session_id": SID, "cwd": str(repo), "transcript_path": str(session), "agent_id": agent_id}
+    if agent_path is not None:
+        p["agent_transcript_path"] = str(agent_path)
+    return p
+
+
+def _receipts(repo):
+    return [json.loads(x) for x in (repo / ".tmp" / th.RECEIPT_NAME).read_text(encoding="utf-8").splitlines()]
+
+
+def test_subagent_stop_records_the_real_model_and_matches_the_forced_alias(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    run_main({**payload(repo, "python-reviewer"), "tool_use_id": "toolu_1"}, standalone_env(), monkeypatch)
+    session, agent_path = _agent_files(tmp_path, "a1", ["<synthetic>", "claude-opus-5-5", "claude-opus-5-5"])
+    assert run_main(_stop_payload(repo, session, "a1", agent_path), standalone_env(), monkeypatch) == ""
+    lines = _receipts(repo)
+    assert len(lines) == 2 and lines[0]["tool_use_id"] == "toolu_1"
+    stop = lines[1]
+    assert stop["event"] == "subagent_stop" and stop["tool_use_id"] == "toolu_1" and stop["agent_id"] == "a1"
+    assert stop["actual_model"] == "claude-opus-5-5" and stop["forced_model"] == "opus"
+    assert stop["model_identity_status"] == "verified" and stop["session_id"] == SID and stop["role"] == "python-reviewer"
+
+
+def test_subagent_stop_flags_a_model_that_differs_from_the_forced_alias(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    run_main({**payload(repo, "python-reviewer"), "tool_use_id": "toolu_2"}, standalone_env(), monkeypatch)
+    session, _ = _agent_files(tmp_path, "a2", ["claude-haiku-5-5"], tool_use_id="toolu_2")
+    run_main(_stop_payload(repo, session, "a2"), standalone_env(), monkeypatch)  # path derived from transcript_path + agent_id
+    stop = _receipts(repo)[1]
+    assert stop["actual_model"] == "claude-haiku-5-5" and stop["model_identity_status"] == "mismatch"
+
+
+def test_subagent_stop_without_a_model_line_says_unknown_never_guesses(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    run_main({**payload(repo, "python-reviewer"), "tool_use_id": "toolu_3"}, standalone_env(), monkeypatch)
+    session, agent_path = _agent_files(tmp_path, "a3", [], tool_use_id="toolu_3")
+    run_main(_stop_payload(repo, session, "a3", agent_path), standalone_env(), monkeypatch)
+    stop = _receipts(repo)[1]
+    assert stop["actual_model"] is None and stop["model_identity_status"] == "unknown"
+
+
+def test_subagent_stop_writes_nothing_without_a_pending_receipt_or_with_agile_off(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path, git=True)
+    session, agent_path = _agent_files(tmp_path, "a4", ["claude-opus-5-5"], tool_use_id="toolu_never_seen")
+    assert run_main(_stop_payload(repo, session, "a4", agent_path), standalone_env(), monkeypatch) == ""
+    assert not (repo / ".tmp" / th.RECEIPT_NAME).exists()
+    off = make_repo(tmp_path / "off", on=False, git=True)
+    assert run_main(_stop_payload(off, session, "a4", agent_path), standalone_env(), monkeypatch) == ""
+    for raw in ({"hook_event_name": "SubagentStop"}, {"hook_event_name": "SubagentStop", "agent_id": "../x", "transcript_path": 5}):
+        assert run_main({**raw, "cwd": str(repo), "session_id": SID}, standalone_env(), monkeypatch) == ""
+    assert not (repo / ".tmp" / th.RECEIPT_NAME).exists()
 
 
 def test_fallback_is_not_written_when_tmp_is_not_git_ignored(tmp_path, monkeypatch):
@@ -289,7 +384,9 @@ def test_garbage_input_never_breaks_a_turn():
 
 def test_hooks_json_keeps_the_old_blocks_and_adds_the_tier_hook():
     config = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse"}
+    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse", "SubagentStop"}
+    assert config["hooks"]["SubagentStop"] == [{"hooks": [{"type": "command", "command": "python",
+                                                           "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/tier_hook.py"], "timeout": 10}]}]
     entries = config["hooks"]["PreToolUse"]
     assert [e["matcher"] for e in entries] == ["Bash|PowerShell", "Write|Edit|MultiEdit|NotebookEdit", "Agent|Task"]
     for e in entries[:2]:

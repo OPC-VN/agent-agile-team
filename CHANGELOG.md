@@ -3,6 +3,14 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.18.2 (2026-11-30)
+
+- **Sửa — biên nhận tier gắn nhầm sprint (RQ-157, RF1 của OpcOS SPR-102):** `tier_hook.py` chỉ ghi biên nhận vào thư mục sprint khi thẻ vai khai `sprint=SPR-NN` và sprint đó đang mở; không khai (hoặc khai sprint không mở) thì ghi `.tmp/tier-receipts.jsonl` với `sprint` trống — không còn gắn vào «sprint mở mới nhất». Biên nhận thêm `tool_use_id`.
+- **Thêm — model thật của subagent (RQ-157):** hook mới `SubagentStop` (cùng `scripts/tier_hook.py`) đọc `message.model` đầu tiên trong bản ghi hội thoại subagent (`<phiên>/subagents/agent-<id>.jsonl`, nối lượt giao việc qua `toolUseId` của `agent-<id>.meta.json`, cấu trúc đo 30/11/2026), ghi dòng thứ hai `event: subagent_stop` với `actual_model`, `forced_model`, `model_identity_status` `verified` | `mismatch` | `unknown` (không đoán). Agile tắt, không có lượt giao việc chờ, hoặc sự kiện thiếu trường thì không ghi gì. Test: `tests/test_tier_hook.py::test_receipt_*sprint*`, `::test_subagent_stop_*`.
+- **Còn lại:** mẫu brief `running-sprint` chưa nhắc `sprint=` (biên nhận lượt sprint không khai sẽ vào `.tmp/`); RF2 SPR-102 giữ nguyên.
+- **Số đo:** `AGENTS.md` 89 dòng, 8838 → 8838 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức, chat 30/11/2026: «sửa luôn lỗi này nhé», «Commit và cài lại».
+
 ## 0.18.1 (2026-11-30)
 
 - **Sửa — việc còn mở của SPR-40:** phiên con chỉ đọc phạm vi model của người dùng khi phạm vi đó đã gắn sprint và phiên con khai đúng `sprint=` (chặn `user_scope_unbound`, `user_scope_sprint_mismatch`; trước đó biết mã phạm vi của phiên bất kỳ là mượn được khoá); lời chặn `model_unmappable`/`model_tier_unavailable` ghi nguồn bảng tier (`table_source`). Test: `tests/test_user_model_scope.py::test_co1_*`, `tests/test_tier_hook.py::test_co2_*`.
