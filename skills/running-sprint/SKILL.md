@@ -44,6 +44,10 @@ chạy chế độ một agent và nói rõ.
 2. **PROGRESS là sổ:** `status: in_progress`, `roles` ghi nhãn agent từng vai. Sổ đã có dòng `TKn Đạt`
    thì `TK` đó **xong** — không làm lại; nối ở `TK` đầu tiên chưa có dòng xong. Sau nén ngữ cảnh,
    tin PROGRESS và `git log`, không tin trí nhớ.
+   **Gắn phiên** — mỗi phiên bắt đầu hay tiếp tục sprint (kể cả phiên mở lại), trước khi giao `TK` đầu tiên của
+   phiên, chạy đúng một lệnh: `python <plugin>/scripts/agile_state.py bind --session <session_id ở dòng agile:>
+   --progress <đường tuyệt đối tới PROGRESS hoặc SPRINT>`. Hồ sơ ở sổ tập trung ngoài dự án cũng gắn bằng đường
+   tuyệt đối; dòng `open sprint: none` không miễn bước này. Chưa gắn thì hook không nạp thẻ trạng thái sau nén.
    **Cỡ rất nhỏ / nhỏ** (một `SPRINT.md`): sổ là phần **PROGRESS** (nhỏ) hoặc **Kết quả** (rất nhỏ) của chính file đó,
    không dựng `PROGRESS.md` riêng; chế độ một agent (mục 6) là mặc định. Kiểm: nhỏ → **một** reviewer khác người
    làm giữ cả hai lăng kính (khớp SPEC + kỹ thuật) ở cuối nhánh, không review theo việc, Cổng 2 là lượt duyệt thật;

@@ -50,6 +50,12 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
 - Sau nén: nạp lại **chỉ** PROGRESS và mục PLAN đang làm; SPEC chỉ khi cần đối chiếu một điểm.
 - Ngữ cảnh đầy >80 % giữa pha mà chưa tới ranh giới: ghi trạng thái ra PROGRESS ngay, rồi nén; việc
   dang dở ghi "đang làm, mốc commit X".
+- Thẻ trạng thái đầu PROGRESS là bản tóm tắt sống của sprint: có quyết định mới, quyết định đổi hay hai quyết
+  định mâu thuẫn → cập nhật thẻ ngay trong cùng lượt, trước việc kế; ô `DN` ghi `người · mở`,
+  `người · chốt (x) <ngày> «câu duyệt»` hoặc `người · thay bởi DNn`.
+- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ và hỏi người; không tự chọn.
+- Sau nén: đọc thẻ trước, chỉ mở SPEC/PLAN khi thẻ trỏ tới một điểm cần đối chiếu; bản tóm tắt nén không chép
+  nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn theo luật nền Compact instructions.
 
 ## 3. Giữa agent: khung báo cáo 4 phần
 
