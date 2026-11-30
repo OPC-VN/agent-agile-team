@@ -16,9 +16,11 @@
 | 4 | Giải mơ hồ | điểm mơ hồ Analyst đã thấy trong brief và cách Analyst quyết (một dòng mỗi điểm) |
 | 5 | Hợp đồng | thư mục làm việc · file báo cáo (`TKn-report.md` trong thư mục hồ sơ sprint `paths.sprint_dir`, không phải `.tmp/`) · khối hợp đồng ở mục 3 · khối văn phong rút gọn (skill `response-style` mục 8) |
 
-**Dòng đầu của brief (agile BẬT, giao bằng subagent chung `general-purpose`, `Explore`, `Plan`):** một dòng thẻ vai, ví dụ
-`[AAT role=implementer]` (vai là tên trong `tiers/role-catalog.json`; việc không thuộc vai nào: `[AAT role=direct]`). Thiếu thẻ thì hook
-`tier_hook` chặn lượt với `role_tag_required` (xem `docs/agents.md`). Giao bằng tên agent có sẵn (`code-reviewer`, `security-reviewer`…) thì không cần thẻ.
+**Dòng đầu của brief (agile BẬT, giao bằng subagent chung `general-purpose`, `Explore`, `Plan`):** đúng khuôn
+`[AAT role=<vai> sprint=<mã sprint đang chạy>]`, ví dụ `[AAT role=implementer sprint=SPR-21]` — hai ô, cả hai bắt buộc, cho mọi lượt
+giao trong sprint (Implementer, reviewer, QA…). Vai là tên trong `tiers/role-catalog.json`; việc không thuộc vai nào: `[AAT role=direct]`.
+Thiếu `role=` thì hook `tier_hook` chặn lượt với `role_tag_required` (xem `docs/agents.md`); thiếu `sprint=` thì hook vẫn cho qua nhưng
+biên nhận tier rơi vào `.tmp/` với `sprint` trống, hồ sơ sprint mất dấu lượt đó. Giao bằng tên agent có sẵn (`code-reviewer`, `security-reviewer`…) thì không cần thẻ.
 
 Giá trị chính xác (số, chuỗi, chữ ký, test) **chỉ** xuất hiện ở mục `TKn` của PLAN — brief trỏ, không
 chép, để không có hai nguồn lệch nhau.
