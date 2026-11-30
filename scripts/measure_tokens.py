@@ -115,9 +115,16 @@ def _sum(rows, weights: dict) -> dict:
     return total
 
 
-def _injected_chars(path: Path | None) -> int | None:
+def _session_hash(session_id: str) -> str:  # same 10-character hash as card_hook.session_hash
+    import hashlib
+    return hashlib.sha256(session_id.encode("utf-8", "replace")).hexdigest()[:10]
+
+
+def _injected_chars(path: Path | None, session_id: str = "") -> int | None:
+    """Sum `chars` of the hook log lines of this session only (the log is shared by every session)."""
     if path is None:
         return None
+    want = _session_hash(session_id)
     total = 0
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
@@ -126,7 +133,7 @@ def _injected_chars(path: Path | None) -> int | None:
                     rec = json.loads(line)
                 except ValueError:
                     continue
-                if isinstance(rec, dict):
+                if isinstance(rec, dict) and rec.get("sid") == want:
                     total += _int(rec.get("chars"))
     except OSError as exc:
         raise InputError(f"injected log unreadable ({exc.__class__.__name__})") from exc
@@ -158,7 +165,7 @@ def measure_claude(session: Path, weights: dict | None = None, injected_log: Pat
               **{key: total[key] for key in FIELDS}, "messages": total["messages"],
               "effective_window": window["effective"] if window else None,
               "effective_session": total["effective"], "window": window,
-              "injected_chars": _injected_chars(injected_log), "prices_date": prices_date, "weights": weights}
+              "injected_chars": _injected_chars(injected_log, session.stem), "prices_date": prices_date, "weights": weights}
     return result
 
 

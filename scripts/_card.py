@@ -20,7 +20,9 @@ from pathlib import Path
 import _common as c
 import _labels as lab
 
-CARD_BUDGET = 6000  # characters of the card body; provisional cap from Gate 1 (SPEC FR1.2, CQ2), TK3 may only lower it
+# Characters of the card body: ~2,000 tokens at 1.698 chars/token measured on Claude 2.1.332 (SPR-41 TK3,
+# evidence/coef/coef.json); lowered from the provisional 6,000 of Gate 1 (SPEC FR1.2, CQ2: the cap may only go down).
+CARD_BUDGET = int(2000 * 1.698)
 MAX_READ = 512 * 1024  # bytes read from one sprint file at most
 # Rule effective date: sprints created from this day on are checked. Set to merge day + 1 when merged (PLAN TK4).
 CARD_EFFECTIVE = "2026-12-02"
@@ -34,7 +36,7 @@ _SUBKEYS = {"field.card_conflicts": "issues"}
 _LETTER = re.compile(r"^\(([a-e])\)\s*")
 _BULLET = re.compile(r"^- \*\*(?P<label>[^*]+?)\*\*")
 _CODE = r"DN[0-9]+(?:\.[0-9]+)*"
-_IN_FORCE = re.compile(rf"\b({_CODE})\s*\(([a-z])\)")
+_IN_FORCE = re.compile(rf"\b({_CODE})(?:\s*\([^()]{{2,}}\))?\s*\(([a-z])\)")  # `DN1 (a)` or `DN1 (short name) (a)`
 _MENTION = re.compile(rf"\b({_CODE})(?![0-9.])")
 _ROW_CODE = re.compile(rf"^({_CODE})(?![0-9.])")
 _DECIDED = re.compile(r"^.+?·\s*(?:chốt|decided)\s*\(([a-z])\)\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\s*[«\"“].+[»\"”]\s*$")
@@ -157,8 +159,12 @@ def freshness(card: Card, decisions: dict) -> tuple[str, list]:
     for line in card.sections.get("decisions", []):
         for code, letter in _IN_FORCE.findall(line):
             in_force.setdefault(code, set()).add(letter)
+    named = {m for line in card.sections.get("decisions", []) for m in _MENTION.findall(line)}
     logged = {m for line in card.sections.get("changes", []) for m in _MENTION.findall(line)}
     reasons = []
+    for code in sorted(in_force):  # the card says "in force" but no decided cell backs it (cell open, missing, table unread)
+        if decisions.get(code, ("", None))[0] not in ("decided", "superseded"):
+            reasons.append(f"{code} ghi ở mục quyết định đang hiệu lực nhưng ô DN chưa chốt (hoặc không đọc được bảng DN)")
     for code, (form, value) in decisions.items():
         if form == "decided":
             if code not in in_force:
@@ -167,7 +173,7 @@ def freshness(card: Card, decisions: dict) -> tuple[str, list]:
                 shown = ", ".join(f"({x})" for x in sorted(in_force[code]))
                 reasons.append(f"{code} lệch phương án: thẻ ghi {shown} nhưng ô DN chốt ({value})")
         elif form == "superseded":
-            if code in in_force:
+            if code in named:
                 reasons.append(f"{code} đã thay bởi {value} nhưng còn ở mục quyết định đang hiệu lực")
             if code not in logged:
                 reasons.append(f"{code} đã thay bởi {value} nhưng thiếu ở nhật ký đổi quyết định")

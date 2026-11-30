@@ -115,11 +115,13 @@ def handle_session_start(payload: dict, directory=None) -> str | None:
                                            info=seen.get("info"))
             if extra:
                 context += "\n" + extra
-        except Exception as exc:
+        except Exception as exc:  # no card, but say so: the agent must not go on believing nothing is missing
+            context += (f"\nagile card: card branch failed ({exc.__class__.__name__}); read the sprint status card "
+                        "at the top of PROGRESS before continuing.")
             try:
                 import card_hook
 
-                card_hook.log_event(directory, "SessionStart", source, "error", 0, exc.__class__.__name__)
+                card_hook.log_event(directory, "SessionStart", source, "error", 0, exc.__class__.__name__, session_id)
             except Exception:
                 pass
     return json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}},

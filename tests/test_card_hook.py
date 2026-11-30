@@ -196,8 +196,53 @@ def test_card_branch_exception_never_loses_agile_line(repo, state, monkeypatch):
     monkeypatch.setattr(card_hook, "card_context", boom)
     out = json.loads(agile_hook.handle_session_start(start(repo, "compact"), state))
     text = out["hookSpecificOutput"]["additionalContext"]
-    assert text.startswith("agile: ON") and "\n" not in text
+    assert text.startswith("agile: ON") and text.count("\n") == 1 and "MARKER-CARD-BODY" not in text
     assert any(e["kind"] == "error" for e in log_lines(state))
+
+
+def test_compact_broken_binding_is_reported_not_called_unbound(repo, state):  # review RF1 (silent failure)
+    st.bind_session("s1", progress(repo), state)
+    write_lf(st.binding_file("s1", state), "{bad")
+    out = ctx(fire(HOOK, start(repo, "compact"), state))
+    assert out.startswith("agile: ON") and "binding is broken (corrupt)" in out
+    assert log_lines(state)[-1]["kind"] == "binding_error"
+
+
+def test_compact_unbound_without_open_sprint_adds_nothing(repo, state):  # review RF2 (tech): FR4.3
+    p = progress(repo)
+    write_lf(p, p.read_text(encoding="utf-8").replace("status: in_progress", "status: done"))
+    out = ctx(fire(HOOK, start(repo, "compact"), state))
+    assert out.startswith("agile: ON") and "\n" not in out
+
+
+def test_unexpected_card_branch_error_leaves_a_warning_line(repo, state, monkeypatch):  # review RF3 (silent failure)
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(card_hook, "card_context", boom)
+    text = json.loads(agile_hook.handle_session_start(start(repo, "compact"), state))["hookSpecificOutput"]["additionalContext"]
+    first, rest = text.split("\n", 1)
+    assert first.startswith("agile: ON") and "card branch failed (RuntimeError)" in rest
+
+
+def test_log_carries_session_hash_and_utc_time(repo, state):  # review RF3 (tech)
+    st.bind_session("s1", progress(repo), state)
+    fire(HOOK, start(repo, "compact"), state)
+    entry = log_lines(state)[-1]
+    assert entry["sid"] == card_hook.session_hash("s1") and entry["ts"].endswith("Z") and "s1" != entry["sid"]
+
+
+def test_precompact_stale_reminder_survives_long_path(repo, state, monkeypatch):  # review RF4 / RF6 (notes)
+    st.bind_session("s1", progress(repo), state)
+    _plan_decide(repo, "b")
+    monkeypatch.setattr(card_hook, "_shown", lambda p: "X" * 900)
+    note = card_hook.precompact_note(str(repo), "s1", state)
+    assert note.startswith("STALE") and len(note) <= card_hook.NOTE_CAP
+
+
+def test_precompact_unexpected_error_still_gives_note(repo, state, monkeypatch):  # review RF4 (silent failure)
+    st.bind_session("s1", progress(repo), state)
+    monkeypatch.setattr(card_hook._card, "card_status", lambda p: (_ for _ in ()).throw(KeyError("x")))
+    assert card_hook.precompact_note(str(repo), "s1", state).startswith("STALE")
 
 
 # --- PreCompact (card_hook.py) ---------------------------------------------------------------------------
@@ -266,7 +311,7 @@ def _plan_decide(repo, letter):
 @pytest.mark.parametrize("case,expect", [
     ("fresh", "MARKER-CARD-BODY"), ("stale", "stale card"), ("missing", "no status card"), ("over", "over the cap"),
     ("unbound", "bind --session"), ("resume", "status card of this session"), ("broken", "could not be read"),
-    ("badcell", "outside the three forms"), ("nosprint", "No open sprint"),
+    ("badcell", "outside the three forms"),
 ])
 def test_card_context_in_process(repo, state, case, expect):
     p = progress(repo)

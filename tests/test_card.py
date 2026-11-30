@@ -153,6 +153,55 @@ def test_superseded_missing_from_change_log_is_stale():
     assert state == "stale" and any("DN2" in r for r in reasons)
 
 
+def test_named_code_with_letter_is_read(tmp_path):  # review RF1 (tech): `DNn (tên) (x)` theo luật mã kèm tên ngắn
+    card = CARD_OK.replace("DN1 (b) «Đổi DN1 sang b»", "DN1 (định dạng ngày) (b) «Đổi DN1 sang b»")
+    assert _card.freshness(_card.find_card(card), _card.parse_decisions(DN_TABLE)[0]) == ("fresh", [])
+
+
+def test_superseded_named_in_force_section_without_letter_is_stale():  # review RF1 (tech)
+    card = CARD_OK.replace("DN3 (b) «DN3 chọn b».", "DN3 (b) «DN3 chọn b» · DN2 (phân cách cũ) (a).")
+    state, reasons = _card.freshness(_card.find_card(card), _card.parse_decisions(DN_TABLE)[0])
+    assert state == "stale" and any("DN2" in r for r in reasons)
+    card = CARD_OK.replace("DN3 (b) «DN3 chọn b».", "DN3 (b) «DN3 chọn b» · DN2 vẫn dùng.")
+    assert _card.freshness(_card.find_card(card), _card.parse_decisions(DN_TABLE)[0])[0] == "stale"
+
+
+@pytest.mark.parametrize("table", [DN_TABLE.replace("người · chốt (b) 2026-12-05 «Đổi DN1 sang b»", "người · mở"),
+                                   DN_TABLE.replace("Người quyết · trạng thái", "Chủ quyết")])
+def test_in_force_code_not_decided_in_table_is_stale(table):  # review RF2 (silent failure)
+    state, reasons = _card.freshness(_card.find_card(CARD_OK), _card.parse_decisions(table)[0])
+    assert state == "stale" and any("DN1" in r for r in reasons)
+
+
+def test_card_budget_follows_measured_coefficient():  # TK3: 1.698 chars/token, cap ~2,000 tokens (FR1.2)
+    assert _card.CARD_BUDGET == int(2000 * 1.698)
+
+
+@pytest.mark.parametrize("name", ["notes.md", "PLAN.md"])
+def test_bind_only_accepts_sprint_state_files(tmp_path, name):  # review RF6 (tech)
+    p = tmp_path / name
+    write_lf(p, "x")
+    with pytest.raises(ValueError):
+        st.bind_session("s", p, tmp_path / "state")
+
+
+@pytest.mark.parametrize("damage,reason", [("corrupt", "corrupt"), ("missing", "target_missing"),
+                                           ("closed", "closed"), ("none", "unbound")])
+def test_binding_status_reasons(tmp_path, damage, reason):  # review RF1 (silent failure)
+    folder = _sprint(tmp_path)
+    state = tmp_path / "state"
+    if damage != "none":
+        st.bind_session("sb", folder / "PROGRESS.md", state)
+    if damage == "corrupt":
+        write_lf(st.binding_file("sb", state), "{bad")
+    elif damage == "missing":
+        (folder / "PROGRESS.md").unlink()
+    elif damage == "closed":
+        p = folder / "PROGRESS.md"
+        write_lf(p, p.read_text(encoding="utf-8").replace("status: in_progress", "status: dropped"))
+    assert st.binding_status("sb", state) == (None, reason)
+
+
 def test_card_status_reads_progress_and_plan(tmp_path):
     folder = _sprint(tmp_path)
     res = _card.card_status(folder / "PROGRESS.md")

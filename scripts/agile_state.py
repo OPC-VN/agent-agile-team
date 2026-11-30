@@ -513,6 +513,7 @@ def apply_command(cmd: str, project, session_id=None, source: str = "script", pr
 
 
 CLOSED_STATUSES = ("done", "dropped")
+BIND_NAMES = ("PROGRESS.md", "SPRINT.md", "TASK.md")  # sprint state files a session may be bound to
 
 
 def binding_file(session_id, directory: Path | None = None) -> Path | None:
@@ -531,6 +532,8 @@ def bind_session(session_id, progress, directory: Path | None = None, now: float
     target = Path(str(progress))
     if not target.is_absolute():
         raise ValueError("bind needs an absolute --progress path")
+    if target.name not in BIND_NAMES:
+        raise ValueError(f"--progress must be one of {', '.join(BIND_NAMES)}")
     if not target.is_file():
         raise ValueError("--progress file not found")
     write_json_atomic(path, {"session": sanitize_session_id(session_id), "progress": str(target.resolve()),
@@ -546,24 +549,32 @@ def unbind_session(session_id, directory: Path | None = None) -> bool:
     return True
 
 
-def read_binding(session_id, directory: Path | None = None) -> Path | None:
-    """The bound sprint file, or None when unbound: no binding, unreadable binding, file gone, sprint closed
-    (`status: done|dropped`, FR7.3)."""
+def binding_status(session_id, directory: Path | None = None) -> tuple[Path | None, str | None]:
+    """(bound file, None) or (None, reason): `unbound` (no binding), `corrupt` (binding unreadable or malformed),
+    `target_missing` (the bound file is gone), `closed` (sprint `done|dropped`, FR7.3). Callers show `corrupt` and
+    `target_missing` as a broken binding, never as "not bound"."""
     path = binding_file(session_id, directory)
     if path is None:
-        return None
+        return None, "unbound"
     try:
+        if not path.is_file():
+            return None, "unbound"
         data, problem = read_json(path)
     except OSError:
-        return None
-    if problem or not data or not isinstance(data.get("progress"), str):
-        return None
+        return None, "corrupt"
+    if problem or not data or not isinstance(data.get("progress"), str) or not Path(data["progress"]).is_absolute():
+        return None, "corrupt"
     target = Path(data["progress"])
-    if not target.is_absolute() or not target.is_file():
-        return None
+    if not target.is_file():
+        return None, "target_missing"
     if _frontmatter_status(target) in CLOSED_STATUSES:
-        return None
-    return target
+        return None, "closed"
+    return target, None
+
+
+def read_binding(session_id, directory: Path | None = None) -> Path | None:
+    """The bound sprint file, or None when not usable for any reason (see `binding_status`)."""
+    return binding_status(session_id, directory)[0]
 
 
 def _frontmatter_status(path: Path) -> str | None:

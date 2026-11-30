@@ -104,12 +104,23 @@ def test_cache_creation_without_split_counts_as_5m(tmp_path):
 def test_injected_block_is_a_separate_column_not_subtracted(tmp_path):
     f = _write(tmp_path / "s.jsonl", [_asst("m1", "2026-12-01T00:00:01Z", inp=100)])
     log = tmp_path / "hook.jsonl"
-    write_lf(log, json.dumps({"event": "SessionStart", "source": "compact", "chars": 1200}) + "\n"
-             + json.dumps({"event": "PreCompact", "chars": 300}) + "\n" + "not json\n")
+    sid = mt._session_hash("s")
+    write_lf(log, json.dumps({"event": "SessionStart", "source": "compact", "chars": 1200, "sid": sid}) + "\n"
+             + json.dumps({"event": "PreCompact", "chars": 300, "sid": sid}) + "\n" + "not json\n")
     with_log = mt.measure_claude(f, weights=W, injected_log=log)
     without = mt.measure_claude(f, weights=W)
     assert with_log["injected_chars"] == 1500
     assert with_log["effective_session"] == without["effective_session"]
+
+
+def test_injected_log_counts_only_this_session(tmp_path):  # review RF3 (tech): shared log, filter by session hash
+    import card_hook
+    f = _write(tmp_path / "abc.jsonl", [_asst("m1", "2026-12-01T00:00:01Z", inp=1)])
+    log = tmp_path / "hook.jsonl"
+    write_lf(log, json.dumps({"sid": card_hook.session_hash("abc"), "chars": 40}) + "\n"
+             + json.dumps({"sid": card_hook.session_hash("other"), "chars": 999}) + "\n"
+             + json.dumps({"chars": 5}) + "\n")
+    assert mt.measure_claude(f, weights=W, injected_log=log)["injected_chars"] == 40
 
 
 def test_bad_lines_are_skipped_and_counted(tmp_path):
@@ -181,7 +192,7 @@ def test_main_in_process_json_and_errors(tmp_path, capsys):
             {"type": "system", "subtype": "compact_boundary"}]
     f = _write(tmp_path / "abc.jsonl", recs)
     log = tmp_path / "hook.jsonl"
-    write_lf(log, json.dumps({"chars": 7}) + "\n")
+    write_lf(log, json.dumps({"chars": 7, "sid": mt._session_hash("abc")}) + "\n")
     assert mt.main(["--harness", "claude", "--session", str(f), "--injected-log", str(log), "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["injected_chars"] == 7 and data["compactions"] == 1 and data["messages"] == 1

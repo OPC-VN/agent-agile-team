@@ -1318,7 +1318,7 @@ class Engine:
         try:
             status = _card.card_status(doc.path)
         except _card.CardError as exc:
-            self.add(doc.path, doc.start, "card-missing", f"thẻ trạng thái không đọc được: {exc}")
+            self.add(doc.path, doc.start, "card-missing", f"thẻ trạng thái (hoặc PLAN bên cạnh) không đọc được: {exc}")
             return
         card = status["card"]
         if card is None:
