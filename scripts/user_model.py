@@ -73,7 +73,7 @@ def clean_prompt(text) -> str:
     if not isinstance(text, str):
         return ""
     text = unicodedata.normalize("NFC", text[:PROMPT_CAP])
-    if MACHINE_START_RE.match(text.lstrip("﻿ \t\r\n")):
+    if MACHINE_START_RE.match(text.lstrip("\ufeff \t\r\n")):
         return ""
     low, out, i = text.lower(), [], 0
     while True:  # linear scan (no backtracking regex over the whole prompt)
