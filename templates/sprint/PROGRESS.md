@@ -35,6 +35,16 @@ links:
 > **Kết luận:** <!-- MỘT câu bằng lời thường, viết lại mỗi lần cập nhật: xong bao nhiêu việc (số đếm đúng), vướng gì, vòng kiểm định thứ mấy; không dùng mã trần, mã nào nhắc thì kèm tên. -->
 > 1/2 việc Đạt; chưa có vướng mắc; chưa vào vòng kiểm định.
 
+<!-- agile:card:start updated=2026-01-15 00:00 -->
+- **Mục tiêu và cổng đã qua:** <!-- mục tiêu sprint một dòng; cổng đã qua kèm ngày + câu duyệt nguyên văn. -->
+- **Quyết định đang hiệu lực:** <!-- mỗi DN đã chốt: `DNn (x)` + câu duyệt nguyên văn; khớp ô 'Người quyết' của PLAN. Chưa có thì ghi "chưa có". -->
+- **Nhật ký đổi quyết định:** <!-- cũ → mới, lý do, thời điểm; DN bị thay ghi ở đây, không ở mục trên. -->
+- **Vấn đề mới phát sinh:** <!-- rủi ro/vấn đề mới; có mâu thuẫn chưa giải thì thêm dòng con "Mâu thuẫn chờ quyết" và hỏi người. -->
+- **Việc kế tiếp và mốc commit:** <!-- việc kế + commit gần nhất. -->
+<!-- agile:card:end -->
+<!-- Thẻ trạng thái (SPR-41): bản tóm tắt sống của sprint, ≤ 6.000 ký tự. Cập nhật trong cùng lượt khi có quyết định
+     mới, đổi hay mâu thuẫn; `check.py` báo đỏ khi thẻ thiếu mục, quá trần hoặc cũ so với ô DN. Sau nén, đọc thẻ trước. -->
+
 ## 1. Bảng trạng thái việc
 
 <!-- Trạng thái: Chưa chạy · Đang làm · Đạt · Không đạt · Không áp dụng (kèm lý do) · bỏ.
