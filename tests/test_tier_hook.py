@@ -384,7 +384,7 @@ def test_garbage_input_never_breaks_a_turn():
 
 def test_hooks_json_keeps_the_old_blocks_and_adds_the_tier_hook():
     config = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse", "SubagentStop"}
+    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse", "SubagentStop", "PreCompact"}  # SPR-41: PreCompact = card_hook
     assert config["hooks"]["SubagentStop"] == [{"hooks": [{"type": "command", "command": "python",
                                                            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/tier_hook.py"], "timeout": 10}]}]
     entries = config["hooks"]["PreToolUse"]
