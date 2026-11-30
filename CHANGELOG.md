@@ -3,7 +3,11 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
-**Chưa phát hành — việc còn mở của SPR-40:** phiên con chỉ đọc phạm vi model của người dùng khi phạm vi đó đã gắn sprint và phiên con khai đúng `sprint=` (chặn `user_scope_unbound`, `user_scope_sprint_mismatch`; trước đó biết mã phạm vi của phiên bất kỳ là mượn được khoá); lời chặn `model_unmappable`/`model_tier_unavailable` ghi nguồn bảng tier (`table_source`). Test: `tests/test_user_model_scope.py::test_co1_*`, `tests/test_tier_hook.py::test_co2_*`.
+## 0.18.1 (2026-11-30)
+
+- **Sửa — việc còn mở của SPR-40:** phiên con chỉ đọc phạm vi model của người dùng khi phạm vi đó đã gắn sprint và phiên con khai đúng `sprint=` (chặn `user_scope_unbound`, `user_scope_sprint_mismatch`; trước đó biết mã phạm vi của phiên bất kỳ là mượn được khoá); lời chặn `model_unmappable`/`model_tier_unavailable` ghi nguồn bảng tier (`table_source`). Test: `tests/test_user_model_scope.py::test_co1_*`, `tests/test_tier_hook.py::test_co2_*`.
+- **Số đo:** `AGENTS.md` 89 dòng, 8838 → 8838 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: sprint `agent-agile-team:SPR-40` CO1, CO2 (Đức «Gộp và cài 0.18.1», 30/11).
 
 ## 0.18.0 (2026-11-30)
 
