@@ -393,7 +393,7 @@ def test_rf1_child_with_a_closed_scope_falls_back_and_says_so(tmp_path):
 
 def test_rf2_quote_is_only_the_matched_words_never_the_text_around_them(tmp_path):
     repo = make_repo(tmp_path)
-    say(repo, "dùng opus nhé, token ghp_abcdefghijklmnopqrstuvwxyz0123456789 để push")
+    say(repo, "dùng opus nhé, token ghp_EXAMPLEtokenNOTREAL để push")
     res = call(repo, "tech-reviewer", tag_extra="model=opus")
     assert "ghp_" not in json.dumps(res["receipt"]) and "ghp_" not in um.scope_path(SID).read_text(encoding="utf-8")
     assert res["receipt"]["user_model_quote"] == "opus"
