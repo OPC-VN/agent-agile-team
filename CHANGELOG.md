@@ -3,6 +3,12 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.18.3 (2026-12-01)
+
+- **Đổi — skill `running-sprint`, dòng đầu brief (RQ-157):** `references/brief.md` mục 1 và `SKILL.md` bước 4.1: giao bằng subagent chung khi agile BẬT thì dòng đầu brief đúng khuôn `[AAT role=<vai> sprint=<mã sprint đang chạy>]` (hai ô bắt buộc, mọi lượt giao trong sprint); thiếu `sprint=` thì biên nhận tier của 0.18.2 rơi vào `.tmp/`, hồ sơ sprint mất dấu lượt giao. Thử áp lực (`skills/running-sprint/tests/pressure.md`): RED 6/6 trượt, GREEN 6/6 đạt, hồi quy ON-1 2/2 (Sonnet, n = 2; người chấm không độc lập); STOP-1, OFF-3, `rs-*` chưa chạy lại.
+- **Số đo:** `AGENTS.md` 89 dòng, 8838 → 8838 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức, chat 01/12/2026: «sửa nốt mẫu brief running-sprint thêm sprint=», «Phát hành và push».
+
 ## 0.18.2 (2026-11-30)
 
 - **Sửa — biên nhận tier gắn nhầm sprint (RQ-157, RF1 của OpcOS SPR-102):** `tier_hook.py` chỉ ghi biên nhận vào thư mục sprint khi thẻ vai khai `sprint=SPR-NN` và sprint đó đang mở; không khai (hoặc khai sprint không mở) thì ghi `.tmp/tier-receipts.jsonl` với `sprint` trống — không còn gắn vào «sprint mở mới nhất». Biên nhận thêm `tool_use_id`.
