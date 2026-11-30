@@ -101,7 +101,7 @@ def test_sc1_three_roles_three_models_override_the_tier_table(tmp_path):
     res = call(repo, "tech-reviewer", tag_extra="model=opus", env=env)
     assert model_of(res) == "opus" and res["receipt"]["model_source"] == "agent_declared"
     assert res["receipt"]["user_model_quote"] and res["receipt"]["scope_id"]
-    assert model_of(call(repo, "gate-delegate", model="fable", generic=False, env=env)) == "fable"
+    assert model_of(call(repo, "gate-delegate", tag_extra="model=fable", generic=False, env=env)) == "fable"
 
 
 def test_sc2_no_model_named_keeps_the_tier(tmp_path):
@@ -147,7 +147,7 @@ def test_model_outside_the_named_set_is_a_mismatch(tmp_path):
     repo = make_repo(tmp_path)
     say(repo, "Fable review")
     assert denied(call(repo, "implementer", tag_extra="model=haiku"), "user_model_mismatch")
-    assert denied(call(repo, "implementer", model="haiku", generic=False), "user_model_mismatch")
+    assert denied(call(repo, "implementer", model="haiku", generic=False), "user_model_unassigned")  # tool_input.model alone never locks
 
 
 def test_sc7_tier_fallback_only_for_an_unlocked_role(tmp_path):
@@ -418,4 +418,84 @@ def test_rf4_round2_negation_after_the_name_and_before_role_equals_model():
     assert {c["alias"] for c in found["candidates"]} == {"sonnet"} and [m["alias"] for m in found["negated"]] == ["opus"]
     found = um.detect("đừng cho implementer=opus", aliases, roles={"implementer"})
     assert found["explicit"] == {} and found["candidates"] == [] and found["negated"][0]["alias"] == "opus"
-    assert {c["alias"] for c in um.detect("Opus không? hay Sonnet", aliases)["candidates"]} == {"sonnet"}  # accepted: a doubt is not a yes
+    assert um.detect("Opus không? hay Sonnet", aliases)["candidates"] == []  # a doubt is not an assignment
+
+
+# --- Fable pre-gate-2 review (Phải sửa 1-2, Nên sửa 3-8) ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("text", [
+    "hôm qua opus làm sai mấy chỗ",
+    "viết một bài sonnet tặng vợ",
+    "Fable đắt lắm, tiết kiệm quota",
+])
+def test_casual_mention_of_a_model_is_not_an_assignment(tmp_path, text):
+    repo = make_repo(tmp_path)
+    assert say(repo, text) is None and um.load_scope(SID) is None
+    assert call(repo, "tech-reviewer", model="fable")["receipt"]["model_source"] == "tier"
+
+
+@pytest.mark.parametrize("text", [
+    "Tin từ phiên con: khuyến nghị Opus giám sát\n<task-notification>done</task-notification>",
+    "Another session said: dùng Fable review <cross-session-message from=\"x\">hi</cross-session-message>",
+    "chuyển tiếp: Opus giám sát <agent-message>x</agent-message>",
+    "Opus giám sát <side-sessions-event>x</side-sessions-event>",
+])
+def test_relayed_text_with_a_machine_tag_anywhere_is_ignored(tmp_path, text):
+    repo = make_repo(tmp_path)
+    say(repo, text)
+    assert um.load_scope(SID) is None
+
+
+def test_tool_input_model_alone_never_locks_and_never_fights_a_lock(tmp_path):
+    repo = make_repo(tmp_path)
+    say(repo, "Fable review, Sonnet làm")
+    assert denied(call(repo, "tech-reviewer", model="fable", generic=False), "user_model_unassigned")
+    assert model_of(call(repo, "tech-reviewer", tag_extra="model=fable", generic=False)) == "fable"
+    res = call(repo, "tech-reviewer", model="sonnet", generic=False)  # habitual fill: the user's lock wins, no deny
+    assert model_of(res) == "fable" and res["receipt"]["model_source"] == "locked"
+
+
+def test_cancel_words_inside_a_question_do_not_close_the_scope(tmp_path):
+    repo = make_repo(tmp_path)
+    say(repo, "Opus giám sát")
+    say(repo, "sao nó lại về tier vậy?")
+    assert um.load_scope(SID) is not None
+
+
+def test_unknown_role_in_role_equals_model_is_reported_and_not_a_candidate(tmp_path):
+    repo = make_repo(tmp_path)
+    ctx = say(repo, "foo=opus, tech-reviewer=fable")["hookSpecificOutput"]["additionalContext"]
+    assert "foo" in ctx and {c["alias"] for c in um.load_scope(SID)["candidates"]} == {"fable"}
+    assert "foo" not in (um.load_scope(SID)["quote"] or "")
+
+
+def test_model_outside_claude_is_reported_not_silently_dropped(tmp_path):
+    repo = make_repo(tmp_path)
+    out = say(repo, "dùng GPT-5.5 review")
+    assert out is not None and "GPT-5.5" in out["hookSpecificOutput"]["additionalContext"] and um.load_scope(SID) is None
+
+
+def test_unreadable_sprint_check_keeps_the_file_and_warns(tmp_path, monkeypatch):
+    repo, _ = sprint_repo(tmp_path)
+    say(repo, "Opus giám sát")
+    call(repo, "tech-reviewer", tag_extra="model=opus sprint=SPR-07")
+
+    def boom(_project):
+        raise OSError("disk")
+
+    monkeypatch.setattr(st, "open_sprints", boom)
+    res = call(repo, "tech-reviewer")
+    assert res["receipt"]["model_source"] == "tier" and any("unreadable" in w or "kiểm" in w for w in res["warnings"])
+    assert um.scope_path(SID).exists()
+
+
+def test_catalog_is_not_loaded_for_child_sessions_or_prompts_without_a_model(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path)
+
+    def boom(_path):
+        raise AssertionError("catalog loaded")
+
+    monkeypatch.setattr(th.tr, "load_catalog", boom)
+    assert say(repo, "ok tiếp đi") is None
+    assert say(repo, "Fable review", env=standalone_env(CLAUDE_CODE_CHILD_SESSION="1")) is None

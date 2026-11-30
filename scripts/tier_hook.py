@@ -342,7 +342,8 @@ def decide(payload: dict, env=None) -> dict | None:
             bad = um.bind_sprint(scope, extras["sprint"], _text(payload.get("cwd")) or os.getcwd())
             if bad:
                 return _deny(rec, bad["code"], bad["message"], warnings, env)
-        declared = extras.get("model") or _text(tool_input.get("model"))
+        # only the tag declares: `tool_input.model` is often filled out of habit, so it never locks a role and never fights a lock
+        declared = extras.get("model")
         verdict = um.decide_role(scope, role, declared, extras.get("reason"), child, aliases)
         if verdict["action"] == "deny":
             return _deny(rec, verdict["code"], verdict["message"], warnings, env)
@@ -388,7 +389,10 @@ def _user_scope(payload: dict, extras: dict, warnings: list, env) -> dict:
     escapes its locks or borrows another session's). A child whose declared scope is closed falls back to the tier (said so)."""
     none = {"scope": None, "child": False, "deny": None, "fallback": False}
     try:
+        um.LAST_PROBLEM = None
         own = um.load_scope(_text(payload.get("session_id")))
+        if um.LAST_PROBLEM:
+            warnings.append(um.LAST_PROBLEM)
         declared = extras.get("scope")
         if not declared:
             return {**none, "scope": own}
@@ -409,6 +413,8 @@ def _user_scope(payload: dict, extras: dict, warnings: list, env) -> dict:
 def on_user_prompt(payload: dict, env=None) -> dict | None:
     """UserPromptSubmit (SPR-40): record the models the user named (user_model.py). Never blocks the prompt."""
     env = os.environ if env is None else env
+    if um.is_child(env) or not um.might_mention(payload.get("prompt")):
+        return None  # cheap exits first: no catalog or file work for child sessions or prompts without a model word
     aliases, _keys, _warnings = model_aliases(env)
     try:
         roles = {r for r in tr.load_catalog(tr.catalog_path(env))["roles"] if r not in NOT_TAGGABLE}
