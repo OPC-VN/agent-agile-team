@@ -289,7 +289,7 @@ def test_garbage_input_never_breaks_a_turn():
 
 def test_hooks_json_keeps_the_old_blocks_and_adds_the_tier_hook():
     config = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "PreToolUse"}
+    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse"}
     entries = config["hooks"]["PreToolUse"]
     assert [e["matcher"] for e in entries] == ["Bash|PowerShell", "Write|Edit|MultiEdit|NotebookEdit", "Agent|Task"]
     for e in entries[:2]:

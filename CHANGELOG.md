@@ -3,6 +3,8 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+**Chưa phát hành — lời người dùng nêu model đè tier (SPR-40, RQ-156):** hook mới `UserPromptSubmit` (cùng `scripts/tier_hook.py`) ghi model người dùng gõ vào phạm vi theo phiên (`scripts/user_model.py`); `tier_hook.py` cho vai chạy đúng model người giao (khoá vai → model, chỉ trong số model người đã gõ; tên họ quy ra bản mới nhất trong bảng alias), chặn `user_model_unassigned`/`user_model_mismatch`/`user_model_locked` để agent hỏi lại, `model=tier reason=no_reply` khi người không phản hồi; thẻ vai nhận thêm `model=`, `sprint=`, `reason=`, `scope=`; phiên con đọc khoá qua `scope=`; biên nhận thêm `model_source`, `scope_id`, `user_model_quote`, `in_user_scope`. Không nêu model thì như cũ. Test: `tests/test_user_model_scope.py`.
+
 **Chưa phát hành — skill `intake` mục 1.3:** khi bước kế sau tin gom là việc máy chạy tốn quota thay người dùng (ký Khung, mở Mission cho Điều phối viên, thêm Task, soạn bản duyệt lượt worker), câu hỏi phản biện đi qua cửa sổ lựa chọn (`AskUserQuestion`; Codex/Antigravity: bảng đánh số cùng khuôn) và **chờ** trả lời trước bước đó; ghi `RQ-` và hồ sơ sprint vẫn không chờ. Khuôn: ≤ 4 câu một đợt, nhãn ≤ 12 ký tự, 2–4 phương án, khuyến nghị đứng đầu kèm « (Khuyến nghị)» và một dòng lý do, trường dư sang đợt hai, không tự đặt giá trị; lời người dùng chọn trích nguyên văn khi ký. Mục 1 bước 3 thêm ngoại lệ, mục 4 thêm một dòng dấu hiệu sai. Thử áp lực MQ-1/2/3: RED 3/3 trượt, GREEN 3/3 đạt (mỗi ô một lần, Sonnet); hồi quy ON-1, in-16 đạt (`skills/intake/tests/pressure.md`). Chưa bump version, chưa cài lại.
 
 ## 0.17.0 (2026-11-28)

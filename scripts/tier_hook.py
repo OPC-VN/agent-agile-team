@@ -23,6 +23,14 @@ Flow when agile is ON:
      an agent file gives `agent`). A known role goes through steps 2-3 exactly like the agent of that role; `role=direct` passes with decision
      `pass_direct` (no model forced); an unknown role is denied `unknown_role`; no tag is denied `role_tag_required`; a first line that starts
      like a tag but is malformed is denied `role_tag_malformed`. With an unusable catalog every tag other than `role=direct` is denied.
+  3c. User model scope (SPR-40, `user_model.py`): when the user's own words named models (recorded by this script on
+     UserPromptSubmit, see `on_user_prompt`), the role runs the model the user gave it: a lock role -> model wins over the tier
+     (receipt `model_source` locked|agent_declared); the agent may lock a role only to a model the user named
+     (`[AAT role=<role> model=<alias>]` or `tool_input.model`), never another; no model for an unlocked role is denied
+     `user_model_unassigned` (ask the user), a different model `user_model_mismatch`, `model=tier reason=no_reply|role_not_named`
+     falls back to the tier for an unlocked role only (`tier_fallback`, warned). `sprint=SPR-NN` binds the scope to an open sprint;
+     `scope=um-xxxxxxxx` lets a child session read the locks of the root scope. No scope -> exactly the tier flow below
+     (`model_source` = `tier`), whatever `tool_input.model` says.
   4. Any resolution error is a `deny`; the reason names the code and a way out (`/agent-agile-team:agile stop`, or fix the cause).
 
 Receipt: one JSONL line per run, append, no prompt text and no secret. Place: `tier-receipts.jsonl` in the folder of the newest open
@@ -56,6 +64,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import tier_resolve as tr  # noqa: E402
+import user_model as um  # noqa: E402
 
 # Explicit id -> alias table; an id outside it is never guessed (model_unmappable).
 # Source of the fable/opus rows: measured 22/11/2026 in a Claude Code session: Agent tool `model: "fable"` gave real model
@@ -76,7 +85,10 @@ HOOK_NAMES = ("Agent", "Task")
 # Role-card path (CO16): a delegation through a generic subagent type must say its role in the first `[AAT role=<role>]` tag of the prompt.
 # The tag counts only on the FIRST non-empty line of the prompt (anchored); case-insensitive, extra spaces allowed; the role is lower-cased.
 GENERIC_TYPES = ("general-purpose", "claude", "plan", "explore")
-ROLE_TAG_RE = re.compile(r"\[AAT\s+role\s*=\s*([A-Za-z0-9-]+)\s*\]", re.IGNORECASE)
+ROLE_TAG_RE = re.compile(r"\[AAT\s+role\s*=\s*([A-Za-z0-9-]+)((?:\s+[A-Za-z_]+\s*=\s*[A-Za-z0-9._-]+)*)\s*\]", re.IGNORECASE)
+TAG_PAIR_RE = re.compile(r"([A-Za-z_]+)\s*=\s*([A-Za-z0-9._-]+)")
+# SPR-40: optional keys after the role (user model scope): model=<alias|tier>, sprint=SPR-NN, reason=<fallback reason>, scope=um-xxxxxxxx.
+TAG_KEYS = ("model", "sprint", "reason", "scope")
 TAG_START_RE = re.compile(r"\[AAT(?![A-Za-z0-9])", re.IGNORECASE)
 NOT_TAGGABLE = ("human-arbiter",)
 _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+([-.+][0-9A-Za-z.-]+)?$")
@@ -133,17 +145,30 @@ def agent_name(subagent_type):
     return name[len(PLUGIN_PREFIX):] if name.startswith(PLUGIN_PREFIX) else name
 
 
-def first_line_tag(prompt):
-    """(role, malformed). Only the first non-empty line of the prompt is read; role is lower-cased."""
+def first_line_card(prompt):
+    """(role, extras, malformed). Only the first non-empty line of the prompt is read; role and keys are lower-cased.
+    An unknown or repeated key after the role makes the tag malformed."""
     for line in (prompt or "").splitlines():
         line = line.strip().strip("\ufeff\u200b").strip()
         if not line:
             continue
         found = ROLE_TAG_RE.match(line)
         if found:
-            return found.group(1).lower(), False
-        return None, bool(TAG_START_RE.match(line))
-    return None, False
+            extras: dict = {}
+            for key, value in TAG_PAIR_RE.findall(found.group(2) or ""):
+                key = key.lower()
+                if key not in TAG_KEYS or key in extras:
+                    return None, {}, True
+                extras[key] = value if key == "sprint" else value.lower()
+            return found.group(1).lower(), extras, False
+        return None, {}, bool(TAG_START_RE.match(line))
+    return None, {}, False
+
+
+def first_line_tag(prompt):
+    """(role, malformed). Only the first non-empty line of the prompt is read; role is lower-cased."""
+    role, _extras, malformed = first_line_card(prompt)
+    return role, malformed
 
 
 def role_of(subagent_type, catalog: dict):
@@ -252,7 +277,8 @@ def decide(payload: dict, env=None) -> dict | None:
            "sprint": None, "role": None, "tier": None, "requested_model": _text(tool_input.get("model")), "actual_model": None,
            "model_identity_status": "unverified", "enforcement": "hook", "resolver": None, "snapshot_revision": None,
            "decision": "pass", "error_code": None, "claude_code_version": claude_code_version(payload, env),
-           "alias_table_source": "default", "role_source": None}
+           "alias_table_source": "default", "role_source": None,
+           "model_source": None, "scope_id": None, "user_model_quote": None, "in_user_scope": None}
     if problem is not None:
         rec["error_code"] = "agile_state_unreadable"
         warn = f"tier hook: agile state unreadable ({problem}); subagent model not enforced"
@@ -262,17 +288,26 @@ def decide(payload: dict, env=None) -> dict | None:
     aliases, env_keys, warnings = model_aliases(env)
     name = agent_name(tool_input.get("subagent_type"))
     tag = None
-    if name is None or name in GENERIC_TYPES:
-        tag, malformed = first_line_tag(_text(tool_input.get("prompt")))
+    generic = name is None or name in GENERIC_TYPES
+    tag_role, extras, malformed = first_line_card(_text(tool_input.get("prompt")))
+    if generic:
+        tag = tag_role
         if malformed:
-            return _deny(rec, "role_tag_malformed", "thẻ sai định dạng, dạng đúng: [AAT role=<vai>]", warnings, env)
+            return _deny(rec, "role_tag_malformed", "thẻ sai định dạng, dạng đúng: [AAT role=<vai>] "
+                         "(khoá thêm được: model=, sprint=, reason=, scope=)", warnings, env)
         if tag is None:
             return _deny(rec, "role_tag_required", "a generic subagent needs a role: start the brief with `[AAT role=<role>]` "
                          "(valid roles are the names in tiers/role-catalog.json, e.g. researcher, implementer, qa, tech-reviewer), "
                          "or `[AAT role=direct]` for direct work with no sprint role", warnings, env)
         if tag == "direct":
             rec.update(decision="pass_direct", role_source="tag")
+            scope = _user_scope(payload, extras, warnings, env)["scope"]
+            if scope is not None:
+                rec.update(in_user_scope=True, scope_id=scope["scope_id"])
+                warnings.append(f"tier hook: [AAT role=direct] inside user model scope {scope['scope_id']}: no model is forced for this call")
             return {"output": None, "receipt": rec, "mandatory": True, "write": True, "warnings": warnings}
+    elif malformed:
+        extras = {}  # an agent-file call keeps working with a bad tag line, exactly as before (the tag is optional there)
     try:
         catalog = tr.load_catalog(tr.catalog_path(env))
     except tr.TierError as exc:
@@ -297,6 +332,34 @@ def decide(payload: dict, env=None) -> dict | None:
     if role is None:
         return {"output": None, "receipt": rec, "mandatory": True, "write": True, "warnings": warnings}
     rec.update(role=role, role_source="tag" if tag else "agent")
+    found = _user_scope(payload, extras, warnings, env)
+    if found["deny"]:
+        return _deny(rec, found["deny"]["code"], found["deny"]["message"], warnings, env)
+    fallback, scope, child = found["fallback"], found["scope"], found["child"]
+    if scope is not None:
+        rec.update(scope_id=scope["scope_id"], user_model_quote=scope.get("quote"))
+        if extras.get("sprint") and not child:
+            bad = um.bind_sprint(scope, extras["sprint"], _text(payload.get("cwd")) or os.getcwd())
+            if bad:
+                return _deny(rec, bad["code"], bad["message"], warnings, env)
+        declared = extras.get("model") or _text(tool_input.get("model"))
+        verdict = um.decide_role(scope, role, declared, extras.get("reason"), child, aliases)
+        if verdict["action"] == "deny":
+            return _deny(rec, verdict["code"], verdict["message"], warnings, env)
+        if verdict["action"] == "allow":
+            lock = scope["map"].get(role) or {}
+            rec.update(model_source=verdict["source"], user_model_quote=lock.get("quote") or scope.get("quote"))
+            updated = dict(tool_input)
+            updated["model"] = verdict["alias"]
+            rec["decision"] = "allow"
+            out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
+                                          "permissionDecisionReason": f"agile tier: role {role} -> model {verdict['alias']} "
+                                                                      f"(user's words, scope {scope['scope_id']}, {verdict['source']})",
+                                          "updatedInput": updated}}
+            return {"output": out, "receipt": rec, "mandatory": True, "write": True, "warnings": warnings}
+        fallback = True
+        if verdict.get("warn"):
+            warnings.append(verdict["warn"])
     res = tr.resolve(role, "claude", env=env)
     if res["status"] != "ok":
         return _deny(rec, res["code"], res.get("message", res["code"]), warnings, env)
@@ -312,11 +375,46 @@ def decide(payload: dict, env=None) -> dict | None:
         rec["alias_table_source"] = "env"
     updated = dict(tool_input)
     updated["model"] = alias
-    rec["decision"] = "allow"
+    rec.update(decision="allow", model_source="tier_fallback" if fallback else "tier")
     out = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
                                   "permissionDecisionReason": f"agile tier: role {role} tier {res['tier']} -> model {alias}",
                                   "updatedInput": updated}}
     return {"output": out, "receipt": rec, "mandatory": True, "write": True, "warnings": warnings}
+
+
+def _user_scope(payload: dict, extras: dict, warnings: list, env) -> dict:
+    """{"scope", "child", "deny", "fallback"} for this call. The session's own scope wins; `scope=` is read only in a child or
+    bridge session that has no scope of its own (RF1: a root session declaring another or an unknown scope is denied, it never
+    escapes its locks or borrows another session's). A child whose declared scope is closed falls back to the tier (said so)."""
+    none = {"scope": None, "child": False, "deny": None, "fallback": False}
+    try:
+        own = um.load_scope(_text(payload.get("session_id")))
+        declared = extras.get("scope")
+        if not declared:
+            return {**none, "scope": own}
+        if own is not None and declared == own["scope_id"]:
+            return {**none, "scope": own}
+        if own is not None or not um.is_child(env):
+            return {**none, "deny": {"code": "user_scope_foreign", "message": f"scope={declared[:20]} is not this session's user model "
+                                     "scope; only a child session may read a scope of its root session"}}
+        scope = um.find_scope(declared)
+        if scope is None:
+            warnings.append(f"tier hook: user model scope {declared[:20]!r} not found or closed; tier model used")
+            return {**none, "child": True, "fallback": True}
+        return {**none, "scope": scope, "child": True}
+    except Exception:  # noqa: BLE001 - a broken scope means the tier
+        return none
+
+
+def on_user_prompt(payload: dict, env=None) -> dict | None:
+    """UserPromptSubmit (SPR-40): record the models the user named (user_model.py). Never blocks the prompt."""
+    env = os.environ if env is None else env
+    aliases, _keys, _warnings = model_aliases(env)
+    try:
+        roles = {r for r in tr.load_catalog(tr.catalog_path(env))["roles"] if r not in NOT_TAGGABLE}
+    except tr.TierError:
+        roles = set()
+    return um.on_user_prompt(payload, env, aliases, roles)
 
 
 def _deny(rec: dict, code: str, message: str, warnings: list, env=None) -> dict:
@@ -332,6 +430,11 @@ def main(stdin=None, stdout=None) -> int:
     try:
         payload = json.loads(stdin.read() or "{}")
         if not isinstance(payload, dict):
+            return 0
+        if payload.get("hook_event_name") == "UserPromptSubmit":
+            prompt_out = on_user_prompt(payload)
+            if prompt_out:
+                stdout.write(json.dumps(prompt_out, ensure_ascii=False) + "\n")
             return 0
         result = decide(payload)
     except Exception:  # noqa: BLE001 - never break a turn on a hook bug
