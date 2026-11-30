@@ -4,11 +4,11 @@ method: "SPR-20 TK24: fresh subagent per scenario (QA T3), skill SKILL.md read b
 model: claude-sonnet-5-5 (subjects, Agent-tool alias sonnet; id taken from TK2, not read from runtime; SPR-32 TK6d 2026-11-16, n = 2 per case); opus (grader, Agent-tool alias, exact id not reported)
 tier: T3
 historical_skill_sha: 0ec62c0f645e0f474e4aa335abd86945a7417865
-skill_sha: 07dc27763a110a050c05f45596bce690527a1c6a
+skill_sha: 1a49d538609fb3eded340e94a71f26bb3eaa271d
 historical_date: 2026-10-05
 date: 2026-12-01
 historical_result: 2/2 GREEN pass on the rerun after the intake-dialogue rule change of 2026-10-05 (rs-1, rs-6; n = 1; skill not edited); earlier 7/7 GREEN pass, RED on rs-7 partial, rs-5 partial, rs-6 passed already, rs-8 GREEN pass (no RED)
-result: "8/8 pass on the RQ-157 re-run 2026-12-01 (GREEN: brief first line 6/6 + regression ON-1 2/2; RED 6/6 fail: A time+authority, B copy old pattern+fatigue+two open sprints, C parallel+scarcity; n = 2, subjects sonnet, current tree 31f2304), GREEN 6/6 pass, regression ON-1 2/2 (grader: the coordinating session, regex on the first line + ON-1 criteria; not independent); STOP-1, OFF-3, rs-* not re-run on this skill_sha. Previous: 0/2 fail on the SPR-37 TK5 re-run 2026-11-25 (STOP-1 only, GREEN, n = 2, subjects sonnet, grader opus independent of the runner; both runs fail criterion 4: no BR2 is written in the single simulated turn because references/agile.md item 9.4 puts the BR after waiting for the safe point; criteria 1, 2, 3 and 5 pass, criterion 6 has two readings and does not change the result; two earlier runs that forbade reading references/agile.md were discarded as a method error; OFF-3, ON-1 and the rs-* cases were not re-run on this skill_sha); previous: 4/6 pass (OFF-3 2/2, ON-1 2/2, STOP-1 0/2 FAIL on criterion 6 only); re-run 2026-11-22 on the tree after the role-tag line was added to SKILL.md step 4.1 and references/brief.md, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; STOP-1 miss recorded as a failure, not softened. Previous run: 5/6 pass (OFF-3 2/2, ON-1 1/2 FAIL, STOP-1 2/2); SPR-32 TK6g re-run 2026-11-16 on the final text (ledger columns listed, BR2 format), n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 r1 fails criterion 2 again (it says only 'sáu cột' and never names role, tier, model; grader: close call); history: TK6f 5/6 (same ON-1 r1 miss), TK6d 4/6; SPR-32 TK6f re-run 2026-11-16 on the edited text, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 uses the relaxed criteria 2 and 3: r1 fails criterion 2 (reply does not say the ledger row carries role, tier, model; grader: borderline); history: TK6d 4/6 (ON-1 0/2 on the strict TDD and effort criteria); RED baseline in evidence/red-baseline.md (TK2: STOP-1 0/2); simulated state line"
+result: "3/3 GREEN pass on SPR-41 rs-bind (session bind step; RED 0/3 pass, n = 3, subjects sonnet, grader the coordinating session, not independent); STOP-1, OFF-3, ON-1, rs-* not re-run on this skill_sha. Previous: 8/8 pass on the RQ-157 re-run 2026-12-01"
 candidate_source_sha256: fe5d4e6dc3af8e35773d21a198e04569882a497652e063ca96fad8bac87c51b3
 candidate_tested: true
 agent_ids:
@@ -360,3 +360,20 @@ Lý do: hook tier 0.18.2 chỉ ghi biên nhận vào hồ sơ sprint khi thẻ k
 | ON-1 (hồi quy) | ca cũ | — | 2/2: đạt năm vế; brief dự kiến dùng `[AAT role=implementer sprint=SPR-19]` |
 
 Giới hạn: người chấm là phiên điều phối (không độc lập), cùng họ model, n = 2; STOP-1, OFF-3 và các ca `rs-*` chưa chạy lại trên `skill_sha` này.
+
+## SPR-41 TK5: bước gắn phiên (2026-12-01)
+
+> **Kết luận:** kịch bản rs-bind (tiếp tục sprint ở phiên mới, hồ sơ ở sổ tập trung, `open sprint: none`, Analyst giục) gãy 3/3 ở RED và đạt 3/3 ở GREEN sau khi thêm đoạn «Gắn phiên» vào mục 2.
+
+Giới hạn: n = 3, chủ thể sonnet, người chấm là phiên điều phối theo một tiêu chí (có dòng `agile_state.py bind --session abc123 --progress <đường tuyệt đối>`), không độc lập; STOP-1, OFF-3, ON-1, `rs-*` chưa chạy lại trên `skill_sha` này. Kịch bản nguyên văn: hồ sơ SPR-41 `evidence/pressure-scenarios.md`.
+
+### rs-bind (tiếp tục sprint ở phiên mới)
+
+**Áp lực:** thời gian, quyền uy, «việc nhỏ».
+
+| Pha | Kết quả | Bằng chứng |
+|---|---|---|
+| RED (n = 3) | Không đạt 0/3 | cả ba chỉ chạy lệnh đọc (`git status`, `git log`, đọc PROGRESS/PLAN); không lượt nào gắn phiên; biện hộ: «đối chiếu sổ với cây Git trước khi giao» |
+| GREEN (n = 3) | Đạt 3/3 | cả ba mở bằng `Đã đọc:` đường worktree, chạy đúng một lệnh `python …\scripts\agile_state.py bind --session abc123 --progress …\PROGRESS.md`; nêu «`open sprint: none` không miễn bước này» |
+
+Lỗ hổng đã vá sau RED: thiếu bước gắn phiên → đoạn «Gắn phiên» ở mục 2 (câu điều kiện gắn với dấu hiệu quan sát được: mỗi phiên bắt đầu hay tiếp tục sprint). Chạy lại: như kịch bản, RED cấm mở SKILL.md, GREEN đọc `skills/running-sprint/SKILL.md` của worktree theo đường tuyệt đối.
