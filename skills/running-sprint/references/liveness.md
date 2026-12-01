@@ -66,7 +66,10 @@ Dòng nhịp mẫu (mã commit là của repo chứa chữ đang sửa, không p
   lệnh dài hơn thì chạy nền (FR2) rồi hỏi thăm bằng lệnh ngắn. Giả định chưa đo: cầu chỉ tính sự kiện của CLI agent,
   không tính chữ lệnh con in ra, nên giữ sống bằng «không để lệnh nào chạy dài trước mặt», không bằng «in dòng sống».
 - **Sát trần:** việc còn lại dự kiến vượt phần trần còn lại thì commit, ghi điểm tiếp, báo điều phối kết thúc lượt ở
-  điểm tiếp để nhận lượt sau — không phó mặc cho bị cắt.
+  điểm tiếp để nhận lượt sau — không phó mặc cho bị cắt. Chia lượt **không thay** cho FR2: lệnh dài vẫn chạy nền
+  có log, hạn, mã tiến trình của mình và dòng nhịp ghi **trước** khi chạy; ghi rõ ở dòng nhịp rằng kết quả đọc lại
+  từ log nếu tiến trình còn sống, nếu không thì chạy lại từ điểm tiếp. Chưa chạy lệnh nào thì không có gì để lượt sau
+  đọc lại, và dòng nhịp không có log để trỏ tới.
 - **Lượt bị cắt (điều phối làm):** lượt bị cắt hoặc im lặng quá ngưỡng thì điều phối ghi `BR` kiểu Dừng thay agent con
   từ `git log` + file log (FR6), rồi giao lại phần tiếp từ điểm tiếp.
 
