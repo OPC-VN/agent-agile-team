@@ -114,7 +114,9 @@ PLAN có 1 **risk** (RK):
 
 ## Quyết định cần người
 
-<!-- Chỉ những điểm làm đổi đáng kể kết quả. Mỗi DN có lựa chọn, khuyến nghị kèm lý do và **người quyết**: `người` (đổi mục tiêu/phạm vi/tiêu chí, không đảo ngược, tốn tiền hoặc ra ngoài, chạm sàn cứng/secret/xác thực) · `cổng` · `Analyst` (kỹ thuật, đảo ngược được, trong phạm vi đã duyệt, ghi `Phán quyết:`). Không có thì ghi "Không có." -->
+<!-- Chỉ những điểm làm đổi đáng kể kết quả. Mỗi DN có lựa chọn, khuyến nghị kèm lý do và **người quyết**: `người` (đổi mục tiêu/phạm vi/tiêu chí, không đảo ngược, tốn tiền hoặc ra ngoài, chạm sàn cứng/secret/xác thực) · `cổng` · `Analyst` (kỹ thuật, đảo ngược được, trong phạm vi đã duyệt, ghi `Phán quyết:`). Không có thì ghi "Không có."
+     Ô 'Người quyết · trạng thái' có đúng ba dạng: `người · mở` · `người · chốt (b) 2026-01-16 «câu duyệt nguyên văn»` ·
+     `người · thay bởi DN2`. Chốt hay thay thì cập nhật thẻ trạng thái đầu PROGRESS trong cùng lượt. -->
 
 PLAN có 1 **decision** (DN) cần người dùng quyết:
 

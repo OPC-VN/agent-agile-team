@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _agile_rules as rules  # noqa: E402
+import _card  # noqa: E402
 import _common as c  # noqa: E402
 import _labels as lab  # noqa: E402
 from _agile_rules import (AGILE_EXCLUSIONS, DATE, DELEGATION_KEYS, DELEGATION_OPTIONAL_KEYS,  # noqa: E402,F401
@@ -96,6 +97,10 @@ RULES: dict[str, tuple[str, str]] = {
     "gate-route-floor": (PHAI, "cổng `delegated` (kể cả còn `pending`) mà bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng, hoặc `risk_tags` có `rules` mà `delegation.files` rỗng: chuyển cổng người, trình lời khuyến nghị"),
     "frontmatter-duplicate-key": (PHAI, "khoá `delegation` lặp trong frontmatter (chỉ một phiên điều phối ghi lời cấp)"),
     "decision-owner-missing": (NEN, "CQ/DN của sprint từ ngày chế độ mở mà bảng thiếu cột hoặc ô 'Người quyết'"),
+    "card-missing": (PHAI, "PROGRESS/SPRINT của sprint từ ngày hiệu lực thẻ thiếu thẻ trạng thái, thiếu thời điểm cập nhật hoặc thiếu một trong năm mục (SPR-41 FR3.1)"),
+    "card-over-budget": (PHAI, "thẻ trạng thái dài quá trần ký tự (SPR-41 FR3.2)"),
+    "card-stale-decision": (PHAI, "thẻ trạng thái cũ so với ô `DN` (thiếu mã, lệch phương án, `thay bởi` còn ở mục quyết định hiệu lực) (SPR-41 FR3.3)"),
+    "card-decision-format": (NEN, "ô 'Người quyết' của `DN` không đọc được (dạng chuẩn `mở` / `chốt (x) <ngày> «câu»` / `thay bởi DNn`, đọc nới theo CO1); lời báo kèm ví dụ đúng khuôn (SPR-41 CO5)"),
     "report-missing-ask-count": (NEN, "REPORT của sprint từ ngày chế độ mở thiếu dòng 'số lượt Đức phải trả lời' (có số)"),
     "conditional-pass-merged-main": (PHAI, "Cổng 2 'Đạt có điều kiện' mà bản tin agile ghi đã gộp `main`: Đạt có điều kiện thì nhánh chờ người"),
     "hard-floor-marker": (CHAN, "`--self`: cặp mốc `san-cung` ở file luật lệch, mất hoặc thừa so với số cặp quy định"),
@@ -1303,6 +1308,39 @@ class Engine:
         if doc.kind in ("report", "sprint"):
             self.verification_rules(doc)
             self.stop_message_rules(doc)
+        if doc.kind in ("progress", "sprint"):
+            self.card_rules(doc)
+
+    def card_rules(self, doc: Doc) -> None:
+        """Thẻ trạng thái (SPR-41 FR3): chỉ sprint có `created` từ ngày hiệu lực; hồ sơ cũ không đổi kết quả (FR3.4)."""
+        created = str(doc.data.get("created", ""))
+        if not (DATE.fullmatch(created) and created >= _card.CARD_EFFECTIVE):
+            return
+        try:
+            status = _card.card_status(doc.path)
+        except _card.CardError as exc:
+            self.add(doc.path, doc.start, "card-missing", f"thẻ trạng thái (hoặc PLAN bên cạnh) không đọc được: {exc}")
+            return
+        card = status["card"]
+        if card is None:
+            self.add(doc.path, doc.start, "card-missing",
+                     "thiếu thẻ trạng thái (`<!-- agile:card:start updated=YYYY-MM-DD HH:MM -->` … `<!-- agile:card:end -->` ngay sau Kết luận)")
+        else:
+            line = card.start_line + 1  # `card_status` reads the whole file: index 0 is line 1
+            missing = [_card.section_label(name) for name in _card.missing_sections(card)]
+            if missing:
+                self.add(doc.path, line, "card-missing", "thẻ thiếu mục: " + ", ".join(missing))
+            if card.updated is None:
+                self.add(doc.path, line, "card-missing", "mốc thẻ thiếu thời điểm cập nhật `updated=YYYY-MM-DD HH:MM`")
+            if card.length > _card.CARD_BUDGET:
+                self.add(doc.path, line, "card-over-budget", f"thẻ dài {card.length} ký tự, trần {_card.CARD_BUDGET}")
+            for reason in status["reasons"]:
+                self.add(doc.path, line, "card-stale-decision", f"thẻ cũ: {reason}")
+        for code in status["bad"]:
+            self.add(doc.path, doc.start, "card-decision-format",
+                     f"ô 'Người quyết' của {code} không đọc được; ghi một trong ba dạng `người · mở`, "
+                     f"`người · chốt (x) <ngày> «câu»`, `người · thay bởi DNn` — ví dụ {_card.CELL_EXAMPLE}; "
+                     f"đổi giữa chừng thì ghi `người · đổi sang (b) <ngày> «câu»`")
 
     def locale_rules(self, doc: Doc) -> None:
         """Rules for an explicit `locale` key (GC4): a document without the key is never touched by them."""

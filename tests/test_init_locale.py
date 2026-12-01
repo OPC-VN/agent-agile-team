@@ -1,5 +1,6 @@
 """`init.py --locale` (SPR-33 TK5): rendering per locale, `locale:` front matter, registry locale, refusal on an
-existing sprint, path safety. The Vietnamese output without the flag stays byte-identical to db1f34a (GC3)."""
+existing sprint, path safety. The Vietnamese output without the flag stays byte-identical to db1f34a (GC3);
+re-pinned by SPR-41 TK4 for the status card in PROGRESS/SPRINT and the `DN` cell example in PLAN (only those files)."""
 
 import hashlib
 import json

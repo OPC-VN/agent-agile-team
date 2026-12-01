@@ -56,6 +56,7 @@ SOURCES = ("hook", "script", "unknown")
 _TMP_NAME = re.compile(r"\.(session|repo)-[A-Za-z0-9_-]+\.json\.\d+\.[0-9a-f]{8}\.tmp")
 OPEN_STATUSES = ("drafting", "awaiting_gate_1", "in_progress", "verifying", "blocked", "awaiting_gate_2")
 COMMANDS = ("get", "on", "off", "always", "manual", "stop", "status")
+BIND_COMMANDS = ("bind", "unbind")  # SPR-41 FR7: session <-> sprint file, kept apart from the switch commands
 SESSION_ID_MAX = 128
 _SAFE_ID = re.compile(r"[A-Za-z0-9_-]+")
 NOT_YET = "not available yet"
@@ -511,6 +512,92 @@ def apply_command(cmd: str, project, session_id=None, source: str = "script", pr
             "open_sprints": open_sprints(project)["sprints"] if cmd == "stop" else None}
 
 
+CLOSED_STATUSES = ("done", "dropped")
+BIND_NAMES = ("PROGRESS.md", "SPRINT.md", "TASK.md")  # sprint state files a session may be bound to
+
+
+def binding_file(session_id, directory: Path | None = None) -> Path | None:
+    sid = sanitize_session_id(session_id)
+    if sid is None:
+        return None
+    return (directory or state_dir()) / "bindings" / f"{sid}.json"
+
+
+def bind_session(session_id, progress, directory: Path | None = None, now: float | None = None) -> Path:
+    """Bind a session to one sprint file (SPR-41 FR7). The file may live outside the project (central ledger), so
+    only an absolute path to an existing file is accepted. Written outside the project, in the state dir."""
+    path = binding_file(session_id, directory)
+    if path is None:
+        raise ValueError("bind needs --session")
+    target = Path(str(progress))
+    if not target.is_absolute():
+        raise ValueError("bind needs an absolute --progress path")
+    if target.name not in BIND_NAMES:
+        raise ValueError(f"--progress must be one of {', '.join(BIND_NAMES)}")
+    if not target.is_file():
+        raise ValueError("--progress file not found")
+    write_json_atomic(path, {"session": sanitize_session_id(session_id), "progress": str(target.resolve()),
+                             "bound_at": now_iso(now)})
+    return path
+
+
+def unbind_session(session_id, directory: Path | None = None) -> bool:
+    path = binding_file(session_id, directory)
+    if path is None or not path.is_file():
+        return False
+    path.unlink()
+    return True
+
+
+def binding_status(session_id, directory: Path | None = None) -> tuple[Path | None, str | None]:
+    """(bound file, None) or (None, reason): `unbound` (no binding), `corrupt` (binding unreadable or malformed),
+    `target_missing` (the bound file is gone), `closed` (sprint `done|dropped`, FR7.3). Callers show `corrupt` and
+    `target_missing` as a broken binding, never as "not bound"."""
+    path = binding_file(session_id, directory)
+    if path is None:
+        return None, "unbound"
+    try:
+        if not path.is_file():
+            return None, "unbound"
+        data, problem = read_json(path)
+    except OSError:
+        return None, "corrupt"
+    if problem or not data or not isinstance(data.get("progress"), str) or not Path(data["progress"]).is_absolute():
+        return None, "corrupt"
+    target = Path(data["progress"])
+    if not target.is_file():
+        return None, "target_missing"
+    if _frontmatter_status(target) in CLOSED_STATUSES:
+        return None, "closed"
+    return target, None
+
+
+def read_binding(session_id, directory: Path | None = None) -> Path | None:
+    """The bound sprint file, or None when not usable for any reason (see `binding_status`)."""
+    return binding_status(session_id, directory)[0]
+
+
+def _frontmatter_status(path: Path) -> str | None:
+    """`status` of the frontmatter block, read from the first 16 KB only; None when absent or unreadable."""
+    try:
+        with open(path, "rb") as handle:
+            head = c.normalize(handle.read(16 * 1024).decode("utf-8", "replace"))
+    except OSError:
+        return None
+    lines = head.split("\n")
+    if not lines or lines[0].rstrip() != "---":
+        return None
+    end = next((i for i in range(1, len(lines)) if lines[i].rstrip() == "---"), None)
+    if end is None:
+        return None
+    try:
+        fm = c.parse_frontmatter("\n".join(lines[: end + 1]) + "\n")
+    except c.SubsetError:
+        return None
+    value = fm.data.get("status") if fm else None
+    return value if isinstance(value, str) else None
+
+
 def cleanup_stale(directory: Path | None = None, days: int = STALE_DAYS, now: float | None = None,
                   on_days: int = STALE_ON_DAYS) -> list:
     """Delete stale files directly inside the state dir: `session-*.json` whose switch is not ON after `days`
@@ -735,8 +822,9 @@ def render_status(status: dict) -> str:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="agile_state.py", description="Agile switch state.")
-    parser.add_argument("command", choices=COMMANDS)
+    parser.add_argument("command", choices=COMMANDS + BIND_COMMANDS)
     parser.add_argument("--session", default=None, help="session id (from the SessionStart context)")
+    parser.add_argument("--progress", default=None, help="bind: absolute path of the sprint PROGRESS (or SPRINT) file")
     parser.add_argument("--project", default=None, help="project directory (default: current directory)")
     parser.add_argument("--json", action="store_true", dest="as_json")
     return parser
@@ -751,6 +839,21 @@ def main(argv=None) -> int:
         print("agile_state: empty --session", file=sys.stderr)
         return 2
     try:
+        if args.command in BIND_COMMANDS:
+            if session is None:
+                print(f"agile_state: {args.command} needs --session", file=sys.stderr)
+                return 2
+            if args.command == "unbind":
+                print("unbound" if unbind_session(session) else "not bound")
+                return 0
+            try:
+                path = bind_session(session, args.progress or "")
+            except ValueError as exc:
+                print(f"agile_state: {exc}", file=sys.stderr)
+                return 2
+            print(f"bound session {sanitize_session_id(session)} -> {safe_path(Path(args.progress).resolve())} "
+                  f"({safe_path(path)})")
+            return 0
         if args.command == "get":
             state = load_state(project, session)
             if args.as_json:

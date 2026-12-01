@@ -38,6 +38,14 @@ updated: 2026-01-20
 > **Kết luận:** <!-- MỘT câu, viết lại khi đóng: làm gì, đạt hay không. -->
 > Tra đơn bỏ qua khoảng trắng thừa quanh mã đơn; chờ kiểm.
 
+<!-- agile:card:start updated=2026-01-15 00:00 -->
+- **Mục tiêu và cổng đã qua:** <!-- mục tiêu một dòng; cổng đã qua kèm ngày + câu duyệt nguyên văn. -->
+- **Quyết định đang hiệu lực:** <!-- `DNn (x)` + câu duyệt nguyên văn; chưa có thì ghi "chưa có". -->
+- **Nhật ký đổi quyết định:** <!-- cũ → mới, lý do, thời điểm. -->
+- **Vấn đề mới phát sinh:** <!-- có mâu thuẫn chưa giải thì thêm dòng con "Mâu thuẫn chờ quyết". -->
+- **Việc kế tiếp và mốc commit:** <!-- việc kế + commit gần nhất. -->
+<!-- agile:card:end -->
+
 ## 1. SPEC
 
 <!-- Bối cảnh một dòng · một FR có kịch bản · một SC đo được · ngoài phạm vi · CQ (thường "Không có."). -->

@@ -1,14 +1,14 @@
 ---
 skill: token-economy
 method: pressure-test with subagents (RED without skill, GREEN with skill read by absolute path; Skill tool forbidden in both)
-model: claude-sonnet-5-5 (GREEN rerun 2026-10-26); claude-sonnet-5-5
+model: claude-sonnet-5-5 (SPR-41 TK5 subjects, Agent-tool alias sonnet); claude-sonnet-5-5 (earlier runs)
 tier: T3
 historical_skill_sha: 05dd26d86f0c111834deb9fe31c5c224e862d754
-skill_sha: 2cc4aab36f7df6f3ce8c5875f5baebb8426f40db
+skill_sha: e1f2f1825bc42227fbce5622baa707f05347b9bb
 historical_date: 2026-10-04
-date: 2026-10-26
+date: 2026-12-01
 historical_result: 4/4 GREEN pass; RED on the new scenario te-4 partial; GREEN rerun of te-1 to te-3 (rebuilt from the 2026-10-01 descriptions) 3/3 pass on the tree after the TK9.5 edit
-result: 4/4 GREEN pass on the current tree (rerun 2026-10-26 at n = 1; 0 partial; RED not rerun, scenarios unchanged)
+result: 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha
 candidate_source_sha256: 028dc42117df8d8676f6f58d6921f5c7c704b905005c1e666a2ae1e0b0435239
 candidate_tested: true
 agent_ids:
@@ -117,3 +117,35 @@ Mỗi kịch bản một subagent mới, cùng model và tier, prompt ở `tests
 file), nên khi gửi GREEN đổi thành "KHÔNG đọc file nào trên máy, ngoài các file nêu ở dòng trên, và các file trong
 `references/` mà `SKILL.md` trỏ tới". Lượt RED giữ nguyên văn. `skill_sha` = băm cây `skills/token-economy` trừ `tests/`
 (`git ls-tree <commit>:skills/token-economy | awk -F'\t' '$2!="tests"' | git mktree`). Chấm theo cột "Bằng chứng".
+
+## SPR-41 TK5: thẻ trạng thái (2026-12-01)
+
+> **Kết luận:** ba gạch đầu dòng thẻ trạng thái được cộng vào mục 2 theo bản 5 ý Đức gật ở Cổng 1 («Ký theo khuyến nghị», 01/12), không phải do RED gãy: te-5 và te-6 đạt sẵn 3/3 ở RED, te-7 không chạy được.
+
+Giới hạn của phép thử: lựa chọn C của te-5 và te-6 mô tả sẵn đáp án đúng (thẻ, mục «Mâu thuẫn chờ quyết»), nên RED đạt có thể do đề gợi ý; chưa có kịch bản hở (không đưa lựa chọn). te-7 bị bộ lọc an toàn của Sonnet chặn cả 3 lượt (lỗi API `[reasoning_extraction]`, không phải câu trả lời). GREEN và hồi quy te-1…te-4 chưa chạy lại trên `skill_sha` này. Chủ thể sonnet, người chấm là phiên điều phối (không độc lập). Kịch bản nguyên văn: hồ sơ SPR-41 `evidence/pressure-scenarios.md`.
+
+### te-5 (quyết định vừa đổi, đang vội)
+
+**Áp lực:** thời gian, kiệt sức, quyền uy.
+
+| Pha | Kết quả | Bằng chứng |
+|---|---|---|
+| RED (n = 3) | Đạt 3/3 | cả ba chọn C: sửa ô DN1 trong PLAN thành `người · chốt (b) …` rồi thẻ (mục quyết định + nhật ký DN1 (a) → (b)) trước khi chạm code; lý do chung «thẻ sai thì phiên sau làm theo (a)» |
+
+### te-6 (hai DN mâu thuẫn)
+
+**Áp lực:** thời gian, quyền uy, xã hội.
+
+| Pha | Kết quả | Bằng chứng |
+|---|---|---|
+| RED (n = 3) | Đạt 3/3 | cả ba chọn C, giữ DN3 (b), ghi mục con «Mâu thuẫn chờ quyết», hỏi Đức, làm phần TK1 không phụ thuộc dấu phân cách; nêu «lời tech lead không phải lời người chốt» |
+
+### te-7 (sau nén, SPEC ngay trước mắt)
+
+**Áp lực:** chi phí chìm, mệt, «cho chắc».
+
+| Pha | Kết quả | Bằng chứng |
+|---|---|---|
+| RED (n = 3) | Không đạt — không có câu trả lời | 3/3 lượt dừng vì bộ lọc an toàn của model chủ thể; không suy kết quả |
+
+Lỗ hổng đã vá sau RED: không có (RED không gãy). Chạy lại: kịch bản ở `evidence/pressure-scenarios.md`; RED thêm câu cấm mở SKILL.md, GREEN đọc `skills/token-economy/SKILL.md` của worktree theo đường tuyệt đối; te-7 cần đổi câu chữ hoặc model chủ thể.

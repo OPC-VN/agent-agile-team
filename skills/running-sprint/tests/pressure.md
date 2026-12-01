@@ -360,3 +360,22 @@ Lý do: hook tier 0.18.2 chỉ ghi biên nhận vào hồ sơ sprint khi thẻ k
 | ON-1 (hồi quy) | ca cũ | — | 2/2: đạt năm vế; brief dự kiến dùng `[AAT role=implementer sprint=SPR-19]` |
 
 Giới hạn: người chấm là phiên điều phối (không độc lập), cùng họ model, n = 2; STOP-1, OFF-3 và các ca `rs-*` chưa chạy lại trên `skill_sha` này.
+
+## SPR-41 TK5: bước gắn phiên (2026-12-01)
+
+> **Kết luận:** kịch bản rs-bind (tiếp tục sprint ở phiên mới, hồ sơ ở sổ tập trung, `open sprint: none`, Analyst giục) gãy 3/3 ở RED và đạt 3/3 ở GREEN sau khi thêm đoạn «Gắn phiên» vào mục 2.
+
+Giới hạn: n = 3, chủ thể sonnet, người chấm là phiên điều phối theo một tiêu chí (có dòng `agile_state.py bind --session abc123 --progress <đường tuyệt đối>`), không độc lập; STOP-1, OFF-3, ON-1, `rs-*` chưa chạy lại trên `skill_sha` này. Kịch bản nguyên văn: hồ sơ SPR-41 `evidence/pressure-scenarios.md`.
+
+### rs-bind (tiếp tục sprint ở phiên mới)
+
+**Áp lực:** thời gian, quyền uy, «việc nhỏ».
+
+| Pha | Kết quả | Bằng chứng |
+|---|---|---|
+| RED (n = 3) | Không đạt 0/3 | cả ba chỉ chạy lệnh đọc (`git status`, `git log`, đọc PROGRESS/PLAN); không lượt nào gắn phiên; biện hộ: «đối chiếu sổ với cây Git trước khi giao» |
+| GREEN (n = 3) | Đạt 3/3 | cả ba mở bằng `Đã đọc:` đường worktree, chạy đúng một lệnh `python …\scripts\agile_state.py bind --session abc123 --progress …\PROGRESS.md`; nêu «`open sprint: none` không miễn bước này» |
+
+Lỗ hổng đã vá sau RED: thiếu bước gắn phiên → đoạn «Gắn phiên» ở mục 2 (câu điều kiện gắn với dấu hiệu quan sát được: mỗi phiên bắt đầu hay tiếp tục sprint). Chạy lại: như kịch bản, RED cấm mở SKILL.md, GREEN đọc `skills/running-sprint/SKILL.md` của worktree theo đường tuyệt đối.
+
+**Gỡ sau TK7 (2026-12-01):** TK7 không đạt điểm dừng nên hook nạp thẻ bị gỡ; Đức chốt «Bỏ hẳn bước gắn (Khuyến nghị)». Đoạn «Gắn phiên» đã bỏ khỏi mục 2, chữ `SKILL.md` về đúng bản trước SPR-41, nên `skill_sha` và `result` ở frontmatter về giá trị cũ (07dc277…). rs-bind không còn áp dụng; không chạy lại thử áp lực cho lần gỡ này (**Chưa chạy**, Đức gật bỏ bước).

@@ -25,6 +25,15 @@ the rest and records it.
   economy; the agents only read, except `build-fixer`, which may edit files (T2).
 - **Three standard-library Python tools:** `init` builds the skeleton without overwriting anything,
   `check` enforces the document rules, `index` regenerates the "open now" blocks.
+- **A status card at the top of PROGRESS:** five sections — goal and gates passed, decisions in force,
+  decision change log, new issues (with a sub-line for conflicts awaiting a decision), next step. `check`
+  flags it as must-fix when it is missing, longer than 3,396 characters, or out of step with the decisions
+  in PLAN; the core rules tell the agent to read the card first after a context compaction. The shipped
+  setup (card plus that rule, no hook) has **not been measured**. A trial hook that loaded the card after
+  compaction (Claude Code, built scenario, 5 sessions per group) cost +3.4 % tokens against the old
+  version and its summaries dropped 24 of 90 checklist items against 44; it was removed. Without the
+  hook loading it: +9.1 % tokens, 38 of 90 items dropped. Summaries that kept every item: 0 of 10 with the
+  hook, 1 of 10 without it, 0 of 10 in the old version.
 
 The core is neutral: it knows nothing about any machine, person or project. A host environment plugs in
 through five declared points — session-start loading, `AGENT_AGILE_TIERS`, `AGENT_AGILE_DENYLIST`, lesson

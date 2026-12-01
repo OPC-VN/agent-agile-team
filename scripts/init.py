@@ -48,6 +48,8 @@ import _labels  # noqa: E402
 import index  # noqa: E402  (empty "open" block of a ledger rendered in a non-Vietnamese locale)
 import locale_cli  # noqa: E402  (user config layer of the locale: same state directory logic)
 
+CARD_STAMP = re.compile(r"agile:card:start updated=[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}")  # status card stamp (SPR-41)
+
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LEDGERS = (("requests", "REQUESTS.md", "RQ", "request"), ("sprints", "SPRINTS.md", "SPR", "sprint"),
            ("specs", "SPECS.md", "FS", "feature"))
@@ -241,6 +243,7 @@ def plan_sprint(root: Path, cfg: dict, args, plan: Plan) -> None:
             skeleton = _labels.translate(skeleton, locale)
         text = set_keys(skeleton, {**values, "id": f"{sprint_id}-{doc}", "status": STATUS_NEW[doc]})
         text = reset_roles(text).replace(f"# {_labels.label('heading.title_sprint_placeholder', locale)} —", f"# {args.title} —", 1)
+        text = CARD_STAMP.sub(f"agile:card:start updated={args.date} 00:00", text, count=1)  # SPR-41 FR1.3
         if write_locale:
             text = add_locale(text, locale)
         plan.create(folder / f"{name}.md", text)
