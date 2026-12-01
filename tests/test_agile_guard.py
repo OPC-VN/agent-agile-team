@@ -805,7 +805,7 @@ def test_hooks_json_registers_guard():
     """Hook sống máy-rộng: đổi lệnh hay matcher ở `hooks/hooks.json` thì cập nhật test này cùng commit. SPR-32 B6: ba sự kiện, dạng `command` + `args`
     (không `sh`), đúng dạng đã đo ở TK1; launcher `agile-hook.sh` còn trong repo nhưng không được gọi."""
     config = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse", "SubagentStop", "PreCompact"}  # SPR-40: UserPromptSubmit = tier_hook (test_user_model_scope); SubagentStop = tier_hook real model (test_tier_hook); SPR-41: PreCompact = card_hook (test_card_hook)
+    assert set(config["hooks"]) == {"SessionStart", "UserPromptExpansion", "UserPromptSubmit", "PreToolUse", "SubagentStop"}  # SPR-40: UserPromptSubmit = tier_hook (test_user_model_scope); SubagentStop = tier_hook real model (test_tier_hook)
     hook_script = ["${CLAUDE_PLUGIN_ROOT}/scripts/agile_hook.py", "--format", "claude"]
     guard_script = ["${CLAUDE_PLUGIN_ROOT}/scripts/agile_guard.py", "--format", "claude"]
     for event in ("SessionStart", "UserPromptExpansion"):

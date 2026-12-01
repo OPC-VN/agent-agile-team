@@ -42,14 +42,11 @@ def _read_payload() -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def state_line(project, session_id, source_event: str, directory=None, write_failed: str | None = None,
-               seen: dict | None = None) -> str:
+def state_line(project, session_id, source_event: str, directory=None, write_failed: str | None = None) -> str:
     import agile_state as st
 
     state = st.load_state(project, session_id, directory)
     info = st.open_sprints(project)
-    if seen is not None:  # the card branch reuses what was read here (SPR-41)
-        seen.update(state=state, info=info)
     flavor = "ON" if state["effective_on"] else "OFF"
     parts = [f"mode {state['mode']}", f"always {'yes' if state['always'] else 'no'}"]
     if state["effective_on"]:
@@ -97,33 +94,14 @@ def handle_session_start(payload: dict, directory=None) -> str | None:
         st.cleanup_stale(directory)
     except OSError as exc:
         failure = exc.__class__.__name__
-    source = _text(payload.get("source")) or ""
-    seen: dict = {}
-    context = state_line(project, session_id, source, directory, seen=seen)  # before touching
+    context = state_line(project, session_id, _text(payload.get("source")) or "", directory)  # before touching
     if session_id:
         try:
             st.touch_session(session_id, directory, project=project)
         except OSError as exc:
             failure = exc.__class__.__name__
     if failure:  # the context line is the model's only view: always print it, say what failed
-        context = state_line(project, session_id, source, directory, write_failed=failure)
-    if source in ("compact", "resume"):  # SPR-41 card branch: after the `agile:` line, any failure is dropped (FR4.4)
-        try:
-            import card_hook
-
-            extra = card_hook.card_context(project, session_id, source, directory, state=seen.get("state"),
-                                           info=seen.get("info"))
-            if extra:
-                context += "\n" + extra
-        except Exception as exc:  # no card, but say so: the agent must not go on believing nothing is missing
-            context += (f"\nagile card: card branch failed ({exc.__class__.__name__}); read the sprint status card "
-                        "at the top of PROGRESS before continuing.")
-            try:
-                import card_hook
-
-                card_hook.log_event(directory, "SessionStart", source, "error", 0, exc.__class__.__name__, session_id)
-            except Exception:
-                pass
+        context = state_line(project, session_id, _text(payload.get("source")) or "", directory, write_failed=failure)
     return json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}},
                       ensure_ascii=False)
 

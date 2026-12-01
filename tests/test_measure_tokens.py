@@ -114,11 +114,12 @@ def test_injected_block_is_a_separate_column_not_subtracted(tmp_path):
 
 
 def test_injected_log_counts_only_this_session(tmp_path):  # review RF3 (tech): shared log, filter by session hash
-    import card_hook
+    import hashlib
+    sid = lambda v: hashlib.sha256(v.encode("utf-8")).hexdigest()[:10]  # the 10-character session hash the log carries
     f = _write(tmp_path / "abc.jsonl", [_asst("m1", "2026-12-01T00:00:01Z", inp=1)])
     log = tmp_path / "hook.jsonl"
-    write_lf(log, json.dumps({"sid": card_hook.session_hash("abc"), "chars": 40}) + "\n"
-             + json.dumps({"sid": card_hook.session_hash("other"), "chars": 999}) + "\n"
+    write_lf(log, json.dumps({"sid": sid("abc"), "chars": 40}) + "\n"
+             + json.dumps({"sid": sid("other"), "chars": 999}) + "\n"
              + json.dumps({"chars": 5}) + "\n")
     assert mt.measure_claude(f, weights=W, injected_log=log)["injected_chars"] == 40
 

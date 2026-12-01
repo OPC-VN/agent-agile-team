@@ -115,7 +115,7 @@ def _sum(rows, weights: dict) -> dict:
     return total
 
 
-def _session_hash(session_id: str) -> str:  # same 10-character hash as card_hook.session_hash
+def _session_hash(session_id: str) -> str:  # 10-character hash of the session id (the injected-block log carries it, never the raw id)
     import hashlib
     return hashlib.sha256(session_id.encode("utf-8", "replace")).hexdigest()[:10]
 
