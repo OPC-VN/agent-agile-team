@@ -22,6 +22,8 @@ giao trong sprint (Implementer, reviewer, QA…). Vai là tên trong `tiers/role
 Thiếu `role=` thì hook `tier_hook` chặn lượt với `role_tag_required` (xem `docs/agents.md`); thiếu `sprint=` thì hook vẫn cho qua nhưng
 biên nhận tier rơi vào `.tmp/` với `sprint` trống, hồ sơ sprint mất dấu lượt đó. Giao bằng tên agent có sẵn (`code-reviewer`, `security-reviewer`…) thì không cần thẻ.
 
+Brief còn mang khối «Chép vào brief» của [liveness.md](liveness.md) (nhịp sống, lệnh nền, điểm tiếp, Xong/Dừng); điều phối điền các giá trị trong khối đó.
+
 Giá trị chính xác (số, chuỗi, chữ ký, test) **chỉ** xuất hiện ở mục `TKn` của PLAN — brief trỏ, không
 chép, để không có hai nguồn lệch nhau.
 
