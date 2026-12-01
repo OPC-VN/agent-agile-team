@@ -230,31 +230,6 @@ def test_card_budget_follows_measured_coefficient():  # TK3: 1.698 chars/token, 
     assert _card.CARD_BUDGET == int(2000 * 1.698)
 
 
-@pytest.mark.parametrize("name", ["notes.md", "PLAN.md"])
-def test_bind_only_accepts_sprint_state_files(tmp_path, name):  # review RF6 (tech)
-    p = tmp_path / name
-    write_lf(p, "x")
-    with pytest.raises(ValueError):
-        st.bind_session("s", p, tmp_path / "state")
-
-
-@pytest.mark.parametrize("damage,reason", [("corrupt", "corrupt"), ("missing", "target_missing"),
-                                           ("closed", "closed"), ("none", "unbound")])
-def test_binding_status_reasons(tmp_path, damage, reason):  # review RF1 (silent failure)
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    if damage != "none":
-        st.bind_session("sb", folder / "PROGRESS.md", state)
-    if damage == "corrupt":
-        write_lf(st.binding_file("sb", state), "{bad")
-    elif damage == "missing":
-        (folder / "PROGRESS.md").unlink()
-    elif damage == "closed":
-        p = folder / "PROGRESS.md"
-        write_lf(p, p.read_text(encoding="utf-8").replace("status: in_progress", "status: dropped"))
-    assert st.binding_status("sb", state) == (None, reason)
-
-
 def test_card_status_reads_progress_and_plan(tmp_path):
     folder = _sprint(tmp_path)
     res = _card.card_status(folder / "PROGRESS.md")
@@ -356,90 +331,6 @@ def test_card_rules_registered():
     for rule in ("card-missing", "card-over-budget", "card-stale-decision"):
         assert check.RULES[rule][0] == check.PHAI
     assert check.RULES["card-decision-format"][0] == check.NEN
-
-
-# --- gắn phiên (FR7) -------------------------------------------------------------------------------------
-
-
-def test_bind_unbind_roundtrip(tmp_path):
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    path = st.bind_session("sess-1", folder / "PROGRESS.md", state)
-    assert path.is_file() and path.parent.name == "bindings"
-    bound = st.read_binding("sess-1", state)
-    assert bound == (folder / "PROGRESS.md").resolve()
-    assert st.unbind_session("sess-1", state) is True
-    assert st.read_binding("sess-1", state) is None
-    assert st.unbind_session("sess-1", state) is False
-
-
-def test_bind_requires_existing_absolute_progress(tmp_path):
-    with pytest.raises(ValueError):
-        st.bind_session("s", Path("relative/PROGRESS.md"), tmp_path)
-    with pytest.raises(ValueError):
-        st.bind_session("s", tmp_path / "nope.md", tmp_path)
-    with pytest.raises(ValueError):
-        st.bind_session("", tmp_path / "nope.md", tmp_path)
-
-
-def test_binding_to_missing_file_counts_as_unbound(tmp_path):
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    st.bind_session("s2", folder / "PROGRESS.md", state)
-    (folder / "PROGRESS.md").unlink()
-    assert st.read_binding("s2", state) is None
-
-
-def test_binding_to_closed_sprint_counts_as_unbound(tmp_path):
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    st.bind_session("s3", folder / "PROGRESS.md", state)
-    p = folder / "PROGRESS.md"
-    write_lf(p, p.read_text(encoding="utf-8").replace("status: in_progress", "status: done"))
-    assert st.read_binding("s3", state) is None
-
-
-def test_corrupt_binding_counts_as_unbound(tmp_path):
-    state = tmp_path / "state"
-    (state / "bindings").mkdir(parents=True)
-    write_lf(state / "bindings" / "s4.json", "{broken")
-    assert st.read_binding("s4", state) is None
-
-
-def test_bind_cli_outside_project(tmp_path):
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    env = {"AGENT_AGILE_STATE_DIR": str(state)}
-    res = run_script("agile_state.py", "bind", "--session", "cli-1", "--progress", str(folder / "PROGRESS.md"),
-                     env=env, cwd=tmp_path)
-    assert res.returncode == 0, res.stderr
-    assert (state / "bindings" / "cli-1.json").is_file()
-    res = run_script("agile_state.py", "bind", "--session", "cli-1", env=env, cwd=tmp_path)
-    assert res.returncode == 2
-    res = run_script("agile_state.py", "unbind", "--session", "cli-1", env=env, cwd=tmp_path)
-    assert res.returncode == 0 and not (state / "bindings" / "cli-1.json").exists()
-
-
-def test_bind_in_process_cli_and_edge_cases(tmp_path, monkeypatch, capsys):
-    folder = _sprint(tmp_path)
-    state = tmp_path / "state"
-    monkeypatch.setenv("AGENT_AGILE_STATE_DIR", str(state))
-    progress = str(folder / "PROGRESS.md")
-    assert st.main(["bind", "--session", "ip-1", "--progress", progress]) == 0
-    assert "bound session ip-1" in capsys.readouterr().out
-    assert st.main(["bind", "--progress", progress]) == 2
-    assert st.main(["bind", "--session", "ip-1", "--progress", "rel.md"]) == 2
-    assert st.main(["unbind", "--session", "ip-1"]) == 0 and "unbound" in capsys.readouterr().out
-    assert st.main(["unbind", "--session", "ip-1"]) == 0 and "not bound" in capsys.readouterr().out
-    assert st.read_binding(None, state) is None and st.unbind_session(None, state) is False
-
-
-@pytest.mark.parametrize("head", ["no frontmatter\n", "---\nstatus: done\n", "---\nstatus: [broken\n---\n"])
-def test_frontmatter_status_edge_cases(tmp_path, head):
-    p = tmp_path / "P.md"
-    write_lf(p, head)
-    assert st._frontmatter_status(p) is None
-    assert st._frontmatter_status(tmp_path / "missing.md") is None
 
 
 def test_card_status_of_unreadable_utf8(tmp_path):

@@ -28,8 +28,10 @@ the rest and records it.
 - **A status card at the top of PROGRESS:** five sections — goal and gates passed, decisions in force,
   decision change log, new issues (with a sub-line for conflicts awaiting a decision), next step. `check`
   flags it as must-fix when it is missing, longer than 3,396 characters, or out of step with the decisions
-  in PLAN; the core rules tell the agent to read the card first after a context compaction. The shipped
-  setup (card plus that rule, no hook) has **not been measured**. A trial hook that loaded the card after
+  in PLAN. No rule tells the agent to read the card after a context compaction any more: the 0.19.1 setup
+  (card plus a core rule to read it first after compaction, no hook) raised post-compaction tokens by
+  +16.1 % against 0.18.2 (Claude Code, built scenario, 10 sessions per group) and agents hardly followed
+  that rule, so 0.19.2 removed it. A trial hook that loaded the card after
   compaction (Claude Code, built scenario, 5 sessions per group) cost +3.4 % tokens against the old
   version and its summaries dropped 24 of 90 checklist items against 44; it was removed. Without the
   hook loading it: +9.1 % tokens, 38 of 90 items dropped. Summaries that kept every item: 0 of 10 with the

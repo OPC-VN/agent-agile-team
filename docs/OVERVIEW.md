@@ -252,7 +252,7 @@ Mỗi sprint là một thư mục; cỡ vừa và lớn có bốn tài liệu, c
 |---|---|---|---|
 | SPEC | làm **cái gì**, cho ai, thế nào là xong | Analyst | `US` `FR` `SC` `CQ` |
 | PLAN | làm **thế nào**, ai làm, kiểm ra sao | Architect | `TK` `RK` `DN` |
-| PROGRESS | đang **ở đâu**, vướng gì, đã quyết gì; đầu file là **thẻ trạng thái** (năm mục; «Mâu thuẫn chờ quyết» là dòng con của mục vấn đề mới; ≤ 3.396 ký tự) để agent đọc trước sau khi nén ngữ cảnh | vai thực thi, cập nhật sau mỗi việc; nhật ký chỉ thêm, không sửa; thẻ cập nhật ngay khi có quyết định mới hay đổi | `BR` |
+| PROGRESS | đang **ở đâu**, vướng gì, đã quyết gì; đầu file là **thẻ trạng thái** (năm mục; «Mâu thuẫn chờ quyết» là dòng con của mục vấn đề mới; ≤ 3.396 ký tự), bản tóm tắt sống của sprint | vai thực thi, cập nhật sau mỗi việc; nhật ký chỉ thêm, không sửa; thẻ cập nhật ngay khi có quyết định mới hay đổi | `BR` |
 | REPORT | **kết quả**: kiểm được gì, phát hiện gì, dùng thế nào, hoàn tác thế nào | Analyst | `VR` `RF` `LN` `CO` |
 | `SPRINT.md` | cả bốn phần (cỡ nhỏ) hoặc hai phần Kế hoạch · Kết quả (cỡ rất nhỏ) | như trên | mọi mã của chính nó |
 
