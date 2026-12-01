@@ -3,6 +3,13 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.19.1 (2026-12-01)
+
+- **Sửa — luật thẻ (SPR-41, gate-delegate rà cuối, phát hiện 1):** ô `DN` trong PLAN không đọc được mà thẻ vẫn ghi đúng «DN1 (a)» thì trước đây `card-stale-decision` báo Phải sửa (bỏ quyết định khỏi thẻ lại qua). Nay `_card.freshness` bỏ qua mã có ô hỏng; ô hỏng chỉ còn `card-decision-format` (Nên sửa). Thẻ cũ thật (thiếu mã đã chốt, lệch chữ cái phương án, «thay bởi» còn ở mục hiệu lực) giữ Phải sửa. Test: `tests/test_card.py::test_unreadable_cell_with_correct_card_line_is_not_stale`, `::test_check_unreadable_cell_with_correct_card_gives_only_format_rule`.
+- **Sửa — chữ hướng dẫn ô `DN` (phát hiện 4):** `templates/sprint/PLAN.md` và `skills/token-economy/SKILL.md` mục 2 bỏ chữ «đúng ba dạng», ghi dạng chuẩn kèm cách ghi đổi giữa chừng `người · đổi sang (x) <ngày> «câu»` và nói ô không đọc được chỉ là Nên sửa — khớp bộ đọc đã nới ở 0.19.0. Nguồn: Đức, chat 01/12/2026: «Đưa vào 0.19.1».
+- **Số đo:** `AGENTS.md` 90 dòng, 9051 → 9051 byte (đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức, chat 01/12/2026: «Sửa ngay».
+
 ## 0.19.0 (2026-12-01)
 
 - **Thêm — thẻ trạng thái (SPR-41, RQ-158):** mẫu `templates/sprint/PROGRESS.md`, `SPRINT.md`, `SPRINT-tiny.md` có khung thẻ năm mục giữa hai mốc `agile:card` (mục tiêu + cổng · quyết định hiệu lực kèm `DN` và câu duyệt · nhật ký đổi quyết định · vấn đề mới, gồm dòng con «Mâu thuẫn chờ quyết» · việc kế + mốc commit); bộ đọc `scripts/_card.py`; ba luật `check.py` mức Phải sửa — `card-missing`, `card-over-budget` (trần 3.396 ký tự = 2.000 token × 1,698 ký tự/token đo ở SPR-41 TK3), `card-stale-decision` (thẻ lệch quyết định trong PLAN) — và `card-decision-format` mức Nên sửa (ô `DN` không đọc được, lời báo kèm ví dụ đúng khuôn); bộ đọc ô `DN` nới theo cách agent ghi thật (CO1). Chỉ áp cho sprint `created` từ `2026-12-02` (`CARD_EFFECTIVE`); hồ sơ cũ không đổi kết quả.

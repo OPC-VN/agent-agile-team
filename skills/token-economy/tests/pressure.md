@@ -4,11 +4,11 @@ method: pressure-test with subagents (RED without skill, GREEN with skill read b
 model: claude-sonnet-5-5 (SPR-41 TK5 subjects, Agent-tool alias sonnet); claude-sonnet-5-5 (earlier runs)
 tier: T3
 historical_skill_sha: 05dd26d86f0c111834deb9fe31c5c224e862d754
-skill_sha: e1f2f1825bc42227fbce5622baa707f05347b9bb
+skill_sha: 430936746fc2bdbcb5ba3c54e417aede9d281573
 historical_date: 2026-10-04
 date: 2026-12-01
 historical_result: 4/4 GREEN pass; RED on the new scenario te-4 partial; GREEN rerun of te-1 to te-3 (rebuilt from the 2026-10-01 descriptions) 3/3 pass on the tree after the TK9.5 edit
-result: 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha
+result: 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha; 0.19.1 (5643438) text-only edit of section 2 (canonical DN cell forms + mid-sprint "đổi sang"), owner «Đưa vào 0.19.1» — pressure tests Not run on skill_sha 4309367
 candidate_source_sha256: 028dc42117df8d8676f6f58d6921f5c7c704b905005c1e666a2ae1e0b0435239
 candidate_tested: true
 agent_ids:
