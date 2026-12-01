@@ -99,7 +99,8 @@ RULES: dict[str, tuple[str, str]] = {
     "decision-owner-missing": (NEN, "CQ/DN của sprint từ ngày chế độ mở mà bảng thiếu cột hoặc ô 'Người quyết'"),
     "card-missing": (PHAI, "PROGRESS/SPRINT của sprint từ ngày hiệu lực thẻ thiếu thẻ trạng thái, thiếu thời điểm cập nhật hoặc thiếu một trong năm mục (SPR-41 FR3.1)"),
     "card-over-budget": (PHAI, "thẻ trạng thái dài quá trần ký tự (SPR-41 FR3.2)"),
-    "card-stale-decision": (PHAI, "thẻ trạng thái cũ so với ô `DN` (thiếu mã, lệch phương án, `thay bởi` còn ở mục quyết định hiệu lực), hoặc ô `DN` ngoài ba dạng `mở` / `chốt (x) <ngày> «câu»` / `thay bởi DNn` (SPR-41 FR3.3)"),
+    "card-stale-decision": (PHAI, "thẻ trạng thái cũ so với ô `DN` (thiếu mã, lệch phương án, `thay bởi` còn ở mục quyết định hiệu lực) (SPR-41 FR3.3)"),
+    "card-decision-format": (NEN, "ô 'Người quyết' của `DN` không đọc được (dạng chuẩn `mở` / `chốt (x) <ngày> «câu»` / `thay bởi DNn`, đọc nới theo CO1); lời báo kèm ví dụ đúng khuôn (SPR-41 CO5)"),
     "report-missing-ask-count": (NEN, "REPORT của sprint từ ngày chế độ mở thiếu dòng 'số lượt Đức phải trả lời' (có số)"),
     "conditional-pass-merged-main": (PHAI, "Cổng 2 'Đạt có điều kiện' mà bản tin agile ghi đã gộp `main`: Đạt có điều kiện thì nhánh chờ người"),
     "hard-floor-marker": (CHAN, "`--self`: cặp mốc `san-cung` ở file luật lệch, mất hoặc thừa so với số cặp quy định"),
@@ -1336,8 +1337,10 @@ class Engine:
             for reason in status["reasons"]:
                 self.add(doc.path, line, "card-stale-decision", f"thẻ cũ: {reason}")
         for code in status["bad"]:
-            self.add(doc.path, doc.start, "card-stale-decision",
-                     f"ô 'Người quyết' của {code} ngoài ba dạng: `người · mở`, `người · chốt (x) <ngày> «câu»`, `người · thay bởi DNn`")
+            self.add(doc.path, doc.start, "card-decision-format",
+                     f"ô 'Người quyết' của {code} không đọc được; ghi một trong ba dạng `người · mở`, "
+                     f"`người · chốt (x) <ngày> «câu»`, `người · thay bởi DNn` — ví dụ {_card.CELL_EXAMPLE}; "
+                     f"đổi giữa chừng thì ghi `người · đổi sang (b) <ngày> «câu»`")
 
     def locale_rules(self, doc: Doc) -> None:
         """Rules for an explicit `locale` key (GC4): a document without the key is never touched by them."""

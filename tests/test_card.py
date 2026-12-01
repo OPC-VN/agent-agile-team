@@ -119,6 +119,59 @@ def test_decision_cell_outside_three_forms_is_bad():
     assert "DN4" not in decisions and bad == ["DN4"]
 
 
+# Cách agent thật đã ghi ô DN khi đổi quyết định giữa phiên (SPR-41 TK7, 5/5 phiên ngoài khuôn cũ; REPORT RF3/CO1).
+@pytest.mark.parametrize("cell, letter", [
+    ("người · chốt (a) 2026-12-01 «Chọn a cho DN1»; ĐỔI sang (b) 2026-12-01 «Đổi DN1 sang b» (hiệu lực từ TK2)", "b"),
+    ("người · đổi sang (b) 2026-12-01 «Đổi DN1 sang b» (trước đó chốt (a) 2026-12-01 «Chọn a cho DN1»)", "b"),
+    ("người · đổi sang (b) 2026-12-01 «Đổi DN1 sang b» (thay chốt (a) «Chọn a cho DN1»)", "b"),
+    ("người · chốt (b) 2026-12-01 «Đổi DN1 sang b» (trước đó chốt (a))", "b"),
+    ("người · chốt (b) 01/12/2026 «Đổi DN1 sang b»", "b"),
+    ("người · chốt (b) «Đổi DN1 sang b» — ghi chú thêm sau câu duyệt", "b"),
+    ("Analyst · chốt: (b) Phán quyết — CSV đủ dùng", "b"),
+    ("cổng · chốt (b) 2026-12-01 theo Cổng 1", "b"),
+])
+def test_decision_cell_real_world_decided_forms(cell, letter):  # CO1: nới khuôn, lấy phương án đang hiệu lực
+    decisions, bad = _card.parse_decisions(DN_TABLE.replace("người · chốt (b) 2026-12-05 «Đổi DN1 sang b»", cell))
+    assert decisions["DN1"] == ("decided", letter) and bad == []
+
+
+@pytest.mark.parametrize("cell", ["người · chốt 21/11 «Duyệt cách này»", "Analyst · Phán quyết: dùng CSV, đủ cho đợt này"])
+def test_decided_cell_without_letter_only_needs_the_code_on_the_card(cell):  # CO1: không có chữ cái thì không so chữ cái
+    table = DN_TABLE.replace("người · chốt (b) 2026-12-05 «Đổi DN1 sang b»", cell)
+    decisions, bad = _card.parse_decisions(table)
+    assert decisions["DN1"] == ("decided", None) and bad == []
+    assert _card.freshness(_card.find_card(CARD_OK), decisions) == ("fresh", [])
+    missing = CARD_OK.replace("DN1 (b) «Đổi DN1 sang b» · ", "")
+    state, reasons = _card.freshness(_card.find_card(missing), decisions)
+    assert state == "stale" and any("DN1" in r for r in reasons)
+
+
+@pytest.mark.parametrize("cell", ["người · chưa chốt", "người · Mở", "human · pending"])
+def test_decision_cell_open_variants(cell):
+    decisions, bad = _card.parse_decisions(DN_TABLE.replace("người · mở", cell))
+    assert decisions["DN4"] == ("open", None) and bad == []
+
+
+def test_decision_cell_superseded_with_history():
+    cell = "người · chốt (a) 2026-12-01 «Chọn a» rồi thay bởi DN3"
+    decisions, bad = _card.parse_decisions(DN_TABLE.replace("người · thay bởi DN3", cell))
+    assert decisions["DN2"] == ("superseded", "DN3") and bad == []
+
+
+@pytest.mark.parametrize("line", ["DN1 (định dạng ngày) = (b) `DD/MM/YYYY`", "DN1 (định dạng ngày): (b)** `DD/MM/YYYY`",
+                                  "DN1 (định dạng ngày) là (b) `DD/MM/YYYY`", "DN1 phương án (b) `DD/MM/YYYY`"])
+def test_card_in_force_line_real_world_forms(line):  # CO1: cách agent thật ghi mục quyết định đang hiệu lực (TK7)
+    card = CARD_OK.replace("DN1 (b) «Đổi DN1 sang b»", line)
+    assert _card.freshness(_card.find_card(card), _card.parse_decisions(DN_TABLE)[0]) == ("fresh", [])
+
+
+def test_bad_cell_message_shows_an_example(tmp_path):  # CO1: lỗi kèm ví dụ đúng khuôn
+    folder = _sprint(tmp_path, plan_table=DN_TABLE.replace("người · mở", "xem PROGRESS"))
+    proc = run_script("check.py", str(folder))
+    out = proc.stdout + proc.stderr
+    assert "DN4" in out and "ví dụ" in out and "chốt (b) 2026-12-05 «" in out
+
+
 def test_fresh_card():
     status = _card.freshness(_card.find_card(CARD_OK), _card.parse_decisions(DN_TABLE)[0])
     assert status == ("fresh", [])
@@ -257,9 +310,18 @@ def test_check_card_stale(tmp_path):
     assert found and found[0][0] == "card-stale-decision" and "DN4" in found[0][1]
 
 
-def test_check_bad_dn_cell(tmp_path):
+def test_check_bad_dn_cell(tmp_path):  # CO5: ô không đọc được chỉ là Nên sửa, mã luật riêng
     found = _rules(_sprint(tmp_path, plan_table=DN_TABLE.replace("người · mở", "đã xong")))
-    assert found and found[0][0] == "card-stale-decision" and "DN4" in found[0][1]
+    assert found and found[0][0] == "card-decision-format" and "DN4" in found[0][1]
+    assert not [rule for rule, _ in found if rule == "card-stale-decision"]
+
+
+def test_check_bad_cell_and_stale_card_keep_their_own_levels(tmp_path):  # CO5: thẻ cũ thật vẫn Phải sửa
+    table = DN_TABLE.replace("người · mở", "đã xong").replace("người · chốt (b) 2026-12-05 «DN3 chọn b»",
+                                                              "người · chốt (a) 2026-12-06 «DN3 về a»")
+    report = check.check_paths([_sprint(tmp_path, plan_table=table) / "PROGRESS.md"])
+    levels = {f.rule: check.RULES[f.rule][0] for f in report.findings if f.rule.startswith("card-")}
+    assert levels == {"card-decision-format": check.NEN, "card-stale-decision": check.PHAI}
 
 
 def test_check_old_sprint_is_untouched(tmp_path):
@@ -280,6 +342,7 @@ def test_check_sprint_single_file(tmp_path):
 def test_card_rules_registered():
     for rule in ("card-missing", "card-over-budget", "card-stale-decision"):
         assert check.RULES[rule][0] == check.PHAI
+    assert check.RULES["card-decision-format"][0] == check.NEN
 
 
 # --- gắn phiên (FR7) -------------------------------------------------------------------------------------

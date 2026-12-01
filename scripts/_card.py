@@ -7,8 +7,9 @@ label tables (`field.card_*`, any shipped locale); a leading `(a)`…`(e)` marke
 Freshness (FR1.4, one definition, used by check.py) compares decision codes and option letters, never
 file times: the card is **fresh** when every `DN` cell `<who> · chốt (x) <date> «quote»` has a line in the
 decisions section with the same code and letter, and every `<who> · thay bởi DNn` is named in the change log and
-not in the decisions section. A `DN` cell outside the three forms (`· mở`, `· chốt (x) …`, `· thay bởi DNn`) is
-reported as bad.
+not in the decisions section. The cell is read loosely (`read_cell`): history in the same cell, any date format and
+trailing notes are allowed; a cell that names no letter (`chốt 21/11 …`, `Phán quyết: …`) only needs its code on the
+card. A cell that still cannot be read is reported as bad, with an example of the standard form.
 """
 
 from __future__ import annotations
@@ -36,12 +37,43 @@ _SUBKEYS = {"field.card_conflicts": "issues"}
 _LETTER = re.compile(r"^\(([a-e])\)\s*")
 _BULLET = re.compile(r"^- \*\*(?P<label>[^*]+?)\*\*")
 _CODE = r"DN[0-9]+(?:\.[0-9]+)*"
-_IN_FORCE = re.compile(rf"\b({_CODE})(?:\s*\([^()]{{2,}}\))?\s*\(([a-z])\)")  # `DN1 (a)` or `DN1 (short name) (a)`
+# `DN1 (a)`, `DN1 (short name) (a)`, and the joiners agents write in practice: `= (b)`, `: (b)**`, `là (b)`, `phương án (b)`
+_IN_FORCE = re.compile(rf"\b({_CODE})(?:\s*\([^()]{{2,}}\))?(?:\s*(?:[:=]|\*\*|là|phương án|option|chọn))*\s*\(([a-z])\)",
+                       re.IGNORECASE)
 _MENTION = re.compile(rf"\b({_CODE})(?![0-9.])")
 _ROW_CODE = re.compile(rf"^({_CODE})(?![0-9.])")
-_DECIDED = re.compile(r"^.+?·\s*(?:chốt|decided)\s*\(([a-z])\)\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\s*[«\"“].+[»\"”]\s*$")
-_SUPERSEDED = re.compile(rf"^.+?·\s*(?:thay bởi|superseded by)\s*({_CODE})\s*$")
-_OPEN = re.compile(r"^.+?·\s*(?:mở|open)\s*$")
+# `DN` status cell (text after the first `·`). Loose on purpose (SPR-41 CO1): agents rewrite the cell when a decision
+# changes mid-session, so history, dates in any format and trailing notes are allowed; what is compared is the letter
+# now in force. History in brackets (`(trước đó chốt (a))`, `(thay chốt (a) …)`) is dropped before reading.
+_HISTORY = re.compile(r"\((?:trước đó|trước|thay|cũ|previously|formerly|replac\w*|was)\b(?:[^()]|\([^()]*\))*\)",
+                      re.IGNORECASE)
+_SUPERSEDED = re.compile(rf"(?:thay bởi|superseded by|replaced by)\s*({_CODE})(?![0-9.])", re.IGNORECASE)
+_CHANGED = re.compile(r"(?:đổi sang|đổi thành|changed to|switched to)\s*:?\s*\(([a-z])\)", re.IGNORECASE)
+_CHOSEN = re.compile(r"(?:chốt|decided|chọn|phán quyết)(?:\s*lại|\s*again)?\s*:?\s*\(([a-z])\)", re.IGNORECASE)
+_DECIDED_NO_LETTER = re.compile(r"^(?:chốt|decided|phán quyết)\b", re.IGNORECASE)
+_OPEN = re.compile(r"^(?:mở|open|pending|chưa chốt|chưa quyết|undecided)\b", re.IGNORECASE)
+CELL_EXAMPLE = "`người · chốt (b) 2026-12-05 «câu duyệt nguyên văn»`"
+
+
+def read_cell(cell: str):
+    """(form, value) of one `DN` status cell, or None when it cannot be read. Form is `open`, `decided` (value = the
+    letter in force, or None when the cell names no letter) or `superseded` (value = the new code)."""
+    status = cell.split("·", 1)[1] if "·" in cell else cell
+    status = status.strip()
+    if (s := _SUPERSEDED.search(status)) is not None:
+        return ("superseded", s.group(1))
+    current = _HISTORY.sub(" ", status)
+    changed = _CHANGED.findall(current)
+    if changed:
+        return ("decided", changed[-1].lower())
+    chosen = _CHOSEN.findall(current)
+    if chosen:
+        return ("decided", chosen[-1].lower())
+    if _OPEN.match(status):
+        return ("open", None)
+    if _DECIDED_NO_LETTER.match(status):
+        return ("decided", None)
+    return None
 
 
 class CardError(Exception):
@@ -141,12 +173,8 @@ def parse_decisions(text: str) -> tuple[dict, list]:
         if not m or owner_col >= len(cells):
             continue
         code, cell = m.group(1), cells[owner_col].strip()
-        if (d := _DECIDED.match(cell)) is not None:
-            decisions[code] = ("decided", d.group(1))
-        elif (s := _SUPERSEDED.match(cell)) is not None:
-            decisions[code] = ("superseded", s.group(1))
-        elif _OPEN.match(cell):
-            decisions[code] = ("open", None)
+        if (read := read_cell(cell)) is not None:
+            decisions[code] = read
         else:
             decisions.pop(code, None)
             if code not in bad:
@@ -166,7 +194,10 @@ def freshness(card: Card, decisions: dict) -> tuple[str, list]:
         if decisions.get(code, ("", None))[0] not in ("decided", "superseded"):
             reasons.append(f"{code} ghi ở mục quyết định đang hiệu lực nhưng ô DN chưa chốt (hoặc không đọc được bảng DN)")
     for code, (form, value) in decisions.items():
-        if form == "decided":
+        if form == "decided" and value is None:  # the cell names no letter: only the code must be on the card
+            if code not in named:
+                reasons.append(f"{code} đã chốt nhưng chưa có ở mục quyết định đang hiệu lực")
+        elif form == "decided":
             if code not in in_force:
                 reasons.append(f"{code} chốt ({value}) chưa có ở mục quyết định đang hiệu lực")
             elif in_force[code] != {value}:

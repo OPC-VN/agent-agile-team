@@ -20,7 +20,7 @@ SPECIAL_CASES = {
     "leak-denylist", "agents-md-budget", "hard-floor-marker", "root-junk",
     "routing-invalid", "routing-unknown", "routing-manifest-invalid", "routing-missing", "routing-duplicate",
     "locale-invalid", "locale-differs", "locale-label-mixed",  # tests/test_check_locale_rules.py (need the `locale` key)
-    "card-missing", "card-over-budget", "card-stale-decision",  # tests/test_card.py (need `created` from the card date)
+    "card-missing", "card-over-budget", "card-stale-decision", "card-decision-format",  # tests/test_card.py (need `created` from the card date)
 }
 
 
