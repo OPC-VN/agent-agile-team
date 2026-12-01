@@ -27,7 +27,7 @@ Hook máy chỉ là lưới phụ, chặn khi secure BẬT hoặc trạng thái 
   và nói vì sao.
 - Thứ tự: skill **quy trình** trước (spec, plan, sprint, debug, review), **kỹ thuật** sau; "sửa lỗi" → debug trước; "làm X" → spec trước chỉ khi agile BẬT.
 - Skill đã đọc ở phiên trước không tính: đọc lại bản hiện tại.
-- Agile BẬT, sau nén/mở lại phiên: đọc thẻ trạng thái đầu PROGRESS của sprint mình đang làm trước mọi việc; thẻ ghi "cũ" thì cập nhật thẻ trước.
+- Agile BẬT, sau nén/mở lại phiên: đọc thẻ trạng thái đầu PROGRESS của sprint mình đang làm trước mọi việc; thẻ lệch quyết định trong PLAN thì cập nhật thẻ trước.
 - Lệnh trực tiếp của người dùng thắng skill; skill thắng thói quen mặc định.
 - Subagent nhận brief cho một việc cụ thể thì làm theo brief, không tự mở rộng bằng skill khác.
 
