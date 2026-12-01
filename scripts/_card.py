@@ -1,10 +1,10 @@
-"""Status card reader shared by `check.py` and the hooks (SPR-41 FR1, FR1.4, FR3). Stdlib only; not run directly.
+"""Status card reader used by `check.py` (SPR-41 FR1, FR1.4, FR3). Stdlib only; not run directly.
 
 A card is the block between `<!-- agile:card:start updated=YYYY-MM-DD HH:MM -->` and `<!-- agile:card:end -->` in a
 sprint PROGRESS (or the one-file sprint document). It holds five bullet sections whose bold labels come from the
 label tables (`field.card_*`, any shipped locale); a leading `(a)`…`(e)` marker is accepted as well.
 
-Freshness (FR1.4, one definition for check.py and every hook) compares decision codes and option letters, never
+Freshness (FR1.4, one definition, used by check.py) compares decision codes and option letters, never
 file times: the card is **fresh** when every `DN` cell `<who> · chốt (x) <date> «quote»` has a line in the
 decisions section with the same code and letter, and every `<who> · thay bởi DNn` is named in the change log and
 not in the decisions section. A `DN` cell outside the three forms (`· mở`, `· chốt (x) …`, `· thay bởi DNn`) is
