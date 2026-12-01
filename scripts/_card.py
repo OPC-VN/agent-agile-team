@@ -182,7 +182,9 @@ def parse_decisions(text: str) -> tuple[dict, list]:
     return decisions, bad
 
 
-def freshness(card: Card, decisions: dict) -> tuple[str, list]:
+def freshness(card: Card, decisions: dict, bad=()) -> tuple[str, list]:
+    """`bad` = codes whose cell could not be read: already reported as `card-decision-format` (Nên sửa), so they are
+    left out here and a card that names them is not called stale (Phải sửa) for it."""
     in_force: dict = {}
     for line in card.sections.get("decisions", []):
         for code, letter in _IN_FORCE.findall(line):
@@ -191,6 +193,8 @@ def freshness(card: Card, decisions: dict) -> tuple[str, list]:
     logged = {m for line in card.sections.get("changes", []) for m in _MENTION.findall(line)}
     reasons = []
     for code in sorted(in_force):  # the card says "in force" but no decided cell backs it (cell open, missing, table unread)
+        if code in bad:
+            continue
         if decisions.get(code, ("", None))[0] not in ("decided", "superseded"):
             reasons.append(f"{code} ghi ở mục quyết định đang hiệu lực nhưng ô DN chưa chốt (hoặc không đọc được bảng DN)")
     for code, (form, value) in decisions.items():
@@ -231,5 +235,5 @@ def card_status(path: Path) -> dict:
         decisions.pop(code, None)
     if card is None:
         return {"state": "missing", "card": None, "reasons": [], "length": 0, "bad": bad, "path": str(path)}
-    state, reasons = freshness(card, decisions)
+    state, reasons = freshness(card, decisions, bad)
     return {"state": state, "card": card, "reasons": reasons, "length": card.length, "bad": bad, "path": str(path)}

@@ -316,6 +316,19 @@ def test_check_bad_dn_cell(tmp_path):  # CO5: ô không đọc được chỉ l�
     assert not [rule for rule, _ in found if rule == "card-stale-decision"]
 
 
+def test_unreadable_cell_with_correct_card_line_is_not_stale():  # Fable final review, finding 1
+    table = DN_TABLE.replace("người · chốt (b) 2026-12-05 «Đổi DN1 sang b»", "người · đã quyết (b) 05/12 «ok»")
+    decisions, bad = _card.parse_decisions(table)
+    assert bad == ["DN1"]
+    assert _card.freshness(_card.find_card(CARD_OK), decisions, bad) == ("fresh", [])
+
+
+def test_check_unreadable_cell_with_correct_card_gives_only_format_rule(tmp_path):  # finding 1: no Phải sửa
+    table = DN_TABLE.replace("người · chốt (b) 2026-12-05 «Đổi DN1 sang b»", "người · đã quyết (b) 05/12 «ok»")
+    found = _rules(_sprint(tmp_path, plan_table=table))
+    assert [rule for rule, _ in found] == ["card-decision-format"] and "DN1" in found[0][1]
+
+
 def test_check_bad_cell_and_stale_card_keep_their_own_levels(tmp_path):  # CO5: thẻ cũ thật vẫn Phải sửa
     table = DN_TABLE.replace("người · mở", "đã xong").replace("người · chốt (b) 2026-12-05 «DN3 chọn b»",
                                                               "người · chốt (a) 2026-12-06 «DN3 về a»")
