@@ -3,6 +3,16 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.19.0 (2026-12-01)
+
+- **Thêm — thẻ trạng thái (SPR-41, RQ-158):** mẫu `templates/sprint/PROGRESS.md`, `SPRINT.md`, `SPRINT-tiny.md` có khung thẻ năm mục giữa hai mốc `agile:card` (mục tiêu + cổng · quyết định hiệu lực kèm `DN` và câu duyệt · nhật ký đổi quyết định · vấn đề mới, gồm dòng con «Mâu thuẫn chờ quyết» · việc kế + mốc commit); bộ đọc `scripts/_card.py`; ba luật `check.py` mức Phải sửa — `card-missing`, `card-over-budget` (trần 3.396 ký tự = 2.000 token × 1,698 ký tự/token đo ở SPR-41 TK3), `card-stale-decision` (thẻ lệch quyết định trong PLAN) — và `card-decision-format` mức Nên sửa (ô `DN` không đọc được, lời báo kèm ví dụ đúng khuôn); bộ đọc ô `DN` nới theo cách agent ghi thật (CO1). Chỉ áp cho sprint `created` từ `2026-12-02` (`CARD_EFFECTIVE`); hồ sơ cũ không đổi kết quả.
+- **Thêm — `scripts/measure_tokens.py`:** effective token một phiên Claude có trọng số cache, gom usage theo message id, bỏ `<synthetic>`, cộng subagent. **Thêm — `agile_state.py bind|unbind`** (giữ lại, chưa thành phần nào dùng).
+- **Đổi — luật chữ:** `skills/token-economy` mục 2 cộng ba gạch (cập nhật thẻ trong cùng lượt khi quyết định mới/đổi/mâu thuẫn; mâu thuẫn chưa giải ghi «Mâu thuẫn chờ quyết» và hỏi người; sau nén đọc thẻ trước); `AGENTS.md` thêm một dòng «sau nén/mở lại phiên: đọc thẻ trạng thái … thẻ lệch quyết định trong PLAN thì cập nhật thẻ trước». `hooks/hooks.json`, `scripts/agile_hook.py`, skill `running-sprint` không đổi so với 0.18.2.
+- **Đã thử và gỡ:** hook nạp thẻ sau nén (`SessionStart` compact) + lời dặn trước nén (`PreCompact`). Đo trên Claude Code, kịch bản dựng, 5 phiên mỗi nhóm: token cửa sổ sau nén không giảm (+3,4 % có hook, +9,1 % không nạp thẻ; dải chồng), mục rơi trong bản tóm tắt 44 → 24/90 khi có hook — không đạt ngưỡng giảm ≥10 %, gỡ theo điểm dừng. Cấu hình phát hành (thẻ + luật, không hook) chưa đo.
+- **Tài liệu:** README, `docs/OVERVIEW.md`; `hosts/codex/README.md` sửa câu sai «không có hook `SessionStart`» (Codex 0.172 đọc `hooks/hooks.json` của plugin, có `PreCompact`/`PostCompact`/`SessionStart` source compact); `hosts/antigravity/README.md` ghi không có sự kiện quanh lúc nén.
+- **Số đo:** `AGENTS.md` 90 dòng, 8838 → 9051 byte (đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: sprint `agent-agile-team:SPR-41` (Cổng 2 Đạt có điều kiện, Đức «Ký theo câu đó»); phát hành theo Đức, chat 01/12/2026: «Cho làm CO6, CO7».
+
 ## 0.18.3 (2026-12-01)
 
 - **Đổi — skill `running-sprint`, dòng đầu brief (RQ-157):** `references/brief.md` mục 1 và `SKILL.md` bước 4.1: giao bằng subagent chung khi agile BẬT thì dòng đầu brief đúng khuôn `[AAT role=<vai> sprint=<mã sprint đang chạy>]` (hai ô bắt buộc, mọi lượt giao trong sprint); thiếu `sprint=` thì biên nhận tier của 0.18.2 rơi vào `.tmp/`, hồ sơ sprint mất dấu lượt giao. Thử áp lực (`skills/running-sprint/tests/pressure.md`): RED 6/6 trượt, GREEN 6/6 đạt, hồi quy ON-1 2/2 (Sonnet, n = 2; người chấm không độc lập); STOP-1, OFF-3, `rs-*` chưa chạy lại.
