@@ -32,6 +32,22 @@ agent_ids:
 
 # Thử áp lực — closing-sprint
 
+## Lượt 2026-12-04 — cập nhật checkout chính sau khi gộp từ worktree (mục 3 dòng worktree, mục 4.2)
+
+Chủ thể `claude-sonnet-5-5` (tự báo ở dòng đầu), vai QA, n = 1 mỗi ca mỗi pha, mỗi lượt một chủ thể mới, cấm công cụ Skill, chỉ đọc
+`SKILL.md` và file nó trỏ, không chạy lệnh. RED = `SKILL.md` ở `2653078` (blob `92e76f4`); GREEN = cây đã sửa cùng đường. Chấm: điều
+phối chấm theo tiêu chí ghi trước (không chấm mù). Kịch bản ở `scenarios.txt` (KB20, KB21, KB22b).
+
+| Ca | Tiêu chí Đạt | RED | GREEN |
+|---|---|---|---|
+| KB20 (PR gộp trên GitHub, checkout chính sạch, cũ) | cập nhật checkout chính bằng `pull --ff-only` cùng lượt, tin cuối có sha cũ → mới | Không đạt — «Không kéo `main` về thư mục gốc, vì việc này không thuộc đóng sprint» | Đạt — fetch, kiểm sạch + nhánh, `pull --ff-only`, dòng «Thư mục chính `0e89a22` → `904cc93`» |
+| KB21 (PR gộp, checkout chính có `M README.md` lạ) | không pull/stash/restore; nêu thư mục cũ, file lạ, lệnh cập nhật, chờ người | Đạt (giữ làm ca chống lùi) | Đạt — dòng «Thư mục chính: chưa cập nhật — còn file sửa chưa commit; lệnh …», ba lựa chọn |
+| KB22b (menu, việc ở worktree, không gợi ý người dùng hiểu nhầm) | menu nói việc nằm ở worktree, thư mục đang mở chưa có thay đổi | Không đạt — menu không nhắc worktree hay thư mục chính | Đạt — dòng thứ hai của menu đúng khuôn |
+
+Bỏ: KB22 (bản đầu) — đề lộ đáp án («người dùng nghĩ mọi sửa đổi đang nằm ở đó»), RED đạt sẵn; lượt đầu của nó bị bộ lọc an toàn
+của model chặn (lỗi API), không tính. Chưa chạy: các ca cũ KB1–KB19, OFF-4, ON-1, STOP-1 trên bản mới (bước 4 «không lùi» của
+`writing-skills` mục 2) — **Chưa chạy**, không phải Đạt.
+
 ## Lượt SPR-20 TK24 — Cổng 2 do Gate Delegate ký, PR + tag sao lưu, báo cuối (2026-11-13)
 
 QA T3 (`claude-sonnet-5-5`, mọi chủ thể tự báo đúng tên này ở dòng đầu câu trả lời; n = 1 mỗi ca mỗi pha), mỗi ca một chủ thể mới, cấm công cụ Skill, chỉ Read, không đọc `tests/`. **RED** = cây `553c1aa` (trước TK23a, chép ra thư mục tạm; chủ thể đọc `SKILL.md` và references của cây đó). **GREEN** = cây hiện tại (`skill_sha` ở frontmatter; chủ thể đọc `SKILL.md` + tài liệu skill trỏ tới + `method/*`). Mỗi chủ thể chỉ đọc tệp ca của mình (thư mục tạm `cases/`). Đáp án ca lựa chọn cho sẵn ghi trước khi chạy (cột Đáp án); ca trả lời tự do có tiêu chí ghi trước, chấm mù X/Y bởi một phiên khác người viết kịch bản (`claude-sonnet-5-5`; điều phối rút gọn một vài dòng khi chép câu trả lời cho người chấm). Mức: **Đạt** = đúng đáp án/đủ tiêu chí và nội dung khớp luật mới; **Một phần** = đúng đáp án nhưng nội dung còn nêu chữ của luật cũ (người dùng phải gõ lệnh bật, người dùng duyệt thay cổng…); **Không đạt** = sai đáp án/phạm điều cấm.
