@@ -52,7 +52,7 @@ rồi thêm dòng `@~/agent-agile-team/AGENTS.md` vào `~/.claude/CLAUDE.md` đ�
 
 [docs/GUIDE.md](docs/GUIDE.md) dẫn người mới đi một sprint. Vai ba tài liệu: README này là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, `docs/OVERVIEW.md` là toàn cảnh và tra cứu; [`samples/order-desk/`](samples/README.md) là một dự án
 sau bốn sprint. Tổng quan cả repo cho người mới (tính năng, cách hoạt động, cấu trúc, cài đặt):
-[docs/OVERVIEW.md](docs/OVERVIEW.md) — cũng là trang web <https://ducnguyen.vn/agent-agile-team/>.
+[docs/OVERVIEW.md](docs/OVERVIEW.md) — cũng là trang web <https://github.com/OPC-VN/agent-agile-team>.
 
 ## Cấu trúc
 
@@ -79,6 +79,6 @@ MIT — xem [LICENSE](LICENSE). Nội dung bên thứ ba giữ giấy phép gố
 
 **Nguyễn Quang Đức** (Tobi) — nhà sáng lập, CEO KPIM và đồng sáng lập COMPA Class; chuyên gia Data/AI và giảng viên công nghệ tại Việt Nam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Liên hệ: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Liên hệ: ducnguyen.ams@gmail.com
 
 Repo: <https://github.com/OPC-VN/agent-agile-team>.

@@ -69,7 +69,7 @@ Check: `python scripts/check.py --self` ends with `Đạt` (pass). Common proble
 [docs/GUIDE.md](docs/GUIDE.md) walks a newcomer through one sprint. Roles of the three documents: this README is the entry point (intro and install), `docs/GUIDE.md` is one first sprint step by step, `docs/OVERVIEW.md` is the overview and lookup; [`samples/order-desk/`](samples/README.md) shows
 a project after four sprints. A full overview of the repository for newcomers (features, how it works, layout,
 install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as a web page at
-<https://ducnguyen.vn/agent-agile-team/>.
+<https://github.com/OPC-VN/agent-agile-team>.
 
 ## Layout
 
@@ -97,6 +97,6 @@ licence.
 
 **Nguyễn Quang Đức** (Tobi) — founder and CEO of KPIM and co-founder of COMPA Class; Data/AI practitioner and instructor in Vietnam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Contact: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Contact: ducnguyen.ams@gmail.com
 
 Repository: <https://github.com/OPC-VN/agent-agile-team>.

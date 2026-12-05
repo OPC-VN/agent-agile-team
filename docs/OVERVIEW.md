@@ -13,7 +13,7 @@ updated: 2026-10-05
 > và nhờ **agent khác** kiểm. Repo gồm luật lõi, 42 skill, 17 agent, bộ mẫu tài liệu và ba công cụ kiểm; cài
 > được trên Claude Code, Codex và Antigravity. Bản hiện tại `0.4.0`, repo công khai (MIT).
 
-File này là nguồn cho trang giới thiệu <https://ducnguyen.vn/agent-agile-team/>. Số liệu và tên file khớp repo
+File này là nguồn cho trang giới thiệu <https://github.com/OPC-VN/agent-agile-team>. Số liệu và tên file khớp repo
 ở bản `0.4.0`; đổi repo thì sửa file này cùng lượt. Người mới cài xong đọc tiếp [`GUIDE.md`](GUIDE.md). Vai ba tài liệu: `README.md` ở gốc là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, file này là toàn cảnh và tra cứu.
 
 ## 1. Định vị và lợi ích

@@ -8,7 +8,7 @@
 
 Chưa cài: xem [`INSTALL.md`](INSTALL.md). Vai ba tài liệu: `README.md` ở gốc là cửa vào (giới thiệu và cài), file này đi một sprint đầu tiên từng bước, `OVERVIEW.md` là toàn cảnh và tra cứu. Luật đầy đủ: [`method/process.md`](../method/process.md). Muốn nhìn
 toàn cảnh trước khi đi sprint — bộ này làm gì, có gì, cấu trúc ra sao: [`docs/OVERVIEW.md`](OVERVIEW.md),
-hoặc bản trang web <https://ducnguyen.vn/agent-agile-team/>.
+hoặc bản trang web <https://github.com/OPC-VN/agent-agile-team>.
 
 ## 1. Ba khái niệm cần biết
 
