@@ -6,31 +6,31 @@ next_id: FS-001
 updated: 2026-10-12
 ---
 
-# Mục lục tính năng (SPECS)
+# Feature index (SPECS)
 
-<!-- Một dòng mỗi tính năng, MÃ MỚI Ở TRÊN. Mỗi tính năng có một file spec sống `<thư-mục-spec>/<slug>.md`
-     (mẫu: `feature-spec.md`) mô tả HÀNH VI HIỆN HÀNH. Spec sống chỉ cập nhật sau khi Cổng 2 đạt.
-     Mã FS-NNN tăng dần, có gạch nối, KHÔNG tái dùng; lấy mã từ `next_id`.
-     Cột Trạng thái viết chữ Việt, khớp khoá `status` của spec sống: đề xuất = `proposed` · đang làm =
-     `in_progress` · đang chạy = `live` · ngừng = `deprecated` · bỏ = `dropped`.
-     Câu dẫn: trước mỗi bảng / danh sách mã ghi một câu nói tài liệu nào và mã là gì, nghĩa in đậm — ví dụ
-     "SPEC có 3 **user story** (US):" (skill id-convention). -->
+<!-- One line per feature, NEWEST CODE ON TOP. Each feature has a living spec file `<spec-folder>/<slug>.md`
+     (template: `feature-spec.md`) describing CURRENT behaviour. The living spec is only updated after gate 2 passes.
+     FS-NNN codes grow upward, with a hyphen, are NEVER reused; take the code from `next_id`.
+     The Status column is written in words and matches the `status` key of the living spec: proposed =
+     `proposed` · in progress = `in_progress` · live = `live` · discontinued = `deprecated` · dropped = `dropped`.
+     Lead-in: before each table or code list, write one sentence saying which document it is and what the code is,
+     meaning in bold, for example "The SPEC has 3 **user stories** (US):" (skill id-convention). -->
 
-> Agent phiên mới: đọc khối "Đang mở" rồi mở thẳng file spec sống; không quét cả thư mục.
+> New-session agent: read the "Open" block, then open the living spec directly; do not scan the whole folder.
 
-## Đang mở
+## Open
 
 <!-- agile:open:start -->
-<!-- Khối này do công cụ `index` ghi lại — đừng sửa tay. -->
-Không có tính năng nào đang mở.
+<!-- This block is rewritten by the `index` tool; do not edit by hand. -->
+No features are open.
 <!-- agile:open:end -->
 
-## Danh mục
+## Catalog
 
-Sổ SPECS ghi mỗi dòng một **feature** (FS), mã mới ở trên:
+The SPECS ledger holds one **feature** (FS) per line, newest code on top:
 
-| Mã | Tính năng | Trạng thái | Spec sống | Sprint gần nhất | Cập nhật |
+| Code | Feature | Status | Living spec | Latest sprint | Updated |
 |---|---|---|---|---|---|
-<!-- Ví dụ một dòng (xoá comment khi ghi dòng thật đầu tiên):
-| FS-001 | Tra cứu đơn hàng | đang chạy | [order-lookup.md](order-lookup.md) | SPR-01 | 2026-01-16 |
+<!-- Example row (delete this comment when writing the first real row):
+| FS-001 | Order lookup | live | [order-lookup.md](order-lookup.md) | SPR-01 | 2026-01-16 |
 -->

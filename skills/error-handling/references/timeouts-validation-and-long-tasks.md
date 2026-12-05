@@ -88,7 +88,7 @@ dùng. RFC 9457 (Problem Details) ví dụ cùng ý: mảng `errors` mỗi phầ
     "message": "Thông tin chưa hợp lệ. Vui lòng kiểm tra các trường được đánh dấu.",
     "request_id": "req_8f2c1a",
     "details": [
-      {"field": "email", "code": "INVALID_FORMAT", "message": "Email chưa đúng định dạng, ví dụ ten@congty.vn."},
+      {"field": "email", "code": "INVALID_FORMAT", "message": "Email chưa đúng định dạng, ví dụ ten@congty.example."},
       {"field": "items[2].quantity", "code": "OUT_OF_RANGE", "message": "Số lượng phải từ 1 đến 99."}
     ]
   }
