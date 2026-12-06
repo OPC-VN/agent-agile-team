@@ -3,6 +3,13 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.20.1 (2026-12-07)
+
+- **Skill `rust`, `rust-porting` lấp lỗ hổng (SPR-50, RQ-171..173):** `rust/references/idioms-and-errors.md` có mẫu `HandleOrInvalid`, kiểu `HANDLE` theo bản `windows-sys`, bảng lỗi khớp mẫu; `windows-pitfalls.md` thêm Job Object và đường lỗi của nó; luật lint/clippy về một nguồn ở `testing-and-tooling.md`. Thử truy xuất `rust` vòng tám chặt 10/10; `rust-porting` ghi vòng rp-4..rp-6.
+- **Skill `running-sprint` biết khi nào phiên con còn sống (SPR-51, RQ-174):** `references/liveness.md` sửa luật thư mục làm việc, giờ tính theo phút, khối brief chỉ cho agent con và kiểm PID trước khi dừng, sát trần thắng đợt chờ, thư mục không đọc được. Ca mới LV-7 có RED thật; `tests/test_running_sprint_liveness.py` phủ thêm. Còn việc để lại RQ-193, RQ-194.
+- **Chưa đổi:** CI vẫn đỏ đúng hai test băm vì `closing-sprint`, `token-economy` chưa đạt ngưỡng ghim `skill_sha` (SPR-52, SPR-53 Không đạt, việc tiếp RQ-195..197).
+- Nguồn: Cổng 2 SPR-50 (Đạt), SPR-51 (Đạt có điều kiện, Đức gật gộp); version: Đức «nâng lên 0.20.1 để Claude nhận bản plugin mới» (chat 07/12/2026). PATCH vì chỉ sửa chữ skill và test, không đổi luật hay giao diện.
+
 ## 0.20.0 (2026-12-06)
 
 - **Phát hành lát 1 và lát 2 của chuẩn hoá tài liệu (RQ-139):** bản này đưa lên một lần lát 1 (SPR-35, ghi ở mục 0.19.3 nhưng chưa phát hành tới bản này, gồm hai thay đổi BREAKING về `TASK.md`) và lát 2 (SPR-48). Lát 2 đổi luật, thẻ vai, README và năm skill. Máy kiểm `check` không đổi. Đức chọn MINOR (chat 06/12/2026).

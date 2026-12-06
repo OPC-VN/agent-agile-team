@@ -2,7 +2,7 @@
 
 ![Agile process for AI agent teams: intake, spec and plan, execute and verify, report, lessons, with two human gates](docs/media/hero.svg)
 
-> **Status: version `0.20.0`, private repository (`.agile.json`: `"visibility": "private"`).**
+> **Status: version `0.20.1`, private repository (`.agile.json`: `"visibility": "private"`).**
 > Install: see [Install](#install).
 > Installable on Claude Code, Codex and Antigravity. The plugin has yet to be published to a marketplace. Skill bodies and method documents are in Vietnamese with English frontmatter. [Vietnamese README](README.vi.md)
 
