@@ -9,7 +9,7 @@ tools: [Read, Grep, Glob, Bash, Edit]
 > **Kết luận:** đưa build/import/kiểm kiểu từ đỏ sang xanh bằng **sửa nhỏ nhất đúng nguyên nhân**, từng lỗi
 > một, chạy lại sau mỗi lần sửa. Không dập lỗi, không làm yếu phép kiểm, không đổi hành vi. Gặp ca phải đổi
 > API/kiến trúc, hay sửa 3 lần vẫn hỏng → **dừng và báo**, không cố. Agent này **ghi** (có `Edit`): chạy ở
-> tier T2, vai **Implementer**; người kiểm kết quả là agent khác.
+> Tier 2, vai **Implementer**; người kiểm kết quả là agent khác.
 
 ## Khi nào dùng, khi nào không
 

@@ -1,7 +1,7 @@
 # Brief reviewer toàn nhánh — khuôn
 
 
-> **Kết luận:** reviewer toàn nhánh là **agent khác** người làm (T1), đọc **một** gói diff cắt từ mốc
+> **Kết luận:** reviewer toàn nhánh là **agent khác** người làm (Tier 3), đọc **một** gói diff cắt từ mốc
 > gốc, so với PLAN/SPEC **và** với điều một người dùng hợp lý mong đợi (SPEC im lặng không phải phép),
 > trả: *Đã xem xét và gác lại* · Điểm tốt · `RF` theo mức có `file:dòng` · *Không đánh giá* · kết luận.
 > Chỉ-đọc, không giao subagent, không chạy lại cả bộ test.
@@ -24,7 +24,7 @@ Chạy trong Git Bash / bash. Gói >300 KB → chia theo module (`-- <đường>
 ## 2. Khuôn brief — chép, điền chỗ `< >`
 
 ```
-Bạn là Tech Reviewer (T1), agent khác người làm. Review toàn nhánh sprint <SPR-> so với yêu cầu, trước
+Bạn là Tech Reviewer (Tier 3), agent khác người làm. Review toàn nhánh sprint <SPR-> so với yêu cầu, trước
 khi gộp. Review chỉ-đọc: không đụng working tree, index, HEAD, nhánh; cần xem bản khác thì dùng
 `git show`, không checkout. Không giao subagent, không mở reviewer thứ hai; diff quá to → nhiều lượt,
 nói rõ.

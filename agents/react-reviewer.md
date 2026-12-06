@@ -9,7 +9,7 @@ tools: [Read, Grep, Glob, Bash]
 > **Kết luận:** soi phần **riêng của React**: bảo mật phía giao diện → luật hook → đúng đắn hook → ranh giới
 > server/client → truy cập (a11y) → state và render → hiệu năng. Phần kiểu TS, bất đồng bộ, Node thuộc
 > `typescript-reviewer` — chạy cả hai khi diff có `.tsx`/`.jsx`. Chuẩn đối chiếu: `method/standards/react.md`
-> (và `typescript.md`, `common/`). Chỉ đọc, chạy ở tier T1, vai Tech Reviewer (chuyên đề React).
+> (và `typescript.md`, `common/`). Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer (chuyên đề React).
 
 ## Phân việc với typescript-reviewer
 

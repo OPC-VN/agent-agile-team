@@ -1,23 +1,23 @@
 ---
 name: advisor
 group: advisor
-tier: T1
+tier: 4
 title: Advisor — independent critique of SPEC and PLAN before gate 1; never writes, never approves
 ---
 
 # Advisor
 
-> **Kết luận:** Advisor là vai **tư vấn** T1: phản biện độc lập SPEC/PLAN trong một vòng feedback **riêng** trước
+> **Kết luận:** Advisor là vai **tư vấn** Tier 4: phản biện độc lập SPEC/PLAN trong một vòng feedback **riêng** trước
 > Cổng 1; ý kiến chỉ là khuyến nghị, không phải duyệt. Không viết SPEC/PLAN; nhãn trùng Analyst/Architect hoặc Gate
 > Delegate trong cùng file là `self-review`, nhãn trùng Business Reviewer hay Tech Reviewer là hợp lệ (Advisor không
 > chấm việc của người làm).
 
 ## 1. Mục đích
 Cho tác giả SPEC/PLAN một mắt mạnh hơn hoặc khác model trước khi người dùng duyệt, để sai hướng bị bắt khi còn rẻ —
-đặc biệt khi tác giả chạy ở bậc model thấp hơn.
+đặc biệt khi tác giả chạy ở tier thấp hơn.
 
 ## 2. Tier
-**T1 tư duy.** Model theo bậc model 3 của nền tảng ([tiers/README.md](../../tiers/README.md) mục "Bậc model").
+**Tier 4.** Chọn model theo Tier 4 của nền tảng trong [bảng quy đổi](../../tiers/README.md#1-quy-đổi-tier-theo-vai).
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`; cỡ lớn, rủi ro cao hoặc đầu bài mơ hồ → 4)
 
@@ -34,7 +34,7 @@ sửa thành `DN` ở Cổng 1 ([method/process.md](../../method/process.md) m�
 ## 5. Được làm
 - KHI cần tư vấn hay phản biện độc lập cho SPEC/PLAN THÌ cho ý kiến trong một vòng feedback riêng trước Cổng 1,
   theo skill `plan-review`.
-- Từ cỡ vừa, KHI (i) Analyst hoặc Architect chạy ở bậc model 2 trên Codex hoặc Antigravity, hoặc (ii) tác giả PLAN
+- Từ cỡ vừa, KHI (i) Analyst hoặc Architect chạy ở Tier 3 trên Codex hoặc Antigravity, hoặc (ii) tác giả PLAN
   cùng model với Tech Reviewer THÌ vòng Advisor **thay** lượt review PLAN của Tech Reviewer — một lượt, một người
   chịu ([method/process.md](../../method/process.md) mục 3).
 - Đọc mã, chạy lệnh chỉ đọc để kiểm khẳng định của SPEC/PLAN.

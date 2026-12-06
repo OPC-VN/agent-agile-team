@@ -1,20 +1,20 @@
 {
   "high": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/PLAN.md": "29c84bfac0dd8b4322a72db9d53f65be161aa3ed8ad292d0e8548ae202a37628",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "3e50f043440cf90ad716cdaae658407e6d791b7e26f6dc6784828e5d82988f38",
-    "docs/plans/2026-03-02-order-lookup/REPORT.md": "d8b6af89b569f1cf26d3d3d7575d6c40615201f94db77863cb2b6d94a7a66082",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "92a7e7c12e0dbdd60a002fa2fa9489067a1b016b954d8ba2a29dd46fc14e4ba3",
+    "docs/plans/2026-03-02-order-lookup/PLAN.md": "6c18557b26c32e13e8fa151e47b70fefe2717bc7ea89c5e3b021f723209d4a1d",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "55c539cc0c88c73e3372c98a4ef50e630ae8ab398f30bae0cf5fad2a42df6d64",
+    "docs/plans/2026-03-02-order-lookup/REPORT.md": "d3ec29a010d4d323da708421a4521d6c7f86f214a58574ae89cd6c784f235fd6",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "d0cac576cf602a938f46c80e10b9810cb3190675bdcb0b07061d6b0e00a45092",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
   },
   "large": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/PLAN.md": "48cafbfc56fad84c219e89dbda1c3543903898141df9e4364cd944bc69a834bb",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "3bc63ccd5d1996e8b22c23d39aaaaa3ac856d2949b7f4e221945590ee74faee4",
-    "docs/plans/2026-03-02-order-lookup/REPORT.md": "7620e679b09c3ab0e5038b4f48c769ba1c006a59249ab023530ae2049bfed44a",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "e6c11ece4867f05b4ad3e1be2d8a24f90fa85b4f822d397be3ae7f144428f975",
+    "docs/plans/2026-03-02-order-lookup/PLAN.md": "6bc9cdd3c838c4d4da02777d40374a66868e563d99951db1abe33b1aa2d05f8c",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "7b7cb44f320bb36df923dfdce309d1f7b229549793cd5e236e3e48c605d5998e",
+    "docs/plans/2026-03-02-order-lookup/REPORT.md": "bb1b54e49469a3621d2e469b20cd7b5866c2283add9d043e1eb598cd139b8e86",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "353b171e8651a14bf2409119b918ce115d7b6ec7eaeba5a5b05f1e7555bb9aaf",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
@@ -27,34 +27,34 @@
   },
   "medium": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/PLAN.md": "1321b99c11c0a880f7d69ff353157821679e9f92ec367b54489bf4c9e6cc528f",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "5874de9623aa7daa3e9449b8bd5d038bac3ad06ac13d54c4f2ba3b8235f60117",
-    "docs/plans/2026-03-02-order-lookup/REPORT.md": "05e7e832ef2eb5664b3e8b48ee1b3ec1c4f854c370be6a72317605c3dc14d38c",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "f51a8ff5b2c61a5d17142e8a9ae70a401bab7030fe4742a3765bac07915f352e",
+    "docs/plans/2026-03-02-order-lookup/PLAN.md": "dd603f5d9a8e402a32b4d87522ab03e0ebbc1609a594d677384994be427976d0",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "29b8fdde0986b72c92c017e840f9d978a98423cbf07ac22b20b5662cf021be7c",
+    "docs/plans/2026-03-02-order-lookup/REPORT.md": "0a7b2d231e99a0c1e5bbb6d5b5f40bfc173c233d8bbfbf51cf4795beda68e91a",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "50f352a78240e5184fad3c807f39802d1d473cb46eab2ee09f1f2cfd489fbcd8",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
   },
   "reqfeat": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/PLAN.md": "cde8639c576d52dd0a466e1216da65f6a9b621926d67d05ff80f7e8bc7664cc8",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "0b225023c3b730723a414c2196cfe7a985def545d653c1b46fdc03ad91a85038",
-    "docs/plans/2026-03-02-order-lookup/REPORT.md": "d3844d98ca07c42bdb6b6000f6bc333222726ff5a9c29a3f68205aa41a05613e",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "637cbc4594d95bdff9ecb757ff2bed8f2e18d7d5f4703e9e8f5eead0578ad1f1",
+    "docs/plans/2026-03-02-order-lookup/PLAN.md": "bda6c1cfe98067f8446d1b670c474431b96e127da8b4c7d6a55e742185609227",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "e7a1debc4989ad9bfc5ce0afae25dbb4b637a817425c118bc8174a5bdf2169e8",
+    "docs/plans/2026-03-02-order-lookup/REPORT.md": "7a9a98fb2385c5212638c47c91bef61007868782451006bc5619bfa2d0f7b26c",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "b4903c61710fc8ffe7727326eea35171408a49b41dc6b1e00b2b01d5b35922d5",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
   },
   "small": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/SPRINT.md": "0d0d9c017a2ce69d2363806b313931017787c80ad0e2a6be0cdc96e7a718b442",
+    "docs/plans/2026-03-02-order-lookup/SPRINT.md": "e94cc35b9cf0779fa0d98472b5def5f38424c7007b5b4b07c2ffaf788d34312b",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
   },
   "tiny": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
-    "docs/plans/2026-03-02-order-lookup/SPRINT.md": "d531d1ddefa623fcb82699005addce106f6581ec83c4495bfa9f8bc7b6cca9f5",
+    "docs/plans/2026-03-02-order-lookup/TASK.md": "770dad725e6a23a93c9648a885c18de0935c4fbce2b3092dd85092e453e05702",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"

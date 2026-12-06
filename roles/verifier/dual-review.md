@@ -1,7 +1,7 @@
 ---
 name: dual-review
 group: verifier
-tier: T1
+tier: 3
 title: Dual Review — hai reviewer độc lập cùng rubric, cả hai Đạt mới Đạt
 ---
 
@@ -20,7 +20,7 @@ test, lint làm bằng lệnh — dùng [method/evidence.md](../../method/eviden
 ở [method/review-gate.md](../../method/review-gate.md) và **cộng** với thẻ này, không thay nhau.
 
 ## 2. Tier
-**T1 tư duy** cho cả hai reviewer. Hai bên **cùng tier**, nhãn agent **khác nhau**, và khác nhãn người làm. Muốn
+**Tier 3** cho cả hai reviewer. Hai bên **cùng tier**, nhãn agent **khác nhau**, và khác nhãn người làm. Muốn
 reviewer hãng khác thì chỉ **tư vấn**, người dùng quyết ([tiers/README.md](../../tiers/README.md)).
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
@@ -89,7 +89,7 @@ vai thực thi nên không bắt được reviewer thứ hai trùng người là
 ## 7. Khi nào dừng
 Sau **ba vòng thực hiện sửa có kiểm chứng**, cùng nguyên nhân, không tiến triển hoặc có regression ở vòng ba →
 thông báo, dừng writer và bàn giao tier cao hơn theo [process.md](../../method/process.md) mục 6; không tự mở vòng
-bốn cùng assignment. Giữ counter khi bàn giao; model/effort pin, quyền, quota và trần T1 vẫn áp. Lượt review
+bốn cùng assignment. Giữ counter khi bàn giao; model/effort pin, quyền, quota và trần Tier 4 vẫn áp. Tier 5 chỉ người đặt. Lượt review
 không tự tiêu một vòng sửa: chỉ hypothesis + thay đổi + oracle + kết quả đã thực hiện mới được tính. Hai bên
 bất đồng kéo dài nhiều vòng về cùng một điểm (rubric
 mơ hồ — làm rõ chữ rubric, ghi `Phán quyết:`; không nới điều kiện đạt, vì nới điều kiện là đổi tiêu chí → `BR`) · cạn

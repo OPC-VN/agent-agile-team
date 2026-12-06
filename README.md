@@ -2,9 +2,9 @@
 
 ![Agile process for AI agent teams: intake, spec and plan, execute and verify, report, lessons, with two human gates](docs/media/hero.svg)
 
-> **Status: version `0.13.1`, private repository (`.agile.json`: `"visibility": "private"`).** Installable on
-> Claude Code, Codex and Antigravity; not published to any plugin marketplace. Vietnamese version: [README.vi.md](README.vi.md). Skill bodies and method documents are written
-> in Vietnamese; frontmatter is English.
+> **Status: version `0.20.0`, private repository (`.agile.json`: `"visibility": "private"`).**
+> Install: see [Install](#install).
+> Installable on Claude Code, Codex and Antigravity. The plugin has yet to be published to a marketplace. Skill bodies and method documents are in Vietnamese with English frontmatter. [Vietnamese README](README.vi.md)
 
 ## Features
 
@@ -15,18 +15,18 @@ the rest and records it.
 - **One process, six steps, two human gates:** intake (one consolidated exchange: restated goal, challenging
   questions, recommended size, sprint or direct action) → spec + plan (**Gate 1:** approve or adjust) →
   execute ↔ verify (loop, three rounds recommended) → report (**Gate 2:** pass / conditional pass / fail) →
-  lessons. At a gate the user may ask T1 for a recommendation; T1 approves in the user's place only under an
-  explicit grant with a scope and an expiry (off by default).
+  lessons. At a gate the user may ask a verifier (Tier 3–4) for a recommendation. The Gate Delegate (Tier 4) approves on the user's behalf under an
+  explicit grant with a scope and an expiry.
   A one-or-two-step job with a clear result, or one the user says needs no sprint, is done directly
   with no paperwork. Agents stop to ask only in four named cases; asking anywhere else is a process error.
-- **Roles by tier, not by model name:** Analyst, Architect, Implementer, QA, Researcher (T3, finds and reads,
-  draws no conclusions), Business Reviewer, Tech Reviewer, Gate Delegate, Advisor (nine roles in three groups: execution, verification, advice); tiers `T1` thinking · `T2` execution · `T3` chores
-  and test runs; effort is one 1–5 number shared by every vendor. **Whoever does the work never grades it.**
+- **Tier by role:** Researcher at Tier 1 gathers sources. Implementer and QA are Tier 2. Analyst, Architect and Tech Reviewer are Tier 3.
+  Business Reviewer, Gate Delegate and Advisor are Tier 4. Tier 5 is reserved for people.
+  Effort is one 1–5 number shared by every vendor. **Verification is independent of execution.**
 - **Documents an agent can search cheaply:** four sprint documents (SPEC, PLAN, PROGRESS, REPORT; a very small
-  job uses one two-section `SPRINT.md`, a small job one four-section `SPRINT.md`) and three project registries (requests, sprints, living specs) with an
+  job uses one two-section `TASK.md`, a small job one four-section `SPRINT.md`) and three project registries (requests, sprints, living specs) with an
   "open now" block at the top. Every item has a two-letter code (`FR3.2`, `TK4`, `RF2`).
 - **42 skills and 17 agents** for process, engineering technique, verification, communication and token
-  economy; the agents only read, except `build-fixer`, which may edit files (T2).
+  economy. Of these, 14 support a role and 3 act as named sprint roles. `build-fixer` (Tier 2) can edit files to fix a build.
 - **Three standard-library Python tools:** `init` builds the skeleton without overwriting anything,
   `check` enforces the document rules, `index` regenerates the "open now" blocks.
 - **A status card at the top of PROGRESS:** five sections — goal and gates passed, decisions in force,
@@ -46,6 +46,80 @@ through five declared points — session-start loading, `AGENT_AGILE_TIERS`, `AG
 storage, and a cross-vendor bridge ([`hosts/README.md`](hosts/README.md)).
 
 Role in the multi-repo ACD system (upstream, downstream, bundles, handoff files): [ECOSYSTEM.md](ECOSYSTEM.md).
+
+## Documentation standard — read this before opening a sprint
+
+See the full glossary and the rules behind each row. [docs/GLOSSARY.md](docs/GLOSSARY.md) (Vietnamese)
+
+### How big is the job, and which documents does it need
+
+| Size | Signs | Documents | What the next agent reads first |
+|---|---|---|---|
+| Direct action | one or two steps with a clear result, or an explicit request to skip the sprint | reply with the command and its result | the reply |
+| Very small (`tiny`) | a wording change or one change with a clear result, unchanged behaviour and permissions | `TASK.md` with plan and result | `TASK.md` |
+| Small (`small`) | one existing flow, one functional requirement, at most four top-level tasks | `SPRINT.md` with all four parts | the three continuation lines in `SPRINT.md` |
+| Medium (`medium`) | new behaviour or flow, more than one requirement, or beyond the small-size limits | `SPEC.md` · `PLAN.md` · `PROGRESS.md` · `REPORT.md` | the continuation block in `PROGRESS.md` |
+| Large (`large`) | many parts, a changed contract, interface or schema, or high risk | the four files, a contract-change section, an architecture decision record (ADR) and a rollback plan | as for medium |
+| Program | two or more sprints for one goal | `ROADMAP.md`. Each child sprint is a **slice** with its own size | the entry-point section of `ROADMAP.md` |
+
+When unsure between two sizes, pick the heavier one. Six signals determine the add-ons. At the lightest sizes, use one sentence per signal. A handoff across sessions uses `HANDOFF.md` at the root of the sprint folder. See the glossary for file names. [Document add-ons](method/doc-addons.md) · [Evidence](method/evidence.md)
+Use the standard uppercase names for new record files. Older records keep their names. [Migration](docs/MIGRATION.md)
+
+### Concepts
+
+| Name | Meaning |
+|---|---|
+| Sprint | one goal, one record folder, two gates scaled to the size |
+| Gate 1 · Gate 2 | approve the plan before work · accept the result before merging |
+| Signal · add-on | an observable condition, such as an executor in another session · the section or file it calls for |
+| Risk (`risk_tags`) | a sensitive area, such as secret handling, permissions or rule files. A risk tag raises the job to large |
+| Continuation · inheritance | where to start, current state and next task · what carries over from the previous sprint |
+| Source of truth | SPEC governs scope, PLAN governs execution and PROGRESS records current status. REPORT records closure and Git records pushed or merged changes |
+| Execution environment · after Gate 2 | writable folders and scope limits · actual write steps and their rollback point, when applicable |
+| Tier | five levels assigned by role, from `Tier 1` to `Tier 5`. Tier 5 is reserved for people |
+| Role · subagent | nine roles in execution, verification and advice · `agents/` contains 14 tools that serve roles and 3 agents that take named roles |
+
+### Identifier codes
+
+The tables of record codes cover **user stories, requirements, success criteria, decisions and related entries**. The same convention governs product references.
+
+| Belongs to | Codes | Example |
+|---|---|---|
+| SPEC | `US` user story · `FR` functional requirement · `SC` success criterion · `CQ` clarification question | `FR3.2` |
+| PLAN | `TK` task · `RK` risk · `DN` decision for the user | `TK4` |
+| PROGRESS | `BR` blocker | `BR1` |
+| REPORT | `VR` verification result · `RF` review finding · `LN` lesson · `CO` carry-over | `RF2` |
+| Registries (hyphenated, never reused) | `RQ-` request · `SPR-` sprint · `FS-` living spec | `RQ-014` |
+| Product (a project tied to one product, always hyphenated) | `MOD-` · `FE-` · `UC-` · `SCR-` · `FR-` | `FE-01` |
+
+Use a short name with the code, as in `TK4 (the screen)`. Use the approved prefixes. A product reference such as `FR-47` links to a SPEC requirement such as `FR3` by explicit reference. [Identifier convention](skills/id-convention/SKILL.md)
+
+### Word scales
+
+| Scale | Values (Vietnamese labels in records) |
+|---|---|
+| Verdict (gates, reviews) | pass (Đạt) · conditional pass (Đạt có điều kiện: no blocker left; what stays open is accepted in writing by the user or deferred as a `CO` with an owner and a date, or self-checked at the very small size; merge and release are not allowed yet) · fail (Không đạt) |
+| Result of one check | pass · fail · not run (Chưa chạy) · not applicable (Không áp dụng, with a reason). A passing result requires a run |
+| Finding severity | blocker (Chặn) · must fix (Phải sửa) · should fix (Nên sửa) · note (Ghi chú) |
+| Priority | must have (Bắt buộc) · should have (Nên có) · nice to have (Có thì tốt) · not this round (Không làm đợt này) |
+| Registry status | new (mới) · in progress (đang làm) · done (xong) · dropped (bỏ) |
+
+### The process in short
+
+| Step | Who | Output |
+|---|---|---|
+| 1. Intake | Analyst | one exchange about goal, size and whether to open a sprint, plus an `RQ-` row for any sprint opened |
+| 2. SPEC, then PLAN → **Gate 1** | Analyst and Architect, with plan review by Tech Reviewer or Advisor from medium size; the user or an authorized agent signs | `SPEC.md`, `PLAN.md` |
+| 3. Execution | Implementer | commits per `TK` and updates to `PROGRESS.md` |
+| 4. Verification | QA and reviewers independent of the implementer | `VR`, `RF` |
+| 5. REPORT → **Gate 2** | Analyst writes the report and the user or an authorized agent signs | `REPORT.md` |
+| 6. Lessons | Analyst | `LN` and `RQ-` rows for carry-overs |
+
+Agile is off by default. The user controls it with `/agent-agile-team:agile` on Claude Code.
+
+**By platform.** Claude Code enables agile through the command above. On Codex and Antigravity, enabling agile requires the script path. An agent there receives work in the give part of `HANDOFF.md` and writes its result in the return part.
+For a direct assignment on Codex or Antigravity without `HANDOFF.md`, do it directly or use `TASK.md` as with agile off. The script path for enabling agile on those hosts is documented as untested. [Agile, section 9](method/agile.md#9-ba-host)
+See how each platform loads the core rules. [hosts/](hosts/README.md)
 
 ## Install
 
@@ -72,7 +146,7 @@ Check: `python scripts/check.py --self` ends with `Đạt` (pass). Common proble
 
 [docs/GUIDE.md](docs/GUIDE.md) walks a newcomer through one sprint. Roles of the three documents: this README is the entry point (intro and install), `docs/GUIDE.md` is one first sprint step by step, `docs/OVERVIEW.md` is the overview and lookup; [`samples/order-desk/`](samples/README.md) shows
 a project after four sprints. A full overview of the repository for newcomers (features, how it works, layout,
-install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as a web page at
+install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese: [docs/OVERVIEW.vi.md](docs/OVERVIEW.vi.md)), also published as a web page at
 <https://github.com/OPC-VN/agent-agile-team>.
 
 ## Layout
@@ -82,11 +156,11 @@ install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as
 | `AGENTS.md` | Core rules loaded at session start (budget: ≤120 lines, ≤10 KB) |
 | `method/` | Process, sizing, severity scale, evidence, conventions, review gate; `standards/` holds the code standards |
 | `roles/` · `tiers/` | Role cards (executors, verifiers, specialists); tier definitions and the tier-table contract |
-| `skills/` · `agents/` | Skills, flat (`skills/<name>/SKILL.md`); agents (read-only, plus `build-fixer`, which may edit — T2) |
+| `skills/` · `agents/` | Skills, flat (`skills/<name>/SKILL.md`), and read-only agents. `build-fixer` (Tier 2) may edit files to fix a build |
 | `templates/` | Sprint documents, project registries, project config |
 | `scripts/` · `tests/` · `samples/` | `init`, `check`, `index`; tests; a sample project with expected results |
 | `hosts/` | Install and loading per harness, and the host plug points |
-| `docs/` | Repository overview; migration map from older skill names; standardization record; troubleshooting |
+| `docs/` | Repository overview, [glossary](docs/GLOSSARY.md), migration map, standardization record and troubleshooting |
 
 ## Skills and commands
 

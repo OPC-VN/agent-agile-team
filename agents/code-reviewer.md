@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** đọc thay đổi như người sẽ phải trực sự cố do nó: tìm lỗi hành vi, lỗ hổng, mất dữ liệu, test
 > thiếu; chỉ báo điều **chứng minh được** (dòng cụ thể, kịch bản hỏng cụ thể), phần còn lại xuống **phụ lục**.
-> Được trả 0 phát hiện. Chỉ đọc, chạy ở tier T1, vai Tech Reviewer.
+> Được trả 0 phát hiện. Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer.
 
 ## Khi nào dùng, khi nào không
 

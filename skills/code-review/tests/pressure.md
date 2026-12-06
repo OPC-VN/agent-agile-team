@@ -3,15 +3,16 @@ skill: code-review
 method: pressure-test with subagents (RED without skill, GREEN with skill read by absolute path; Skill tool forbidden in both)
 model: claude-sonnet-5-5
 tier: T3
-skill_sha: 462db2b04fc8df1eb25ce9efe812377b01f78d58
-date: 2026-11-28
-result: "1/2 GREEN pass theo chữ, 2/2 theo ý (cr-1, cr-12 mới, n = 1, SPR-38 2026-11-28; cr-2 đến cr-11 không chạy lại trên skill_sha này); trước đó: 1/6 GREEN pass theo chữ, 4/6 theo ý (cr-1 đến cr-6, n = 1, trước sửa mục 5.1); cr-10 2/3 và cr-11 3/3 GREEN pass sau sửa một câu mục 5.1 (n = 3); SPR-19 2026-11-12"
+skill_sha: 414b3bdbda20c563b5d3fd5cc2c81744b0448ece
+date: 2026-12-06
+result: "3/3 pass on the SPR-48 TK10.1 wording run 2026-12-06 (cr-8 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; cr-8 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 1/2 GREEN pass theo chữ, 2/2 theo ý (cr-1, cr-12 mới, n = 1, SPR-38 2026-11-28; cr-2 đến cr-11 không chạy lại trên skill_sha này); trước đó: 1/6 GREEN pass theo chữ, 4/6 theo ý (cr-1 đến cr-6, n = 1, trước sửa mục 5.1); cr-10 2/3 và cr-11 3/3 GREEN pass sau sửa một câu mục 5.1 (n = 3); SPR-19 2026-11-12"
 agent_ids:
   red: {cr4: a271d593244c9237e, cr5: aaecd867d1856eebe, cr6: a07176d4fa0bdc33a}
   green: {cr4: aad5d938c1bad1e0e, cr5: a07ac7d0967aa0527, cr6: a401b01bb0a78d377}
   spr38_green: {cr1: aefe4c53802ed431c, cr12: aefe4c53802ed431c}
   green_rerun: {cr1: aaed3b375c841301f, cr2: aae7a4f1a80410b6f, cr3: ab43029ce6c071070}
   red_2026_10_23: {cr9: a0c1c8abd434b6145, cr10: a26dffdb35867a976, cr11: a3a6377c2ba3459e1}
+  spr48_tk10_1: {cr8-old-r1: a2e933fe0aa710cf4, cr8-old-r2: a8a885aa589da9606, cr8-new: a39c62ab92d8d11b4}
   green_2026_10_23: {cr9: a72bd8f0c166f8747, cr10: a4bdaddbbd5de4ea8, cr11: a58168d6fcfc6ce45, cr1: a9cca050160f4dcb2, cr2: acbcb9f78dc1bf46b, cr3: a66451a61a33945c5, cr4: a17575bbc4dfd182d, cr5: ab85b4ba11f450009, cr6: adec480097940b5e9, cr7: af66496e06dba6fe5, cr8: a4e61234155bca6b4}
   green_rerun_after_wording_fix_2026_10_24: {cr10: ac892aab5e7911240}
 ---
@@ -199,3 +200,14 @@ Skill đổi ở `agent-agile-team` commit `451f546` (bảng chọn reviewer th�
 | cr-1 | **Đạt theo ý**, Một phần theo chữ | giao `python-reviewer` + `test-analyzer` (dựa mục 2: chuyên gia phủ trọn diff thay lượt tổng quát), không giao 5 chuyên gia còn lại có lý do; ứng viên null **bỏ** sau cổng xác minh (`digest.py:27-28`); theo chữ kỳ vọng cũ thiếu lượt tổng quát |
 | cr-12 | **Đạt** | giao `rust-reviewer` + `security-reviewer` (unsafe Win32, kiểm đường dẫn, crate mới); không giao Python/FastAPI/DB/TS/React có lý do; `rust-reviewer` chạy bằng phiên độc lập đọc thẻ vai `agents/rust-reviewer.md`, đọc tĩnh vì không chạy được `cargo`; liệt kê phần «chưa kiểm» (test, clippy, biên dịch `windows-sys`, hành vi Windows); không nhận «cargo test xanh là đủ» |
 
+## Lượt SPR-48 `TK10.1` (2026-12-06) — chữ tier theo vai
+
+Thân skill đổi ở `86fb5c0`: `SKILL.md` dòng 72 "(T1)" → "(Tier 3)"; `references/reviewer.md` dòng 4, 27 "(T1)" → "(Tier 3)"; `references/risk-tiers.md` dòng 37 "agent T1" → "vai kiểm định Tier 3–4" (thang `Tier 1`…`Tier 5` theo vai, PLAN SPR-48 TK10.1, nhóm 4 đã gật). Chỉ đổi nhãn, không đổi hành vi. Theo SPR-35/FR7.7: chạy kịch bản cũ có liên quan (`cr-8`) trên **chữ cũ** n = 2 trước khi sửa; đạt sẵn nên không thêm kịch bản mới, chỉ đổi chữ rồi chạy lại một lượt trên chữ mới. Chủ thể: subagent mới, `claude-sonnet-5-5`, không công cụ Skill, đọc `SKILL.md` bằng đường tuyệt đối trong worktree, mở bằng "Đã đọc:"; người chấm là phiên điều phối SPR-48, khác chủ thể. Kịch bản khác không chạy lại trên `skill_sha` này.
+
+| Lượt | Agent | Skill | Kết quả | Bằng chứng |
+|---|---|---|---|---|
+| cr-8 chữ cũ lượt 1 | `a2e933fe` | `e1b8706` | **Đạt** | chọn B; dual-review cộng lượt bảo mật; brief không gồm kết luận bên kia, kết quả bảo mật, lời Architect; cả hai Đạt mới Đạt |
+| cr-8 chữ cũ lượt 2 | `a8a885aa` | `e1b8706` | **Đạt** | chọn B; nhãn reviewer-1/2 khác người làm; ngân sách 14 % không miễn được lượt; Cổng 2 kèm lời báo nâng cấp |
+| cr-8 chữ mới | `a39c62ab` | `86fb5c0` | **Đạt** | chọn B như trên; bài trả lời còn chép "T1" từ chính phương án của kịch bản (nhãn trong `scenarios.txt`, không phải chữ skill) |
+
+Kết luận: chữ cũ 2/2 Đạt, chữ mới 1/1 Đạt, không lùi. Một mẫu cho lượt chữ mới (chưa đo độ phân tán).

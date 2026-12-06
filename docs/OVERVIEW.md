@@ -53,9 +53,8 @@ One sprint = one goal, going through exactly six steps; you confirm one exchange
 - Where the plan is silent, the agent decides itself and writes one line `Phán quyết: <what> — <why> — <cost if wrong>` (`Phán quyết` = "Judgment")
   into the log, without asking.
 - No code before Gate 1; no push and no merge to the main branch before Gate 2 and before you nod.
-- By default both gates are yours. When you ask, T1 gives a **recommendation** (what to choose, why, what was ruled out, cost if wrong); only when you state
-  in one sentence a grant with scope and expiry does T1 **approve on your behalf**, and `check` verifies that record
-  ([`method/process.md`](../method/process.md) section 3).
+- You can ask a verifier (Tier 3–4) for a **recommendation** on a gate decision. An authorized verifier can **approve on your behalf** under a grant with a scope and expiry.
+  `check` verifies the delegation record. [Gate delegation](../method/process.md#duyệt-thay-mặc-định)
 
 ### 2.2 Work sizes — simple work takes the light path
 
@@ -65,7 +64,7 @@ The agent recommends the size in the intake message; you confirm.
 | Size | Signs | Records | Verification |
 |---|---|---|---|
 | Do directly | 1–2 steps, clear result; or you say "no sprint needed". Does not apply when touching risk zones, rule files, secrets, irreversible work — unless you say plainly no sprint is needed | no records, no sprint | the agent checks itself (command + freshly run result) and reports in its reply |
-| Tiny | a text change or one spot, no behavior change, the assignment states the result clearly | one `SPRINT.md` with two parts (Plan · Result) | self-check marked "not independent", or a quick check by another agent |
+| Tiny | a text change or one spot, unchanged behavior and permissions, a clear result | one `TASK.md` with two parts (Plan · Result) | self-check marked "not independent", or a quick check by another agent |
 | Small | a local change to an existing flow, one functional requirement, no contract change | one `SPRINT.md` with four parts | one reviewer other than the maker |
 | Medium | a new feature or flow, or several functional requirements | four files SPEC · PLAN · PROGRESS · REPORT | Business Reviewer and Tech Reviewer |
 | Large | many parts, contract / schema change, or high risk | four files + contract-change section + ADR + rollback plan | two reviewers + topic cards |
@@ -80,11 +79,10 @@ The agent recommends the size in the intake message; you confirm.
 
 Nine agent roles in three groups; each role has a tier; the repo contains no real model names.
 
-- **Execution:** Analyst (coordinator, T1) · Architect (T1) · Implementer (T2) · QA (T3) · Researcher (T3, finds and reads, draws no conclusions). **Verification:** Business
-  Reviewer (T1) · Tech Reviewer (T1) · Gate Delegate (T1, approves a gate on your behalf when granted authority), pulling in 4 topic cards security · data · backend · frontend when risk is high. **Advisory:** Advisor (T1, advises when asked, does not write SPEC/PLAN, does not grade the maker's work, does not approve on your behalf).
-- Tiers: `T1` thinking · `T2` execution · `T3` chores and running tests. The tier → model table lives **outside the repo**, pointed to
-  by the environment variable `AGENT_AGILE_TIERS` (table schema 1 or 2; the role × vendor matrix shape is in `tiers/ROLE-MATRIX.example.md`);
-  without a table the agent uses the assignment you give in chat and does not guess.
+- **Execution:** Analyst (coordinator, Tier 3) · Architect (Tier 3) · Implementer (Tier 2) · QA (Tier 2) · Researcher (Tier 1, gathers sources). **Verification:** Business
+  Reviewer (Tier 4) · Tech Reviewer (Tier 3) · Gate Delegate (Tier 4, signs gates when authorized). High-risk work brings in one or more of the four topic cards for security, data, backend and frontend. **Advisory:** Advisor (Tier 4, critiques the plan and recommends changes).
+- Tier 5 is reserved for people. The tier → model table lives **outside the repo**. `AGENT_AGILE_TIERS` points to it using current schema `3`. The role × vendor matrix format is in `tiers/ROLE-MATRIX.example.md`.
+  Without a table, the agent uses the assignment you give in chat. [Tier configuration and older schemas](../tiers/README.md#2-hợp-đồng-điểm-cắm-agent_agile_tiers)
 - Effort is one number from **1–5** shared by every vendor: a floor per role, raised by difficulty, your assignment wins
   ([`method/effort-scale.md`](../method/effort-scale.md)).
 - Model quota exhausted: stop that tier, record the blocker, tell you — **no automatic downgrade of the tier**.
@@ -246,7 +244,7 @@ Quick lookup:
 
 ## 5. The records of one sprint
 
-Each sprint is one folder; medium and large have four documents, small and tiny fold into one `SPRINT.md`.
+Each sprint is one folder. Medium and large use four documents, small uses `SPRINT.md`, and tiny uses `TASK.md`.
 
 | Document | Answers the question | Who writes it | IDs that live here |
 |---|---|---|---|
@@ -254,7 +252,8 @@ Each sprint is one folder; medium and large have four documents, small and tiny 
 | PLAN | **how** to do it, who does it, how it is checked | Architect | `TK` `RK` `DN` |
 | PROGRESS | **where** things stand, what is stuck, what was decided; the top of the file is the **status card** (five sections; `Mâu thuẫn chờ quyết`, "Conflicts awaiting decision", is a sub-line of the new-issues section; ≤ 3,396 characters), a living summary of the sprint | execution roles, updated after each task; the log is append-only, never edited; the card is updated as soon as a new decision is made or something changes | `BR` |
 | REPORT | the **result**: what was verified, what was found, how to use it, how to undo it | Analyst | `VR` `RF` `LN` `CO` |
-| `SPRINT.md` | all four parts (small) or two parts Plan · Result (tiny) | as above | all IDs of its own |
+| `SPRINT.md` | all four parts for small work | as above | IDs from all four parts |
+| `TASK.md` | plan and result for tiny work | plan, then implementation and verification | `SC`, `TK`, `VR` |
 
 Three **master registers** outlive any sprint, and each has an "Open" block (`Đang mở`) at the top generated by `index`: REQUESTS (every request,
 `RQ-`), SPRINTS (every sprint, `SPR-`), SPECS + the living spec of each feature (`FS-`). Debt left over from a sprint becomes
@@ -327,7 +326,7 @@ The repo runs with none of these set. To pin them, set the variables at account 
 
 | Variable | Points to | If missing |
 |---|---|---|
-| `AGENT_AGILE_TIERS` | a JSON file with the tier → model table (shape: `tiers/tiers.example.json`, schema 1 or 2) | the agent uses the tier → model assignment you state in chat; if none, it asks at Gate 1 |
+| `AGENT_AGILE_TIERS` | a JSON file with the tier → model table (current schema `3`, as in `tiers/tiers.example.json`) | the agent uses the tier → model assignment you state in chat; if none, it asks at Gate 1 |
 | `AGENT_AGILE_DENYLIST` | a text file of banned words, one per line | `check --self` reports the anti-leak rule **Not run** (`NOT_CONFIGURED`) — not an error |
 | `AGENT_AGILE_LEDGER` | a path template for the central register file, containing `{project}` | only projects that declare `ledger.project` use it |
 
@@ -370,8 +369,8 @@ read a summary of a few lines at the two gates, and are entitled to ask "what is
 **Does the agent push code or deploy on its own?** No. Push, PR, merging to the main branch and deploy are effects outside scope — only
 after Gate 2 and when you nod. The agent also does not skip hooks, force-push, or lower test thresholds to get past a check.
 
-**Does small work require all four documents?** No. Tiny: one `SPRINT.md` with two parts, Gate 1 is "passed per the assignment". Small: one
-`SPRINT.md` with four parts. Only from medium size are four files used.
+**What records does small work need?** Tiny work uses `TASK.md` with two parts and passes Gate 1 per the assignment. Small work uses `SPRINT.md` with four parts.
+The four separate files are for medium and large work.
 
 **Does the repo contain any model name, price or account?** No. The repo knows only three tiers; the tier → model table,
 the banned-word list and the place where lessons are stored live outside the repo, plugged in through environment variables. `check --self` ensures the core
@@ -399,7 +398,7 @@ Honest about where it falls short:
   `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) section 4.
 - **9 of 14 reference skills have not reached the retrieval threshold** (passed: `adr`, `deployment`, `rag-pageindex`, and `postgres`, `react` after the retest on 12 Nov): the agent finds the right place but the content is
   still too thin to fully answer; it is being supplemented and the way of measuring will change before further patching. Of 91 test questions only 1 failed.
-- **Skill test files ran on one model line** (tier T3); results may differ on other models.
+- **Skill test files ran on one model line** (Tier 2 for the QA role, recorded as `T3` in the historical record). Results may differ on other models.
 - **The Claude Desktop chat tab is not supported**; Codex and Antigravity do not load `agents/` as separate agents — they read them as role cards.
 - **`check` proves the records are consistent, not that the content is correct**: evidence is still run by another agent;
   `check` does not open links and does not read the real results in the evidence cell.

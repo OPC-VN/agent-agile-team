@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob]
 
 > **Kết luận:** comment phải **đúng với code**, đủ cho phần khó, và sống lâu. Agent này đối chiếu từng khẳng
 > định của comment với hiện thực — chữ ký, nhánh, lỗi ném ra, bên gọi — rồi xếp vào bốn nhóm Sai / Cũ / Thiếu /
-> Ít giá trị, mỗi phát hiện một `RF` có `file:dòng`. Chỉ đọc, chạy ở tier T1, vai Tech Reviewer.
+> Ít giá trị, mỗi phát hiện một `RF` có `file:dòng`. Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer.
 
 ## Luật chung của reviewer
 

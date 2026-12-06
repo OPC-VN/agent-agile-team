@@ -38,10 +38,10 @@ phạm vi/worktree đã giao, (d) PLAN hỏng — giả định sai làm đổi 
 chừng. (a), (b), bảy mục luôn chặn (`method/agile.md` mục 5): Gate Delegate **không quyết thay**, chỉ hoãn/bỏ/đổi
 cách; dừng bước đó, vào "Việc cần người" của báo cuối; việc khác chạy tiếp. (c), (d), câu hỏi nghiệp
 vụ/cổng: Gate Delegate quyết. Ngoài đó, dừng là lỗi. **Làm thẳng** (bậc ở `method/sizing.md`): việc 1–2 thao tác có
-kết quả rõ, hoặc người dùng nói rõ không cần sprint → làm ngay, không `RQ-`/`SPRINT.md`/sổ; vẫn giữ Git và điều
+kết quả rõ, hoặc người dùng nói rõ không cần sprint → làm ngay, không `RQ-`/`TASK.md`/`SPRINT.md`/sổ; vẫn giữ Git và điều
 cấm, vẫn kiểm (lệnh + kết quả mới chạy) và báo trong lời trả lời. Không áp khi chạm `risk_tags`, file luật, secret,
 hành động không đảo ngược — trừ khi người dùng nói rõ không cần sprint; lúc đó mọi cổng xin phép khác vẫn giữ (sửa
-file luật vẫn phải được gật). Việc **nhỏ** và **rất nhỏ** dùng một file `SPRINT.md`: rất nhỏ
+file luật vẫn phải được gật). Việc **rất nhỏ** dùng `TASK.md`, việc **nhỏ** dùng `SPRINT.md`: rất nhỏ
 chỉ Kế hoạch + Kết quả, Cổng 1 = "đạt theo lời giao" + trích lời giao, Cổng 2 gộp lời báo cuối; nhỏ đủ bốn phần
 và hai cổng. Bằng chứng = lệnh + kết quả **mới chạy** hoặc `file:dòng`; Chưa chạy
 và Không áp dụng không bao giờ là Đạt.
@@ -68,7 +68,7 @@ và Không áp dụng không bao giờ là Đạt.
   là gì, nghĩa in đậm — "SPEC có 10 **user story** (US):".
   Không đánh số lại; mục bỏ giữ mã, trạng thái `bỏ`. Nhắc chéo, mã hệ khác: skill `id-convention`.
 - Cấm: mã một chữ cái + số, tiền tố tự chế, `P1/P2` cho ưu tiên (viết Bắt buộc / Nên có / Có thì tốt /
-  Không làm đợt này). Ngoại lệ duy nhất: tier `T1/T2/T3`.
+  Không làm đợt này). Tier viết `Tier 1`…`Tier 5`.
 - Phát hiện: **Chặn / Phải sửa / Nên sửa / Ghi chú**. Kết luận: **Đạt / Đạt có điều kiện / Không đạt**.
   Thang cũ chỉ ở bảng quy đổi `method/severity.md`.
 

@@ -69,7 +69,7 @@ dump) vào ngữ cảnh. Diff chứa secret → dừng, Chặn, điều kiện d
 
 Gói diff: `git log --oneline`, `git diff --stat`, `git diff -U10 $BASE..HEAD` ghi ra một file
 `.tmp/review-<base7>..<head7>.diff` (hoặc theo đường dẫn module với `-- <đường>`); reviewer đọc **một**
-lần, diff không đi qua ngữ cảnh điều phối. Reviewer là **agent khác** người làm (T1); với sprint, Tech
+lần, diff không đi qua ngữ cảnh điều phối. Reviewer là **agent khác** người làm (Tier 3); với sprint, Tech
 Reviewer ở Bước 4 và review theo việc ở Bước 3 (skill `running-sprint`, `references/review.md`).
 
 **`REVIEW.md` của repo.** Có `REVIEW.md` ở `BASE` thì brief chép lệnh `git show <BASE>:REVIEW.md` và reviewer áp nó trước

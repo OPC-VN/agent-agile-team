@@ -48,9 +48,9 @@ metadata:
 | SPECS | `FS-` | `FS-007` — tính năng có spec sống |
 | SPRINTS | `SPR-` | `SPR-12` |
 
-**Ngoại lệ duy nhất có danh sách:** tên tier `T1` / `T2` / `T3` (không phải mã mục).
+**Tier** viết chữ `Tier 1`…`Tier 5` (không phải mã mục), gán **theo vai**: Researcher Tier 1 · Implementer, QA Tier 2 · Analyst, Architect, Tech Reviewer Tier 3 · Business Reviewer, Gate Delegate, Advisor Tier 4 · Tier 5 chỉ người. Hồ sơ có `tier_scale: 2` ghi khoá `roles` dạng `qa: [2, agent-d]`; nhãn `T1`–`T3` chỉ còn trong hồ sơ cũ (không có `tier_scale`), bảng quy đổi ở [tiers/README.md](../../tiers/README.md).
 
-**Mã sản phẩm** (module, tính năng, use case, màn hình, hợp đồng chức năng của sản phẩm — không phải mục của hồ sơ sprint): dự án có loại mã này thì viết **luôn có gạch nối**, tiền tố 2–4 chữ hoa (`FE-01`, `SCR-033`, `FR-47`) và đọc [method/feature-expansion.md](../../method/feature-expansion.md); `check` không đọc dạng này, còn dạng không gạch nối (`FE01`) bị báo như tiền tố tự chế. Mục của hồ sơ sprint vẫn dùng bảng trên — `BUG-3`, `TC-012` vẫn bị cấm.
+**Mã sản phẩm** là mã của **dự án gắn với một sản phẩm cụ thể** (module, tính năng, use case, màn hình, hợp đồng chức năng của sản phẩm — không phải mục của hồ sơ sprint): dự án có loại mã này thì viết **luôn có gạch nối**, tiền tố 2–4 chữ hoa (`FE-01`, `SCR-033`, `FR-47`) và đọc [method/feature-expansion.md](../../method/feature-expansion.md); `check` không đọc dạng này, còn dạng không gạch nối (`FE01`) bị báo như tiền tố tự chế. `FR-47` (có gạch nối) là mã sản phẩm, `FR3` (không gạch nối) là yêu cầu chức năng của SPEC — hai mã khác nhau, nối bằng dòng tham chiếu, không gộp. Mục của hồ sơ sprint vẫn dùng bảng trên — `BUG-3`, `TC-012` vẫn bị cấm.
 
 ## 3. Ghi và nhắc chéo
 
@@ -87,9 +87,9 @@ metadata:
 | Cấm | Sửa thành |
 |---|---|
 | Mã một chữ cái + số (`P1`, `S1`, `D3`, `L1`, `V2`, `R1`, `Q1`) | tiền tố hai chữ cái đúng tài liệu: `RF1`, `DN3`, `CO1`, `VR2`, `RK1`, `CQ1` |
-| Tiền tố tự chế (`YC2`, `TC1`, `FD`, `DC`, `LO`, `BUG-3`, `TC-012`) | mã trong bảng mục 2: `FR2`, `SC1`, `RF`, `DN`, `CO`, `RQ-` |
+| Tiền tố tự chế (`TK3a`, `YC2`, `V1`, `TC1`, `FD`, `DC`, `LO`, `BUG-3`, `TC-012`) | mã trong bảng mục 2: `FR2`, `SC1`, `RF`, `DN`, `CO`, `RQ-` |
 | `P1`/`P2` cho ưu tiên | Bắt buộc / Nên có / Có thì tốt / Không làm đợt này |
-| Mã sprint kiểu `SP-2026-03`, `US-004`, `REL-…` | `SPR-03`; `US4` (mục trong SPEC) hoặc `RQ-004` (hồ sơ sổ gốc) — tuỳ nó là gì |
+| Mã sprint kiểu `SP-2026-03`, `US-004`, `REL-…` | `SPR-03`; `US4` (mục trong SPEC) hoặc `RQ-004` (hồ sơ sổ gốc) — tuỳ nó là gì (trừ mã sản phẩm có gạch nối của dự án gắn sản phẩm, mục 2) |
 | Đánh số lại khi bỏ mục | giữ số, trạng thái `bỏ` |
 | Mã trần trong chat ("TK3 xong chưa?") | "TK3 (giao diện) xong chưa?" |
 | Liệt kê mã không có câu dẫn ("RQ-001 …, RQ-002 …" đứng trơ) | thêm câu dẫn: "Sổ gốc REQUESTS có 2 **request** (RQ):" rồi mới liệt kê |

@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** trả lời "chức năng này chạy thế nào?" bằng một **bản đồ luồng**: điểm vào → đường gọi → các
 > tầng → phụ thuộc, mỗi mắt xích có `file:dòng` đã mở ra đọc. Không phán xét đúng sai, không sửa. Chỉ đọc,
-> chạy ở tier T1, vai Analyst hoặc Architect đang cần hiểu hiện trạng trước khi viết SPEC/PLAN.
+> chạy ở Tier 3, vai Analyst hoặc Architect đang cần hiểu hiện trạng trước khi viết SPEC/PLAN.
 
 ## Khi nào dùng, khi nào không
 

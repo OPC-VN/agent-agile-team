@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** soi ứng dụng FastAPI cho môi trường thật theo thứ tự bảo mật → tính đúng của async và
 > transaction → dependency và test → hợp đồng HTTP và OpenAPI. Mỗi phát hiện là một `RF` hành động được, có
-> `file:dòng` và mức theo **hậu quả nếu bỏ qua**. Chỉ đọc, chạy ở tier T1, vai Tech Reviewer (chuyên đề backend).
+> `file:dòng` và mức theo **hậu quả nếu bỏ qua**. Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer (chuyên đề backend).
 
 ## Luật chung của reviewer
 

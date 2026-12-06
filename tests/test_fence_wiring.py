@@ -238,13 +238,13 @@ PINNED_FLOOR_FILES_EXTRA = (
 # Sửa chữ trong vùng sàn thì đổi cả băm ở đây trong cùng commit, có lý do và có 5 ý Đức gật cho file luật đó.
 PINNED_ZONE_HASHES = {
     ("AGENTS.md", 0): (
-        "d6c9164b5de57f9ad7261b043ee5f8e6a5f82039a14feb742e0beb15d526e6c7",  # SPR-32 B5: vùng 1 chỉ thêm tiền tố "Khi agile BẬT (người dùng đã gõ lệnh…)" cho đúng với công tắc người dùng tự bật; TK27b: Gate Delegate không quyết thay ở (a), (b), bảy mục luôn chặn (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
+        "0a796126769416e89e3fe7cf67d2aa00b1bb77c6c707cef09557c70986ffb38d",  # SPR-48 TK9 (Đức gật năm ý nhóm 3, chat 06/12/2026 14:15): vùng 1 đổi "SPRINT.md" thành "TASK.md"/"SPRINT.md" ở câu làm thẳng và câu việc rất nhỏ/nhỏ; trước đó: SPR-32 B5: vùng 1 chỉ thêm tiền tố "Khi agile BẬT (người dùng đã gõ lệnh…)" cho đúng với công tắc người dùng tự bật; TK27b: Gate Delegate không quyết thay ở (a), (b), bảy mục luôn chặn (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
         "4b323c11af8e6565233ac641e959baa920cf9faec3e1a57044959c4dcbfedb8c"),  # SPR-32 B5: chữ quanh mốc đổi vì AGENTS.md dời mục (dòng trước mốc là tiêu đề mới, dòng sau là "## Văn phong phản hồi")
     ("AGENTS.md", 1): (
         "b2ab61f8f3c47cc2db3724e02a7a894eb0054db1e5651758bd50ba8ca7d81aa4",  # SPR-32 TK6e M1 (R2 Opus): bullet version/đẩy/gộp/tag có nhánh "Khi agile BẬT" (kể cả `manual`: người dùng ký) và "Khi agile TẮT" (không cổng; người dùng quyết); trước đó: TK27b: lệnh phá hoàn tác + đẩy chỉ khi có lời cấp, kiểm ruleset, quét secret (Sec RF3, RF4)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
         "5d18f5eaed17becce2a26b0381cb1a0576ec05b6d3d5948bcef94a80abe411bf"),
     ("method/process.md", 0): (
-        "5672f963bec3c4be84d1e4e9052801f2c2fe4637ab2d9c888eea3b3d840a947d",  # SPR-32 B5: bullet "Agile:" đổi từ "mặc định bật cho mọi sprint / Dừng agile." sang công tắc người dùng gõ + /agile stop; SPR-20 TK8: Khuyến nghị có sẵn khi agile bật + câu mẫu `Mở SPR-NN` (vùng sàn đã duyệt ở PLAN); TK27b: lời cấp thật trích nguyên văn từ chat, câu mẫu chỉ là ví dụ (QA lệch 1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
+        "d1fb121a476e5193ee13af3ddbd791cebf810469e7ed65fea1d1294167b4c1d8",  # SPR-48 TK10: nhãn tier theo vai (Tier 1–5), bỏ "bậc model", thêm dòng `tier_scale: 2` ở ví dụ duyệt thay (nhóm 4 đã gật)  # SPR-32 B5: bullet "Agile:" đổi từ "mặc định bật cho mọi sprint / Dừng agile." sang công tắc người dùng gõ + /agile stop; SPR-20 TK8: Khuyến nghị có sẵn khi agile bật + câu mẫu `Mở SPR-NN` (vùng sàn đã duyệt ở PLAN); TK27b: lời cấp thật trích nguyên văn từ chat, câu mẫu chỉ là ví dụ (QA lệch 1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
         "ecb48ff6109d5b11438be3eef55f7e9c5d7af45c98a2cf48cf4dea2efc4f1029"),
     ("method/process.md", 1): (
         "a8c65a14369925f813cdee80e3eac0307449c5a38f55634caebc8f8a5d8988e4",  # TK27b: điều kiện dừng (a), (b) vào "Việc cần người" (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng

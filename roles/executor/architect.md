@@ -1,7 +1,7 @@
 ---
 name: architect
 group: executor
-tier: T1
+tier: 3
 title: Architect — PLAN, design decisions, ADR
 ---
 
@@ -16,7 +16,7 @@ Từ SPEC đã có, thiết kế kiến trúc và chia việc sao cho Implemente
 được, reviewer soi được đúng chỗ dễ hỏng.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 3.**
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
 

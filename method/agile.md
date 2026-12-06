@@ -16,7 +16,7 @@ updated: 2026-11-16
 ## 1. Thuật ngữ
 
 - **Duyệt thay:** ký cổng theo lời cấp thường trực — `gate_N_mode: delegated`, `gate_N_quote` bắt đầu `duyệt thay:`.
-- **Duyệt hộ:** một agent T1 đọc và cho ý kiến nội dung, ghi `Phán quyết:` hoặc khuyến nghị. **Duyệt hộ không bao giờ
+- **Duyệt hộ:** một agent ở vai kiểm định Tier 3–4 đọc và cho ý kiến nội dung, ghi `Phán quyết:` hoặc khuyến nghị. **Duyệt hộ không bao giờ
   đổi `gate_N`**; "Fable duyệt hộ Cổng 2" mà không có khối `delegation` là cổng **chưa** ký.
 - **Phiên điều phối:** phiên nhận việc từ người dùng; được tạo phiên phụ, giữ sổ phiên con, làm mọi việc git trên nhánh sprint, dồn câu hỏi
   vào báo cuối. Không ký cổng.
@@ -47,7 +47,7 @@ Khi agile BẬT, bắt buộc **một tin mở agile** ở đầu mỗi sprint, 
 ```text
 Agile mở — sprint <SPR-NN> (<mục tiêu>), cỡ <cỡ>, rủi ro <mức>.
 Chi tiết: <link tới SPEC · PLAN theo `method/communication.md` mục 2, khi đã có file để trỏ; chưa có file thì bỏ dòng này>
-Giao: <mỗi dòng một agent: Analyst · T1 · <model> · effort <n>; Implementer · T2 · …; reviewer · …; Gate Delegate · T1 · …>
+Giao: <mỗi dòng một agent: Analyst · Tier 3 · <model> · effort <n>; Implementer · Tier 2 · …; reviewer · …; Gate Delegate · Tier 4 · …>
 Trần phiên: <N> (cỡ <cỡ> × rủi ro <mức>, mục 2.1); vượt trần chỉ báo (luật `session-cap-over`, Ghi chú, không chặn): ghi `BR` và nêu ở báo cuối.
 Người ký cổng: Gate Delegate (phiên mới, tier ≥ người làm). Đạt có điều kiện không mở gộp `main`.
 Không hỏi giữa chừng: câu hỏi dồn vào báo cuối. Luôn chặn: <bảy mục ở mục 5>.
@@ -91,7 +91,7 @@ Khối `delegation` (tám khoá cũ: `grant`, `grant_at`, `scope`, `expires`, `b
 | `orchestrator` | nhãn phiên điều phối hoặc `null` | khác `by` (điều phối không ký); `null` = phiên nhận việc tự điều phối, vẫn giữ sổ và trần |
 | `sessions_cap` | số nguyên ≥1 | trần tính theo mục 2.1 |
 
-- `by`: nhãn giữ vai `gate-delegate` T1 trong `roles` của chính tài liệu; khác mọi nhãn thực thi, khác Advisor, khác `orchestrator`; tier ≥ tier người làm.
+- `by`: nhãn giữ vai `gate-delegate` Tier 4 trong `roles` của chính tài liệu; khác mọi nhãn thực thi, khác Advisor, khác `orchestrator`; tier ≥ tier người làm.
 - `files` mỗi mục phải có nguyên văn trong `grant`; lời cấp thường trực không nêu file nên `files: []`. Sửa file luật vẫn cần 5 ý và người dùng gật trong chat
   ([process.md](process.md) mục 3); hồ sơ mới không ghi khoá `exclusions` hay `mode` của bản cũ (`check` báo khoá lạ khi cổng đã `delegated`).
 - **Sprint có `risk_tags` `secret` hoặc `auth`:** từ chối duyệt thay, cổng về người. Cổng cũng về người khi người dùng tự ký trong chat (`gate_N_mode: human`).
@@ -103,13 +103,14 @@ gate_1: approved
 gate_1_at: 2026-11-20 10:15 +07
 gate_1_quote: "duyệt thay: chọn DN1 phương án b — bản ghi ở PLAN mục Bản ghi duyệt thay"
 gate_1_mode: delegated
+tier_scale: 2
 delegation:
   grant: "lời cấp thường trực — Đức, chat <ngày>: <trích nguyên văn từ chat thật>"  # VÍ DỤ minh hoạ, không phải trích dẫn: lời cấp thật phải chép nguyên văn từ chat của người dùng
   grant_at: 2026-11-20 09:00 +07
   scope: [gate_1, gate_2]
   expires: sprint_end
   by: agent-gd1
-  tier: T1
+  tier: 4
   files: []
   revoked_at: null
   level: gate_1_2
@@ -196,7 +197,7 @@ Bảng trong PROGRESS mục "Sổ phiên con", một dòng mỗi lần giao:
 
 | Phiên | vai · tier · model · effort | thư mục/worktree | nhánh | trạng thái | bằng chứng |
 |---|---|---|---|---|---|
-| `agent-impl-3` | Implementer · T2 · `<model>` · 3 | `.claude/worktrees/spr20-tk3` | `spr-20/tk3` | xong | `a1b2c3d` + `python -m pytest -q` do điều phối chạy lại |
+| `agent-impl-3` | Implementer · Tier 2 · `<model>` · 3 | `.claude/worktrees/spr20-tk3` | `spr-20/tk3` | xong | `a1b2c3d` + `python -m pytest -q` do điều phối chạy lại |
 
 - Trạng thái: `đang chạy` · `xong` · `dừng ở điểm an toàn` · `dừng khẩn` · `cạn hạn mức` · `lỗi`.
 - Điều phối kiểm **kết quả và diff thật** (chạy lại lệnh kiểm, đọc `git diff`) trước khi ghi `xong`; lời tự báo của phiên con không phải bằng chứng.
@@ -205,7 +206,7 @@ Bảng trong PROGRESS mục "Sổ phiên con", một dòng mỗi lần giao:
 
 ### 6.3 Gate Delegate — người ký mặc định
 
-- Ở **mọi cỡ có cổng**, người duyệt thay là vai `gate-delegate` (T1, phiên hoặc subagent mới, chỉ đọc SPEC, PLAN, PROGRESS, bằng chứng; không nhận lịch sử phiên; tier ≥ người làm) —
+- Ở **mọi cỡ có cổng**, người duyệt thay là vai `gate-delegate` (Tier 4, phiên hoặc subagent mới, chỉ đọc SPEC, PLAN, PROGRESS, bằng chứng; không nhận lịch sử phiên; tier ≥ người làm) —
   thẻ vai [roles/verifier/gate-delegate.md](../roles/verifier/gate-delegate.md). Không duyệt chéo Analyst ↔ Architect. Cỡ rất nhỏ giữ Cổng 1 "theo lời giao" như hiện hành.
 - Điều phối **không** ký cổng, không viết kết luận, không gợi ý kết luận. Brief cho Gate Delegate là mẫu cố định dưới đây; điều phối chỉ điền chỗ `<…>`. PROGRESS ghi đường tới brief.
 - Gate Delegate ghi `evidence/gate-N-verdict.md` trong phiên của nó, rồi chính nó ghi các khoá cổng (`gate_N`, `gate_N_at`, `gate_N_mode: delegated`, `gate_N_quote` = **đúng dòng đầu** của file kết luận)
@@ -215,7 +216,7 @@ Bảng trong PROGRESS mục "Sổ phiên con", một dòng mỗi lần giao:
 - Gate Delegate cạn hạn mức → cổng giữ `pending`, sprint dừng (mục 7); không tự hạ tier.
 
 ```text
-Vai: Gate Delegate · T1 · <model> · effort <1–5>. Phiên mới; bạn không nhận lịch sử của phiên làm.
+Vai: Gate Delegate · Tier 4 · <model> · effort <1–5>. Phiên mới; bạn không nhận lịch sử của phiên làm.
 Cổng: <Cổng 1 | Cổng 2> của <SPR-NN>.
 Đọc, chỉ những file này: <SPEC> · <PLAN> · <PROGRESS> · <REPORT nháp, chỉ Cổng 2> · <thư mục evidence/>.
 Lời cấp: khối `delegation` trong frontmatter của <file>. Tự đối chiếu cổng, hạn, `revoked_at`, `risk_tags`.
@@ -233,7 +234,7 @@ Khuôn `evidence/gate-N-verdict.md`:
 ```text
 duyệt thay: <kết luận> Cổng <N> của <SPR-NN> — <một câu lý do>
 
-Người ký: <nhãn> · gate-delegate · T1 · <model> · effort <n> · <YYYY-MM-DD HH:MM +TZ>
+Người ký: <nhãn> · gate-delegate · Tier 4 · <model> · effort <n> · <YYYY-MM-DD HH:MM +TZ>
 Lời cấp đối chiếu: <grant nguyên văn> · grant_at <…> · scope <…> · expires <…> · revoked_at <…> → còn hiệu lực
 Đã đọc: <danh sách file>
 Đối chiếu Chặn/Phải sửa: <mã RF → file:dòng đã sửa | còn mở>
@@ -278,9 +279,9 @@ Công tắc và hook chỉ có ở **Claude Code** (mục 5.1). Ở Codex và An
 
 Chi tiết từng bước: [process.md](process.md). Điều kiện dừng giữa chừng và "làm thẳng" nằm ở vùng sàn của `AGENTS.md`.
 
-1. **Tiếp nhận** (T1, **một tin gom**): đọc đầu bài, phân tích, rồi gửi **tin mở agile** (mẫu: mục 2; có khuyến nghị bậc làm thẳng / rất nhỏ / nhỏ / vừa / lớn). Không chờ trả lời: câu hỏi phản biện kèm đề xuất; ghi `RQ-`, rủi ro (chỉ
+1. **Tiếp nhận** (Tier 3, **một tin gom**): đọc đầu bài, phân tích, rồi gửi **tin mở agile** (mẫu: mục 2; có khuyến nghị bậc làm thẳng / rất nhỏ / nhỏ / vừa / lớn). Không chờ trả lời: câu hỏi phản biện kèm đề xuất; ghi `RQ-`, rủi ro (chỉ
    nâng), **ASSUMPTION**, `CQ` cho Cổng 1. Không hỏi lẻ. Bỏ tin này khi "không cần sprint" hoặc làm thẳng không mơ hồ.
-2. **SPEC rồi PLAN** → **Cổng 1**, Gate Delegate (phiên mới, T1) ký. Từ cỡ vừa, Tech Reviewer/Advisor review PLAN
+2. **SPEC rồi PLAN** → **Cổng 1**, Gate Delegate (phiên mới, Tier 4) ký. Từ cỡ vừa, Tech Reviewer/Advisor review PLAN
    trước. Hồ sơ: kết luận, `CQ`, `DN`, rủi ro, ước lượng, trần phiên. Ký thì ghi
    `gate_1: approved` + `gate_1_quote` nguyên văn. **Không code trước Cổng 1.** Lời cấp, người ký — mục 3 và 4.
 3. **Thực thi** theo `TK`, cập nhật PROGRESS sau mỗi việc (trạng thái + bằng chứng). Điều chỉnh trong
@@ -294,8 +295,8 @@ Chi tiết từng bước: [process.md](process.md). Điều kiện dừng giữ
 
 ## 12. Vai và tier
 
-Thực thi: **Analyst** (T1; điều phối, Distiller; tiếp nhận, SPEC, điều phối, phán quyết, REPORT, bài học) · **Architect** (T1; PLAN, ADR) · **Implementer** (T2; mã, test, tài liệu theo `TK`) · **QA** (T3; chạy test, coverage, kiểm trình duyệt, ghi `VR`) · **Researcher** (T3; dossier có nguồn, không kết luận).
-Kiểm định: **Business Reviewer** (T1; `US`/`FR`/`SC`) · **Tech Reviewer** (T1; code, test, bảo mật, dữ liệu; + security, data, backend, frontend khi rủi ro cao) · **Gate Delegate** (T1; ký Cổng 1 và 2 mặc định; phiên mới, khác người làm, tier ≥). Tư vấn: **Advisor** (T1; phản biện SPEC/PLAN trước Cổng 1; không viết, không duyệt). Thẻ vai: [roles/README.md](../roles/README.md).
+Thực thi: **Analyst** (Tier 3; điều phối, Distiller; tiếp nhận, SPEC, điều phối, phán quyết, REPORT, bài học) · **Architect** (Tier 3; PLAN, ADR) · **Implementer** (Tier 2; mã, test, tài liệu theo `TK`) · **QA** (Tier 2; chạy test, coverage, kiểm trình duyệt, ghi `VR`) · **Researcher** (Tier 1; dossier có nguồn, không kết luận).
+Kiểm định: **Business Reviewer** (Tier 4; `US`/`FR`/`SC`) · **Tech Reviewer** (Tier 3; code, test, bảo mật, dữ liệu; + security, data, backend, frontend khi rủi ro cao) · **Gate Delegate** (Tier 4; ký Cổng 1 và 2 mặc định; phiên mới, khác người làm, tier ≥). Tư vấn: **Advisor** (Tier 4; phản biện SPEC/PLAN trước Cổng 1; không viết, không duyệt). Thẻ vai: [roles/README.md](../roles/README.md).
 
 - **Người làm không tự chấm.** Kiểm định do agent khác (phiên/subagent mới, ngữ cảnh soạn riêng, không dán
   lịch sử). Reviewer được trả 0 phát hiện, phải ghi phần không đánh giá. Việc nhỏ: một agent giữ nhiều

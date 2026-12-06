@@ -9,7 +9,7 @@ tools: [Read, Grep, Glob, Bash]
 > **Kết luận:** săn lỗ hổng trong **diff** trước khi nó lên môi trường thật — secret, injection, SSRF, mật mã
 > yếu, OWASP Top 10 — bằng quét ban đầu, soát OWASP, rồi soát mẫu code. Là **đích của security
 > escalation** cùng skill `security-review`. Phát hiện bảo mật đã xác minh trong diff là **Chặn**. Chỉ đọc,
-> chạy ở tier T1, vai Tech Reviewer (chuyên đề security).
+> chạy ở Tier 3, vai Tech Reviewer (chuyên đề security).
 
 ## Luật chung của reviewer
 

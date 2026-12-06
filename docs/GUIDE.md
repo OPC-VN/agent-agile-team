@@ -17,7 +17,7 @@ or the web version <https://github.com/OPC-VN/agent-agile-team>.
 
 - **Sprint** = one goal (one feature, one bug fix, one round of adjustments), as long or short as the work needs, not
   measured in weeks. Each sprint has one folder with four documents: SPEC (what to do), PLAN (how), PROGRESS (where
-  things stand), REPORT (the result). **Very small** work needs only a single two-part `SPRINT.md` (`Kế hoạch` = Plan,
+  things stand), REPORT (the result). **Very small** work needs only a single two-part `TASK.md` (`Kế hoạch` = Plan,
   `Kết quả` = Result); **small** work uses a single `SPRINT.md` with all four parts; the four documents are used only
   from medium size up.
 - **Root registers** — three long-lived files of the project: REQUESTS (every request over time, codes `RQ-001`…),
@@ -25,8 +25,8 @@ or the web version <https://github.com/OPC-VN/agent-agile-team>.
   is an "Open" block (`Đang mở`) so the agent can look things up quickly.
 - **Roles and tiers** — agents take roles (Analyst coordinates, Architect, Implementer, QA, Researcher who reads
   without drawing conclusions, Business Reviewer, Tech Reviewer, Gate Delegate, Advisor — nine roles in three groups:
-  execution, verification, advisory); each role has a **tier** (`T1` thinking · `T2` execution · `T3` chores and
-  running tests) instead of a model name. Whoever does the work does **not** grade it themselves.
+  execution, verification, advisory). A role determines the tier used to choose a model. See the [role-based tier table](../tiers/README.md#1-quy-đổi-tier-theo-vai).
+  Verification is independent of execution.
 
 ## 2. Set up the frame for a project (once)
 
@@ -57,9 +57,9 @@ python "$HOME\agent-agile-team\scripts\init.py" . --apply
 | 5. REPORT | **Gate 2:** conclusion Pass / Conditional pass / Fail | Writes the REPORT (conclusion first, how to use, how to roll back, what is left behind), and turns remaining debt into new `RQ-` lines |
 | 6. Lessons | Decide whether to promote a lesson into a rule | Records lessons where the environment says to; important lessons are only **proposed** for promotion |
 
-At each gate you can ask T1 for a **recommendation** (what to pick, why, what kind, what it costs if wrong); the gate
-is still yours. If you want T1 to **approve on your behalf**, you must state a delegation sentence with a scope and a deadline (off by default;
-`method/process.md` section 3); saying "Revoke delegation for SPR-NN." (`Thu hồi duyệt thay SPR-NN.`) stops it immediately.
+At each gate you can ask a verifier (Tier 3–4) for a **recommendation** covering the choice, reasons and cost if wrong.
+To have an authorized verifier **approve on your behalf**, state the grant with its scope and deadline. Saying "Revoke delegation for SPR-NN."
+(`Thu hồi duyệt thay SPR-NN.`) stops it immediately. [Gate delegation](../method/process.md#duyệt-thay-mặc-định)
 
 A sample command to get started: *"Use agent-agile-team: add an order lookup by code to this project."*
 
