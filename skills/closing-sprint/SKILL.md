@@ -8,7 +8,12 @@ metadata:
 
 # Đóng sprint (Bước 5–6 và sau Cổng 2)
 
-> **Chỉ áp khi agile đang BẬT:** đọc dòng trạng thái `agile: ON|OFF ...` trong ngữ cảnh phiên (hook SessionStart) trước. OFF, hay không có dòng đó: không dùng skill này, không mở hay ghi hồ sơ sprint, làm việc thường. Khi dòng trạng thái là `OFF`, tin trả lời phải có câu «Agile đang tắt nên không có hồ sơ sprint, muốn bật thì gõ `/agent-agile-team:agile`». Khi không có dòng trạng thái, tin trả lời nói «Không thấy dòng trạng thái agile, hook chưa chạy nên agile chưa hoạt động».
+> **Chỉ áp khi agile đang BẬT:** đọc dòng trạng thái `agile: ON|OFF ...` trong ngữ cảnh phiên (hook SessionStart) trước. OFF, hay không có dòng đó: không dùng skill này, không mở hay ghi hồ sơ sprint, làm việc thường.
+
+> Khi thấy `agile: OFF ...` do lệnh `/agent-agile-team:agile stop` vừa gõ và còn dòng `open sprint: SPR-…` (không phải `none`), thực hiện đoạn dừng ở mục 1.
+> Với các dòng `agile: OFF ...` còn lại, tin trả lời có câu «Agile đang tắt nên không có hồ sơ sprint, muốn bật thì gõ `/agent-agile-team:agile`».
+> Khi không thấy dòng `agile:` nào, tin trả lời nói «Không thấy dòng trạng thái agile, hook chưa chạy nên agile chưa hoạt động».
+> Ở Claude Code, hướng dẫn mở phiên mới rồi gõ `/agent-agile-team:agile status` để kiểm. Ở Codex hay Antigravity, nói rõ chưa bật được agile bằng lệnh chat.
 
 > **Kết luận:** đóng sprint đi đúng thứ tự **tiền kiểm bằng chứng → REPORT kèm đề xuất phiên bản → Cổng 2 →
 > cập nhật hồ sơ và sổ → đồng bộ tài liệu → bài học → kiểm cây sắp gộp → menu nhánh**. Menu có đúng **ba**
@@ -31,6 +36,11 @@ metadata:
 
 Đạt có điều kiện: điều kiện thành `CO` có chủ và mốc, kèm dòng `RQ-` như bước 2, trước bước 4. Nợ để lại chỉ
 sống ở REQUESTS: retro đọc khối "Đang mở" của sổ, không mở REPORT cũ.
+
+Khi đang đóng mà người dùng gõ `/agent-agile-team:agile stop`, dừng đóng ngay. Trong mục Vướng mắc của PROGRESS,
+thêm đúng một `BR` sau `BR` cuối, nội dung `paused by /agile stop`, ngày hôm nay, trạng thái `mở`.
+Giữ nguyên phần còn lại của hồ sơ và giữ `gate_2: pending`. Không gộp, không xoá `.tmp/<SPR-NN>/`, không chốt phiên bản, không ghi `revoked_at`.
+Báo đã dừng đóng, hồ sơ còn nguyên, Cổng 2 còn `pending`. Để chạy tiếp, gõ `/agent-agile-team:agile` rồi đóng `BR` vừa mở.
 
 ### 1.1 Đề xuất phiên bản (khi dự án có số phiên bản)
 

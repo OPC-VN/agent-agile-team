@@ -76,8 +76,10 @@ Cần người: <quyết định cần người dùng> (hoặc "không")
 Mặc định **≤2.000 token** (≈15 dòng với việc thường); câu gọn kiểu "chủ ngữ – động từ – số"; giữ nguyên
 số và chữ phủ định; không mở đầu, không lời cảm ơn, không lặp brief.
 
-**Brief cho subagent** đi chiều ngược: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
-`FR2.2`, không phải "đọc SPEC") · giao diện dùng/sinh · phạm vi file được sửa · điều cấm · cách báo cáo
+**Brief cho subagent** gồm: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
+`FR2.2`, không phải "đọc SPEC") · lệnh truy xuất lặp khi subagent chưa biết tệp hoặc tên khái niệm (mục 7):
+tối đa 3 vòng, dừng khi có vài tệp mức cao và hết lỗ hổng then chốt hoặc hết số vòng; giao đúng một vòng nếu
+điều phối đã dùng hết 3 vòng · giao diện dùng/sinh · phạm vi file được sửa · điều cấm · cách báo cáo
 (khung trên) · khối văn phong rút gọn. Brief ≤40 dòng; không dán lịch sử phiên, không dán log, không
 chép nội dung tài liệu mà subagent tự đọc được.
 
