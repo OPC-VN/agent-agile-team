@@ -269,7 +269,10 @@ def _git(root: Path, *args: str) -> None:
 
 
 def test_self_has_no_machine_path_false_positives(tmp_path: Path) -> None:
-    """RQ-150 (SPR-47): repo sạch với danh sách đường dẫn máy tạo riêng cho test."""
+    """RQ-150 (SPR-47): repo sạch với danh sách đường dẫn máy tạo riêng cho test.
+
+    Như `--self`, phép quét gồm cả file chưa add mà không bị ignore: file nháp chứa đường dẫn máy ở checkout cục bộ cũng làm
+    test đỏ (CI checkout sạch thì không) — chuyển nháp vào `.tmp/` hoặc xoá đường dẫn."""
     report = check.run_self(REPO, _write_deny(tmp_path))
     assert report.denylist_status == "ok"
     hits = [finding for finding in report.findings if finding.rule == "leak-denylist"]
