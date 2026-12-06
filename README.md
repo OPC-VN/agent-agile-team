@@ -98,7 +98,7 @@ Use a short name with the code, as in `TK4 (the screen)`. Use the approved prefi
 
 | Scale | Values (Vietnamese labels in records) |
 |---|---|
-| Verdict (gates, reviews) | pass (Đạt) · conditional pass (Đạt có điều kiện: no blocker left; what stays open is accepted in writing by the user or deferred as a `CO`, not yet merged or released) · fail (Không đạt) |
+| Verdict (gates, reviews) | pass (Đạt) · conditional pass (Đạt có điều kiện: no blocker left; what stays open is accepted in writing by the user or deferred as a `CO` with an owner and a date, or self-checked at the very small size; merge and release are not allowed yet) · fail (Không đạt) |
 | Result of one check | pass · fail · not run (Chưa chạy) · not applicable (Không áp dụng, with a reason). A passing result requires a run |
 | Finding severity | blocker (Chặn) · must fix (Phải sửa) · should fix (Nên sửa) · note (Ghi chú) |
 | Priority | must have (Bắt buộc) · should have (Nên có) · nice to have (Có thì tốt) · not this round (Không làm đợt này) |

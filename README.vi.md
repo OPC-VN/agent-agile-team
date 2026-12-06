@@ -84,7 +84,7 @@ Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố �
 
 | Thang | Giá trị |
 |---|---|
-| Kết luận (cổng, review) | Đạt · Đạt có điều kiện (không còn Chặn; phần còn mở được người dùng chấp nhận ghi rõ hoặc hoãn thành `CO`, chưa được gộp hay phát hành) · Không đạt |
+| Kết luận (cổng, review) | Đạt · Đạt có điều kiện (không còn Chặn; phần còn mở được người dùng chấp nhận ghi rõ hoặc hoãn thành `CO` có chủ và mốc, hoặc tự kiểm ở cỡ rất nhỏ; chưa được phép gộp hay phát hành) · Không đạt |
 | Kết quả một phép kiểm | Đạt · Không đạt · Chưa chạy · Không áp dụng (kèm lý do). Kết quả Đạt cần phép kiểm đã chạy |
 | Mức phát hiện | Chặn · Phải sửa · Nên sửa · Ghi chú |
 | Ưu tiên | Bắt buộc · Nên có · Có thì tốt · Không làm đợt này |
