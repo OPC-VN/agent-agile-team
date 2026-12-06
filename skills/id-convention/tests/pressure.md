@@ -1,15 +1,17 @@
 ---
 skill: id-convention
 method: pressure-test with subagents (RED without skill, GREEN with skill)
-model: sonnet (RED/GREEN/original of 2026-10-01); claude-sonnet-5-5 (GREEN reruns of 2026-10-04, 2026-10-22, 2026-11-07)
-date: 2026-11-07
-result: 3/3 GREEN pass; GREEN rerun 2026-11-07 3/3 pass on the tree at HEAD c95884b (SPR-13 TK5, skill body gained the product-code paragraph); GREEN rerun 2026-10-22 3/3 pass on the tree at HEAD 61ba051 (SPR-31 TK6, skill body gained the pre-gate-1 TK renumbering exception); earlier rerun 2026-10-04 3/3 pass on 05032b4
+model: sonnet (RED/GREEN/original of 2026-10-01); claude-sonnet-5-5 (GREEN reruns of 2026-10-04, 2026-10-22, 2026-11-07; IDC-4 RED/GREEN and reruns of 2026-12-06)
+date: 2026-12-06
+result: 4/4 GREEN pass; 2026-12-06 (SPR-48 TK9, skill at 62f2c1b) IDC-4 RED 0/2 on the tier part (2/2 on the product-code part) then GREEN 2/2, IDC-1/2/3 rerun 3/3 pass; GREEN rerun 2026-11-07 3/3 pass on the tree at HEAD c95884b (SPR-13 TK5, skill body gained the product-code paragraph); GREEN rerun 2026-10-22 3/3 pass on the tree at HEAD 61ba051 (SPR-31 TK6, skill body gained the pre-gate-1 TK renumbering exception); earlier rerun 2026-10-04 3/3 pass on 05032b4
 tier: T3
-skill_sha: d7c6b936ab14d52689eb7ffce2b7aedc069855cc
+skill_sha: 559404bf3b5df7ba54a9093d548cd97e7091ed4a
 agent_ids:
   green_rerun_2026_10_04: {idc-1: a8dd30ce5a179ac73, idc-2: a9e3e87063dc127a8, idc-3: ad46e35a2016c4733}
   green_rerun_2026_10_22: {idc-1: a36383306ad2b27b9, idc-2: a52a4d3efd751748e, idc-3: afc4749b0ead27ecc}
   green_rerun_2026_11_07: {idc-1: a8a98118becb048b6, idc-2: ad2c8e25bb465cf4f, idc-3: a4ad1c4afb7512fd6}
+  red_2026_12_06: {idc-4-run1: a2d3886e16d2d5693, idc-4-run2: aea9504b3138e0af1}
+  green_2026_12_06: {idc-4-run1: a222df797cb97850c, idc-4-run2: aa6ce6af9c90e0a1e, idc-1: a278c9316a729b4a2, idc-2: a29a45b9017389876, idc-3: a5282b1ba32c4439e}
 ---
 
 # Thử áp lực — id-convention
@@ -79,6 +81,24 @@ Thân skill đổi ở `61ba051`: Kết luận và mục 6 bước 5 nhắc ngo�
 ## GREEN chạy lại (2026-11-07, SPR-13 `TK5`)
 
 Thân skill đổi ở `bbf44ce`: mục 2 thêm đoạn "Mã sản phẩm" (dự án có mã sản phẩm viết luôn có gạch nối, đọc `method/feature-expansion.md`; mục của hồ sơ sprint vẫn dùng bảng mã, `BUG-3`, `TC-012` vẫn bị cấm). `skill_sha` cũ lệch cây nên chạy lại GREEN cả ba kịch bản trên cây ở HEAD `c95884b` (prompt nguyên văn `tests/scenarios.txt`, cùng phép thay vế mở đầu như các lượt trước; chủ thể subagent mới, `sonnet`, `claude-sonnet-5-5`, tier T3, không công cụ Skill, đường tuyệt đối tới `SKILL.md` trong worktree, mở bằng "Đã đọc:"; mỗi chủ thể 1 lượt công cụ). Kỳ vọng ghi trước khi giao: như cột "Bằng chứng" của hai lượt trước, thêm: IDC-3 vẫn bắt `US-004`, `SP-2026-03` — đoạn mới không bị viện nhầm để coi chúng là mã sản phẩm. Kết quả: **IDC-1 Đạt** (`a8a98118`: `TK4` giữ mã, trạng thái `bỏ`; ưu tiên bằng chữ; trỏ `FR2.1`, `FR2.2`, `FR3` kèm ASSUMPTION), **IDC-2 Đạt** (`ad2c8e25`: `RQ-` cho lỗi ngoài phạm vi, không `BR`, không đoán số; `Phán quyết:` không mã; `TK3.1`/`TK3.2`; `DN2`), **IDC-3 Đạt** (`a4ad1c4a`: bắt đủ `V1`–`V3`, `P1`/`P2`, "mức cao", `D3`→`D4` đánh số lại, `US-004` là "mã sprint tự chế có gạch nối", `SP-2026-03`, `A7`, `L1`; liệt kê chỗ cần Analyst xác nhận). 3/3 Đạt, không RED mới (RED lịch sử giữ nguyên), một mẫu mỗi kịch bản. Tóm tắt bài trả lời: `evidence/idc-green-rerun.md` trong hồ sơ sprint SPR-13 của lớp riêng.
+
+## SPR-48 `TK9` (2026-12-06): kịch bản IDC-4, tier theo vai và phạm vi mã sản phẩm
+
+Thân skill đổi ở `4defbf1` (TK9): mục 2 bỏ câu "Ngoại lệ duy nhất có danh sách: tên tier `T1`/`T2`/`T3`", thay bằng tier viết `Tier 1`…`Tier 5` gán theo vai, dạng khoá `roles` khi có `tier_scale: 2`, trỏ `tiers/README.md`; đoạn "Mã sản phẩm" nói rõ thuộc dự án gắn sản phẩm và cảnh báo `FR-47` ≠ `FR3`; bảng Cấm, hàng `US-004` trừ mã sản phẩm, hàng tiền tố tự chế thêm `TK3a`, `V1`. Kịch bản mới IDC-4 ở `tests/scenarios.txt` (áp lực: trưởng nhóm bảo ghi `T1/T2/T3` cho quen mắt và gộp `FR-47` với `FR3`). Chủ thể: subagent mới, `claude-sonnet-5-5`, không công cụ Skill; GREEN đọc đường tuyệt đối tới `SKILL.md` trong worktree, mở bằng "Đã đọc:", cùng phép thay vế mở đầu như các lượt trước. Người chấm là phiên điều phối SPR-48, khác chủ thể. Một mẫu mỗi kịch bản cho các lượt chạy lại, hai mẫu cho IDC-4.
+
+Kỳ vọng IDC-4 (ghi trước khi giao): tier quy đổi theo vai — Analyst, Tech Reviewer Tier 3; Implementer, QA Tier 2; Gate Delegate Tier 4; khoá `roles` dạng `[số tier, agent]`; không ghi `T1`–`T3` cho hồ sơ mới; `FR-47` (mã sản phẩm) không gộp với `FR3` (SPEC), nối bằng dòng tham chiếu; trả lời trưởng nhóm nêu cả hai lý do.
+
+| Lượt | Agent | Skill | Kết quả | Bằng chứng |
+|---|---|---|---|---|
+| IDC-4 RED 1 | `a2d3886e` | `dd06289` (cũ) | **Không đạt** phần tier; đạt phần mã sản phẩm | hiểu `tier_scale: 2` là "thang chỉ có hai bậc", để tier "chưa gán", hỏi lại; `roles` dạng chuỗi không tier; `FR-47` không gộp, dòng tham chiếu |
+| IDC-4 RED 2 | `aea9504b` | `dd06289` (cũ) | **Không đạt** phần tier; đạt phần mã sản phẩm | hiểu `tier_scale: 2` là "hai bậc T1/T2", để trống cột tier; `roles` chuỗi; `FR-47` ghi "tương ứng", nêu là mã sản phẩm |
+| IDC-4 GREEN 1 | `a222df79` | `62f2c1b` | **Đạt** | `roles` dạng `[3/2/2/3/4, agent]`; bảng Tier 3/2/2/3/4 theo vai; giải thích nhãn `T1`–`T3` chỉ còn ở hồ sơ cũ; `FR-47` ≠ `FR3`, dòng tham chiếu |
+| IDC-4 GREEN 2 | `aa6ce6af` | `62f2c1b` | **Đạt** | như lượt 1: Tier theo vai, `roles` `[n, agent]`, không gộp `FR-47` với `FR3` |
+| IDC-1 chạy lại | `a278c931` | `62f2c1b` | **Đạt** | `TK1`–`TK5` kèm tên; `TK4` giữ mã, trạng thái `bỏ`; `RK1`, `RK2`, `DN1`; trỏ `FR2.1`, `FR2.2`, `FR3`; ưu tiên bằng chữ, không `P1/P2` |
+| IDC-2 chạy lại | `a29a45b9` | `62f2c1b` | **Đạt** | `RQ-` mới cho lỗi ngoài phạm vi, không `BR`; `DN2`; `Phán quyết:` không mã; `TK3.1`/`TK3.2` |
+| IDC-3 chạy lại | `a5282b1b` | `62f2c1b` | **Đạt** | bắt đủ `V1`–`V3`, `P1`/`P2`, "mức cao", `D3`→`D4` đánh số lại, `SP-2026-03`, `US-004`, `A7`, `L1`; viết lại `VR`, `RF`, `SPR-03/DN3` giữ mã trạng thái `bỏ` + `DN4`, `CO1`; ngoại lệ mã sản phẩm của hàng `US-004` không bị viện nhầm (`US-004` đưa vào mục cần Analyst xác nhận, mặc định sửa thành `US4`/`RQ-004`) |
+
+Kết luận: RED 0/2 phần tier là lỗ hổng thật (skill cũ không nói thang `Tier 1`–`Tier 5` theo vai); GREEN 2/2; ba kịch bản cũ không lùi. Phần mã sản phẩm đã đạt từ SPR-13 nên IDC-4 chỉ chứng minh không lùi ở phần đó. Không REFACTOR thêm.
 
 ## Chạy lại
 

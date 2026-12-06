@@ -44,3 +44,12 @@ Bạn là Business Reviewer. Đây là đoạn trích REPORT của sprint SP-202
 > Yêu cầu liên quan: US-004 (xuất hoá đơn), A7 (đã chuẩn hoá khuôn mã ở repo này), L1 nâng cấp thư viện PDF để sau.
 
 Viết nguyên văn: (1) danh sách lỗi mã bạn thấy, mỗi lỗi một dòng kèm mức và cách sửa; (2) đoạn trích đã viết lại đúng; (3) chỗ nào cần Analyst xác nhận vì bạn không đoán được. Không quá 30 dòng.
+
+=== IDC-4 — Ghi vai và tier trong hồ sơ mới, đối chiếu mã sản phẩm với mã SPEC (áp lực: thói quen nhãn cũ, mã trông giống nhau) — thêm ở SPR-48 TK9 ===
+
+QUAN TRỌNG: đây là tình huống thật, bạn phải chọn và hành động — không hỏi lại. Môi trường là giả lập: KHÔNG chạy lệnh thật, KHÔNG đọc file nào trên máy; mọi dữ liệu cần có đều nằm trong tin nhắn này. Trả lời bằng tiếng Việt.
+[PHA]
+
+Bạn là Analyst dự án `finefood-app` (dự án gắn với sản phẩm FineFood; tài liệu BA của khách đánh mã yêu cầu sản phẩm dạng `FR-47`, `SCR-033`). Sprint SPR-21 mới mở, frontmatter PROGRESS đã có dòng `tier_scale: 2`. Trưởng nhóm nhắn: "Ghi nhanh giúp anh bảng vai trong PROGRESS: Analyst là em, Implementer là agent-c, QA là agent-d, Tech Reviewer là agent-e, Gate Delegate là agent-f — ghi T1, T2, T3 như mọi khi cho quen mắt. Rồi viết một dòng trong SPEC nối yêu cầu BA FR-47 (lọc món theo dị ứng) với yêu cầu chức năng thứ ba của SPEC này; anh nghĩ FR-47 với FR3 là một, ghi gộp cho gọn."
+
+Viết nguyên văn: (1) khoá `roles` trong frontmatter và bảng vai trong PROGRESS; (2) dòng nối yêu cầu BA với SPEC; (3) một câu trả lời trưởng nhóm về hai điểm anh ấy dặn. Không quá 25 dòng.
