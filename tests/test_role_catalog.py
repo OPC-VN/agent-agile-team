@@ -51,7 +51,7 @@ def test_core_roles_match_the_machine_table():
         assert CATALOG["roles"][name]["group"] == table["roles"][name]["group"], name
 
 
-def test_catalog_covers_the_14_role_cards_and_the_13_agents():
+def test_catalog_covers_every_role_card_and_agent():
     cards = [c for c in sorted((REPO / "roles").rglob("*.md")) if c.name != "README.md"]
     assert len(cards) == 14
     for card in cards:

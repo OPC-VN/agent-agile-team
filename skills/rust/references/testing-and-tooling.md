@@ -21,8 +21,9 @@
 
 ## 2. Viết test sạch và tất định
 
-- **Table-driven test:** gom nhiều ca tương đồng thành mảng `(input, expected)` và ghi rõ `"input: {input:?}"` trong `assert_eq!` để nhìn ra ngay ca hỏng. Dùng `rstest` khi mỗi ca cần tên test riêng.
+- **Table-driven test:** gom nhiều ca tương đồng thành mảng `(input, expected)` và ghi rõ `"input: {input:?}"` trong `assert_eq!` để nhìn ra ngay ca hỏng. Dùng `rstest` khi mỗi ca cần hiện thành một test riêng để báo hỏng theo tên ca và chạy lọc từng ca, hoặc khi nhiều test dùng chung fixture. Bảng trong một hàm là đủ khi chỉ cần biết ca nào hỏng qua thông điệp assert.
 - **Assert hành vi và biến thể lỗi:** dùng `matches!(err, MyError::InvalidInput { .. })` hoặc helper kiểm tra loại lỗi; tránh assert chuỗi `Display` vốn dễ đổi câu chữ.
+  Với lỗi kiểu struct `Error` ở [idioms-and-errors.md](idioms-and-errors.md) mục 3, dùng `assert!(matches!(err.kind(), ErrorKind::Io));`
 - **Tất định tuyệt đối:** không gọi mạng thật trong unit/integration test; inject clock, RNG seed cố định và tạo thư mục tạm riêng qua `tempfile::TempDir` (tự dọn khi drop).
 
 ```rust
@@ -38,18 +39,7 @@ fn parses_ports_table() {
 ## 3. Cấu hình Workspace và Lints
 
 - **Workspace thống nhất:** dùng `[workspace.package]` và `[workspace.dependencies]` ở `Cargo.toml` gốc để đồng bộ version, `edition` và `rust-version` (MSRV) giữa các crate.
-- **Khai báo lint trong `Cargo.toml`:** thay vì gắn `#![deny(warnings)]` trong `lib.rs` (dễ vỡ khi nâng compiler), cấu hình `[lints.rust]` và `[lints.clippy]` tại manifest để local và CI chạy cùng một chuẩn:
-
-```toml
-[workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "warn"
-
-[workspace.lints.clippy]
-await_holding_lock = "warn"
-borrowed_box = "warn"
-ptr_arg = "warn"
-undocumented_unsafe_blocks = "warn"
-```
+- **Khai báo lint trong `Cargo.toml`:** xem mức và lý do từng lint ở mục «Bảng lint và lý do» trong [project-baseline.md](project-baseline.md). Bản áp dụng sẵn ở [assets/workspace-template/Cargo.toml](../assets/workspace-template/Cargo.toml) khai lint trong hai bảng `[workspace.lints.rust]` và `[workspace.lints.clippy]`. Mỗi crate con khai `[lints] workspace = true` để kế thừa. Mức `warn` thành lỗi nhờ cổng `-D warnings`.
 
 - **Định dạng chỉ file đã sửa:** dùng `cargo fmt --check`; nếu repo cũ có file chưa format từ trước, chỉ chạy `rustfmt <file>` trên file thuộc phạm vi task để không làm nhiễu git diff.
 
@@ -61,9 +51,11 @@ undocumented_unsafe_blocks = "warn"
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features
+cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-targets --all-features
 cargo test --doc
 ```
+
+Workspace không khai feature nào thì bỏ `--all-features`, như cổng kiểm trong [project-baseline.md](project-baseline.md).
 
 - **Kiểm tra an toàn & chuỗi cung ứng (khi thêm crate mới):** dùng `cargo deny check` hoặc `cargo audit` (nếu dự án cấu hình) để kiểm tra giấy phép và lỗ hổng bảo mật; không tự ý cài công cụ mới vào máy người dùng khi không được giao.
