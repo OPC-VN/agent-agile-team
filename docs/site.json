@@ -2,7 +2,11 @@
   "name": "Agent Agile Team",
   "tagline": "Six-step agile process, tiered roles and sprint templates for AI agent teams",
   "languages": [
+    "en",
     "vi"
+  ],
+  "demo_kinds": [
+    "doc"
   ],
   "publishable": false
 }

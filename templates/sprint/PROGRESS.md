@@ -43,7 +43,7 @@ links:
 - **Việc kế tiếp và mốc commit:** <!-- việc kế + commit gần nhất. -->
 <!-- agile:card:end -->
 <!-- Thẻ trạng thái (SPR-41): bản tóm tắt sống của sprint, ≤ 3.396 ký tự (~2.000 token). Cập nhật trong cùng lượt khi có quyết định
-     mới, đổi hay mâu thuẫn; `check.py` báo đỏ khi thẻ thiếu mục, quá trần hoặc cũ so với ô DN. Sau nén, đọc thẻ trước. -->
+     mới, đổi hay mâu thuẫn; `check.py` báo đỏ khi thẻ thiếu mục, quá trần hoặc cũ so với ô DN. -->
 
 ## 1. Bảng trạng thái việc
 

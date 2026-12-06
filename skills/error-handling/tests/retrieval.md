@@ -3,7 +3,7 @@ skill: error-handling
 method: retrieval
 model: claude-sonnet-5-5
 tier: T3
-skill_sha: 75e882b7561f48b1aeac5d8ee8e02b31da061d29
+skill_sha: 05f20973db33b9f512dbc85eb562bc936565ca64
 date: 2026-10-04
 result: "strict 0/7 (+7 partial, 0 fail) — below threshold (≥4/5 scenario questions strict pass and the boundary question strict pass); points-right 7/7"
 agent_ids:
@@ -81,3 +81,5 @@ Lượt trước (`TK11`/`TK12`, bộ câu cũ, ngày 2026-10-04, `skill_sha` 9f
 | Cũ-5 | Review PR thấy `try: send_email(user) except: pass` sau bước tạo tài khoản, và ở chỗ khác `int(price) if price else 0` để "cho khỏi lỗi". Em nên nhận xét gì, và đâu là chỗ chấp nhận được, đâu là chỗ phải để lỗi nổ ra? | `SKILL.md` › 1 (nguyên tắc 1, 4), › 5 (không `except:` trần), › 4 (agent `silent-failure-hunter`) | `SKILL.md` › 1. Năm nguyên tắc; › 5; › 4 | Đạt |
 | Cũ-6 | Worker xử lý hàng đợi nhận một message hỏng, parse JSON lỗi, hiện cứ ném exception rồi queue giao lại message đó vô hạn, kẹt luôn 4.000 message phía sau. Nên xử lý lỗi theo hướng nào: bỏ, gửi sang hàng chờ lỗi, hay thử lại? | `references/retry-and-user-messages.md` › 6 (lỗi vĩnh viễn không thử lại, trần số lần nhận, hàng chờ lỗi/dead-letter, cảnh báo, redrive) | `references/retry-and-user-messages.md` › 6. Hàng đợi, thông điệp độc, hàng chờ lỗi (dead-letter) | Đạt |
 | Cũ-7 | Sau khi deploy, bảng điều khiển báo tỷ lệ response 500 tăng từ 0,2% lên 6% ở endpoint `/orders`, và nhóm đang cãi nhau là do bản deploy hay do DB. Cần quy trình gì để tìm ra nguyên nhân gốc trước khi đụng vào code? | mục khác: skill `debugging` (từ `SKILL.md` › 4 dòng Liên quan) | mục khác: `debugging` (từ `SKILL.md` › 4, dòng Liên quan); nói rõ skill không phủ quy trình truy nguyên nhân | Đạt |
+
+> **05/12/2026 (SPR-156 OpcOS):** `skill_sha` cập nhật theo cây skill mới; thay đổi duy nhất là tên miền trong một dòng ví dụ (`ten@congty.vn` → `ten@congty.example`), không đổi hành vi. Bài thử retrieval **chưa chạy lại** trên cây mới; `result` và `date` giữ của lần thử trước.

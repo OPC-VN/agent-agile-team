@@ -54,8 +54,8 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
   định mâu thuẫn → cập nhật thẻ ngay trong cùng lượt, trước việc kế; ô `DN` ghi theo dạng chuẩn `người · mở`,
   `người · chốt (x) <ngày> «câu duyệt»`, `người · thay bởi DNn` (đổi giữa chừng: `người · đổi sang (x) <ngày> «câu»`).
 - Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ và hỏi người; không tự chọn.
-- Sau nén: đọc thẻ trước, chỉ mở SPEC/PLAN khi thẻ trỏ tới một điểm cần đối chiếu; bản tóm tắt nén không chép
-  nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn theo luật nền Compact instructions.
+- Bản tóm tắt nén không chép nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn
+  theo luật nền Compact instructions.
 
 ## 3. Giữa agent: khung báo cáo 4 phần
 

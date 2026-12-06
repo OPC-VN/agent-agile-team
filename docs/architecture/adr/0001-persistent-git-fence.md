@@ -1,33 +1,33 @@
-# 0001. Đặt rào git thường trực cho repo được bảo vệ, kèm hai lớp độc lập
+# 0001. Put a persistent git fence on protected repositories, with two independent layers
 
-Trạng thái: superseded (SPR-20, 13/11/2026: git-fence và shim gỡ hẳn; an toàn dựa vào git để quay lại và ruleset GitHub; xem plan SPR-20 bản 2) · Sprint: SPR-16 (chương trình SPR-15) · Liên quan: `method/git-permissions.md` (đã gỡ), `method/autopilot.md` mục 5, PLAN mục Kiến trúc của SPR-16
+Status: superseded (SPR-20, 13/11/2026: git-fence and the shim removed entirely; safety rests on git for rollback and on GitHub rulesets; see the SPR-20 plan, version 2) · Sprint: SPR-16 (programme SPR-15) · Related: `method/git-permissions.md` (removed), `method/autopilot.md` section 5, the Architecture section of the SPR-16 PLAN
 
-## Bối cảnh
+## Context
 
-Rào của autopilot chỉ bật khi có lệnh `Bật autopilot …` và file dấu `.tmp/autopilot.json`; không file dấu thì `git push origin HEAD:main`
-đi qua. Chương trình SPR-15 muốn agent không đưa gì vào nhánh chính hay ra ngoài khi người dùng chưa nói, **kể cả khi autopilot tắt**.
-Ràng buộc thật: hook chỉ thấy lệnh shell và tool ghi file qua matcher đã đăng ký; Codex và Antigravity chưa có tầng "hỏi"; hook Codex phải do
-người dùng trust; repo có người làm việc thẳng trên `main` (kho gốc của một workspace) bị chặn cả việc ghi hồ sơ nếu áp bảng đầy đủ; guard chạy
-trong `timeout: 10` giây của hook trên Windows. Bên chịu ảnh hưởng: người dùng (hỏi nhiều hơn), mọi phiên có plugin bật trong repo có `.agile.json`.
+The autopilot fence only switched on when the command `Bật autopilot …` ("enable autopilot") was given and the marker file `.tmp/autopilot.json` existed; with no marker file, `git push origin HEAD:main`
+went straight through. Programme SPR-15 wanted agents to put nothing on the main branch or outside the machine without the user saying so, **even when autopilot is off**.
+The real constraints: a hook only sees shell commands and file-writing tools through registered matchers; Codex and Antigravity have no "ask" layer yet; Codex hooks must be trusted
+by the user; some repositories are worked on directly on `main` (the root repo of a workspace) and would be blocked even from writing records if the full table applied; the guard runs
+within the hook's `timeout: 10` seconds on Windows. Who is affected: the user (more questions), every session with the plugin enabled in a repo that has `.agile.json`.
 
-## Lựa chọn
+## Options
 
-| Cách làm | Đánh đổi | Khi nào hợp |
+| Approach | Trade-off | When it fits |
 |---|---|---|
-| Chỉ mở rộng rào autopilot (giữ nguyên: cần file dấu) | không đổi hành vi hằng ngày; nhưng ngoài autopilot không có rào nào, đúng lỗ hổng đang có | khi chấp nhận tin vào lời dặn |
-| **Rào thường trực trong guard (`git_fence.py`) + lớp độc lập thứ hai (ruleset GitHub hoặc `pre-push`)** | hỏi/chặn ở repo có dấu hiệu bảo vệ, có thể chặn nhầm lệnh hợp lệ và thêm trễ hook; lớp (b) không qua agent nên chặn cả script | khi cần chặn máy ở lớp hook **và** có đường cho việc hook không thấy |
-| Chỉ ruleset/`pre-push` (bỏ hook) | độc lập hoàn toàn với agent nhưng không "hỏi" được, chỉ từ chối sau khi lệnh đã chạy tới tận remote; gói GitHub không phải nơi nào cũng có ruleset | khi không tin hook ở host nào |
+| Only extend the autopilot fence (unchanged: needs the marker file) | no change to daily behaviour; but outside autopilot nothing guards, which is exactly the existing gap | when relying on instructions is acceptable |
+| **Persistent fence inside the guard (`git_fence.py`) + a second independent layer (GitHub ruleset or `pre-push`)** | asks/blocks in repos showing protection signs, may block a valid command by mistake and adds hook latency; layer (b) does not go through the agent, so it also blocks scripts | when a machine block at the hook layer is needed **and** a route is needed for what the hook cannot see |
+| Only ruleset/`pre-push` (drop the hook) | fully independent of the agent but cannot "ask"; it only refuses after the command has reached the remote; not every GitHub plan has rulesets | when the hook is not trusted on any host |
 
-## Quyết định
+## Decision
 
-Chọn **rào thường trực trong guard cộng lớp độc lập thứ hai** — vì ràng buộc "không đưa gì ra ngoài khi người dùng chưa nói, kể cả khi autopilot tắt"
-cần một lớp chặn trước khi lệnh chạy (hook) lẫn một lớp không phụ thuộc agent (ruleset/`pre-push`). Rào đặt ở mô-đun `scripts/git_fence.py` do
-`autopilot_guard.py` gọi để giữ **một** tiến trình mỗi lần hook chạy. Repo làm việc thẳng trên `main` dùng mức `push-only` do người dùng đặt ở danh sách ngoài repo.
+Chose the **persistent fence in the guard plus a second independent layer**, because the constraint "put nothing outside without the user saying so, even when autopilot is off"
+needs both a layer that blocks before the command runs (the hook) and a layer that does not depend on the agent (ruleset/`pre-push`). The fence lives in the module `scripts/git_fence.py`, called by
+`autopilot_guard.py` so there is **one** process per hook run. Repos worked on directly on `main` use the `push-only` level, set by the user in a list kept outside the repo.
 
-## Hệ quả
+## Consequences
 
-- Dễ hơn: đưa việc ra ngoài là luôn qua người; cờ `+đẩy-nhánh` cho đẩy nhánh sprint đúng hợp đồng đích mà không mở cửa nhánh chính.
-- Khó hơn: hỏi nhiều hơn ở repo được bảo vệ; mỗi lần đổi hợp đồng đổi cùng lúc luật, công cụ kiểm, mẫu và test; guard thêm vài lời gọi `git` chỉ-đọc (tổng ≤4 giây).
-- Bị cố định: `method/git-permissions.md` (đã gỡ) và các file trong `FENCE_FILES` là sàn cứng, sprint duyệt thay không sửa được; danh sách bảo vệ nằm ngoài repo.
-- Quay lại: tắt plugin hoặc `git revert` các commit TK7–TK9 của SPR-16; hook thật ghi vào cấu hình người dùng khôi phục từ bản ghi. Phần còn là rào hành vi
-  (script, công cụ MCP/terminal, `gh` nhắm repo khác) nói thẳng ở `method/git-permissions.md` (đã gỡ) mục 8 — ADR này không hứa chặn chúng.
+- Easier: sending work outside always goes through a person; the flag `+đẩy-nhánh` ("push branch") allows pushing a sprint branch to its contracted target without opening the main branch.
+- Harder: more questions in protected repos; each contract change must change the rules, the check tool, the templates and the tests together; the guard adds a few read-only `git` calls (total ≤ 4 seconds).
+- Fixed: `method/git-permissions.md` (removed) and the files in `FENCE_FILES` are a hard floor that a delegated-approval sprint cannot edit; the protection list lives outside the repo.
+- Rolling back: disable the plugin or `git revert` the TK7–TK9 commits of SPR-16; real hooks written into the user's configuration are restored from the record. What remains is a behavioural fence
+  (scripts, MCP/terminal tools, `gh` aimed at another repo), stated plainly in `method/git-permissions.md` (removed) section 8 — this ADR does not promise to block them.

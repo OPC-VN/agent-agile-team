@@ -76,6 +76,20 @@ def test_8gram_claim_check_catches_each_kind_of_bad_claim(tmp_path):
     assert any("CHANGELOG.md:1" in f and "thiếu điều kiện" in f for f in found)
 
 
+def test_scan_skips_root_tmp_and_claude_worktrees(tmp_path) -> None:
+    """RQ-143 (SPR-47): chỉ bỏ `.tmp` ở gốc và các worktree trong `.claude`."""
+    for name in (".tmp/n.md", ".claude/worktrees/w/CHANGELOG.md", ".claude/other.md", "docs/.tmp/n.md"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("8-gram 0 trùng\n", encoding="utf-8")
+
+    found = gram_claim_problems(tmp_path)
+    assert len(found) == 2, found
+    assert any(".claude/other.md:1" in item and "thiếu điều kiện" in item for item in found), found
+    assert any("docs/.tmp/n.md:1" in item for item in found), found
+    assert not any(item.startswith(".tmp/n.md:1:") or "worktrees" in item for item in found), found
+
+
 
 
 

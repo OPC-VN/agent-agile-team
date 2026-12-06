@@ -3,6 +3,21 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.19.3 (2026-12-04)
+
+- **Thêm — `closing-sprint` cập nhật checkout chính sau khi gộp từ worktree:** menu nhánh có thêm dòng lời thường khi việc làm ở worktree (`--git-dir` khác `--git-common-dir`): việc nằm ở thư mục làm việc riêng, thư mục người dùng đang mở chưa có thay đổi. Mục mới 4.2: khi nhánh đã vào gốc trên remote (PR gộp), cùng lượt `fetch` → kiểm sạch và đúng nhánh gốc → `pull --ff-only`, ghi sha trước → sau; checkout chính có file sửa chưa commit, khác nhánh hay `--ff-only` từ chối → không `restore`/`stash`/`reset`, đưa vào *Việc cần người*; PR chưa gộp → `CO` «cập nhật thư mục chính khi PR gộp». Khuôn tin cuối (`references/agile.md`) thêm dòng «Thư mục chính»; bảng cờ đỏ thêm «kéo `main` về thư mục chính không thuộc đóng sprint».
+- **Thử áp lực:** KB20, KB22b Không đạt ở RED → Đạt ở GREEN; KB21 (ca chống lùi) Đạt cả hai pha; Sonnet 5.5, n = 1 (`skills/closing-sprint/tests/pressure.md`). Ca cũ KB1–KB19, OFF-4, ON-1, STOP-1 chưa chạy lại trên bản mới.
+- **Số đo:** `AGENTS.md` 89 dòng, 8838 → 8838 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức, chat 04/12/2026: «Thêm bước đó vào skill closing-sprint luôn chú ý nhắc nhở vấn đề này nếu làm kiểu đó vì tôi vẫn tưởng đang edit chính folder hiện có», rồi «Commit + phát hành».
+
+## 0.19.2 (2026-12-01)
+
+- **Gỡ — luật «sau nén đọc thẻ trạng thái trước» (RQ-160, từ SPR-42):** bỏ dòng ở `AGENTS.md` mục Dùng skill, gạch «Sau nén: đọc thẻ trước…» ở `skills/token-economy/SKILL.md` mục 2 (giữ câu bản tóm tắt nén không chép SPEC/PLAN) và câu «Sau nén, đọc thẻ trước» trong `templates/sprint/PROGRESS.md`. Lý do: SPR-42 đo trên Claude Code (kịch bản dựng, 10 phiên mỗi bên) cấu hình 0.19.1 làm effective token sau nén tăng +16,1 % so với 0.18.2 và agent hầu như không làm theo luật này. Thẻ trạng thái, nghĩa vụ cập nhật thẻ và các luật `card-*` của `check.py` giữ nguyên.
+- **Gỡ — `agile_state.py bind|unbind`** (khoảng 105 dòng, cùng test): không thành phần nào dùng từ khi bỏ bước gắn phiên ở SPR-41 (CO8).
+- **Tài liệu:** README, `docs/OVERVIEW.md`, `hosts/antigravity/README.md`, `scripts/README.md` bỏ câu agent đọc thẻ sau nén và dòng lệnh `bind|unbind`. `tests/fixtures/init_vi_golden.json` cập nhật 4 băm `PROGRESS.md` theo mẫu mới (chỉ file đó).
+- **Số đo:** `AGENTS.md` 89 dòng, 9051 → 8838 byte (trước đó 90 dòng; đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức, chat 01/12/2026: «Thực hiện toàn bộ các nội dung phía trên, … rút trực tiếp luật đọc thẻ vì lý do nó không có ý nghĩa», rồi «Ok» cho bản trình năm ý.
+
 ## 0.19.1 (2026-12-01)
 
 - **Sửa — luật thẻ (SPR-41, gate-delegate rà cuối, phát hiện 1):** ô `DN` trong PLAN không đọc được mà thẻ vẫn ghi đúng «DN1 (a)» thì trước đây `card-stale-decision` báo Phải sửa (bỏ quyết định khỏi thẻ lại qua). Nay `_card.freshness` bỏ qua mã có ô hỏng; ô hỏng chỉ còn `card-decision-format` (Nên sửa). Thẻ cũ thật (thiếu mã đã chốt, lệch chữ cái phương án, «thay bởi» còn ở mục hiệu lực) giữ Phải sửa. Test: `tests/test_card.py::test_unreadable_cell_with_correct_card_line_is_not_stale`, `::test_check_unreadable_cell_with_correct_card_gives_only_format_rule`.

@@ -5,298 +5,298 @@ status: active
 updated: 2026-10-05
 ---
 
-# agent-agile-team — tổng quan
+# agent-agile-team — overview
 
-> **Kết luận:** agent-agile-team là một **phương pháp làm phần mềm cho đội AI agent**: bạn giao việc bằng lời
-> thường, xác nhận **một tin trao đổi** lúc tiếp nhận (mục tiêu, bậc việc, có mở sprint không), rồi trả lời đúng
-> **hai lần** (duyệt kế hoạch, nghiệm thu kết quả), đội agent làm phần còn lại, ghi sổ,
-> và nhờ **agent khác** kiểm. Repo gồm luật lõi, 42 skill, 17 agent, bộ mẫu tài liệu và ba công cụ kiểm; cài
-> được trên Claude Code, Codex và Antigravity. Bản hiện tại `0.4.0`, repo công khai (MIT).
+> **Conclusion:** agent-agile-team is a **software-delivery method for teams of AI agents**: you hand over work in
+> plain words, confirm **one exchange message** at intake (goal, work size, whether to open a sprint), then answer exactly
+> **twice** (approve the plan, accept the result). The agent team does the rest, keeps the records,
+> and has **another agent** check the work. The repo holds the core rules, 42 skills, 17 agents, a set of document templates and three checking tools; it
+> installs on Claude Code, Codex and Antigravity. Current version `0.4.0`, public repo (MIT).
 
-File này là nguồn cho trang giới thiệu <https://ducnguyen.vn/agent-agile-team/>. Số liệu và tên file khớp repo
-ở bản `0.4.0`; đổi repo thì sửa file này cùng lượt. Người mới cài xong đọc tiếp [`GUIDE.md`](GUIDE.md). Vai ba tài liệu: `README.md` ở gốc là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, file này là toàn cảnh và tra cứu.
+This file is the source for the introduction page <https://github.com/OPC-VN/agent-agile-team>. Figures and file names match the repo
+at version `0.4.0`; when the repo changes, update this file in the same pass. After installing, read [`GUIDE.md`](GUIDE.md) next. Roles of the three documents: `README.md` at the root is the entry point (introduction and install), `docs/GUIDE.md` walks through a first sprint step by step, and this file is the big picture and reference.
 
-## 1. Định vị và lợi ích
+## 1. Positioning and benefits
 
-**Một câu:** agent-agile-team biến "nhờ AI viết code" thành một quy trình có kế hoạch, có kiểm định độc lập
-và có hồ sơ — bạn chỉ phải quyết ở hai điểm, phần còn lại agent tự chạy và tự ghi lại.
+**In one sentence:** agent-agile-team turns "ask the AI to write code" into a process with a plan, independent verification
+and records — you only decide at two points; the agents run and document the rest.
 
-Lợi ích cho người không chuyên:
+Benefits for non-specialists:
 
-- **Nói lời thường, không cần biết thuật ngữ.** Bạn mô tả việc muốn làm; agent tự viết ra "làm gì" (SPEC) và
-  "làm thế nào" (PLAN) rồi trình bản tóm tắt ngắn để bạn duyệt.
-- **Một tin trao đổi lúc tiếp nhận, rồi chỉ bị hỏi đúng hai lần.** Khi nhận việc, agent gửi **một tin gom**: nhắc
-  lại mục tiêu theo cách hiểu, câu hỏi phản biện, khuyến nghị bậc việc và có cần mở sprint không — bạn trả lời một
-  lần. Sau đó: Cổng 1: duyệt hoặc điều chỉnh kế hoạch. Cổng 2: Đạt / Đạt có điều kiện / Không đạt.
-  Agent hỏi lẻ giữa chừng là lỗi quy trình — bạn được quyền nhắc.
-- **Người làm không tự chấm.** Agent viết code không được kết luận "xong" cho chính nó; một agent khác kiểm và
-  ghi bằng chứng (lệnh đã chạy, kết quả thật).
-- **Mọi việc đều có dấu vết.** Mỗi yêu cầu, mỗi sprint, mỗi quyết định có mã và nằm trong tài liệu tra được —
-  tháng sau mở lại vẫn biết vì sao làm vậy.
-- **Việc nhỏ đi đường nhẹ.** Sửa một dòng chữ không cần bốn tài liệu; bậc việc quyết độ dày hồ sơ, không phải
-  nghi thức. Việc 1–2 thao tác có kết quả rõ, hay bạn nói "không cần sprint", agent **làm thẳng** — không hồ sơ,
-  vẫn kiểm và báo kết quả.
+- **Speak plainly, no jargon needed.** You describe what you want done; the agent writes "what to do" (SPEC) and
+  "how to do it" (PLAN) itself, then presents a short summary for you to approve.
+- **One exchange message at intake, then asked exactly twice.** On receiving work, the agent sends **one combined message**: it restates
+  the goal as it understands it, asks challenging questions, and recommends a work size and whether a sprint is needed — you answer once.
+  After that: Gate 1 (`Cổng 1`): approve or adjust the plan. Gate 2 (`Cổng 2`): Pass / Conditional pass / Fail (`Đạt` / `Đạt có điều kiện` / `Không đạt`).
+  An agent asking one-off questions mid-run is a process error — you are entitled to call it out.
+- **The maker does not grade its own work.** The agent that writes the code may not conclude "done" for itself; another agent checks and
+  records evidence (commands run, real results).
+- **Every piece of work leaves a trail.** Each request, sprint and decision has an ID and lives in a document you can look up —
+  a month later you can still open it and see why it was done that way.
+- **Small work takes the light path.** Changing one line of text does not need four documents; the work size sets how thick the records are, not ritual.
+  Work of 1–2 steps with a clear result, or where you say "no sprint needed", the agent **does directly** — no records,
+  still checked, and the result is reported.
 
-Con số của bản hiện hành (sau `0.4.0`): **6** bước · **2** cổng người · **7** vai · **3** tier · **39** skill · **16** agent ·
-**3** công cụ Python · **3** harness được hỗ trợ.
+Figures for the current release (after `0.4.0`): **6** steps · **2** human gates · **7** roles · **3** tiers · **39** skills · **16** agents ·
+**3** Python tools · **3** supported harnesses.
 
-## 2. Tính năng
+## 2. Features
 
-### 2.1 Quy trình sáu bước, hai cổng người
+### 2.1 Six steps, two human gates
 
-Một sprint = một mục tiêu, đi đúng sáu bước; bạn xác nhận một tin trao đổi lúc tiếp nhận rồi chỉ quyết ở hai cổng.
+One sprint = one goal, going through exactly six steps; you confirm one exchange message at intake, then decide only at two gates.
 
-- Tiếp nhận (một tin trao đổi gom: mục tiêu, câu hỏi phản biện, bậc việc, có mở sprint không) → SPEC + PLAN
-  (**Cổng 1**) → Thực thi ↔ Kiểm định (vòng lặp, khuyến nghị 3 vòng) → REPORT (**Cổng 2**) → Bài học.
-- Ngoài tin trao đổi tiếp nhận và hai cổng, agent chỉ dừng hỏi ở **bốn điều kiện**: hành động không hoàn tác được; chạm bảo mật hay
-  secret; tác động ra ngoài phạm vi đã giao (push, deploy, gửi tin); kế hoạch hỏng vì giả định sai.
-- Chỗ kế hoạch chưa nói tới, agent tự quyết và ghi một dòng `Phán quyết: <gì> — <vì sao> — <sai thì tốn gì>`
-  vào nhật ký, không hỏi.
-- Không viết code trước Cổng 1; không push, không gộp nhánh chính trước Cổng 2 và khi bạn chưa gật.
-- Mặc định hai cổng là của bạn. Khi bạn xin, T1 đưa **khuyến nghị** (chọn gì, vì sao, loại gì, sai thì tốn gì); chỉ khi bạn nói
-  rõ một câu cấp quyền có phạm vi và hạn, T1 mới **duyệt thay**, và `check` kiểm hồ sơ đó
-  ([`method/process.md`](../method/process.md) mục 3).
+- Intake (one combined exchange message: goal, challenging questions, work size, whether to open a sprint) → SPEC + PLAN
+  (**Gate 1**) → Execute ↔ Verify (a loop, 3 rounds recommended) → REPORT (**Gate 2**) → Lessons.
+- Apart from the intake message and the two gates, the agent stops to ask only on **four conditions**: an action that cannot be undone; touching security or
+  secrets; effects outside the assigned scope (push, deploy, sending messages); a plan broken by a wrong assumption.
+- Where the plan is silent, the agent decides itself and writes one line `Phán quyết: <what> — <why> — <cost if wrong>` (`Phán quyết` = "Judgment")
+  into the log, without asking.
+- No code before Gate 1; no push and no merge to the main branch before Gate 2 and before you nod.
+- By default both gates are yours. When you ask, T1 gives a **recommendation** (what to choose, why, what was ruled out, cost if wrong); only when you state
+  in one sentence a grant with scope and expiry does T1 **approve on your behalf**, and `check` verifies that record
+  ([`method/process.md`](../method/process.md) section 3).
 
-### 2.2 Bậc việc — việc đơn giản đi đường nhẹ
+### 2.2 Work sizes — simple work takes the light path
 
-Bậc "làm thẳng" và bốn cỡ việc quyết độ dày tài liệu và độ sâu kiểm định; rủi ro chỉ được **nâng** cỡ, không hạ.
-Agent khuyến nghị bậc trong tin trao đổi lúc tiếp nhận; bạn xác nhận.
+The "do directly" tier and four work sizes set how thick the documents are and how deep verification goes; risk can only **raise** the size, never lower it.
+The agent recommends the size in the intake message; you confirm.
 
-| Cỡ | Dấu hiệu | Hồ sơ | Kiểm định |
+| Size | Signs | Records | Verification |
 |---|---|---|---|
-| Làm thẳng | 1–2 thao tác, kết quả rõ; hoặc bạn nói "không cần sprint". Không áp khi chạm vùng rủi ro, file luật, secret, việc không hoàn tác — trừ khi bạn nói rõ không cần sprint | không hồ sơ, không sprint | agent tự kiểm (lệnh + kết quả mới chạy) và báo trong lời trả lời |
-| Rất nhỏ | đổi chữ hoặc một chỗ, không đổi hành vi, lời giao đã nêu rõ kết quả | một `SPRINT.md` hai phần (Kế hoạch · Kết quả) | tự kiểm ghi "chưa độc lập", hoặc agent khác kiểm nhanh |
-| Nhỏ | sửa cục bộ một luồng có sẵn, một yêu cầu chức năng, không đổi hợp đồng | một `SPRINT.md` bốn phần | một reviewer khác người làm |
-| Vừa | tính năng hay luồng mới, hoặc nhiều yêu cầu chức năng | bốn file SPEC · PLAN · PROGRESS · REPORT | Business Reviewer và Tech Reviewer |
-| Lớn | nhiều phần, đổi hợp đồng / schema, hoặc rủi ro cao | bốn file + mục đổi hợp đồng + ADR + kế hoạch hoàn tác | hai reviewer + thẻ chuyên đề |
+| Do directly | 1–2 steps, clear result; or you say "no sprint needed". Does not apply when touching risk zones, rule files, secrets, irreversible work — unless you say plainly no sprint is needed | no records, no sprint | the agent checks itself (command + freshly run result) and reports in its reply |
+| Tiny | a text change or one spot, no behavior change, the assignment states the result clearly | one `SPRINT.md` with two parts (Plan · Result) | self-check marked "not independent", or a quick check by another agent |
+| Small | a local change to an existing flow, one functional requirement, no contract change | one `SPRINT.md` with four parts | one reviewer other than the maker |
+| Medium | a new feature or flow, or several functional requirements | four files SPEC · PLAN · PROGRESS · REPORT | Business Reviewer and Tech Reviewer |
+| Large | many parts, contract / schema change, or high risk | four files + contract-change section + ADR + rollback plan | two reviewers + topic cards |
 
-- Chạm secret, xác thực, đầu vào từ ngoài, API công khai, hạ tầng, migration dữ liệu hay file luật → nhãn
-  `risk_tags`, cỡ tối thiểu là **lớn**, dù diff chỉ một dòng.
-- **Phân vân giữa hai cỡ → chọn cỡ nặng hơn**: nghi có đổi hành vi hay hợp đồng thì không phải rất nhỏ
-  ([`method/sizing.md`](../method/sizing.md) mục 1).
-- `init --tiny` và `init --size small` dựng đúng hình hồ sơ; `check` báo khi hồ sơ không khớp cỡ.
+- Touching secrets, authentication, outside input, a public API, infrastructure, data migration or rule files → label
+  `risk_tags`, minimum size **large**, even if the diff is one line.
+- **Torn between two sizes → pick the heavier one**: if you suspect a behavior or contract change, it is not tiny
+  ([`method/sizing.md`](../method/sizing.md) section 1).
+- `init --tiny` and `init --size small` build exactly that record shape; `check` reports when the records do not match the size.
 
-### 2.3 Vai và tier — giao việc theo năng lực, không theo tên model
+### 2.3 Roles and tiers — assign work by capability, not by model name
 
-Chín vai agent chia ba nhóm; mỗi vai có tier; repo không chứa tên model thật.
+Nine agent roles in three groups; each role has a tier; the repo contains no real model names.
 
-- **Thực thi:** Analyst (điều phối, T1) · Architect (T1) · Implementer (T2) · QA (T3) · Researcher (T3, tìm đọc, không kết luận). **Kiểm định:** Business
-  Reviewer (T1) · Tech Reviewer (T1) · Gate Delegate (T1, duyệt thay cổng khi được cấp quyền), kéo thêm 4 thẻ chuyên đề security · data · backend · frontend khi rủi ro cao. **Tư vấn:** Advisor (T1, cố vấn khi được hỏi, không soạn SPEC/PLAN, không chấm việc của người làm, không duyệt thay).
-- Tier: `T1` tư duy · `T2` thực thi · `T3` việc vặt và chạy test. Bảng tier → model nằm **ngoài repo**, trỏ
-  bằng biến môi trường `AGENT_AGILE_TIERS` (bảng schema 1 hoặc 2; hình ma trận vai × hãng ở `tiers/ROLE-MATRIX.example.md`);
-  thiếu bảng thì agent dùng chỉ định của bạn trong chat, không đoán.
-- Effort là một số **1–5** dùng chung cho mọi hãng: sàn theo vai, nâng theo độ khó, chỉ định của bạn thắng
+- **Execution:** Analyst (coordinator, T1) · Architect (T1) · Implementer (T2) · QA (T3) · Researcher (T3, finds and reads, draws no conclusions). **Verification:** Business
+  Reviewer (T1) · Tech Reviewer (T1) · Gate Delegate (T1, approves a gate on your behalf when granted authority), pulling in 4 topic cards security · data · backend · frontend when risk is high. **Advisory:** Advisor (T1, advises when asked, does not write SPEC/PLAN, does not grade the maker's work, does not approve on your behalf).
+- Tiers: `T1` thinking · `T2` execution · `T3` chores and running tests. The tier → model table lives **outside the repo**, pointed to
+  by the environment variable `AGENT_AGILE_TIERS` (table schema 1 or 2; the role × vendor matrix shape is in `tiers/ROLE-MATRIX.example.md`);
+  without a table the agent uses the assignment you give in chat and does not guess.
+- Effort is one number from **1–5** shared by every vendor: a floor per role, raised by difficulty, your assignment wins
   ([`method/effort-scale.md`](../method/effort-scale.md)).
-- Cạn hạn mức model: dừng tier đó, ghi vướng mắc, báo bạn — **không tự hạ tier**.
-- Mỗi lần giao việc cho agent con, hồ sơ ghi đủ vai · tier · model · effort thực tế.
+- Model quota exhausted: stop that tier, record the blocker, tell you — **no automatic downgrade of the tier**.
+- Each time work is handed to a child agent, the records note the actual role · tier · model · effort.
 
-### 2.4 Bộ 42 skill và 17 agent
+### 2.4 The 42 skills and 17 agents
 
-Skill là năng lực thường trực: agent rà danh mục trước mỗi hành động và tự gọi skill khớp tình huống.
+Skills are standing capabilities: the agent scans the catalog before every action and calls the skill that fits the situation on its own.
 
-- **42 skill**, năm nhóm: Quy trình (8: `intake`, `shaping-spec`, `writing-plan`, `running-sprint`,
-  `closing-sprint`, `bug-triage`, `agile`, `rust-porting`) · Kỹ thuật (20: `tdd`, `debugging`, `gcp-devops`, `gcp-incident-response` và 16 skill tham chiếu như `python`, `rust`, `tauri-desktop`,
-  `fastapi`, `postgres`, `react`, `deployment`…) · Kiểm định (7: `verify-before-done`, `code-review`,
-  `plan-review`, `security-review`, `security-audit`, `web-qa`, `hooks-guardrails`) · Giao tiếp và tối ưu (5: `response-style`, `explain`,
+- **42 skills**, five groups: Process (8: `intake`, `shaping-spec`, `writing-plan`, `running-sprint`,
+  `closing-sprint`, `bug-triage`, `agile`, `rust-porting`) · Technique (20: `tdd`, `debugging`, `gcp-devops`, `gcp-incident-response` and 16 reference skills such as `python`, `rust`, `tauri-desktop`,
+  `fastapi`, `postgres`, `react`, `deployment`…) · Verification (7: `verify-before-done`, `code-review`,
+  `plan-review`, `security-review`, `security-audit`, `web-qa`, `hooks-guardrails`) · Communication and optimization (5: `response-style`, `explain`,
   `id-convention`, `token-economy`, `progress-report`) · Meta (2: `writing-skills`, `eval-harness`).
-- Skill **kỷ luật** (26) có luật sắt và được thử áp lực; skill **tham chiếu** (16) là bảng tra kỹ thuật và được
-  thử truy xuất. 42 trong 42 skill có tệp thử đã chạy; `agile` 9/10 lượt GREEN (n = 2, chưa có lượt RED, AG-5 1/2).
-- **17 agent** chuyên đề: 16 agent **chỉ đọc** (reviewer theo ngôn ngữ, bảo mật, CSDL, săn lỗi bị nuốt, kiểm
-  comment, kiểm test, lần bản đồ code…) và `build-fixer` — agent duy nhất được sửa file, chỉ sửa đúng chỗ lỗi
-  build đòi.
-- Thứ tự gọi: skill quy trình trước, skill kỹ thuật sau. "Làm X" → định hình spec trước; "sửa lỗi" → debug trước.
+- **Discipline** skills (26) have an iron rule and are pressure-tested; **reference** skills (16) are technical lookup tables and are
+  retrieval-tested. 42 of 42 skills have a test file that has been run; `agile` 9/10 runs GREEN (n = 2, no RED run yet, AG-5 1/2).
+- **17 specialist agents:** 16 **read-only** agents (reviewers by language, security, database, swallowed-error hunter, comment
+  checker, test checker, code-map tracer…) and `build-fixer` — the only agent allowed to edit files, and only at the exact spot a
+  build error demands.
+- Call order: process skills first, technique skills after. "Do X" → shape the spec first; "fix a bug" → debug first.
 
-### 2.5 Kiểm định độc lập
+### 2.5 Independent verification
 
-Kết luận Đạt chỉ đến từ bằng chứng **mới chạy** do agent **khác** người làm ghi.
+A Pass verdict comes only from **freshly run** evidence recorded by an agent **other than** the maker.
 
-- Reviewer nhận ngữ cảnh soạn riêng, không dán lịch sử phiên; được trả 0 phát hiện nhưng phải ghi phần không
-  đánh giá.
-- Một thang mức chung cho mọi phát hiện: **Chặn / Phải sửa / Nên sửa / Ghi chú**; một thang kết luận: **Đạt /
-  Đạt có điều kiện / Không đạt**. Thang cũ của mọi nguồn quy về một bảng duy nhất. Reviewer phân vân giữa hai
-  mức → chọn mức **nặng hơn** và nói rõ vì sao ([`method/severity.md`](../method/severity.md)).
-- Việc chạm file luật, secret hay xác thực → `dual-review`: hai reviewer độc lập cùng rubric, cả hai Đạt mới Đạt.
-- Từ cỡ vừa: cổng review bốn pha — review song song theo khía cạnh, gộp theo bằng chứng, kiểm đối kháng từng
-  phát hiện Chặn / Phải sửa, và **lỗi thì đóng** (khía cạnh nào không chạy thì không ghi Đạt).
-- "Chưa chạy", "chắc chạy được", "đã test" không kèm lệnh — không bao giờ là Đạt.
+- Reviewers receive purpose-written context, not pasted session history; they may return 0 findings but must record what they did not
+  assess.
+- One shared scale for every finding: **Block / Must fix / Should fix / Note** (`Chặn / Phải sửa / Nên sửa / Ghi chú`); one verdict scale: **Pass /
+  Conditional pass / Fail**. Old scales from every source map into a single table. When a reviewer is torn between two
+  levels → pick the **heavier** one and say why ([`method/severity.md`](../method/severity.md)).
+- Work touching rule files, secrets or authentication → `dual-review`: two independent reviewers on the same rubric, both must Pass for a Pass.
+- From medium size: a four-phase review gate — parallel review by aspect, merge by evidence, adversarial check of each
+  Block / Must fix finding, and **fail closed** (an aspect that did not run is not recorded as Pass).
+- "Not run", "should work", "tested" without a command — are never a Pass.
 
-### 2.6 Máy kiểm: `init` · `check` · `index`
+### 2.6 The checking tools: `init` · `check` · `index`
 
-Ba công cụ Python chỉ dùng thư viện chuẩn (3.9+), chạy trên Windows và macOS, không cần cài gói nào.
+Three Python tools using only the standard library (3.9+), running on Windows and macOS, no packages to install.
 
-- `init` dựng `.agile.json`, ba sổ gốc và khung sprint từ mẫu; mặc định chạy thử, **không bao giờ ghi đè**.
-- `check` kiểm chuẩn tài liệu bằng 41 luật: đủ mục, mã đúng chuẩn, mỗi tiêu chí có kết quả kiểm, không ai tự
-  chấm, cổng đã kết luận thì có câu nguyên văn. Thoát 0 = Đạt, 1 = Không đạt, 2 = lỗi đầu vào.
-- `check --self` kiểm chính repo phương pháp: lõi sạch, ngân sách `AGENTS.md` (≤120 dòng, ≤10 KB), và luật
-  **chống rò** — không một đường máy, tên người hay dự án riêng nào lọt vào lõi.
-- `index` sinh lại khối "Đang mở" ở đầu ba sổ gốc để agent tra nhanh việc đang chạy.
+- `init` builds `.agile.json`, the three master registers and the sprint skeleton from templates; dry run by default, it **never overwrites**.
+- `check` verifies document standards with 41 rules: sections complete, IDs in the right format, every criterion has a check result, nobody
+  grades themselves, and a decided gate carries a verbatim sentence. Exit 0 = Pass, 1 = Fail, 2 = input error.
+- `check --self` checks the method repo itself: clean core, `AGENTS.md` budget (≤120 lines, ≤10 KB), and the
+  **anti-leak** rule — no machine path, personal name or private project name gets into the core.
+- `index` regenerates the "Open" block (`Đang mở`) at the top of the three master registers so agents can look up running work quickly.
 
-### 2.7 Sổ tập trung
+### 2.7 The central register
 
-Dự án có thể bật một sổ Markdown ngoài repo để nhìn trạng thái nhiều dự án ở một chỗ.
+A project can enable a Markdown register outside the repo to view the status of many projects in one place.
 
-- Bật bằng khoá `ledger.project` trong `.agile.json`; máy cấp mẫu đường kho sổ qua biến `AGENT_AGILE_LEDGER`.
-- Ghi tại năm thời điểm: mở sprint, qua Cổng 1, quay lại thực thi, Cổng 2, đóng sprint — luôn kèm bằng chứng.
-- `check` bắt sổ lệch hồ sơ (thiếu dòng, trạng thái cũ, file sổ không đọc được). Dự án không khai khoá thì
-  không áp.
+- Enable it with the key `ledger.project` in `.agile.json`; the machine supplies the register store path template via the variable `AGENT_AGILE_LEDGER`.
+- Entries are written at five moments: sprint opened, Gate 1 passed, back to execution, Gate 2, sprint closed — always with evidence.
+- `check` catches a register that disagrees with the records (a missing line, a stale status, an unreadable register file). A project that does not declare the key
+  is not subject to this.
 
-### 2.8 Chuẩn code `method/standards/`
+### 2.8 Code standards in `method/standards/`
 
-Chuẩn là luật ngắn; skill giữ mẫu code và lý do.
+A standard is a short rule; skills hold the code patterns and the reasons.
 
-- 7 chuẩn chung (`common/`: phong cách, test, bảo mật, git, code review, quy trình phát triển, giao việc agent)
-  và 4 chuẩn theo ngôn ngữ (`python`, `typescript`, `react`, `web`).
-- Implementer đọc chuẩn của ngôn ngữ đang viết; Tech Reviewer đọc khi review. Chuẩn **không** nạp vào luật lõi.
-- Ngưỡng coverage mặc định 80 % cho code mới và code được sửa; đổi ngưỡng phải ghi lý do.
+- 7 common standards (`common/`: style, testing, security, git, code review, development process, handing work to agents)
+  and 4 per-language standards (`python`, `typescript`, `react`, `web`).
+- The Implementer reads the standard of the language being written; the Tech Reviewer reads it when reviewing. Standards are **not** loaded into the core rules.
+- Default coverage threshold is 80 % for new and changed code; changing the threshold requires a recorded reason.
 
-### 2.9 Quy tắc phiên bản
+### 2.9 Versioning rules
 
-Số phiên bản `MAJOR.MINOR.PATCH`, mỗi đợt tăng đúng một phần, do thay đổi nặng nhất quyết.
+Version number `MAJOR.MINOR.PATCH`; each release raises exactly one part, decided by the heaviest change.
 
-- Dưới `1.0.0`, thay đổi gãy chỉ tăng MINOR; bản chưa phát hành mang hậu tố `-dev`.
-- Agent **đề xuất** mức tăng kèm lý do ở Cổng 2; bạn quyết. Agent không tự tăng version, không ghi đè CHANGELOG.
-- Ba manifest plugin và mục đầu `CHANGELOG.md` phải cùng một số — có test giữ điều này.
+- Below `1.0.0`, a breaking change raises only MINOR; an unreleased build carries the suffix `-dev`.
+- The agent **proposes** the bump with a reason at Gate 2; you decide. The agent does not raise the version on its own and does not overwrite CHANGELOG.
+- The three plugin manifests and the top entry of `CHANGELOG.md` must carry the same number — a test enforces this.
 
-### 2.10 Nguồn gốc và giấy phép
+### 2.10 Origin and license
 
-Repo chưng cất từ các bộ skill mã nguồn mở. Nguồn, bản quyền và giấy phép nằm ở `NOTICE`; hồ sơ nguồn từng skill nằm ngoài repo.
+The repo is distilled from open-source skill sets. Sources, copyright and licenses are in `NOTICE`; per-skill source records live outside the repo.
 
-- Phần từng lấy từ nguồn private đã được **viết lại phòng sạch**: bản cũ gỡ khỏi cây, người viết mới chỉ nhận
-  danh sách ý; hiện không còn file nào chờ viết lại.
-- Giấy phép của repo là **MIT**. Nội dung bên thứ ba giữ giấy phép
-  gốc (`NOTICE`).
+- Parts once taken from a private source have been **rewritten clean-room**: the old version was removed from the tree, the new writer received
+  only a list of ideas; no file is currently waiting to be rewritten.
+- The repo license is **MIT**. Third-party content keeps its original
+  license (`NOTICE`).
 
-## 3. Cách hoạt động — một ví dụ
+## 3. How it works — an example
 
-Bạn nói với agent trong thư mục dự án: *"Dùng agent-agile-team: thêm chức năng tra cứu đơn theo mã cho dự án
-này."* Sáu bước diễn ra như sau.
+You tell the agent in the project folder: *"Use agent-agile-team: add order lookup by order code to this
+project."* The six steps run as follows.
 
-| Bước | Ai làm | Tạo ra gì | Bạn làm gì |
+| Step | Who does it | What it produces | What you do |
 |---|---|---|---|
-| 1. Tiếp nhận | Analyst | **một tin trao đổi**: nhắc lại mục tiêu, vài câu hỏi phản biện (tra theo mã nào, ai dùng, xong là gì), khuyến nghị cỡ **vừa** (hành vi mới) và mở sprint; sau khi bạn xác nhận: một dòng yêu cầu `RQ-001` trong sổ REQUESTS kèm câu trả lời của bạn; giả định ghi nhãn ASSUMPTION; điểm còn chưa rõ gom thành câu hỏi cho Cổng 1 | trả lời tin trao đổi một lần (xác nhận mục tiêu, cỡ, có mở sprint) |
-| 2. SPEC rồi PLAN | Analyst viết SPEC; Architect viết PLAN; Tech Reviewer soát PLAN | thư mục sprint `docs/plans/<ngày>-order-lookup/` với SPEC (người dùng cần gì, kịch bản KHI… THÌ…, tiêu chí thành công) và PLAN (từng việc: ai làm, kiểm ra sao, hoàn tác thế nào) | **Cổng 1:** đọc bản tóm tắt vài dòng, trả lời "duyệt" hoặc "điều chỉnh: …" |
-| 3. Thực thi | Implementer (code, test), QA (chạy test) | code trên nhánh riêng; PROGRESS ghi từng việc kèm bằng chứng và các dòng `Phán quyết:` | không gì |
-| 4. Kiểm định | Business Reviewer, Tech Reviewer — agent **khác** người làm | phát hiện có mức và bằng chứng; còn Chặn / Phải sửa thì quay lại bước 3 (một vòng) | không gì; sau 3 vòng còn lỗi thì chọn làm tiếp hay dừng |
-| 5. REPORT | Analyst | REPORT: kết luận một câu, tóm tắt cho người không chuyên, kết quả kiểm, cách dùng, cách hoàn tác, việc để lại; sau khi bạn kết luận: spec sống của tính năng cập nhật, sprint đóng trong sổ SPRINTS | **Cổng 2:** Đạt / Đạt có điều kiện / Không đạt; rồi chọn gộp nhánh, push + PR, hay giữ nguyên |
-| 6. Bài học | Analyst | bài học tái dùng ghi trong REPORT và vào nơi môi trường quy định; nợ để lại thành dòng `RQ-` mới | quyết có nâng bài học thành luật hay skill không |
+| 1. Intake | Analyst | **one exchange message**: restates the goal, a few challenging questions (lookup by which code, who uses it, what counts as done), recommends **medium** size (new behavior) and opening a sprint; after you confirm: one request line `RQ-001` in the REQUESTS register with your answers; assumptions labeled ASSUMPTION; points still unclear gathered as questions for Gate 1 | answer the exchange message once (confirm the goal, size, and whether to open a sprint) |
+| 2. SPEC then PLAN | Analyst writes the SPEC; Architect writes the PLAN; Tech Reviewer checks the PLAN | a sprint folder `docs/plans/<date>-order-lookup/` with SPEC (what the user needs, WHEN… THEN… scenarios, success criteria) and PLAN (each task: who does it, how it is checked, how to undo it) | **Gate 1:** read a summary of a few lines, answer "approve" or "adjust: …" |
+| 3. Execute | Implementer (code, tests), QA (runs tests) | code on a separate branch; PROGRESS records each task with evidence and the `Phán quyết:` (judgment) lines | nothing |
+| 4. Verify | Business Reviewer, Tech Reviewer — agents **other than** the maker | findings with a level and evidence; any Block / Must fix sends it back to step 3 (one round) | nothing; if defects remain after 3 rounds, choose to continue or stop |
+| 5. REPORT | Analyst | REPORT: one-sentence conclusion, summary for non-specialists, check results, how to use, how to undo, work left over; after you conclude: the feature's living spec is updated, the sprint is closed in the SPRINTS register | **Gate 2:** Pass / Conditional pass / Fail; then choose merge the branch, push + PR, or leave as is |
+| 6. Lessons | Analyst | reusable lessons recorded in the REPORT and in the place the environment designates; leftover debt becomes new `RQ-` lines | decide whether to promote a lesson to a rule or skill |
 
-Hồ sơ của đúng ví dụ này — bốn sprint (một cỡ vừa đủ bốn tài liệu, một cỡ nhỏ, hai cỡ rất nhỏ), ba sổ gốc và
-một spec sống — nằm ở [`samples/order-desk/`](../samples/README.md).
+The records for exactly this example — four sprints (one medium with all four documents, one small, two tiny), three master registers and
+one living spec — are in [`samples/order-desk/`](../samples/README.md).
 
-## 4. Cấu trúc thư mục
+## 4. Directory structure
 
-Luật lõi ở một chỗ, chi tiết tách theo thư mục; mỗi thư mục có `README.md` riêng.
+The core rules live in one place, details are split by directory; each directory has its own `README.md`.
 
 ```text
 agent-agile-team/
-├── AGENTS.md            luật lõi — agent đọc mỗi phiên (≤120 dòng, ≤10 KB)
-├── GEMINI.md            con trỏ tới AGENTS.md cho Antigravity
-├── README.md · README.vi.md   giới thiệu ngắn (Anh · Việt)
-├── method/              luật chơi: process, sizing, severity, evidence, review-gate, conventions
-│   └── standards/       chuẩn code chung và theo ngôn ngữ
-├── roles/               thẻ vai: executor/ (5) · verifier/ (2 + dual-review + 4 chuyên đề)
-├── tiers/               ba tier, hợp đồng bảng tier → model và ma trận mẫu (tiers.example.json)
-├── skills/              42 skill, mỗi skill một thư mục skills/<tên>/SKILL.md
-├── agents/              17 agent chuyên đề, mỗi agent một file
-├── templates/           khuôn hồ sơ: sprint/ (6) · registry/ (5) · project/agile.json
+├── AGENTS.md            core rules — agents read it every session (≤120 lines, ≤10 KB)
+├── GEMINI.md            pointer to AGENTS.md for Antigravity
+├── README.md · README.vi.md   short introduction (English · Vietnamese)
+├── method/              rules of the game: process, sizing, severity, evidence, review-gate, conventions
+│   └── standards/       code standards, common and per language
+├── roles/               role cards: executor/ (5) · verifier/ (2 + dual-review + 4 topic cards)
+├── tiers/               three tiers, the tier → model table contract and a sample matrix (tiers.example.json)
+├── skills/              42 skills, one folder per skill skills/<name>/SKILL.md
+├── agents/              17 specialist agents, one file per agent
+├── templates/           record templates: sprint/ (6) · registry/ (5) · project/agile.json
 ├── scripts/             init.py · check.py · index.py (+ _common.py)
-├── tests/               bộ test pytest và fixture
-├── samples/order-desk/  một dự án mẫu đã dùng thật, kết quả kỳ vọng cố định
-├── hosts/               cài và nạp theo harness: claude · codex · antigravity · claude-desktop
+├── tests/               pytest test suite and fixtures
+├── samples/order-desk/  a sample project used for real, with fixed expected results
+├── hosts/               install and load per harness: claude · codex · antigravity · claude-desktop
 ├── docs/                OVERVIEW · GUIDE · INSTALL · MIGRATION · standardization · troubleshooting
-├── NOTICE · LICENSE     bản quyền, giấy phép
-├── CHANGELOG.md         mục mới nhất đứng đầu, trùng version của manifest
-└── .claude-plugin/ · .codex-plugin/   manifest plugin cho Claude Code và Codex
+├── NOTICE · LICENSE     copyright, license
+├── CHANGELOG.md         newest entry first, same version as the manifests
+└── .claude-plugin/ · .codex-plugin/   plugin manifests for Claude Code and Codex
 ```
 
-Ý nghĩa khi dùng:
+What each means in use:
 
-| Thư mục / file | Khi nào bạn hoặc agent chạm tới |
+| Directory / file | When you or an agent touch it |
 |---|---|
-| `AGENTS.md` | nạp đầu **mọi** phiên; là bản rút gọn của `method/` — khác nhau thì `method/` thắng |
-| `method/process.md` · `sizing.md` · `severity.md` · `evidence.md` | khi phân vân có được hỏi người dùng không, chọn cỡ việc, gán mức phát hiện, ghi kết quả kiểm |
-| `method/review-gate.md` · `roles/verifier/dual-review.md` | khi review diff cỡ vừa trở lên, hoặc việc chạm luật / secret / xác thực |
-| `roles/executor/*.md` · `roles/verifier/*.md` | khi giao vai cho một agent: mục đích, đầu vào, đầu ra, được làm, không được làm, khi nào dừng |
-| `skills/<tên>/SKILL.md` | agent tự gọi theo tình huống; `tests/pressure.md` hay `tests/retrieval.md` là bằng chứng skill đã thử |
-| `agents/<tên>.md` | Tech Reviewer kéo theo trigger; trên Codex / Antigravity đọc như thẻ vai trong brief |
-| `templates/sprint/` · `templates/registry/` | `init` chép ra dự án của bạn; `templates/README.md` là hợp đồng khoá, tiêu đề, trạng thái mà `check` dựa vào |
-| `templates/project/agile.json` → `.agile.json` | đường dẫn hồ sơ, ngưỡng coverage, sổ tập trung của từng dự án |
-| `scripts/` | agent chạy trước mỗi cổng; bạn chỉ đọc dòng cuối |
-| `samples/order-desk/` | xem hồ sơ thật trông thế nào trước khi mở sprint đầu tiên |
-| `hosts/<harness>/README.md` | cài, kiểm, cập nhật, gỡ trên harness của bạn |
-| `docs/troubleshooting.md` | triệu chứng → nguyên nhân → cách xử lý khi cài, cập nhật và dùng lần đầu |
-| `docs/MIGRATION.md` | gặp tên skill cũ trong hồ sơ lịch sử; nâng cấp dự án từ bản `0.1`/`0.2` lên `0.3.0` |
+| `AGENTS.md` | loaded at the start of **every** session; a condensed form of `method/` — where they differ, `method/` wins |
+| `method/process.md` · `sizing.md` · `severity.md` · `evidence.md` | when unsure whether you may ask the user, choosing the work size, assigning a finding level, recording check results |
+| `method/review-gate.md` · `roles/verifier/dual-review.md` | when reviewing a medium-or-larger diff, or work touching rules / secrets / authentication |
+| `roles/executor/*.md` · `roles/verifier/*.md` | when assigning a role to an agent: purpose, inputs, outputs, what it may do, what it may not do, when to stop |
+| `skills/<name>/SKILL.md` | agents call these on their own by situation; `tests/pressure.md` or `tests/retrieval.md` is the evidence the skill was tested |
+| `agents/<name>.md` | pulled in by the Tech Reviewer through triggers; on Codex / Antigravity they are read as role cards in the brief |
+| `templates/sprint/` · `templates/registry/` | `init` copies them into your project; `templates/README.md` is the contract for keys, headings and statuses that `check` relies on |
+| `templates/project/agile.json` → `.agile.json` | record paths, coverage threshold, central register for each project |
+| `scripts/` | agents run these before every gate; you only read the last line |
+| `samples/order-desk/` | see what real records look like before opening your first sprint |
+| `hosts/<harness>/README.md` | install, verify, update, remove on your harness |
+| `docs/troubleshooting.md` | symptom → cause → fix for install, update and first use |
+| `docs/MIGRATION.md` | when you meet an old skill name in historical records; upgrading a project from `0.1`/`0.2` to `0.3.0` |
 
-Tra nhanh:
+Quick lookup:
 
-| Tôi muốn … | Mở file … |
+| I want to … | Open … |
 |---|---|
-| hiểu bộ này trong 5 phút | `docs/OVERVIEW.md` (file này), rồi `README.vi.md` |
-| cài lên máy | `docs/INSTALL.md` (dán prompt cho agent) hoặc `hosts/<harness>/README.md` (tự gõ) |
-| chạy sprint đầu tiên | `docs/GUIDE.md` |
-| biết agent được phép làm gì, dừng khi nào | `AGENTS.md`, rồi `method/process.md` |
-| biết việc này cỡ nào, có cần ADR không | `method/sizing.md`, `method/conventions.md` |
-| xem một hồ sơ sprint mẫu | `samples/order-desk/docs/plans/` |
-| biết mỗi mã (`FR`, `TK`, `VR`…) nghĩa gì | `skills/id-convention/SKILL.md` |
-| biết `check` báo lỗi gì, vì sao | `scripts/README.md` mục "Luật của `check`" |
-| sửa hay thêm skill | `skills/writing-skills/SKILL.md`, `skills/README.md` |
-| biết bản quyền, giấy phép của nội dung bên thứ ba | `NOTICE`, `LICENSE` |
-| gặp tên skill cũ trong hồ sơ lịch sử; nâng cấp từ bản cũ | `docs/MIGRATION.md` |
-| cài rồi mà agent không biết luật; cập nhật rồi mà skill vẫn cũ | `docs/troubleshooting.md` |
+| understand this set in 5 minutes | `docs/OVERVIEW.md` (this file), then `README.vi.md` |
+| install on my machine | `docs/INSTALL.md` (paste the prompt to an agent) or `hosts/<harness>/README.md` (type it yourself) |
+| run my first sprint | `docs/GUIDE.md` |
+| know what an agent may do and when it stops | `AGENTS.md`, then `method/process.md` |
+| know what size this work is and whether it needs an ADR | `method/sizing.md`, `method/conventions.md` |
+| see a sample sprint record | `samples/order-desk/docs/plans/` |
+| know what each ID (`FR`, `TK`, `VR`…) means | `skills/id-convention/SKILL.md` |
+| know what `check` reports and why | `scripts/README.md`, section `Luật của check` ("Rules of `check`") |
+| edit or add a skill | `skills/writing-skills/SKILL.md`, `skills/README.md` |
+| know the copyright and license of third-party content | `NOTICE`, `LICENSE` |
+| meet an old skill name in historical records; upgrade from an old version | `docs/MIGRATION.md` |
+| installed but the agent does not know the rules; updated but the skills are still old | `docs/troubleshooting.md` |
 
-## 5. Hồ sơ một sprint
+## 5. The records of one sprint
 
-Mỗi sprint là một thư mục; cỡ vừa và lớn có bốn tài liệu, cỡ nhỏ và rất nhỏ gộp vào một `SPRINT.md`.
+Each sprint is one folder; medium and large have four documents, small and tiny fold into one `SPRINT.md`.
 
-| Tài liệu | Trả lời câu | Ai viết | Mã sống ở đây |
+| Document | Answers the question | Who writes it | IDs that live here |
 |---|---|---|---|
-| SPEC | làm **cái gì**, cho ai, thế nào là xong | Analyst | `US` `FR` `SC` `CQ` |
-| PLAN | làm **thế nào**, ai làm, kiểm ra sao | Architect | `TK` `RK` `DN` |
-| PROGRESS | đang **ở đâu**, vướng gì, đã quyết gì; đầu file là **thẻ trạng thái** (năm mục; «Mâu thuẫn chờ quyết» là dòng con của mục vấn đề mới; ≤ 3.396 ký tự) để agent đọc trước sau khi nén ngữ cảnh | vai thực thi, cập nhật sau mỗi việc; nhật ký chỉ thêm, không sửa; thẻ cập nhật ngay khi có quyết định mới hay đổi | `BR` |
-| REPORT | **kết quả**: kiểm được gì, phát hiện gì, dùng thế nào, hoàn tác thế nào | Analyst | `VR` `RF` `LN` `CO` |
-| `SPRINT.md` | cả bốn phần (cỡ nhỏ) hoặc hai phần Kế hoạch · Kết quả (cỡ rất nhỏ) | như trên | mọi mã của chính nó |
+| SPEC | **what** to do, for whom, what counts as done | Analyst | `US` `FR` `SC` `CQ` |
+| PLAN | **how** to do it, who does it, how it is checked | Architect | `TK` `RK` `DN` |
+| PROGRESS | **where** things stand, what is stuck, what was decided; the top of the file is the **status card** (five sections; `Mâu thuẫn chờ quyết`, "Conflicts awaiting decision", is a sub-line of the new-issues section; ≤ 3,396 characters), a living summary of the sprint | execution roles, updated after each task; the log is append-only, never edited; the card is updated as soon as a new decision is made or something changes | `BR` |
+| REPORT | the **result**: what was verified, what was found, how to use it, how to undo it | Analyst | `VR` `RF` `LN` `CO` |
+| `SPRINT.md` | all four parts (small) or two parts Plan · Result (tiny) | as above | all IDs of its own |
 
-Ba **sổ gốc** sống lâu hơn sprint, mỗi sổ có khối "Đang mở" ở đầu do `index` sinh: REQUESTS (mọi yêu cầu,
-`RQ-`), SPRINTS (mọi sprint, `SPR-`), SPECS + spec sống từng tính năng (`FS-`). Nợ để lại của một sprint thành
-một dòng `RQ-` mới — không ai phải mở REPORT cũ để tìm nợ.
+Three **master registers** outlive any sprint, and each has an "Open" block (`Đang mở`) at the top generated by `index`: REQUESTS (every request,
+`RQ-`), SPRINTS (every sprint, `SPR-`), SPECS + the living spec of each feature (`FS-`). Debt left over from a sprint becomes
+a new `RQ-` line — nobody has to open an old REPORT to find the debt.
 
-Mã định danh có tiền tố **hai chữ cái** lấy từ tên tiếng Anh, luôn đi kèm tên ngắn trong chat ("`FR3` (tra theo
-mã đơn)"). Bảng dưới liệt kê các **mã** chính:
+IDs have a **two-letter** prefix taken from the English name, always accompanied by a short name in chat ("`FR3` (lookup by
+order code)"). The table below lists the main **IDs**:
 
-| Mã | Tên | Nghĩa | Ở tài liệu |
+| ID | Name | Meaning | In document |
 |---|---|---|---|
-| `RQ-` | request | một yêu cầu của bạn, theo thời gian (`RQ-001`) | sổ REQUESTS |
-| `SPR-` | sprint | một sprint = một mục tiêu (`SPR-01`) | sổ SPRINTS |
-| `FS-` | feature spec | spec sống của một tính năng đang chạy (`FS-001`) | sổ SPECS |
-| `US` | user story | ai cần gì, vì sao | SPEC |
-| `FR` | functional requirement | hành vi phải có; `FR1.2` là một kịch bản KHI… THÌ… | SPEC |
-| `SC` | success criterion | thế nào là xong, đo được | SPEC |
-| `CQ` | clarifying question | điều chưa rõ, hỏi một lần ở Cổng 1 | SPEC |
-| `TK` | task | một việc: vai, tier, cách kiểm, hoàn tác; `TK2.3` là việc con | PLAN |
-| `RK` | risk | rủi ro và cách giảm | PLAN |
-| `DN` | decision | quyết định cần bạn | PLAN |
-| `BR` | blocker | vướng mắc khiến agent dừng hỏi | PROGRESS |
-| `VR` | verification result | kết quả một phép kiểm: Đạt · Không đạt · Chưa chạy · Không áp dụng | REPORT |
-| `RF` | review finding | phát hiện của reviewer, mang mức Chặn / Phải sửa / Nên sửa / Ghi chú | REPORT |
-| `LN` | lesson | bài học tái dùng | REPORT |
-| `CO` | carry-over | việc để lại, có chủ và mốc | REPORT |
+| `RQ-` | request | one request from you, in time order (`RQ-001`) | REQUESTS register |
+| `SPR-` | sprint | one sprint = one goal (`SPR-01`) | SPRINTS register |
+| `FS-` | feature spec | the living spec of a running feature (`FS-001`) | SPECS register |
+| `US` | user story | who needs what, and why | SPEC |
+| `FR` | functional requirement | behavior that must exist; `FR1.2` is one WHEN… THEN… scenario | SPEC |
+| `SC` | success criterion | what counts as done, measurable | SPEC |
+| `CQ` | clarifying question | something unclear, asked once at Gate 1 | SPEC |
+| `TK` | task | one job: role, tier, how to check, how to undo; `TK2.3` is a sub-task | PLAN |
+| `RK` | risk | a risk and how to reduce it | PLAN |
+| `DN` | decision | a decision that needs you | PLAN |
+| `BR` | blocker | a blocker that makes the agent stop and ask | PROGRESS |
+| `VR` | verification result | the result of one check: Pass · Fail · Not run · Not applicable | REPORT |
+| `RF` | review finding | a reviewer finding, carrying level Block / Must fix / Should fix / Note | REPORT |
+| `LN` | lesson | a reusable lesson | REPORT |
+| `CO` | carry-over | work left over, with an owner and a milestone | REPORT |
 
-Frontmatter của mỗi tài liệu (khối khoá–giá trị ở đầu file, tiếng Anh) ghi cỡ, rủi ro, vai và nhãn agent, trạng
-thái cổng kèm **câu duyệt nguyên văn** của bạn (hoặc câu `duyệt thay:` khi bạn đã cấp quyền) — `check` đọc chúng để bắt hồ sơ lệch.
+The frontmatter of each document (the key–value block at the top of the file, in English) records size, risk, role and agent labels, and gate
+status with your **verbatim approval sentence** (or the sentence `duyệt thay:`, "approved on your behalf:", when you have granted authority) — `check` reads these to catch records that drift.
 
-## 6. Cài đặt và dùng
+## 6. Install and use
 
-Cần **Git** và **Python 3.9+**; ba script không cần cài gói nào (chỉ `pytest` khi muốn chạy bộ test của repo).
+You need **Git** and **Python 3.9+**; the three scripts need no packages (only `pytest` if you want to run the repo's test suite).
 
-**Repo công khai (MIT).** Clone được từ `https://github.com/OPC-VN/agent-agile-team` mà không cần quyền đặc biệt.
+**Public repo (MIT).** It can be cloned from `https://github.com/OPC-VN/agent-agile-team` without special access.
 
-### 6.1 Cách nhanh nhất: để agent cài
+### 6.1 Fastest way: let the agent install
 
-Dán prompt ở cuối [`INSTALL.md`](INSTALL.md) vào Claude Code, Codex hoặc Antigravity. Agent đọc file đó, làm
-lần lượt, và **hỏi trước** mỗi lần cài phần mềm, sửa file luật của harness hay đặt biến môi trường. Cài xong agent
-chép nguyên dòng cuối của `check.py --self` cho bạn.
+Paste the prompt at the end of [`INSTALL.md`](INSTALL.md) into Claude Code, Codex or Antigravity. The agent reads that file, works through it
+step by step, and **asks first** before each software install, edit to a harness rule file, or environment variable setting. When done, the agent copies
+the last line of `check.py --self` verbatim for you.
 
-### 6.2 Tự làm — bước chung
+### 6.2 Doing it yourself — common steps
 
 ```bash
 git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team        # macOS, bash
@@ -306,32 +306,32 @@ git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team        #
 git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"  # Windows PowerShell
 ```
 
-Windows PowerShell 5.1 không mở `~` cho `git`, `python`, `claude` — dùng `"$HOME\agent-agile-team"`. Trên macOS
-mọi lệnh `python` dưới đây là `python3`.
+Windows PowerShell 5.1 does not expand `~` for `git`, `python`, `claude` — use `"$HOME\agent-agile-team"`. On macOS
+every `python` command below is `python3`.
 
-### 6.3 Theo harness
+### 6.3 Per harness
 
-| Harness | Skill và agent | Luật lõi cho mọi dự án | Chi tiết |
+| Harness | Skills and agents | Core rules for every project | Details |
 |---|---|---|---|
-| **Claude Code** (terminal, IDE, tab Code của ứng dụng Claude) | `claude plugin marketplace add ~/agent-agile-team` rồi `claude plugin install agent-agile-team@agent-agile-team`; skill hiện với tiền tố `agent-agile-team:` | thêm một dòng `@~/agent-agile-team/AGENTS.md` vào `~/.claude/CLAUDE.md` | [`hosts/claude/`](../hosts/claude/README.md) |
-| **Codex** (CLI hoặc desktop) | cài plugin từ `.codex-plugin/plugin.json` theo `codex plugin --help`, hoặc mở thẳng thư mục repo | ghép `AGENTS.md` vào `~/.codex/AGENTS.md` bằng một script sinh của môi trường, không chép tay | [`hosts/codex/`](../hosts/codex/README.md) |
-| **Antigravity** | mỗi skill một liên kết thư mục từ `~/.gemini/antigravity/skills/<tên>` về `skills/<tên>/` của bản clone | ghép vào `~/.gemini/GEMINI.md` như Codex | [`hosts/antigravity/`](../hosts/antigravity/README.md) |
-| Claude Desktop, tab chat | **chưa hỗ trợ** — dùng tab Code | — | [`hosts/claude-desktop/`](../hosts/claude-desktop/README.md) |
+| **Claude Code** (terminal, IDE, the Code tab of the Claude app) | `claude plugin marketplace add ~/agent-agile-team` then `claude plugin install agent-agile-team@agent-agile-team`; skills appear with the prefix `agent-agile-team:` | add one line `@~/agent-agile-team/AGENTS.md` to `~/.claude/CLAUDE.md` | [`hosts/claude/`](../hosts/claude/README.md) |
+| **Codex** (CLI or desktop) | install the plugin from `.codex-plugin/plugin.json` per `codex plugin --help`, or open the repo folder directly | merge `AGENTS.md` into `~/.codex/AGENTS.md` with a generator script of the environment, not by hand-copying | [`hosts/codex/`](../hosts/codex/README.md) |
+| **Antigravity** | one folder link per skill from `~/.gemini/antigravity/skills/<name>` back to `skills/<name>/` of the clone | merge into `~/.gemini/GEMINI.md` as with Codex | [`hosts/antigravity/`](../hosts/antigravity/README.md) |
+| Claude Desktop, chat tab | **not yet supported** — use the Code tab | — | [`hosts/claude-desktop/`](../hosts/claude-desktop/README.md) |
 
-Trên Codex và Antigravity, 17 agent trong `agents/` là thẻ vai Markdown: brief của agent con ghi "đọc
-`agents/<tên>.md` rồi làm theo".
+On Codex and Antigravity, the 17 agents in `agents/` are Markdown role cards: the child agent's brief says "read
+`agents/<name>.md` and follow it".
 
-### 6.4 Điểm cắm (tuỳ chọn)
+### 6.4 Plug-in points (optional)
 
-Không đặt gì repo vẫn chạy. Muốn cố định thì đặt biến ở mức tài khoản, trỏ file **ngoài repo**, rồi mở phiên mới:
+The repo runs with none of these set. To pin them, set the variables at account level, pointing to files **outside the repo**, then open a new session:
 
-| Biến | Trỏ tới | Thiếu thì |
+| Variable | Points to | If missing |
 |---|---|---|
-| `AGENT_AGILE_TIERS` | file JSON bảng tier → model (hình dạng: `tiers/tiers.example.json`, schema 1 hoặc 2) | agent dùng chỉ định tier → model bạn nêu trong chat; chưa có thì hỏi ở Cổng 1 |
-| `AGENT_AGILE_DENYLIST` | file văn bản từ cấm, một từ một dòng | `check --self` báo luật chống rò **Chưa chạy** (`NOT_CONFIGURED`) — không phải lỗi |
-| `AGENT_AGILE_LEDGER` | mẫu đường file sổ tập trung, chứa `{project}` | chỉ dự án khai `ledger.project` mới dùng |
+| `AGENT_AGILE_TIERS` | a JSON file with the tier → model table (shape: `tiers/tiers.example.json`, schema 1 or 2) | the agent uses the tier → model assignment you state in chat; if none, it asks at Gate 1 |
+| `AGENT_AGILE_DENYLIST` | a text file of banned words, one per line | `check --self` reports the anti-leak rule **Not run** (`NOT_CONFIGURED`) — not an error |
+| `AGENT_AGILE_LEDGER` | a path template for the central register file, containing `{project}` | only projects that declare `ledger.project` use it |
 
-### 6.5 Kiểm sau khi cài
+### 6.5 Verify after installing
 
 ```bash
 cd ~/agent-agile-team && python3 scripts/check.py --self                                   # macOS
@@ -341,70 +341,70 @@ cd ~/agent-agile-team && python3 scripts/check.py --self                        
 python "$HOME\agent-agile-team\scripts\check.py" --self --root "$HOME\agent-agile-team"    # Windows
 ```
 
-Dòng cuối có `→ Đạt` là lõi nguyên vẹn. Rồi mở **phiên mới** và hỏi agent: *"luật lõi agent-agile-team nói gì về
-hai cổng?"* — trả lời đúng là luật đã nạp.
+If the last line contains `→ Đạt` (`→ Pass`), the core is intact. Then open a **new session** and ask the agent: *"what do the agent-agile-team core rules say about
+the two gates?"* — a correct answer means the rules are loaded.
 
-### 6.6 Dùng lần đầu trong dự án của bạn
+### 6.6 First use in your own project
 
 ```bash
-python3 ~/agent-agile-team/scripts/init.py .            # chạy thử: in sẽ tạo gì, không ghi
-python3 ~/agent-agile-team/scripts/init.py . --apply    # tạo .agile.json + REQUESTS, SPRINTS, SPECS
-python3 ~/agent-agile-team/scripts/check.py docs/plans  # kiểm hồ sơ sprint
-python3 ~/agent-agile-team/scripts/index.py .           # sinh lại khối "Đang mở"
+python3 ~/agent-agile-team/scripts/init.py .            # dry run: prints what would be created, writes nothing
+python3 ~/agent-agile-team/scripts/init.py . --apply    # creates .agile.json + REQUESTS, SPRINTS, SPECS
+python3 ~/agent-agile-team/scripts/check.py docs/plans  # checks sprint records
+python3 ~/agent-agile-team/scripts/index.py .           # regenerates the "Open" block
 ```
 
-`init` không ghi đè file có sẵn; chạy lại không đổi gì. Sau đó giao việc bằng lời thường — ví dụ *"Dùng
-agent-agile-team: thêm chức năng tra cứu đơn theo mã cho dự án này."* — và đọc tiếp [`GUIDE.md`](GUIDE.md).
+`init` does not overwrite existing files; running it again changes nothing. After that, hand over work in plain words — for example *"Use
+agent-agile-team: add order lookup by order code to this project."* — and read on in [`GUIDE.md`](GUIDE.md).
 
-Cập nhật: `git pull --ff-only` trong bản clone (Claude Code thêm `claude plugin marketplace update agent-agile-team`
-và `claude plugin update agent-agile-team@agent-agile-team` — thiếu hai lệnh này thì bản cài vẫn là skill cũ; Antigravity
-tạo liên kết cho skill mới thêm; Codex chạy lại script sinh luật). Gỡ không xoá sổ gốc hay hồ sơ sprint của dự án.
-Lên bản lớn hơn (ví dụ `0.2` → `0.3.0`): đọc [`docs/MIGRATION.md`](MIGRATION.md) mục 4 — hồ sơ cũ vẫn hợp lệ, có thứ
-mới để bật.
+Updating: `git pull --ff-only` in the clone (Claude Code also needs `claude plugin marketplace update agent-agile-team`
+and `claude plugin update agent-agile-team@agent-agile-team` — without these two commands the installed copy still has the old skills; Antigravity
+needs links created for newly added skills; Codex re-runs the rule generator script). Removing does not delete the master registers or a project's sprint records.
+Moving to a larger version (for example `0.2` → `0.3.0`): read [`docs/MIGRATION.md`](MIGRATION.md) section 4 — old records stay valid, with
+new things to switch on.
 
-## 7. Câu hỏi thường gặp
+## 7. Frequently asked questions
 
-**Tôi không phải lập trình viên, dùng được không?** Được ở vai người giao việc và nghiệm thu: bạn nói lời
-thường, đọc bản tóm tắt vài dòng ở hai cổng, và được quyền hỏi "`FR3` là gì?". Phần kỹ thuật agent làm và tự ghi.
+**I am not a programmer — can I use it?** Yes, in the role of the person who hands over and accepts work: you speak plainly,
+read a summary of a few lines at the two gates, and are entitled to ask "what is `FR3`?". The technical part the agents do and record themselves.
 
-**Agent có tự push code hay deploy không?** Không. Push, PR, gộp nhánh chính, deploy là tác động ra ngoài — chỉ
-sau Cổng 2 và khi bạn gật. Agent cũng không bỏ hook, không force-push, không hạ ngưỡng test để qua kiểm.
+**Does the agent push code or deploy on its own?** No. Push, PR, merging to the main branch and deploy are effects outside scope — only
+after Gate 2 and when you nod. The agent also does not skip hooks, force-push, or lower test thresholds to get past a check.
 
-**Việc nhỏ có phải viết đủ bốn tài liệu?** Không. Rất nhỏ: một `SPRINT.md` hai phần, Cổng 1 là "đạt theo lời
-giao". Nhỏ: một `SPRINT.md` bốn phần. Từ cỡ vừa mới dùng bốn file.
+**Does small work require all four documents?** No. Tiny: one `SPRINT.md` with two parts, Gate 1 is "passed per the assignment". Small: one
+`SPRINT.md` with four parts. Only from medium size are four files used.
 
-**Repo có chứa tên model, giá tiền hay tài khoản nào không?** Không. Repo chỉ biết ba tier; bảng tier → model,
-danh sách từ cấm và nơi lưu bài học nằm ngoài repo, cắm vào qua biến môi trường. `check --self` bảo đảm lõi
-không lộ dấu riêng của máy nào.
+**Does the repo contain any model name, price or account?** No. The repo knows only three tiers; the tier → model table,
+the banned-word list and the place where lessons are stored live outside the repo, plugged in through environment variables. `check --self` ensures the core
+does not reveal any particular machine's marks.
 
-**Có cần Node, Docker hay dịch vụ ngoài không?** Không. Chỉ Git và Python 3.9+. Hai công cụ đo token
-(`ccusage`, `repomix`) trong skill `token-economy` gọi qua `npx` khi bạn muốn, không bắt buộc.
+**Do I need Node, Docker or an outside service?** No. Only Git and Python 3.9+. The two token-measuring tools
+(`ccusage`, `repomix`) in the `token-economy` skill are called through `npx` when you want, not required.
 
-**Chạy trên Windows được không?** Được. Bộ test chạy trên Ubuntu, Windows, macOS × Python 3.9 và 3.13 ở CI.
-Lưu ý duy nhất: Windows PowerShell 5.1 không mở `~` cho chương trình ngoài.
+**Does it run on Windows?** Yes. The test suite runs on Ubuntu, Windows, macOS × Python 3.9 and 3.13 in CI.
+The only caveat: Windows PowerShell 5.1 does not expand `~` for external programs.
 
-**Hồ sơ sprint có bắt buộc nằm trong repo dự án không?** Không. Repo công khai thì đặt `visibility: public`
-và `artifact_root` trỏ ra ngoài trong `.agile.json`; `check` chặn nếu hồ sơ nội bộ lại nằm trong repo công khai.
+**Must sprint records live inside the project repo?** No. For a public repo, set `visibility: public`
+and point `artifact_root` outside in `.agile.json`; `check` blocks it if internal records end up inside a public repo.
 
-**Dùng cho việc không phải viết code được không?** Phương pháp và luật lõi viết cho phát triển phần mềm (code,
-test, review, nhánh git); bộ mẫu tài liệu và ba công cụ không đòi code, nhưng phần lớn skill kỹ thuật và agent
-reviewer là cho phần mềm.
+**Can I use it for work that is not writing code?** The method and core rules are written for software development (code,
+tests, review, git branches); the document templates and three tools do not require code, but most technical skills and the
+reviewer agents are for software.
 
-## 8. Giới hạn hiện tại
+## 8. Current limits
 
-Trung thực về chỗ chưa tới:
+Honest about where it falls short:
 
-- **Repo công khai (MIT), chưa có Release công khai.** `0.3.0` là bản đầu tiên mang số không có
-  hậu tố `-dev` (quy tắc ở `method/conventions.md` mục 4.1); chưa có Release công khai. Nâng cấp dự án đang dùng
-  bản `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) mục 4.
-- **9/14 skill tham chiếu chưa đạt ngưỡng truy xuất** (đạt: `adr`, `deployment`, `rag-pageindex`, và `postgres`, `react` sau lượt thử lại ngày 12/11): agent tìm đúng chỗ nhưng nội dung còn
-  thiếu để trả lời hẳn; đang bổ sung và sẽ đổi cách đo trước khi vá tiếp. Trong 91 câu thử chỉ 1 câu Không đạt.
-- **Tệp thử skill chạy trên một dòng model** (tier T3); kết quả có thể khác trên model khác.
-- **Claude Desktop tab chat chưa hỗ trợ**; Codex và Antigravity không nạp `agents/` như agent riêng — đọc như thẻ vai.
-- **`check` chứng minh hồ sơ nhất quán, không chứng minh nội dung đúng**: bằng chứng vẫn do agent khác chạy;
-  `check` không mở link, không đọc kết quả thật trong ô bằng chứng.
-- **Sổ tập trung:** `init` và `index` chưa tự ghi dòng sổ; so ngày theo ngày nên hai lần đổi trạng thái trong
-  cùng ngày chỉ bắt được qua trạng thái.
-- **Luật chống rò chỉ chạy khi có danh sách từ cấm** (biến `AGENT_AGILE_DENYLIST`); ở CI không có danh sách
-  nên luật báo `NOT_CONFIGURED` và một test skip có lý do — không tính là Đạt.
-- **Chưa có bản tiếng Anh** của skill, phương pháp và trang giới thiệu; frontmatter và `README.md` là tiếng Anh.
+- **Public repo (MIT), no public Release yet.** `0.3.0` is the first version number without the
+  `-dev` suffix (rule in `method/conventions.md` section 4.1); there is no public Release yet. Upgrading projects already using
+  `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) section 4.
+- **9 of 14 reference skills have not reached the retrieval threshold** (passed: `adr`, `deployment`, `rag-pageindex`, and `postgres`, `react` after the retest on 12 Nov): the agent finds the right place but the content is
+  still too thin to fully answer; it is being supplemented and the way of measuring will change before further patching. Of 91 test questions only 1 failed.
+- **Skill test files ran on one model line** (tier T3); results may differ on other models.
+- **The Claude Desktop chat tab is not supported**; Codex and Antigravity do not load `agents/` as separate agents — they read them as role cards.
+- **`check` proves the records are consistent, not that the content is correct**: evidence is still run by another agent;
+  `check` does not open links and does not read the real results in the evidence cell.
+- **Central register:** `init` and `index` do not yet write register lines themselves; comparison is by date, so two status changes within
+  the same day can only be caught through the status.
+- **The anti-leak rule runs only when a banned-word list exists** (variable `AGENT_AGILE_DENYLIST`); in CI there is no list,
+  so the rule reports `NOT_CONFIGURED` and one test is skipped with a reason — this does not count as a Pass.
+- **No English version yet** of the skills, the method and the introduction page; the frontmatter and `README.md` are in English.

@@ -1,11 +1,13 @@
 # docs/
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [OVERVIEW.md](OVERVIEW.md) | Tổng quan repo cho người mới và người không chuyên: định vị, tính năng, cách hoạt động, cấu trúc thư mục, hồ sơ sprint, cài đặt, câu hỏi thường gặp, giới hạn; nguồn của trang <https://ducnguyen.vn/agent-agile-team/> |
-| [INSTALL.md](INSTALL.md) | Hướng dẫn cài dành cho AI agent: prompt dán ở cuối (con trỏ ngắn cùng tên ở gốc repo) |
-| [GUIDE.md](GUIDE.md) | Sprint đầu tiên: bạn làm gì, agent làm gì (con trỏ ngắn cùng tên ở gốc repo) |
-| [MIGRATION.md](MIGRATION.md) | Tên cũ → tên mới của skill và agent (tra khi gặp tên cũ trong hồ sơ lịch sử); nâng cấp dự án đang dùng từ `0.1`/`0.2` lên `0.3.0` — thứ mới có thể bật, chỗ `check` bắt chặt hơn |
-| [standardization.md](standardization.md) | Áp khuôn chuẩn hóa repo 13 mục (`A1`–`A13`): áp dụng / điều chỉnh + lý do, việc còn treo |
-| [troubleshooting.md](troubleshooting.md) | Lỗi hay gặp khi cài, cập nhật và dùng lần đầu: triệu chứng → nguyên nhân → cách xử lý |
-| [STRUCTURE.md](STRUCTURE.md) | Cấu trúc chuẩn của repo: gốc có gì, mười hai đường dẫn cứng, quy tắc rác ở gốc, hai bản order-desk; khung cho repo xưởng mới |
+| [OVERVIEW.md](OVERVIEW.md) | Repository overview for newcomers and non-specialists: positioning, features, how it works, folder layout, sprint records, installation, FAQ, limits; the source of the page <https://github.com/OPC-VN/agent-agile-team> |
+| [INSTALL.md](INSTALL.md) | Installation guide for AI agents: a paste-in prompt at the end (a short pointer of the same name sits at the repo root) |
+| [GUIDE.md](GUIDE.md) | The first sprint: what you do, what the agents do (a short pointer of the same name sits at the repo root) |
+| [MIGRATION.md](MIGRATION.md) | Old name → new name for skills and agents (look up old names found in historical records); upgrading a project from `0.1`/`0.2` to `0.3.0`: what can be switched on, where `check` is stricter |
+| [standardization.md](standardization.md) | The 13-item repository standardization template (`A1`–`A13`): applied / adjusted with reasons, open items |
+| [troubleshooting.md](troubleshooting.md) | Common problems when installing, updating and using the plugin for the first time: symptom → cause → fix |
+| [STRUCTURE.md](STRUCTURE.md) | The standard repository structure: what the root holds, the twelve fixed paths, the root-junk rule, the two order-desk copies; the frame for a new workshop repo |
+
+Vietnamese versions: `README.vi.md`, `OVERVIEW.vi.md`, `INSTALL.vi.md`, `GUIDE.vi.md`, `MIGRATION.vi.md`, `standardization.vi.md`, `troubleshooting.vi.md`, `STRUCTURE.vi.md`.

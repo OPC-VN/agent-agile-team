@@ -74,7 +74,8 @@ RULES: dict[str, tuple[str, str]] = {
     "report-fr-without-vr": (PHAI, "`FR` của SPEC không có `VR` nào trỏ tới nó hoặc kịch bản con (trừ `bỏ`/NOT_APPLICABLE)"),
     "self-review": (CHAN, "một nhãn agent vừa giữ vai thực thi vừa giữ vai kiểm định"),
     "qa-not-independent": (PHAI, "QA trùng nhãn với implementer/architect mà không khai tự kiểm, hoặc khai tự kiểm mà verdict là pass"),
-    "vr-result-not-pass": (NEN, "dòng `VR` ghi 'Chưa chạy' (hoặc 'Không áp dụng' không kèm lý do) ở cột Kết quả trong khi `verdict` hoặc `gate_2` là pass"),
+    "vr-result-not-pass": (NEN, "dòng `VR` ghi 'Chưa chạy' (hoặc 'Không áp dụng' không kèm lý do) ở cột Kết quả trong khi `verdict` hoặc `gate_2` là pass (tài liệu có `created` trước `VR_RESULT_EFFECTIVE` hoặc không đọc được `created`)"),
+    "vr-result-not-pass-strict": (PHAI, "như `vr-result-not-pass`, cho tài liệu có `created` từ `VR_RESULT_EFFECTIVE` (2026-12-06)"),
     "roles-invalid": (PHAI, "`roles` sai hình: vai lạ, tier ngoài T1–T3, thiếu nhãn agent"),
     "gate-invalid": (PHAI, "cổng đã kết luận mà thiếu thời điểm/câu nguyên văn, hoặc trạng thái vượt cổng"),
     "gate-delegation-invalid": (PHAI, "duyệt thay thiếu lời cấp/phạm vi/hạn/bản ghi, quá hạn, đã thu hồi, người duyệt không phải T1, hoặc vào vùng cấm"),
@@ -171,6 +172,9 @@ WIDTH_KEY = {"RQ": "request", "FS": "feature", "SPR": "sprint"}
 PLAIN_SUMMARY_EFFECTIVE = "2026-11-14"
 PLAIN_SUMMARY_HEADING = "Tóm tắt cho người không chuyên"
 _PLAIN_SUMMARY_HEADING = re.compile(r"^##\s+(?:[0-9]+(?:\.[0-9]+)*\.?\s+)?" + lab.alternation("heading.plain_summary") + r"\s*$")
+
+# SPR-47, RQ-138: hồ sơ có `created` từ ngày này báo Phải sửa, hồ sơ cũ giữ Nên sửa (đo 06/12: 4 hồ sơ cũ, 0 hồ sơ mới).
+VR_RESULT_EFFECTIVE = "2026-12-06"
 
 REQUIRED_HEADINGS = {
     "spec": ("Bối cảnh", "Câu chuyện người dùng", "Yêu cầu chức năng", "Tiêu chí thành công", "Ngoài phạm vi", "Câu hỏi cần làm rõ"),
@@ -2391,9 +2395,12 @@ class Engine:
 
     def _result_cell_rules(self, doc: Doc, vr_rows: list) -> None:
         """`vr-result-not-pass` (SPR-34, RQ-137): dưới `verdict: pass` hoặc `gate_2: pass`, ô Kết quả của dòng `VR` không được
-        mở đầu bằng 'Chưa chạy', và 'Không áp dụng' phải kèm lý do. Chỉ xét từ đầu ô, chỉ bảng VR đã đăng ký."""
+        mở đầu bằng 'Chưa chạy', và 'Không áp dụng' phải kèm lý do. Chỉ xét từ đầu ô, chỉ bảng VR đã đăng ký.
+        Tài liệu có `created` từ `VR_RESULT_EFFECTIVE` dùng khoá `vr-result-not-pass-strict`."""
         if not vr_rows or "pass" not in (doc.data.get("verdict"), doc.data.get("gate_2")):
             return
+        created = str(doc.data.get("created", ""))
+        key = "vr-result-not-pass-strict" if DATE.fullmatch(created) and created >= VR_RESULT_EFFECTIVE else "vr-result-not-pass"
         result_words = [_norm_cell(w) for w in _alts("heading.result")]
         not_run = [(w, _norm_cell(w)) for w in _alts("status.not_run")]
         not_applicable = [(w, _norm_cell(w)) for w in (*_alts("status.not_applicable"), NOT_APPLICABLE)]
@@ -2414,7 +2421,7 @@ class Engine:
             cell = _norm_cell(cells[column])
             for word, folded in not_run:
                 if _starts_with_word(cell, folded):
-                    self.add(doc.path, d.line, "vr-result-not-pass",
+                    self.add(doc.path, d.line, key,
                              f"`{d.code}` ghi {word} nhưng verdict/gate_2 là pass: Chưa chạy không bao giờ là Đạt "
                              "(kết luận tối đa conditional_pass)")
                     break
@@ -2423,7 +2430,7 @@ class Engine:
                     if _starts_with_word(cell, folded):
                         rest = cell[len(folded):]
                         if not any(ch.isalnum() for ch in rest) and (column == len(cells) - 1 or not cells[-1].strip()):
-                            self.add(doc.path, d.line, "vr-result-not-pass",
+                            self.add(doc.path, d.line, key,
                                      f"`{d.code}` ghi {word} không kèm lý do nhưng verdict/gate_2 là pass")
                         break
 
@@ -2695,6 +2702,7 @@ def _denied(word: str, text: str) -> bool:
 LEAK_EXEMPTIONS = (
     ("NOTICE", "file", "giấy phép MIT/Apache-2.0 buộc giữ nguyên thông báo bản quyền của tác giả nguồn"),
     ("docs/MIGRATION.md", "old-skill-id", "hồ sơ lịch sử cố ý nêu mã skill cũ để tra tên mới tương ứng"),
+    ("docs/MIGRATION.vi.md", "old-skill-id", "bản tiếng Việt của hồ sơ lịch sử trên, cùng lý do"),
     ("skills/*/tests/pressure.md", "model-line", "hồ sơ thử áp lực ghi model đã chạy kịch bản"),
     (".claude-plugin/plugin.json", "author-field", "author-attribution: trường tác giả, repository, homepage của manifest Claude"),
     (".claude-plugin/marketplace.json", "author-field", "author-attribution: chủ marketplace và trường tác giả của mục plugin"),
@@ -2709,7 +2717,7 @@ LEAK_EXEMPTION_KINDS = frozenset({"file", "credit-line", "old-skill-id", "model-
 # Hai URL của tác giả — chỉ đúng hai chuỗi này được che; `owner/repo` viết tắt, repo khác của cùng tài khoản, tên
 # miền khác có cùng tiền tố, email đều vẫn bị quét.
 AUTHOR_REPO_URL = "github.com/OPC-VN/agent-agile-team"
-AUTHOR_SITE = "ducnguyen.vn"
+AUTHOR_SITE = "opc-os.one"
 _AUTHOR_URL = re.compile(
     r"(?i)(?<![A-Za-z0-9-])(?:" + re.escape(AUTHOR_REPO_URL) + r"(?![A-Za-z0-9_-])|"
     + re.escape(AUTHOR_SITE) + r"(?![A-Za-z0-9-]))")

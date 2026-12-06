@@ -62,7 +62,7 @@ def broken_links(text: str, base: Path) -> list[str]:
 
 
 def test_install_has_one_vi_and_one_en_prompt_each_short():
-    blocks = FENCE_TEXT.findall(section(read("docs/INSTALL.md"), "## Prompt copy-dán"))
+    blocks = FENCE_TEXT.findall(section(read("docs/INSTALL.vi.md"), "## Prompt copy-dán"))
     assert len(blocks) == 2, "cần đúng hai prompt: tiếng Việt và tiếng Anh"
     vi, en = blocks
     assert "Cài agent-agile-team" in vi
@@ -97,7 +97,7 @@ def test_install_covers_both_operating_systems_and_both_plug_variables():
 
 
 def test_install_asks_before_touching_the_machine():
-    safety = section(read("docs/INSTALL.md"), "## 0. ")
+    safety = section(read("docs/INSTALL.vi.md"), "## 0. ")
     for needle in ("Hỏi trước khi chạm máy", "Không tải-rồi-chạy", "Không đụng bí mật"):
         assert needle in safety
 

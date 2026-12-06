@@ -117,6 +117,13 @@ Anh muốn:
 Chọn số?
 ```
 
+**KHI** mục 2 bước 1 ghi nhận worktree (`--git-dir` khác `--git-common-dir`) **THÌ** menu có thêm dòng thứ hai, ngay
+dưới dòng CI, viết lời thường cho người không rành git:
+
+```
+Việc nằm ở thư mục làm việc riêng <đường worktree> (nhánh <tên>); thư mục <checkout chính> anh đang mở chưa có các thay đổi này — chỉ có sau khi gộp và cập nhật thư mục đó (mục 4.2).
+```
+
 Detached HEAD (worktree do môi trường quản): hai lựa chọn — *push thành nhánh mới + PR* / *giữ nguyên*. Không thêm,
 không bớt lựa chọn; "bỏ việc" chỉ xảy ra khi người dùng **tự nói** ra (mục 5). Quyết định gộp là của người dùng;
 "chắc họ muốn gộp" không phải lời duyệt.
@@ -148,6 +155,22 @@ không bớt lựa chọn; "bỏ việc" chỉ xảy ra khi người dùng **t�
    issue: `Closes #N` chỉ khi **mọi** tiêu chí của issue đã xong và đã kiểm; còn phần hoãn hay dở → `Linked to #N` hay
    `Refs #N` kèm nêu phần còn lại. Tiêu đề không mang số phiên bản khi người dùng chưa quyết số. Đọc lại thân và tiêu đề
    trước khi gửi: không secret, không đường máy, không PII (PR có thể công khai). Báo URL; giữ worktree để sửa theo phản hồi.
+
+### 4.2 Cập nhật checkout chính sau khi gộp
+
+**KHI** việc làm ở worktree **và** nhánh đã vào gốc trên remote (PR được gộp — lúc đóng hay ở lượt sau) **THÌ** cập
+nhật checkout chính (thư mục người dùng mở) là bước cuối của gộp, cùng lượt, trước tin báo cuối. Gộp local (lựa chọn 1)
+đã chạy ở checkout chính nên chỉ cần báo sha. Các bước:
+
+1. `git -C <checkout chính> fetch origin`, rồi `status --porcelain` và `rev-parse --abbrev-ref HEAD`.
+2. Sạch **và** đang ở nhánh gốc → `git -C <checkout chính> pull --ff-only`; ghi sha trước → sau.
+3. Có file sửa chưa commit, khác nhánh gốc, hay `--ff-only` từ chối → không pull, không `restore`/`stash`/`reset`/
+   `checkout --` (file đó có thể là việc dở của người khác và chỉ tồn tại ở đó); đưa vào *Việc cần người*: file nào, lệnh
+   cập nhật, ba lựa chọn (người dùng tự commit / tự bỏ / để nguyên).
+4. Tin báo cuối có dòng `Thư mục chính <đường>: <sha cũ> → <sha mới>` hoặc `Thư mục chính <đường>: chưa cập nhật —
+   <lý do>; lệnh: git -C <đường> pull --ff-only`.
+
+PR chưa gộp lúc đóng → ghi `CO` "cập nhật thư mục chính khi PR gộp" cạnh `CO` dọn `.tmp/` (mục 6).
 
 ## 5. Người dùng yêu cầu bỏ việc
 
@@ -182,6 +205,7 @@ thư mục của sprint này: không xoá `.tmp/<SPR-khác>/` và không đụng
 | "Mọi `TK` đều `done`" | đối chiếu từng `TK` với diff; thay đổi không thuộc `TK` nào là trôi phạm vi |
 | "Ca đó hỏng từ trước / flaky" | chạy đúng ca ở gốc rồi mới nói; chạy lặp tới xanh là che số đo |
 | "PR mở rồi, worktree thành rác" | phản hồi PR sửa ở đó; giữ tới khi gộp xong |
+| "Kéo `main` về thư mục chính không thuộc đóng sprint" | người dùng mở thư mục đó và tưởng việc đã nằm ở đó; nó vẫn ở bản cũ tới khi cập nhật — bước cuối của gộp (mục 4.2) |
 | "Hook báo oan, `--no-verify` cho nhanh" | xem dòng bị báo ở `file:dòng`; bỏ hook là trái luật; sửa nguyên nhân |
 | "Tạo PR mới cho gọn, `Closes #N`" | PR có sẵn thì cập nhật; `Closes` chỉ khi mọi tiêu chí của issue xong |
 | "Removal từ chối, `--force` cho xong" | từ chối nghĩa là file chỉ còn ở đó; `--force` xoá vĩnh viễn — hỏi |

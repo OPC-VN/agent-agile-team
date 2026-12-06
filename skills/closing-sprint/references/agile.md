@@ -33,6 +33,7 @@ Bản tin agile:
 - Cổng duyệt thay: <cổng · kết luận · người ký · evidence/gate-N-verdict.md>, mỗi cổng một dòng
 - Đã đẩy: <nhánh · remote · sha> hoặc "không" · PR: <số, trạng thái> hoặc "không"
 - Commit gộp: <sha, nhánh đích> hoặc "không" · Tag · bản phát hành: <tên, đường> hoặc "không"
+- Thư mục chính (khi làm ở worktree, SKILL.md mục 4.2): <đường: sha cũ → sha mới> hoặc <chưa cập nhật — lý do; lệnh>
 - Hoàn tác từng bước: <mỗi việc một dòng riêng, kể cả từng lần đẩy nhánh (không gộp vào dòng của PR hay commit gộp): đẩy, gộp, tag, phát hành — mỗi việc một lệnh hoàn tác>
 - Hàng chờ người · nhánh chờ gộp · phiên đã dùng / trần · mọi lần dừng và lý do
 Nhật ký quyết định: <mỗi dòng: quyết gì · ai ký (nhãn · vai · tier · model) · bằng chứng · lệnh hoàn tác>
