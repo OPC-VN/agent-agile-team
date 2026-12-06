@@ -1,7 +1,7 @@
-"""Kiểm cấu trúc chữ chống ngắt quãng của `running-sprint` (SPR-43, RQ-540 và SPR-44, RQ-164).
+"""Kiểm cấu trúc chữ chống ngắt quãng của `running-sprint` (SPR-43, RQ-540, SPR-44, RQ-164 và SPR-51, RQ-174).
 
 Test này chỉ bảo đảm chữ có đủ và số chỉ nằm một chỗ (khối «Tham số»); việc agent có làm theo hay không
-đo bằng các ca `LV-1`…`LV-6` ở `skills/running-sprint/tests/scenarios.txt` (kết quả ở `pressure.md`).
+đo bằng các ca `LV-1`…`LV-7` ở `skills/running-sprint/tests/scenarios.txt` (kết quả ở `pressure.md`).
 """
 
 from __future__ import annotations
@@ -183,22 +183,27 @@ def test_brief_block_has_commit_fallback_and_silence():
     assert re.search(r"ngưỡng [^.!?]*im lặng[^.!?]*đã phân giải", wording), "khối brief thiếu ngưỡng im lặng đã phân giải"
 
 
-def test_cross_turn_ownership_requires_command_and_start_time():
+# SPR-51 nhóm A (FR1.2/FR1.2b/FR1.3)
+
+
+def test_cross_turn_ownership_requires_three_factors():
     rules, _ = liveness_parts()
     paragraphs = re.split(r"\n\s*\n|\n(?=- )", rules)
-    matching_both = re.compile(
-        r"\bchỉ khi\b[^.!?]*?(?:"
-        r"dòng lệnh (?:và|lẫn) giờ khởi động (?:đều )?(?:còn )?khớp"
-        r"|(?<!không )\bkhớp (?:cả )?dòng lệnh (?:và|lẫn) giờ khởi động)"
+    matching_three = re.compile(
+        r"\bchỉ khi\b[^.!?]*\bdòng lệnh(?:,| và) giờ khởi động và thư mục làm việc đều khớp\b"
     )
-    assert not matching_both.search("chỉ khi dòng lệnh khớp, hoặc PID và giờ khởi động khớp")
-    assert not matching_both.search("chỉ khi dòng lệnh không khớp và giờ khởi động không khớp")
+    assert not matching_three.search(plain("chỉ khi dòng lệnh khớp, hoặc PID và giờ khởi động khớp"))
+    assert not matching_three.search(plain("chỉ khi dòng lệnh không khớp và giờ khởi động không khớp"))
+    assert not matching_three.search(plain("chỉ khi dòng lệnh và giờ khởi động khớp, hoặc thư mục khớp"))
+    assert not matching_three.search(plain("chỉ khi dòng lệnh và giờ khởi động đều khớp"))
+    later_turn = re.compile(r"(?:lượt|phiên)(?:/phiên)? sau\b")
+    assert not later_turn.search(plain("ở lượt trước của cùng sprint"))
     assert any(
         all(phrase in wording for phrase in ("pid", "nhật ký", "cùng sprint"))
-        and re.search(r"(?:lượt|phiên)(?:/phiên)? sau\b", wording)
-        and matching_both.search(wording)
+        and later_turn.search(wording)
+        and matching_three.search(wording)
         for wording in map(plain, paragraphs)
-    ), "thiếu luật PID đã ghi cùng sprint chỉ thuộc mình ở lượt sau khi dòng lệnh và giờ khởi động đều khớp"
+    ), "thiếu luật PID đã ghi cùng sprint chỉ thuộc mình ở lượt sau khi lệnh, giờ và thư mục đều khớp"
 
 
 def test_brief_block_keeps_process_safety_rules():
@@ -206,10 +211,134 @@ def test_brief_block_keeps_process_safety_rules():
     wording = plain(brief)
     assert "không dừng theo tên." in wording, "khối brief thiếu câu cấm dừng theo tên"
     assert (
-        "qua lượt sau cùng sprint, chỉ coi là pid của mình khi dòng lệnh khớp với dòng ghi pid "
-        "và giờ khởi động của tiến trình nằm trong khoảng"
-    ) in wording, "khối brief thiếu luật nhận PID qua lượt theo dòng lệnh và giờ khởi động"
+        "qua lượt sau cùng sprint, chỉ coi là pid của mình khi dòng lệnh khớp với dòng ghi pid, "
+        "giờ khởi động của tiến trình nằm trong khoảng đã ghi và thư mục làm việc nằm trong worktree của mình."
+    ) in wording, "khối brief thiếu luật nhận PID qua lượt theo dòng lệnh, giờ khởi động và thư mục làm việc"
     assert "ghi nhật ký từng tiến trình đã giữ nguyên" in wording, "khối brief thiếu yêu cầu ghi nhật ký từng tiến trình lạ"
+
+
+def test_directory_mismatch_keeps_process():
+    rules, _ = liveness_parts()
+    wording = plain(rules)
+    keep = re.compile(r"thư mục làm việc[^.!?]*giữ nguyên")
+    scope = re.compile(r"trong worktree của mình[^.!?]*gốc hoặc thư mục con")
+    foreign = re.compile(r"giữ nguyên tiến trình lạ[^.!?]*thư mục làm việc lệch")
+    assert not keep.search(plain("Thư mục làm việc lệch. Giữ nguyên tiến trình lạ."))
+    assert not scope.search(plain("Trong worktree của mình. Gốc hoặc thư mục con ở đâu?"))
+    assert not foreign.search(plain("Giữ nguyên tiến trình lạ. Thư mục làm việc lệch."))
+    assert keep.search(wording), "thiếu câu giữ nguyên tiến trình khi thư mục làm việc lệch"
+    assert scope.search(wording), "thiếu định nghĩa trong worktree của mình gồm gốc hoặc thư mục con"
+    assert foreign.search(wording), "câu giữ nguyên tiến trình lạ thiếu trường hợp thư mục làm việc lệch"
+    assert "chỉ ghi dấu hiệu" not in wording, "còn luật chỉ ghi dấu hiệu khi thư mục lệch"
+
+
+def test_unreadable_directory_not_claimed():
+    rules, _ = liveness_parts()
+    no_claim = re.compile(r"không đọc được thư mục làm việc[^.!?]*không nhận")
+    assert not no_claim.search(plain("Không đọc được thư mục làm việc. Không nhận tiến trình."))
+    paragraphs = re.split(r"\n\s*\n|\n(?=- )", rules)
+    assert any(
+        no_claim.search(wording) and "chạy lại" in wording for wording in map(plain, paragraphs)
+    ), "đoạn về thư mục không đọc được phải quy định không nhận PID và chạy lại"
+
+
+def test_start_time_compared_by_minute():
+    rules, _ = liveness_parts()
+    wording = plain(rules)
+    previous_minute = re.compile(r"nhật ký[^.!?]*chỉ có dòng pid <số>[^.!?]*phút liền trước")
+    no_claim = re.compile(r"không có dòng pid <số>[^.!?]*không nhận")
+    assert not previous_minute.search(plain("Nhật ký chỉ có dòng `PID <số>`. Xem phút liền trước."))
+    assert not no_claim.search(plain("Không có dòng `PID <số>`. Không nhận tiến trình."))
+    assert "theo phút" in wording and "cắt giây" in wording, "thiếu luật so giờ theo phút bằng cách cắt giây"
+    assert previous_minute.search(wording), "thiếu luật phút liền trước khi nhật ký chỉ có dòng PID <số>"
+    assert no_claim.search(wording), "thiếu luật không nhận PID khi không có dòng PID <số>"
+
+
+# SPR-51 nhóm B
+
+
+def test_pid_and_command_both_required():
+    wording = plain(read(LIVENESS))
+    required = re.compile(r"\bpid\b[^.!?]*\bvà\b[^.!?]*khớp dòng lệnh")
+    assert not required.search(plain("Có PID. Kiểm giờ và khớp dòng lệnh."))
+    assert required.search(wording), "thiếu câu yêu cầu có PID và khớp dòng lệnh"
+    assert "mã tiến trình hoặc lệnh" not in wording, "còn luật chấp nhận mã tiến trình hoặc lệnh"
+    assert "pid hoặc lệnh" not in wording, "còn luật chấp nhận PID hoặc lệnh"
+
+
+def test_brief_block_stop_sentence():
+    _, brief = liveness_parts()
+    stop = re.compile(
+        r"[^.!?]*\bgặp \(a\)\s*[–—-]\s*\(d\)[^.!?]*dừng đúng bước[^.!?]*br dừng[^.!?]*loại[^.!?]*"
+    )
+    assert not stop.search(plain("Gặp (a)–(d) thì dừng đúng bước. Ghi BR Dừng có loại dừng."))
+    matched = stop.search(plain(brief))
+    assert matched, "khối brief thiếu câu gặp (a)–(d) thì dừng đúng bước và ghi BR Dừng có loại dừng"
+    assert "chờ phiên tiếp" not in matched.group(), "câu dừng khi gặp (a)–(d) còn ghi chờ phiên tiếp"
+
+
+def test_brief_block_has_no_coordinator_notes():
+    _, brief = liveness_parts()
+    wording = plain(brief)
+    _, _, brief_section = read(LIVENESS).partition("\n## Chép vào brief\n")
+    instructions = plain(brief_section.partition("\n```")[0])
+    assert "không qua cầu" in instructions, "phần hướng dẫn điều phối thiếu trường hợp không qua cầu"
+    assert "không ghi được" in instructions, "phần hướng dẫn điều phối thiếu trường hợp không ghi được"
+    assert "bỏ dòng này" not in wording, "khối brief còn lời dặn điều phối bỏ dòng"
+    assert "(việc không qua cầu" not in wording, "khối brief còn chú thích điều phối về việc không qua cầu"
+
+
+def test_brief_block_prefilled_bridge_threshold():
+    rules, brief = liveness_parts()
+    wording = plain(brief)
+    _, _, bridge_rules = rules.partition("\n## 3.")
+    bridge_section = plain(bridge_rules.partition("\n## ")[0])
+    agent_calculates = re.compile(r"\(agent con làm\)[^.!?]*số nhỏ hơn giữa")
+    assert not agent_calculates.search(plain("Điều phối tính số nhỏ hơn giữa hai ngưỡng. Kiểm tra (agent con làm)."))
+    assert "<ngưỡng lệnh dài qua cầu>" in wording, "khối brief thiếu ô ngưỡng lệnh dài qua cầu đã tính"
+    assert "số nhỏ hơn giữa" not in wording, "khối brief còn yêu cầu agent con tự tính ngưỡng"
+    assert not agent_calculates.search(bridge_section), "mục 3 còn giao agent con tính ngưỡng"
+
+
+def test_brief_block_progress_path_and_fallback():
+    _, brief = liveness_parts()
+    wording = plain(brief)
+    fallback = re.compile(r"không ghi được[^.!?]*điều phối ghi thay")
+    assert not fallback.search(plain("Không ghi được. Điều phối ghi thay."))
+    assert "<đường progress>" in wording, "khối brief thiếu ô đường PROGRESS"
+    assert fallback.search(wording), "khối brief thiếu câu báo điều phối ghi thay khi không ghi được"
+
+
+def test_extra_wait_bounded():
+    rules, brief = liveness_parts()
+    wait_rule = re.compile(r"chờ thêm tối đa một lần[^.!?]*\bheartbeat_gap_min\b")
+    wait_brief = re.compile(r"chờ thêm tối đa một lần[^.!?]*<heartbeat_gap_min>")
+    near_cap = re.compile(r"sát trần[^.!?]*đợt chờ")
+    separate_sentences = plain("Chờ thêm tối đa một lần. Ghi nhịp theo <heartbeat_gap_min>.")
+    assert not wait_rule.search(separate_sentences)
+    assert not wait_brief.search(separate_sentences)
+    assert not near_cap.search(plain("Sát trần thì ghi điểm tiếp. Nếu có đợt chờ thì ghi nhịp."))
+    assert wait_rule.search(plain(rules)), "luật thiếu giới hạn heartbeat_gap_min cho lần chờ thêm"
+    assert wait_brief.search(plain(brief)), "khối brief thiếu giới hạn <heartbeat_gap_min> cho lần chờ thêm"
+    assert near_cap.search(plain(rules)), "luật Sát trần chưa nêu ưu tiên so với đợt chờ"
+
+
+def test_step4_coordinator_reviews_stop_br():
+    section = skill_section(5)
+    reviews = re.compile(r"(?:điều phối|analyst)[^.!?]*\brà\b[^.!?]*vướng mắc[^.!?]*trước khi giao tech reviewer")
+    assert not reviews.search(plain("Điều phối rà vướng mắc. Ghi nhận trước khi giao Tech Reviewer."))
+    assert reviews.search(section), "Bước 4 thiếu luật điều phối rà vướng mắc trước khi giao Tech Reviewer"
+    assert "giao phiên tiếp" in section, "Bước 4 chưa yêu cầu giao phiên tiếp để xử lý vướng mắc"
+
+
+def test_param_sources_name_their_sprint():
+    block, _ = split_param_block(read(LIVENESS))
+    decision_source = re.compile(r"\b(?:spr-\d+/)?dn\d+\b")
+    assert not decision_source.search(plain("SPR-44 Cổng 1, quyết định DN chưa có số"))
+    sources = decision_source.findall(plain(block))
+    assert any(source.startswith("spr-") for source in sources), "khối Tham số thiếu nguồn dạng SPR-n/DNn"
+    unqualified = [source for source in sources if not source.startswith("spr-")]
+    assert not unqualified, f"nguồn trong khối Tham số thiếu tiền tố SPR-n/: {unqualified}"
 
 
 def test_resuming_session_closes_stop_br():

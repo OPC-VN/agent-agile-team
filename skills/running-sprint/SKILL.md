@@ -174,8 +174,9 @@ Chặn/Phải sửa chưa sửa hay chưa gác lại có phán quyết.
 
 ## 5. Sau việc cuối — kiểm định toàn sprint (Bước 4)
 
-Khi vào Bước 4, không còn `BR` Dừng ở trạng thái `đã ghi — chờ phiên tiếp`. Phiên tiếp đóng các `BR` này
-theo `liveness.md` mục 4.
+Điều phối (Analyst) rà bảng Vướng mắc trước khi giao Tech Reviewer. Nếu còn `BR` Dừng ở trạng thái
+`đã ghi — chờ phiên tiếp` thì giao phiên tiếp theo `liveness.md` mục 4 để đóng trước.
+Khi vào Bước 4, không còn `BR` Dừng ở trạng thái `đã ghi — chờ phiên tiếp`.
 
 1. Gói diff **cả nhánh**: `MERGE_BASE=$(git merge-base <nhánh chính> HEAD)` → gói như 4.3. Giao
    Tech Reviewer (agent khác, T1) theo skill `code-review` phần yêu cầu review, kèm đường dẫn PLAN +
