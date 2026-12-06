@@ -49,7 +49,7 @@ def test_liveness_reference_exists():
     assert LIVENESS.is_file(), "thiếu skills/running-sprint/references/liveness.md"
 
 
-def test_parameter_block_lists_all_six_names():
+def test_parameter_block_lists_all_names():
     block, _ = split_param_block(read(LIVENESS))
     for name in PARAMS:
         assert name in block, f"khối Tham số thiếu {name}"
@@ -186,15 +186,17 @@ def test_brief_block_has_commit_fallback_and_silence():
 def test_cross_turn_ownership_requires_command_and_start_time():
     rules, _ = liveness_parts()
     paragraphs = re.split(r"\n\s*\n|\n(?=- )", rules)
-    matching_both = (
+    matching_both = re.compile(
+        r"\bchỉ khi\b[^.!?]*?(?:"
         r"dòng lệnh (?:và|lẫn) giờ khởi động (?:đều )?(?:còn )?khớp"
-        r"|khớp (?:cả )?dòng lệnh (?:và|lẫn) giờ khởi động"
-        r"|dòng lệnh[^.!?]*khớp[^.!?]*\bvà\b[^.!?]*(?:giờ khởi động[^.!?]*khớp|khớp giờ khởi động)"
+        r"|(?<!không )\bkhớp (?:cả )?dòng lệnh (?:và|lẫn) giờ khởi động)"
     )
+    assert not matching_both.search("chỉ khi dòng lệnh khớp, hoặc PID và giờ khởi động khớp")
+    assert not matching_both.search("chỉ khi dòng lệnh không khớp và giờ khởi động không khớp")
     assert any(
         all(phrase in wording for phrase in ("pid", "nhật ký", "cùng sprint"))
         and re.search(r"(?:lượt|phiên)(?:/phiên)? sau\b", wording)
-        and re.search(rf"\bchỉ\b[^.!?]*\bkhi\b[^.!?]*?(?:{matching_both})", wording)
+        and matching_both.search(wording)
         for wording in map(plain, paragraphs)
     ), "thiếu luật PID đã ghi cùng sprint chỉ thuộc mình ở lượt sau khi dòng lệnh và giờ khởi động đều khớp"
 
@@ -238,10 +240,12 @@ def test_brief_md_exempts_liveness_block():
 
 def test_no_waiting_stop_br_at_step4():
     section = skill_section(5)
-    assert re.search(
-        r"(?:không còn|không vào bước 4 khi còn|đóng)[^.!?]*br dừng[^.!?]*đã ghi\s*[–—-]\s*chờ phiên tiếp",
-        section,
-    ), "SKILL.md chưa yêu cầu xử lý hết BR Dừng «đã ghi — chờ phiên tiếp» khi vào Bước 4"
+    no_waiting_stop = re.compile(
+        r"(?:không còn|không vào bước 4 khi còn|(?<!không )\bđóng)"
+        r"[^.!?]*br dừng[^.!?]*đã ghi\s*[–—-]\s*chờ phiên tiếp"
+    )
+    assert not no_waiting_stop.search("không đóng br dừng đã ghi — chờ phiên tiếp")
+    assert no_waiting_stop.search(section), "SKILL.md chưa yêu cầu xử lý hết BR Dừng «đã ghi — chờ phiên tiếp» khi vào Bước 4"
 
 
 def test_skill_keeps_tier_quota_br():

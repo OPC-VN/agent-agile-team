@@ -44,7 +44,7 @@ chạy chế độ một agent và nói rõ.
 2. **PROGRESS là sổ:** `status: in_progress`, `roles` ghi nhãn agent từng vai. Sổ đã có dòng `TKn Đạt`
    thì `TK` đó **xong** — không làm lại; nối ở `TK` đầu tiên chưa có dòng xong. Sau nén ngữ cảnh,
    tin PROGRESS và `git log`, không tin trí nhớ. Đọc [references/liveness.md](references/liveness.md): khối Tham số
-   đang áp, nhịp sống, lệnh nền, điểm tiếp; phiên nhận việc dở làm theo FR4 trước khi làm tiếp.
+   đang áp, nhịp sống, lệnh nền, điểm tiếp. Phiên nhận việc dở làm theo `liveness.md` mục 4.
    **Cỡ rất nhỏ / nhỏ** (một `SPRINT.md`): sổ là phần **PROGRESS** (nhỏ) hoặc **Kết quả** (rất nhỏ) của chính file đó,
    không dựng `PROGRESS.md` riêng; chế độ một agent (mục 6) là mặc định. Kiểm: nhỏ → **một** reviewer khác người
    làm giữ cả hai lăng kính (khớp SPEC + kỹ thuật) ở cuối nhánh, không review theo việc, Cổng 2 là lượt duyệt thật;
@@ -66,14 +66,14 @@ chạy chế độ một agent và nói rõ.
 - Mâu thuẫn SPEC ↔ PLAN, chỗ PLAN mơ hồ, chi tiết chưa lường, giới hạn nhỏ cần vượt: **Analyst quyết**
   và ghi `Phán quyết: <quyết gì> — <vì sao> — <sai thì tốn gì>` vào nhật ký. Sai thì tốn công làm lại
   mà người dùng thấy và hoàn tác được; phiên đứng chờ tốn cả buổi của họ.
-- **Dừng và mở `BR` chỉ khi** (`method/process.md` mục 5): (a) hành động không đảo ngược, (b) chạm bảo
-  mật/secret, (c) tác động ra ngoài worktree/phạm vi (push, gộp nhánh chung, deploy, gửi tin), (d) PLAN
-  hỏng — mọi đường đi tiếp đều là đoán hoặc tiêu chí thành công đổi. Cạn hạn mức tier cũng mở `BR`,
-  không tự hạ tier. Bốn điều kiện là khi nào được **chọn** dừng; bị cắt từ ngoài vẫn bắt buộc ghi `BR` kiểu
-  Dừng (mục 5A); lệnh treo là việc gỡ lỗi, không phải lý do dừng.
+- Gặp **(a)–(d) thì phải dừng đúng bước đó và mở `BR`** (`method/process.md` mục 5): (a) hành động không đảo
+  ngược, (b) chạm bảo mật/secret, (c) tác động ra ngoài worktree/phạm vi (push, gộp nhánh chung, deploy, gửi
+  tin), (d) PLAN hỏng — mọi đường đi tiếp đều là đoán hoặc tiêu chí thành công đổi. Ngoài (a)–(d) không tự chọn
+  dừng chờ người. Bị cắt từ ngoài vẫn ghi `BR` kiểu Dừng (mục 5A). Cạn hạn mức tier cũng mở `BR`,
+  không tự hạ tier. Lệnh treo hoặc quá hạn xử lý theo `liveness.md` mục 2.
 - Mỗi lần giao việc và mỗi kết quả là **một dòng PROGRESS**; ghi trong cùng lượt với commit, không
-  để dồn. Thêm **một dòng nhịp** theo [references/liveness.md](references/liveness.md) (FR1): sau mỗi `TK` và
-  giữa lệnh dài; lệnh dài chạy nền có log, chỉ dừng tiến trình do chính mình khởi động.
+  để dồn. Thêm **một dòng nhịp** sau mỗi `TK` và giữa lệnh dài theo `liveness.md` mục 1. Chạy nền có log
+  và kiểm quyền dừng tiến trình theo `liveness.md` mục 2.
 - **Sổ tập trung** (chỉ khi `.agile.json` có `ledger.project`; không khai thì bỏ qua): cùng lượt với PROGRESS,
   **hồ sơ trước, sổ sau**, ở năm thời điểm — mở sprint · qua Cổng 1 · quay lại bước 3 mà trạng thái đổi · Cổng 2 ·
   đóng sprint; không để dồn tới lúc đóng. **Mở sprint → thêm dòng mới**; các thời điểm sau → cập nhật dòng của sprint (không
@@ -98,9 +98,8 @@ chạy chế độ một agent và nói rõ.
   brief là thẻ vai kèm mã sprint** `[AAT role=implementer sprint=SPR-NN]` (brief.md mục 1): thiếu `role=` thì hook chặn
   `role_tag_required`, thiếu `sprint=` thì biên nhận tier không vào hồ sơ sprint. **Không dán lịch sử phiên, không dán cả
   PLAN.** Có phát hiện gác lại ở vùng `TK` này chạm → trỏ dòng PROGRESS đó.
-- Brief mang khối «Chép vào brief» của [references/liveness.md](references/liveness.md) (nhịp, lệnh nền, chỉ dừng
-  tiến trình của mình, Xong/Dừng, điểm tiếp). Giao qua cầu gọi chéo: điều phối tự phân giải trần lượt hiện hành và
-  ghi vào brief số kèm nguồn và giờ đọc; agent con không đọc được cấu hình cầu.
+- Brief mang khối «Chép vào brief» của [references/liveness.md](references/liveness.md). Khi giao qua cầu gọi
+  chéo, điều phối phân giải trần lượt và ngưỡng im lặng theo `liveness.md` mục 3, ghi từng số kèm nguồn và giờ đọc.
 - Ghi dòng bắt đầu: `**<giờ>** — giao TKn (<tên>) cho Implementer · T2 · <model>; brief <đường dẫn>;
   BASE <sha7>`; nhãn agent vào `roles`. Thiếu model là Phải sửa khi kiểm PROGRESS.
 - **Không giao hai Implementer song song** lên cùng file; việc độc lập chạy song song theo
@@ -111,7 +110,8 @@ chạy chế độ một agent và nói rõ.
 ### 4.2 Nhận báo cáo
 
 Implementer trả **≤15 dòng** (chi tiết nằm trong file báo cáo): trạng thái · commit · một dòng test ·
-lo ngại · đường dẫn báo cáo. Trạng thái quy về `method/severity.md`:
+lo ngại · đường dẫn báo cáo. Qua cầu, nếu Implementer không commit được thì điều phối commit thay theo
+`liveness.md` mục 4. Trạng thái quy về `method/severity.md`:
 
 | Báo | Nghĩa | Làm gì |
 |---|---|---|
@@ -174,6 +174,9 @@ Chặn/Phải sửa chưa sửa hay chưa gác lại có phán quyết.
 
 ## 5. Sau việc cuối — kiểm định toàn sprint (Bước 4)
 
+Khi vào Bước 4, không còn `BR` Dừng ở trạng thái `đã ghi — chờ phiên tiếp`. Phiên tiếp đóng các `BR` này
+theo `liveness.md` mục 4.
+
 1. Gói diff **cả nhánh**: `MERGE_BASE=$(git merge-base <nhánh chính> HEAD)` → gói như 4.3. Giao
    Tech Reviewer (agent khác, T1) theo skill `code-review` phần yêu cầu review, kèm đường dẫn PLAN +
    SPEC, mục **Trọng tâm review** nguyên văn, và con trỏ tới các dòng `Phán quyết:` và `Nên sửa hoãn`
@@ -190,11 +193,11 @@ Chặn/Phải sửa chưa sửa hay chưa gác lại có phán quyết.
 
 ## 5A. Kết thúc phiên: Xong hoặc Dừng
 
-Mỗi phiên chạy sprint kết thúc ở một trong hai trạng thái, chi tiết ở [references/liveness.md](references/liveness.md) (FR6):
+Mỗi phiên chạy sprint kết thúc ở một trong hai trạng thái theo `liveness.md` mục 6.
 
 - **Xong:** lệnh kiểm + kết quả mới chạy + commit + dòng nhịp «Xong». Thiếu một thứ thì chưa phải Xong.
-- **Dừng:** một `BR` năm trường — lý do · bước dở · bằng chứng · việc cần người · điểm tiếp — kèm commit tạm và
-  dòng nhịp «Dừng». Dừng không thuộc (a)–(d) có Trạng thái `đã ghi — chờ phiên tiếp`, không phải `chờ người`.
+- **Dừng:** một `BR` năm trường — lý do · bước dở · bằng chứng · việc cần người · điểm tiếp — kèm commit tạm
+  hoặc bàn giao theo `liveness.md` mục 4, và dòng nhịp «Dừng». Dừng không thuộc (a)–(d) có Trạng thái `đã ghi — chờ phiên tiếp`.
 - Bị cắt hoặc sắp bị cắt từ ngoài: ghi `BR` trước khi bị cắt; không ghi được thì điều phối hoặc phiên kế tiếp ghi
   thay từ `git log` + log. Không phiên nào dừng im lặng.
 
