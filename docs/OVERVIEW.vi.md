@@ -53,9 +53,8 @@ Một sprint = một mục tiêu, đi đúng sáu bước; bạn xác nhận m�
 - Chỗ kế hoạch chưa nói tới, agent tự quyết và ghi một dòng `Phán quyết: <gì> — <vì sao> — <sai thì tốn gì>`
   vào nhật ký, không hỏi.
 - Không viết code trước Cổng 1; không push, không gộp nhánh chính trước Cổng 2 và khi bạn chưa gật.
-- Mặc định hai cổng là của bạn. Khi bạn xin, T1 đưa **khuyến nghị** (chọn gì, vì sao, loại gì, sai thì tốn gì); chỉ khi bạn nói
-  rõ một câu cấp quyền có phạm vi và hạn, T1 mới **duyệt thay**, và `check` kiểm hồ sơ đó
-  ([`method/process.md`](../method/process.md) mục 3).
+- Bạn có thể xin vai kiểm định (Tier 3–4) **khuyến nghị** về quyết định ở cổng. Vai kiểm định được ủy quyền có thể **duyệt thay** theo lời cấp có phạm vi và hạn.
+  `check` kiểm tra hồ sơ cấp quyền. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
 
 ### 2.2 Bậc việc — việc đơn giản đi đường nhẹ
 
@@ -65,7 +64,7 @@ Agent khuyến nghị bậc trong tin trao đổi lúc tiếp nhận; bạn xác
 | Cỡ | Dấu hiệu | Hồ sơ | Kiểm định |
 |---|---|---|---|
 | Làm thẳng | 1–2 thao tác, kết quả rõ; hoặc bạn nói "không cần sprint". Không áp khi chạm vùng rủi ro, file luật, secret, việc không hoàn tác — trừ khi bạn nói rõ không cần sprint | không hồ sơ, không sprint | agent tự kiểm (lệnh + kết quả mới chạy) và báo trong lời trả lời |
-| Rất nhỏ | đổi chữ hoặc một chỗ, không đổi hành vi, lời giao đã nêu rõ kết quả | một `SPRINT.md` hai phần (Kế hoạch · Kết quả) | tự kiểm ghi "chưa độc lập", hoặc agent khác kiểm nhanh |
+| Rất nhỏ | đổi chữ hoặc một chỗ, giữ nguyên hành vi và quyền, lời giao nêu rõ kết quả | một `TASK.md` hai phần (Kế hoạch · Kết quả) | tự kiểm ghi "chưa độc lập", hoặc agent khác kiểm nhanh |
 | Nhỏ | sửa cục bộ một luồng có sẵn, một yêu cầu chức năng, không đổi hợp đồng | một `SPRINT.md` bốn phần | một reviewer khác người làm |
 | Vừa | tính năng hay luồng mới, hoặc nhiều yêu cầu chức năng | bốn file SPEC · PLAN · PROGRESS · REPORT | Business Reviewer và Tech Reviewer |
 | Lớn | nhiều phần, đổi hợp đồng / schema, hoặc rủi ro cao | bốn file + mục đổi hợp đồng + ADR + kế hoạch hoàn tác | hai reviewer + thẻ chuyên đề |
@@ -80,11 +79,10 @@ Agent khuyến nghị bậc trong tin trao đổi lúc tiếp nhận; bạn xác
 
 Chín vai agent chia ba nhóm; mỗi vai có tier; repo không chứa tên model thật.
 
-- **Thực thi:** Analyst (điều phối, T1) · Architect (T1) · Implementer (T2) · QA (T3) · Researcher (T3, tìm đọc, không kết luận). **Kiểm định:** Business
-  Reviewer (T1) · Tech Reviewer (T1) · Gate Delegate (T1, duyệt thay cổng khi được cấp quyền), kéo thêm 4 thẻ chuyên đề security · data · backend · frontend khi rủi ro cao. **Tư vấn:** Advisor (T1, cố vấn khi được hỏi, không soạn SPEC/PLAN, không chấm việc của người làm, không duyệt thay).
-- Tier: `T1` tư duy · `T2` thực thi · `T3` việc vặt và chạy test. Bảng tier → model nằm **ngoài repo**, trỏ
-  bằng biến môi trường `AGENT_AGILE_TIERS` (bảng schema 1 hoặc 2; hình ma trận vai × hãng ở `tiers/ROLE-MATRIX.example.md`);
-  thiếu bảng thì agent dùng chỉ định của bạn trong chat, không đoán.
+- **Thực thi:** Analyst (điều phối, Tier 3) · Architect (Tier 3) · Implementer (Tier 2) · QA (Tier 2) · Researcher (Tier 1, thu thập nguồn). **Kiểm định:** Business
+  Reviewer (Tier 4) · Tech Reviewer (Tier 3) · Gate Delegate (Tier 4, ký cổng khi được cấp quyền). Khi rủi ro cao, kéo thẻ phù hợp trong bốn chuyên đề security, data, backend và frontend. **Tư vấn:** Advisor (Tier 4, phản biện kế hoạch và đề xuất thay đổi).
+- Tier 5 dành riêng cho người. Bảng tier → model nằm **ngoài repo**, do `AGENT_AGILE_TIERS` trỏ tới, dùng schema hiện hành `3`. Hình ma trận vai × hãng ở `tiers/ROLE-MATRIX.example.md`.
+  Khi thiếu bảng, agent dùng chỉ định của bạn trong chat. [Cấu hình tier và schema cũ](../tiers/README.md#2-hợp-đồng-điểm-cắm-agent_agile_tiers)
 - Effort là một số **1–5** dùng chung cho mọi hãng: sàn theo vai, nâng theo độ khó, chỉ định của bạn thắng
   ([`method/effort-scale.md`](../method/effort-scale.md)).
 - Cạn hạn mức model: dừng tier đó, ghi vướng mắc, báo bạn — **không tự hạ tier**.
@@ -246,7 +244,7 @@ Tra nhanh:
 
 ## 5. Hồ sơ một sprint
 
-Mỗi sprint là một thư mục; cỡ vừa và lớn có bốn tài liệu, cỡ nhỏ và rất nhỏ gộp vào một `SPRINT.md`.
+Mỗi sprint là một thư mục. Cỡ vừa và lớn có bốn tài liệu, cỡ nhỏ dùng `SPRINT.md` và cỡ rất nhỏ dùng `TASK.md`.
 
 | Tài liệu | Trả lời câu | Ai viết | Mã sống ở đây |
 |---|---|---|---|
@@ -254,7 +252,8 @@ Mỗi sprint là một thư mục; cỡ vừa và lớn có bốn tài liệu, c
 | PLAN | làm **thế nào**, ai làm, kiểm ra sao | Architect | `TK` `RK` `DN` |
 | PROGRESS | đang **ở đâu**, vướng gì, đã quyết gì; đầu file là **thẻ trạng thái** (năm mục; «Mâu thuẫn chờ quyết» là dòng con của mục vấn đề mới; ≤ 3.396 ký tự), bản tóm tắt sống của sprint | vai thực thi, cập nhật sau mỗi việc; nhật ký chỉ thêm, không sửa; thẻ cập nhật ngay khi có quyết định mới hay đổi | `BR` |
 | REPORT | **kết quả**: kiểm được gì, phát hiện gì, dùng thế nào, hoàn tác thế nào | Analyst | `VR` `RF` `LN` `CO` |
-| `SPRINT.md` | cả bốn phần (cỡ nhỏ) hoặc hai phần Kế hoạch · Kết quả (cỡ rất nhỏ) | như trên | mọi mã của chính nó |
+| `SPRINT.md` | đủ bốn phần cho cỡ nhỏ | như trên | mã của cả bốn phần |
+| `TASK.md` | Kế hoạch và Kết quả cho cỡ rất nhỏ | lập kế hoạch, rồi thực thi và kiểm định | `SC`, `TK`, `VR` |
 
 Ba **sổ gốc** sống lâu hơn sprint, mỗi sổ có khối "Đang mở" ở đầu do `index` sinh: REQUESTS (mọi yêu cầu,
 `RQ-`), SPRINTS (mọi sprint, `SPR-`), SPECS + spec sống từng tính năng (`FS-`). Nợ để lại của một sprint thành
@@ -327,7 +326,7 @@ Không đặt gì repo vẫn chạy. Muốn cố định thì đặt biến ở 
 
 | Biến | Trỏ tới | Thiếu thì |
 |---|---|---|
-| `AGENT_AGILE_TIERS` | file JSON bảng tier → model (hình dạng: `tiers/tiers.example.json`, schema 1 hoặc 2) | agent dùng chỉ định tier → model bạn nêu trong chat; chưa có thì hỏi ở Cổng 1 |
+| `AGENT_AGILE_TIERS` | file JSON bảng tier → model (schema hiện hành `3` như trong `tiers/tiers.example.json`) | agent dùng chỉ định tier → model bạn nêu trong chat; chưa có thì hỏi ở Cổng 1 |
 | `AGENT_AGILE_DENYLIST` | file văn bản từ cấm, một từ một dòng | `check --self` báo luật chống rò **Chưa chạy** (`NOT_CONFIGURED`) — không phải lỗi |
 | `AGENT_AGILE_LEDGER` | mẫu đường file sổ tập trung, chứa `{project}` | chỉ dự án khai `ledger.project` mới dùng |
 
@@ -370,8 +369,8 @@ thường, đọc bản tóm tắt vài dòng ở hai cổng, và được quy�
 **Agent có tự push code hay deploy không?** Không. Push, PR, gộp nhánh chính, deploy là tác động ra ngoài — chỉ
 sau Cổng 2 và khi bạn gật. Agent cũng không bỏ hook, không force-push, không hạ ngưỡng test để qua kiểm.
 
-**Việc nhỏ có phải viết đủ bốn tài liệu?** Không. Rất nhỏ: một `SPRINT.md` hai phần, Cổng 1 là "đạt theo lời
-giao". Nhỏ: một `SPRINT.md` bốn phần. Từ cỡ vừa mới dùng bốn file.
+**Việc nhỏ cần hồ sơ nào?** Việc rất nhỏ dùng `TASK.md` hai phần và Cổng 1 là "đạt theo lời giao". Việc nhỏ dùng `SPRINT.md` bốn phần.
+Cỡ vừa và lớn dùng bốn file riêng.
 
 **Repo có chứa tên model, giá tiền hay tài khoản nào không?** Không. Repo chỉ biết ba tier; bảng tier → model,
 danh sách từ cấm và nơi lưu bài học nằm ngoài repo, cắm vào qua biến môi trường. `check --self` bảo đảm lõi
@@ -399,7 +398,7 @@ Trung thực về chỗ chưa tới:
   bản `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) mục 4.
 - **9/14 skill tham chiếu chưa đạt ngưỡng truy xuất** (đạt: `adr`, `deployment`, `rag-pageindex`, và `postgres`, `react` sau lượt thử lại ngày 12/11): agent tìm đúng chỗ nhưng nội dung còn
   thiếu để trả lời hẳn; đang bổ sung và sẽ đổi cách đo trước khi vá tiếp. Trong 91 câu thử chỉ 1 câu Không đạt.
-- **Tệp thử skill chạy trên một dòng model** (tier T3); kết quả có thể khác trên model khác.
+- **Tệp thử skill chạy trên một dòng model** (Tier 2 cho vai QA, bản ghi cũ ghi `T3`). Kết quả có thể khác trên model khác.
 - **Claude Desktop tab chat chưa hỗ trợ**; Codex và Antigravity không nạp `agents/` như agent riêng — đọc như thẻ vai.
 - **`check` chứng minh hồ sơ nhất quán, không chứng minh nội dung đúng**: bằng chứng vẫn do agent khác chạy;
   `check` không mở link, không đọc kết quả thật trong ô bằng chứng.

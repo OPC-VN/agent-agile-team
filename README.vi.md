@@ -2,8 +2,9 @@
 
 ![Quy trình agile cho đội agent AI: tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học, với hai cổng người](docs/media/hero.svg)
 
-> **Trạng thái: bản `0.13.1`, kho riêng tư (`.agile.json`: `"visibility": "private"`).** Cài được trên Claude Code,
-> Codex và Antigravity; chưa đưa lên kho plugin công khai nào. Bản tiếng Anh: [README.md](README.md).
+> **Trạng thái: bản `0.13.1`, kho riêng tư (`.agile.json`: `"visibility": "private"`).**
+> Cài: xem mục [Cài](#cài).
+> Cài được trên Claude Code, Codex và Antigravity. Plugin chưa được đưa lên kho công khai. [README tiếng Anh](README.md)
 
 ## Tính năng
 
@@ -13,24 +14,98 @@ nhận (mục tiêu, bậc việc, có mở sprint không) và chỉ trả lời
 - **Một quy trình, sáu bước, hai cổng người:** tiếp nhận (một tin trao đổi gom: nhắc lại mục tiêu, câu hỏi phản
   biện, khuyến nghị bậc, mở sprint hay làm thẳng) → SPEC + PLAN (**Cổng 1:** duyệt / điều chỉnh) →
   thực thi ↔ kiểm định (vòng lặp, khuyến nghị 3 vòng) → REPORT (**Cổng 2:** Đạt / Đạt có điều kiện / Không
-  đạt) → bài học. Ở cổng, người dùng có thể xin T1 khuyến nghị; T1 chỉ duyệt thay khi có lời cấp rõ, có
-  phạm vi và hạn (mặc định tắt).
+  đạt) → bài học. Ở cổng, người dùng có thể xin vai kiểm định (Tier 3–4) khuyến nghị. Gate Delegate (Tier 4) chỉ duyệt thay khi có lời cấp rõ, có
+  phạm vi và hạn.
   Việc 1–2 thao tác có kết quả rõ, hay người dùng nói "không cần sprint", thì làm thẳng, không hồ
   sơ. Agent chỉ dừng hỏi ở bốn trường hợp đã nêu tên; hỏi ngoài đó là lỗi quy trình.
-- **Vai theo tier, không theo tên model:** Analyst, Architect, Implementer, QA, Researcher (T3, tìm đọc, không
-  kết luận), Business Reviewer, Tech Reviewer, Gate Delegate, Advisor (chín vai, ba nhóm: thực thi, kiểm định, tư vấn); tier `T1` tư duy · `T2` thực thi · `T3` việc vặt và chạy test;
-  effort là một số 1–5 dùng chung cho mọi hãng. **Người làm không tự chấm.**
+- **Tier theo vai:** Researcher ở Tier 1 thu thập nguồn. Implementer và QA ở Tier 2. Analyst, Architect và Tech Reviewer ở Tier 3.
+  Business Reviewer, Gate Delegate và Advisor ở Tier 4. Tier 5 dành riêng cho người.
+  Mức nỗ lực (effort) dùng chung thang 1–5 cho mọi hãng. **Kiểm định độc lập với người làm.**
 - **Tài liệu agent tra rẻ:** bốn tài liệu sprint (SPEC, PLAN, PROGRESS, REPORT; việc rất nhỏ dùng một
-  `SPRINT.md` hai phần, việc nhỏ một `SPRINT.md` bốn phần) và ba sổ gốc dự án (yêu cầu, sprint, spec sống) có khối "Đang mở" ở đầu. Mọi mục có mã hai chữ cái
+  `TASK.md` hai phần, việc nhỏ một `SPRINT.md` bốn phần) và ba sổ gốc dự án (yêu cầu, sprint, spec sống) có khối "Đang mở" ở đầu. Mọi mục có mã hai chữ cái
   (`FR3.2`, `TK4`, `RF2`).
-- **42 skill và 17 agent** cho quy trình, kỹ thuật, kiểm định, giao tiếp và tối ưu token; agent chỉ đọc, riêng
-  `build-fixer` được sửa file (T2).
+- **42 skill và 17 agent** cho quy trình, kỹ thuật, kiểm định, giao tiếp và tối ưu token. Trong số 17 agent, 14 là công cụ của vai và 3 đảm nhiệm vai sprint có tên.
+  `build-fixer` (Tier 2) được sửa file để khắc phục lỗi build.
 - **Ba công cụ Python chỉ dùng thư viện chuẩn:** `init` dựng khung không ghi đè gì, `check` giữ chuẩn tài
   liệu, `index` sinh lại khối "Đang mở".
 
 Lõi trung tính: không biết gì về máy, người hay dự án cụ thể nào. Môi trường dùng repo cắm vào qua năm điểm
 cắm khai báo — nạp luật đầu phiên, `AGENT_AGILE_TIERS`, `AGENT_AGILE_DENYLIST`, nơi lưu bài học, cầu gọi chéo
 hãng ([`hosts/README.md`](hosts/README.md)).
+
+## Chuẩn tài liệu — đọc trước khi mở một sprint
+
+Xem bảng thuật ngữ đầy đủ và nguồn luật của từng hàng. [docs/GLOSSARY.md](docs/GLOSSARY.md)
+
+### Việc cỡ nào, cần tài liệu gì
+
+| Bậc | Dấu hiệu | Tài liệu | Agent sau đọc gì trước |
+|---|---|---|---|
+| Làm thẳng | 1–2 thao tác có kết quả rõ hoặc người dùng nói rõ không cần sprint | lời trả lời kèm lệnh và kết quả | lời trả lời |
+| Rất nhỏ (`tiny`) | sửa một chỗ, kết quả rõ, giữ nguyên hành vi và quyền | `TASK.md` gồm Kế hoạch và Kết quả | `TASK.md` |
+| Nhỏ (`small`) | một luồng có sẵn, một yêu cầu chức năng, tối đa bốn việc cấp một | `SPRINT.md` đủ bốn phần | ba dòng Tiếp nối trong `SPRINT.md` |
+| Vừa (`medium`) | hành vi hay luồng mới, nhiều hơn một yêu cầu hoặc vượt ngưỡng cỡ nhỏ | `SPEC.md` · `PLAN.md` · `PROGRESS.md` · `REPORT.md` | khối Tiếp nối trong `PROGRESS.md` |
+| Lớn (`large`) | nhiều phần, đổi hợp đồng, giao diện hoặc lược đồ, hoặc rủi ro cao | bốn file, mục đổi hợp đồng, bản ghi quyết định kiến trúc (ADR) và kế hoạch hoàn tác | như Vừa |
+| Chương trình | từ hai sprint cho một mục tiêu | `ROADMAP.md`. Mỗi sprint con là một **lát** tự định cỡ | `ROADMAP.md` mục Điểm vào |
+
+Sáu dấu hiệu quyết định phần kèm. Hai bậc nhẹ nhất dùng một câu mỗi dấu hiệu. Bàn giao khác phiên dùng `HANDOFF.md` ở gốc thư mục sprint. Xem luật về bằng chứng và tra tên tệp trong bảng thuật ngữ. [Phần kèm](method/doc-addons.md)
+Hồ sơ mới dùng tên tệp chuẩn viết hoa. Hồ sơ cũ giữ tên cũ. [Chuyển đổi](docs/MIGRATION.md)
+
+### Khái niệm
+
+| Tên | Nghĩa |
+|---|---|
+| Sprint | một mục tiêu, một thư mục hồ sơ, hai cổng theo cỡ |
+| Cổng 1 · Cổng 2 | duyệt kế hoạch trước khi làm · nghiệm thu kết quả trước khi gộp |
+| Dấu hiệu · phần kèm | điều quan sát được, chẳng hạn người làm ở phiên khác · mục hoặc file cần thêm |
+| Rủi ro (`risk_tags`) | vùng nhạy cảm như bí mật, quyền hay file luật. Có nhãn rủi ro thì nâng lên cỡ lớn |
+| Tiếp nối · Kế thừa | đọc gì trước, đang ở đâu, việc kế · lấy gì từ sprint trước |
+| Nguồn sự thật | SPEC quyết phạm vi, PLAN quyết cách làm, PROGRESS ghi tình trạng, REPORT ghi kết quả đóng và Git ghi thay đổi đã đẩy hoặc gộp |
+| Môi trường thực thi · Sau Cổng 2 | thư mục được ghi và giới hạn phạm vi · bước ghi thật và điểm lùi nếu có |
+| Tier | năm mức giao theo vai, từ `Tier 1` đến `Tier 5`. Tier 5 dành riêng cho người |
+| Vai · subagent | chín vai thuộc nhóm thực thi, kiểm định và tư vấn · `agents/` có 14 công cụ phục vụ vai và 3 agent đảm nhiệm vai có tên |
+
+### Mã định danh
+
+Bảng mã hồ sơ gồm **câu chuyện người dùng, yêu cầu, tiêu chí thành công, quyết định và các mục liên quan**. Quy ước cũng hướng dẫn cách ghi tham chiếu sản phẩm.
+
+| Thuộc | Mã | Ví dụ |
+|---|---|---|
+| SPEC | `US` câu chuyện người dùng · `FR` yêu cầu chức năng · `SC` tiêu chí thành công · `CQ` câu hỏi cần chốt | `FR3.2` |
+| PLAN | `TK` việc · `RK` rủi ro · `DN` quyết định cần người | `TK4` |
+| PROGRESS | `BR` điều buộc dừng | `BR1` |
+| REPORT | `VR` kết quả kiểm · `RF` phát hiện review · `LN` bài học · `CO` việc để lại | `RF2` |
+| Sổ gốc (có gạch nối, không tái dùng) | `RQ-` yêu cầu · `SPR-` sprint · `FS-` spec sống | `RQ-014` |
+| Sản phẩm (dự án gắn một sản phẩm, luôn có gạch nối) | `MOD-` · `FE-` · `UC-` · `SCR-` · `FR-` | `FE-01` |
+
+Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố đã duyệt. Nối mã sản phẩm như `FR-47` với yêu cầu SPEC như `FR3` bằng dòng tham chiếu. [Chuẩn mã](skills/id-convention/SKILL.md)
+
+### Thang chữ
+
+| Thang | Giá trị |
+|---|---|
+| Kết luận (cổng, review) | Đạt · Đạt có điều kiện · Không đạt |
+| Kết quả một phép kiểm | Đạt · Không đạt · Chưa chạy · Không áp dụng (kèm lý do). Kết quả Đạt cần phép kiểm đã chạy |
+| Mức phát hiện | Chặn · Phải sửa · Nên sửa · Ghi chú |
+| Ưu tiên | Bắt buộc · Nên có · Có thì tốt · Không làm đợt này |
+| Trạng thái sổ | mới · đang làm · xong · bỏ |
+
+### Quy trình tóm tắt
+
+| Bước | Ai | Ra gì |
+|---|---|---|
+| 1. Tiếp nhận | Analyst | một lượt trao đổi về mục tiêu, bậc và có mở sprint hay không, thêm dòng `RQ-` nếu mở sprint |
+| 2. SPEC rồi PLAN → **Cổng 1** | Analyst và Architect, có Tech Reviewer hoặc Advisor kiểm PLAN từ cỡ vừa | `SPEC.md`, `PLAN.md` |
+| 3. Thực thi | Implementer | commit theo `TK` và cập nhật `PROGRESS.md` |
+| 4. Kiểm định | QA và reviewer độc lập với người làm | `VR`, `RF` |
+| 5. REPORT → **Cổng 2** | Analyst viết báo cáo, người dùng hoặc agent được cấp quyền ký | `REPORT.md` |
+| 6. Bài học | Analyst | `LN` và các dòng `RQ-` cho việc để lại |
+
+Agile mặc định tắt. Người dùng điều khiển bằng `/agent-agile-team:agile` trên Claude Code.
+
+**Theo nền tảng.** Claude Code bật agile bằng lệnh trên. Trên Codex và Antigravity, bật agile cần dùng lối script. Agent ở đó nhận việc qua phần Giao của `HANDOFF.md` và ghi kết quả ở phần Trả.
+Khi được giao thẳng trên Codex hoặc Antigravity mà thiếu `HANDOFF.md`, làm thẳng hoặc dùng `TASK.md` như khi agile tắt. Luật ghi lối bật qua script ở hai nền tảng này là Chưa chạy. [Agile, mục 9](method/agile.md#9-ba-host)
+Xem cách nạp luật lõi cho từng nền tảng. [hosts/](hosts/README.md)
 
 ## Cài
 
@@ -65,11 +140,11 @@ sau bốn sprint. Tổng quan cả repo cho người mới (tính năng, cách h
 | `AGENTS.md` | Luật lõi nạp đầu phiên (ngân sách ≤120 dòng, ≤10 KB) |
 | `method/` | Quy trình, cỡ việc, thang mức, bằng chứng, quy ước, cổng review; `standards/` là các chuẩn code |
 | `roles/` · `tiers/` | Thẻ vai (thực thi, kiểm định, chuyên đề); định nghĩa tier và hợp đồng bảng tier |
-| `skills/` · `agents/` | Skill để phẳng (`skills/<tên>/SKILL.md`); agent (chỉ đọc, riêng `build-fixer` được sửa — T2) |
+| `skills/` · `agents/` | Skill để phẳng (`skills/<tên>/SKILL.md`) và agent chỉ đọc. `build-fixer` (Tier 2) được sửa file để khắc phục lỗi build |
 | `templates/` | Mẫu tài liệu sprint, sổ gốc, cấu hình dự án |
 | `scripts/` · `tests/` · `samples/` | `init`, `check`, `index`; test; dự án mẫu kèm kết quả kỳ vọng |
 | `hosts/` | Cài và nạp theo từng harness, điểm cắm của lớp riêng |
-| `docs/` | Tổng quan repo; bảng tên cũ → tên mới; hồ sơ áp khuôn chuẩn hóa; xử lý sự cố |
+| `docs/` | Tổng quan repo, [bảng thuật ngữ](docs/GLOSSARY.md), bảng tên cũ → tên mới, hồ sơ áp khuôn chuẩn hóa và xử lý sự cố |
 
 ## Skill và lệnh
 

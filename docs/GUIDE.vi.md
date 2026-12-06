@@ -14,14 +14,14 @@ hoặc bản trang web <https://github.com/OPC-VN/agent-agile-team>.
 
 - **Sprint** = một mục tiêu (một tính năng, một lần sửa lỗi, một đợt chỉnh), dài ngắn tùy việc, không đo theo
   tuần. Mỗi sprint có một thư mục với bốn tài liệu: SPEC (làm gì), PLAN (làm thế nào), PROGRESS (đang tới
-  đâu), REPORT (kết quả). Việc **rất nhỏ** chỉ cần một file `SPRINT.md` hai phần (Kế hoạch, Kết quả); việc **nhỏ** một
+  đâu), REPORT (kết quả). Việc **rất nhỏ** chỉ cần một file `TASK.md` hai phần (Kế hoạch, Kết quả); việc **nhỏ** một
   `SPRINT.md` đủ bốn phần; từ cỡ vừa mới dùng bốn tài liệu.
 - **Sổ gốc** — ba file sống lâu của dự án: REQUESTS (mọi yêu cầu theo thời gian, mã `RQ-001`…), SPRINTS
   (mọi sprint, mã `SPR-01`…), SPECS (mọi tính năng đang chạy, mã `FS-001`…). Đầu mỗi sổ có khối "Đang mở" để
   agent tra nhanh.
 - **Vai và tier** — agent nhận vai (Analyst điều phối, Architect, Implementer, QA, Researcher tìm đọc không kết luận,
-  Business Reviewer, Tech Reviewer, Gate Delegate, Advisor — chín vai, ba nhóm: thực thi, kiểm định, tư vấn); mỗi vai có **tier** (`T1` tư duy · `T2` thực thi · `T3` việc vặt và chạy test) thay vì tên
-  model. Ai làm thì **không** tự chấm việc của mình.
+  Business Reviewer, Tech Reviewer, Gate Delegate, Advisor — chín vai thuộc ba nhóm thực thi, kiểm định và tư vấn). Vai quyết định tier dùng để chọn model. Xem [bảng tier theo vai](../tiers/README.md#1-quy-đổi-tier-theo-vai).
+  Người kiểm định độc lập với người làm.
 
 ## 2. Dựng khung cho dự án (một lần)
 
@@ -52,7 +52,8 @@ python "$HOME\agent-agile-team\scripts\init.py" . --apply
 | 5. REPORT | **Cổng 2:** kết luận Đạt / Đạt có điều kiện / Không đạt | Viết REPORT (kết luận trước, cách dùng, cách hoàn tác, việc để lại), nợ còn lại thành dòng `RQ-` mới |
 | 6. Bài học | Quyết có nâng bài học thành luật hay không | Ghi bài học vào nơi môi trường quy định; bài quan trọng chỉ **đề xuất** nâng |
 
-Ở mỗi cổng bạn có thể xin T1 một **khuyến nghị** (chọn gì, vì sao, loại gì, sai thì tốn gì); cổng vẫn là của bạn. Muốn T1 **duyệt thay** thì phải nói rõ câu cấp quyền có phạm vi và hạn (mặc định tắt; `method/process.md` mục 3); nói "Thu hồi duyệt thay SPR-NN." là dừng ngay.
+Ở mỗi cổng, bạn có thể xin vai kiểm định (Tier 3–4) **khuyến nghị** về lựa chọn, lý do và chi phí nếu sai.
+Muốn vai kiểm định **duyệt thay**, bạn cần nêu lời cấp quyền có phạm vi và hạn. Nói "Thu hồi duyệt thay SPR-NN." để dừng ngay. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
 
 Câu lệnh mẫu để bắt đầu: *"Dùng agent-agile-team: thêm chức năng tra cứu đơn theo mã cho dự án này."*
 

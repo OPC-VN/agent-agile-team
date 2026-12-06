@@ -1,11 +1,13 @@
 """Kiểm chuẩn tài liệu và vùng rào trong phương pháp định cỡ."""
 
 import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
 
 from _common import mask_markdown
+from test_install_docs import LINK, broken_links
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -171,12 +173,6 @@ LEGACY_TIER_ALLOWLIST = {
     "skills/*/tests/",
 }
 LEGACY_TIER_TEMP_ALLOWLIST = {
-    "README.md": "TK11",
-    "README.vi.md": "TK11",
-    "docs/GUIDE.md": "TK11",
-    "docs/GUIDE.vi.md": "TK11",
-    "docs/OVERVIEW.md": "TK11",
-    "docs/OVERVIEW.vi.md": "TK11",
     "skills/writing-plan/SKILL.md": "lát 3",
     "skills/intake/SKILL.md": "lát 3",
     "skills/running-sprint/SKILL.md": "lát 3",
@@ -347,3 +343,138 @@ def test_no_legacy_tier_schema_wording() -> None:
     for path in ("docs/INSTALL.md", TIER_README):
         content = " ".join(_read(REPO / path).casefold().split())
         assert not any(wording in content for wording in obsolete), path
+
+
+READMES = {
+    "README.md": ("Documentation standard", "By platform", "Install"),
+    "README.vi.md": ("Chuẩn tài liệu", "Theo nền tảng", "Cài"),
+}
+GLOSSARY = REPO / "docs" / "GLOSSARY.md"
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
+
+
+def _h2_section(text: str, title: str) -> str:
+    headings = re.split(r"(?m)^##[ \t]+([^\n]+)\n", text)
+    for heading, body in zip(headings[1::2], headings[2::2]):
+        if heading.startswith(title):
+            return body
+    raise AssertionError(f"Thiếu mục ## {title}")
+
+
+def _tables(text: str) -> list[list[str]]:
+    tables = []
+    blocks = re.findall(r"(?m)(?:^[ \t]*\|[^\n]*\|[ \t]*(?:\n|$))+", text)
+    for block in blocks:
+        rows = block.splitlines()
+        if len(rows) >= 2 and re.fullmatch(r"\s*\|(?:\s*:?-+:?\s*\|)+\s*", rows[1]):
+            tables.append(rows)
+    return tables
+
+
+def _cells(row: str) -> list[str]:
+    return [cell.strip() for cell in row.strip().strip("|").split("|")]
+
+
+def _readme_tables(path: str) -> list[list[str]]:
+    return _tables(_h2_section(_read(REPO / path), READMES[path][0]))
+
+
+def _platform_paragraph(path: str) -> str:
+    title, label, _ = READMES[path]
+    content = _h2_section(_read(REPO / path), title)
+    for paragraph in re.split(r"\n\s*\n", content):
+        if paragraph.startswith(f"**{label}."):
+            return paragraph
+    raise AssertionError(f"{path}: thiếu đoạn {label}")
+
+
+def test_readmes_have_standard_section_with_five_tables() -> None:
+    for path in READMES:
+        assert len(_readme_tables(path)) == 5, path
+
+
+def test_readme_tables_have_equal_row_counts_in_both_languages() -> None:
+    counts = [[len(table) - 2 for table in _readme_tables(path)] for path in READMES]
+    assert counts[0] == counts[1]
+
+
+def test_readme_code_spans_match_in_both_languages() -> None:
+    spans = [
+        [set(CODE_SPAN.findall("\n".join(table))) for table in _readme_tables(path)]
+        for path in READMES
+    ]
+    assert spans[0] == spans[1]
+
+
+def test_readmes_name_three_platforms_and_point_to_hosts() -> None:
+    for path in READMES:
+        paragraph = _platform_paragraph(path)
+        assert all(name in paragraph for name in ("Claude Code", "Codex", "Antigravity")), path
+        assert re.search(r"\]\((?:\./)?hosts/[^)\s]*\)", paragraph), path
+
+
+def test_readme_relative_links_resolve() -> None:
+    for path in READMES:
+        assert broken_links(_read(REPO / path), REPO) == [], path
+
+
+def test_readmes_link_to_install_section_near_top() -> None:
+    for path, (_, _, title) in READMES.items():
+        lines = _read(REPO / path).splitlines()
+        assert f"## {title}" in lines, path
+        assert re.search(rf"\[[^\]]+\]\(#{title.casefold()}\)", "\n".join(lines[:6])), path
+
+
+def test_readmes_platform_paragraph_covers_direct_assignment() -> None:
+    for path in READMES:
+        paragraph = _platform_paragraph(path)
+        assert "`TASK.md`" in paragraph, path
+        assert re.search(r"\]\(method/agile\.md(?:#[^)]+)?\)", paragraph), path
+
+
+def test_glossary_covers_every_code_of_id_convention() -> None:
+    source = _read(REPO / "skills" / "id-convention" / "SKILL.md")
+    codes = {
+        _cells(row)[1].strip("`")
+        for table in _tables(_h2_section(source, "2. Bảng mã"))
+        for row in table[2:]
+    }
+    assert {"RQ-", "SPR-"} <= codes
+    glossary_codes = set(CODE_SPAN.findall(_read(GLOSSARY)))
+    assert codes <= glossary_codes, sorted(codes - glossary_codes)
+
+
+def test_glossary_covers_every_name_of_naming_table() -> None:
+    source = _read(REPO / "templates" / "README.md")
+    naming = source.split("**Bảng tên chuẩn của file kèm**", 1)[1]
+    table = _tables(naming)[0]
+    assert _cells(table[0]) == ["Khoá", "Tên chuẩn", "Tên cũ", "Đặt ở"]
+    names = set()
+    for row in table[2:]:
+        key, canonical, old, _ = _cells(row)
+        if match := CODE_SPAN.fullmatch(key):
+            names.add(match[1])
+        names.update(CODE_SPAN.findall(f"{canonical} {old}"))
+    glossary = set(CODE_SPAN.findall(_read(GLOSSARY)))
+    assert names <= glossary, sorted(names - glossary)
+
+
+def test_glossary_lists_every_agent_with_its_role() -> None:
+    catalog = json.loads(_read(REPO / "tiers" / "role-catalog.json"))["roles"]
+    rows = [_cells(row) for table in _tables(_read(GLOSSARY)) for row in table[2:]]
+    for agent in sorted((REPO / "agents").glob("*.md")):
+        name = agent.stem
+        role = catalog[name].get("inherits", name).replace("-", " ")
+        matches = [row for row in rows if row[0] == f"`{name}`"]
+        assert len(matches) == 1, name
+        assert re.search(rf"\b{re.escape(role)}\b", matches[0][1], re.IGNORECASE), (name, role)
+
+
+def test_glossary_rows_point_to_existing_rule_files() -> None:
+    glossary = _read(GLOSSARY)
+    assert broken_links(glossary, GLOSSARY.parent) == []
+    for table in _tables(glossary):
+        assert _cells(table[0])[-1] == "Nguồn luật"
+        for row in table[2:]:
+            paths = [link.split("#", 1)[0] for link in LINK.findall(_cells(row)[-1])]
+            assert paths and all((GLOSSARY.parent / path).is_file() for path in paths), row
