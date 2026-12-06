@@ -238,7 +238,7 @@ PINNED_FLOOR_FILES_EXTRA = (
 # Sửa chữ trong vùng sàn thì đổi cả băm ở đây trong cùng commit, có lý do và có 5 ý Đức gật cho file luật đó.
 PINNED_ZONE_HASHES = {
     ("AGENTS.md", 0): (
-        "d6c9164b5de57f9ad7261b043ee5f8e6a5f82039a14feb742e0beb15d526e6c7",  # SPR-32 B5: vùng 1 chỉ thêm tiền tố "Khi agile BẬT (người dùng đã gõ lệnh…)" cho đúng với công tắc người dùng tự bật; TK27b: Gate Delegate không quyết thay ở (a), (b), bảy mục luôn chặn (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
+        "0a796126769416e89e3fe7cf67d2aa00b1bb77c6c707cef09557c70986ffb38d",  # SPR-48 TK9 (Đức gật năm ý nhóm 3, chat 06/12/2026 14:15): vùng 1 đổi "SPRINT.md" thành "TASK.md"/"SPRINT.md" ở câu làm thẳng và câu việc rất nhỏ/nhỏ; trước đó: SPR-32 B5: vùng 1 chỉ thêm tiền tố "Khi agile BẬT (người dùng đã gõ lệnh…)" cho đúng với công tắc người dùng tự bật; TK27b: Gate Delegate không quyết thay ở (a), (b), bảy mục luôn chặn (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
         "4b323c11af8e6565233ac641e959baa920cf9faec3e1a57044959c4dcbfedb8c"),  # SPR-32 B5: chữ quanh mốc đổi vì AGENTS.md dời mục (dòng trước mốc là tiêu đề mới, dòng sau là "## Văn phong phản hồi")
     ("AGENTS.md", 1): (
         "b2ab61f8f3c47cc2db3724e02a7a894eb0054db1e5651758bd50ba8ca7d81aa4",  # SPR-32 TK6e M1 (R2 Opus): bullet version/đẩy/gộp/tag có nhánh "Khi agile BẬT" (kể cả `manual`: người dùng ký) và "Khi agile TẮT" (không cổng; người dùng quyết); trước đó: TK27b: lệnh phá hoàn tác + đẩy chỉ khi có lời cấp, kiểm ruleset, quét secret (Sec RF3, RF4)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
