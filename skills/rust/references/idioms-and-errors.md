@@ -67,7 +67,7 @@ Huỷ trong Tokio là **hợp tác**: drop một future hoặc `abort()` một t
 
 **Không giữ `std::sync::MutexGuard` qua `.await`** (xem mục 4): future thành `!Send` nên không `spawn` được, và nếu biên dịch được vẫn dễ deadlock; drop guard trước `.await` hoặc dùng `tokio::sync::Mutex`.
 
-Minh hoạ (chưa biên dịch thử; giả định `tokio` với feature `rt`, `time`, `macros`, `sync` và `tokio-util`):
+Minh hoạ (chưa biên dịch trọn vì máy chưa có `tokio-util`; dạng chờ permit trong `select!` có `break` đã `cargo check` với token giả lập; giả định `tokio` với feature `rt`, `time`, `macros`, `sync` và `tokio-util`):
 
 ```rust
 use std::{sync::Arc, time::Duration};
@@ -78,7 +78,12 @@ async fn run_all(items: Vec<u32>, token: CancellationToken) {
     let limit = Arc::new(Semaphore::new(4));
     let mut set = JoinSet::new();
     for item in items {
-        let permit = limit.clone().acquire_owned().await.expect("semaphore không bị đóng");
+        // Chờ chỗ trống cũng phải nghe huỷ; `biased;` kiểm huỷ trước để không spawn thêm khi đã huỷ.
+        let permit = tokio::select! {
+            biased;
+            _ = token.cancelled() => break,
+            p = limit.clone().acquire_owned() => p.expect("semaphore không bị đóng"),
+        };
         let token = token.clone();
         set.spawn(async move {
             let _permit = permit; // trả permit khi task kết thúc

@@ -19,12 +19,15 @@
 
 - **Chuỗi UTF-16 có NUL cuối và sống đủ lâu.** Dựng `Vec<u16>` bằng `OsStr::encode_wide().chain(std::iter::once(0)).collect()`; giữ vector trong biến cục bộ **suốt lời gọi**, không truyền `.as_ptr()` của giá trị tạm đã bị drop. Chuỗi có NUL ở giữa phải bị từ chối trước khi gọi.
 - **Kiểm giá trị trả về rồi đọc lỗi ngay.** Mỗi hàm có quy ước riêng: `GetFileAttributesW` trả `INVALID_FILE_ATTRIBUTES`, `CreateFileW` trả `INVALID_HANDLE_VALUE`, nhiều hàm khác trả `0`/null. So đúng giá trị lỗi của hàm đó, rồi đọc `GetLastError()` (hoặc `std::io::Error::last_os_error()`) **ngay sau lời gọi**, trước mọi việc khác (cấp phát, log) vì chúng có thể ghi đè mã lỗi. Đổi thành `Result`, không trả giá trị thô lên tầng trên.
-- **Bọc `HANDLE` trong kiểu có `Drop`.** `struct OwnedHandle(HANDLE);` với `Drop` gọi `CloseHandle` một lần; không `Clone`, không `Copy`; hàm tạo kiểm `INVALID_HANDLE_VALUE`/null. Nhờ vậy đường lỗi (`?`, panic) cũng đóng tay cầm.
+- **Dùng `std::os::windows::io::OwnedHandle` cho tay cầm sở hữu đóng bằng `CloseHandle`.** Kiểu này ổn định từ Rust 1.63. `Drop` gọi `CloseHandle` đúng một lần, kể cả khi trả lỗi qua `?` hoặc khi ngăn xếp được thu dọn do panic. Kiểu không `Copy` và có `try_clone` để nhân bản tay cầm.
+  Dùng `HandleOrInvalid::from_raw_handle(raw)` cho hàm trả `INVALID_HANDLE_VALUE` khi lỗi (ví dụ `CreateFileW`) và `HandleOrNull::from_raw_handle(raw)` cho hàm trả null khi lỗi (ví dụ `OpenProcess`, `CreateEventW`), rồi chuyển bằng `OwnedHandle::try_from(..)`. Vì `InvalidHandleError` và `NullHandleError` không mang mã lỗi, gắn `.map_err(|_| io::Error::last_os_error())` ngay tại lời gọi `try_from`, trước mọi thao tác khác.
+  `from_raw_handle` là `unsafe`. Trong khối `unsafe`, ghi `// SAFETY:` nêu rõ giá trị vừa được hàm đó trả về và nếu là tay cầm hợp lệ thì mình sở hữu, chưa ai đóng. Chỉ bọc tay cầm mình sở hữu. Tay cầm giả như `GetCurrentProcess()` và tay cầm mượn như `GetStdHandle` không đưa vào `OwnedHandle`. Dùng `BorrowedHandle` nếu cần biểu diễn tay cầm mượn.
+- **Chỉ tự viết kiểu có `Drop` cho tay cầm đóng bằng hàm khác `CloseHandle`.** Ví dụ `FindClose` cho tay cầm từ `FindFirstFileW` và `RegCloseKey` cho khoá registry. Kiểu tự bọc không `Clone` và không `Copy`.
 - **`// SAFETY:` nêu bất biến cụ thể**, không chép lại chữ «unsafe». Tốt: «`wide` kết thúc bằng NUL và còn sống đến hết lời gọi; con trỏ không null». Xấu: «gọi API Windows nên an toàn».
 - **Gom `unsafe` vào một module mỏng** (ví dụ `sys` hoặc `win32`) trả về API an toàn (`fn file_attributes(&Path) -> io::Result<u32>`); phần còn lại của crate không có `unsafe`.
 - **Miễn trừ lint có chủ đích.** Khi workspace đặt `unsafe_code = "warn"`, chỉ module FFI mới có `#![allow(unsafe_code, reason = "Win32 FFI boundary")]` (hoặc `#[allow(...)]` trên từng mục) kèm lý do; không nới ở cấp crate hay workspace.
 
-Minh hoạ (chưa biên dịch thử; giả định crate `windows-sys` với feature `Win32_Storage_FileSystem`):
+Minh hoạ (đã `cargo check` không cảnh báo với crate `windows-sys 0.59`, feature `Win32_Storage_FileSystem`):
 
 ```rust
 use std::{io, os::windows::ffi::OsStrExt, path::Path};
@@ -43,6 +46,6 @@ pub fn file_attributes(path: &Path) -> io::Result<u32> {
 
 ## Ghi nhớ khi viết FFI/tiến trình
 
-- Mọi lời gọi Win32 kiểm giá trị trả về và `GetLastError` ngay sau lời gọi; bọc tay cầm (`HANDLE`) trong kiểu có `Drop` đóng tay cầm.
+- Mọi lời gọi Win32 kiểm giá trị trả về và `GetLastError` ngay sau lời gọi; giữ tay cầm sở hữu trong `std::os::windows::io::OwnedHandle` (tự bọc chỉ khi đóng bằng hàm khác `CloseHandle`).
 - Lệnh con dựng từ đối số tách riêng (`Command::arg`), không ghép chuỗi lệnh; ghi rõ cách xử lý dấu `"` và khoảng trắng nếu phải đi qua `cmd.exe`/PowerShell.
 - `unsafe` chỉ ở biên mỏng, mỗi khối có `// SAFETY:` (xem `idioms-and-errors.md`).
