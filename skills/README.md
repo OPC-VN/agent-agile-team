@@ -114,7 +114,7 @@ cột `result` là đoạn đầu (số kịch bản Đạt), chi tiết RED và
 số câu Đạt hẳn trên tổng số câu (kèm số Một phần và Không đạt), `points-right` là Đạt + Một phần (số câu trỏ đúng nơi),
 `at/below threshold` là so với ngưỡng ở `skills/writing-skills/references/testing.md` mục 9; định nghĩa đầy đủ ở mỗi `retrieval.md`.
 `below threshold` nghĩa là skill còn thiếu nội dung, không phải agent trỏ sai. `date` 2026-10-03 là lần chạy hoặc chạy lại ở SPR-02, 2026-10-04 ở SPR-04, trên bản skill hiện tại
-(`claude-sonnet-5-5`, tier T3); mọi tệp đều có `tier` và `skill_sha`.
+(`claude-sonnet-5-5`, Tier 2 — vai QA; bản ghi cũ ghi `T3`); mọi tệp đều có `tier` và `skill_sha`.
 
 | Skill | Loại | Tệp thử | `result` | `date` |
 |---|---|---|---|---|

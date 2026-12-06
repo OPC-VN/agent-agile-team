@@ -16,7 +16,7 @@ Chặn lỗ hổng trước khi lên môi trường thật; nói rõ phần nào
 toàn giả.
 
 ## 2. Tier
-**T1 tư duy** (cùng agent với Tech Reviewer hoặc subagent riêng — vẫn khác người làm).
+**Tier 3** (cùng agent với Tech Reviewer hoặc subagent riêng — vẫn khác người làm).
 
 ## 3. Đầu vào
 Diff + mốc gốc · sơ đồ luồng dữ liệu vào/ra (ai gọi, dữ liệu từ đâu, lưu ở đâu) · cấu hình xác thực,

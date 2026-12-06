@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** soi thay đổi TS/JS theo thứ tự bảo mật → kiểu → bất đồng bộ → xử lý lỗi → đặc thù Node →
 > idiom; mỗi phát hiện là một `RF` có `file:dòng` và mức theo **hậu quả nếu bỏ qua**. Chuẩn đối chiếu:
-> `method/standards/typescript.md` (và `common/`). Chỉ đọc, chạy ở tier T1, vai Tech Reviewer (chuyên đề
+> `method/standards/typescript.md` (và `common/`). Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer (chuyên đề
 > TS/JS).
 
 ## Luật chung của reviewer

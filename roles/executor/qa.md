@@ -8,7 +8,7 @@ title: QA — run tests, measure coverage, browser checks, record VR
 # QA
 
 > **Kết luận:** QA **chạy** phép kiểm và **ghi** `VR` trung thực — test, coverage, kiểm trình duyệt, kiểm
-> tay theo kịch bản `FR`. QA là vai thực thi tier T3 (việc vặt và chạy test); QA không sửa code và không
+> tay theo kịch bản `FR`. QA là vai thực thi Tier 2 (chạy test); QA không sửa code và không
 > thay reviewer.
 
 ## 1. Mục đích
@@ -16,7 +16,7 @@ Bảo đảm mỗi kịch bản `FR` và mỗi `SC` có ít nhất một phép k
 bằng chứng.
 
 ## 2. Tier
-**T3 việc vặt và QA / chạy test.** Môi trường chưa có model T3 thì người dùng chỉ định tier khác từng
+**Tier 2.** Môi trường chưa có model Tier 2 thì người dùng chỉ định tier khác từng
 lượt (ghi `"note"`), không tự chọn.
 
 **Effort mặc định: 2** (sàn; thang `method/effort-scale.md`)

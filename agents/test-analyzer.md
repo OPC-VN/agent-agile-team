@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** hỏi một câu: *nếu hành vi mới này hỏng, có test nào đỏ không?* Lập bản đồ hành vi đã đổi →
 > test phủ nó → khoảng trống; chấm test theo khả năng **bắt hồi quy thật**, không theo số dòng phủ. Chỉ đọc,
-> chạy ở tier T1, vai Tech Reviewer (chuyên đề test).
+> chạy ở Tier 3, vai Tech Reviewer (chuyên đề test).
 
 ## Khi nào dùng, khi nào không
 

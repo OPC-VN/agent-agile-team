@@ -16,7 +16,7 @@ Chặn giao diện "chạy trên máy tôi" nhưng hỏng với người dùng t
 hoặc rò dữ liệu/secret ra client.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 3.**
 
 ## 3. Đầu vào
 Diff component/state/style · kịch bản `FR` liên quan giao diện · kết quả `web-qa` của QA (ảnh, điểm sức

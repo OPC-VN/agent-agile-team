@@ -116,8 +116,8 @@ echo 'export AGENT_AGILE_DENYLIST="<path to the denylist .txt file>"' >> ~/.zshr
 zsh -lic 'echo $AGENT_AGILE_TIERS'      # check through a login shell, not with echo in the current shell
 ```
 
-File shapes: the tier table follows [`tiers/tiers.example.json`](../tiers/tiers.example.json) (schema 1
-or 2; the matrix form is in [`tiers/ROLE-MATRIX.example.md`](../tiers/ROLE-MATRIX.example.md)); the denylist follows
+File shapes: the tier table follows [`tiers/tiers.example.json`](../tiers/tiers.example.json) (current schema `3`;
+the matrix form is in [`tiers/ROLE-MATRIX.example.md`](../tiers/ROLE-MATRIX.example.md)); the denylist follows
 [`tests/README.md`](../tests/README.md). Where lessons are stored and the cross-call bridge: [`hosts/README.md`](../hosts/README.md) sections 2–3.
 Variables are only visible to **new** processes: restart the AI application.
 

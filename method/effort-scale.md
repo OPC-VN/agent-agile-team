@@ -17,7 +17,7 @@ updated: 2026-10-22
 |---|---|---|---|---|---|
 | 1 | rất dễ | `low` | `low` | `-low` | `low` |
 | 2 | dễ | `medium` | `medium` | `-medium` | `medium` |
-| 3 | vừa (sàn T1, Implementer) | `high` | `high` | `-high` | `high` |
+| 3 | vừa (sàn của vai Tier 3–4 và Implementer) | `high` | `high` | `-high` | `high` |
 | 4 | khó | `xhigh` | `xhigh` | không có | `xhigh` |
 | 5 | rất khó, phân tích sâu | `max` | `max` | không có | `max` |
 | ngoài thang | native-only | `ultracode` = cờ chế độ (`xhigh` + dynamic workflows), `ultrathink` = từ khoá một lượt | `ultra`, `none`, `minimal` | — | — |
@@ -27,7 +27,7 @@ Cột `agy --effort` chưa có bằng chứng capability; chưa dùng.
 ## 2. Độ khó 1–5
 
 - **Độ khó 1–5** nối ba trục của task-routing (`scope_dependencies`, `plan_readiness`, `execution_complexity`, ordinal 0–2):
-  1 = cả ba = 0 · 2 = max = 1 · 3 = đúng một trục = 2 · 4 = hai trục = 2 · 5 = cả ba = 2 **hoặc** T1/người dùng nâng tường
+  1 = cả ba = 0 · 2 = max = 1 · 3 = đúng một trục = 2 · 4 = hai trục = 2 · 5 = cả ba = 2 **hoặc** vai Tier 3–4 hoặc người dùng nâng tường
   minh có `Phán quyết:` (nhiều phương án chưa có tiền lệ, cần phân tích sâu). Mức 5 không bao giờ do máy suy từ số file.
 
 ## 3. Chọn effort khi giao việc

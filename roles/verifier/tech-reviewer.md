@@ -16,7 +16,7 @@ Bắt lỗi sẽ thành sự cố, lỗ hổng hay nợ không trả nổi — t
 sai từ đầu.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 3.**
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
 

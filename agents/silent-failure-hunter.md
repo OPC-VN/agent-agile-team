@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** không khoan nhượng với lỗi bị nuốt: tìm khối bắt lỗi rỗng, fallback che hỏng thật, lỗi mất
 > ngữ cảnh khi lan truyền, đường I/O không có timeout hay rollback. Mỗi phát hiện là một `RF` có
-> `file:dòng` và **tác động** cụ thể. Chỉ đọc, chạy ở tier T1, vai Tech Reviewer.
+> `file:dòng` và **tác động** cụ thể. Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer.
 
 ## Luật chung của reviewer
 

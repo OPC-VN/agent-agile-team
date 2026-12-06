@@ -71,7 +71,7 @@ Kết luận: **giữ** = BA và repo khớp, dùng như BA · **đổi** = tron
 | 4 | `US1` dùng mà không định nghĩa (BA:151) | `US` là câu chuyện người dùng, chỉ định nghĩa trong SPEC | **đổi** — đặt lại tên hoặc định nghĩa trong bảng tiền tố của dự án |
 | 5 | tên vai lệch: "QA Assessor Astra" (BA:3, BA:140) và "QA & Risk Assessor Astra" (BA:65, BA:81) | thẻ vai một tên ở `roles/` | **đổi** — thống nhất một tên |
 | 6 | vai gắn tên nhân vật kèm danh sách model (BA:57, BA:61, BA:65, BA:77, BA:80, BA:83) | giao theo tier; model đọc từ bảng tier (biến `AGENT_AGILE_TIERS`), không buộc vào vai | **đổi** — hồ sơ ghi vai repo · tier · model thật dùng · effort; tên nhân vật chỉ là tên gọi (bảng dưới) |
-| 7 | T3 là "Giám Định Độc Lập & An Toàn" (BA:64, BA:81–82) | T3 là QA và Researcher; giám định là vai kiểm định T1 | **đổi** — giám định của Astra tương ứng Tech Reviewer T1, không phải T3 (bảng dưới) |
+| 7 | T3 là "Giám Định Độc Lập & An Toàn" (BA:64, BA:81–82) | QA là Tier 2, Researcher là Tier 1; giám định là vai kiểm định Tier 3 | **đổi** — giám định của Astra tương ứng Tech Reviewer Tier 3 (bảng dưới) |
 | 8 | Argon thiết kế kiến trúc, API (BA:76) và cùng ký Cổng 1 (BA:68), đánh giá ở Cổng 2 (BA:139) | người làm không tự chấm; Cổng 1 và Cổng 2 do chủ sản phẩm quyết, duyệt thay chỉ khi được cấp | **đổi** — Argon (Architect) không ký cổng; reviewer chỉ đánh giá |
 | 9 | Cổng 2 chỉ có "CHẤP THUẬN NGHIỆM THU (APPROVED & CLOSED)" (BA:141) | Cổng 2 có ba kết luận | **đổi** — "APPROVED & CLOSED" tương ứng **Đạt**; Cổng 2 luôn có đủ Đạt / Đạt có điều kiện / Không đạt |
 | 10 | `FE-09` đứng trước `FE-08`; `MOD-06` có `FE-07`, `FE-09` chung `plans/06-customer-account/` (BA:156–158) | một sprint = một mục tiêu = một thư mục hồ sơ | **hỏi** — thứ tự và thư mục chung là chủ ý hay sót |
@@ -92,12 +92,12 @@ Bảng nhân vật dưới ánh xạ ba tên nhân vật của BA sang vai repo:
 
 | Nhân vật | Vai và tier theo BA | Model BA ghi | Vai repo · tier repo |
 |---|---|---|---|
-| Argon | Chief Architect · T1 (BA:75) | `pro / sonnet / opus` (BA:57; BA:77 thêm `inherit`) | Architect · T1 — lập PLAN, thiết kế; **không** ký cổng |
-| Gemini Flash | Lead Implementer · T2 (BA:78) | `flash / inherit` (BA:61, BA:80) | Implementer · T2 |
-| Astra | QA & Risk Assessor · T3 (BA:81) | `pro / codex / sonnet` (BA:65, BA:83) | **một → nhiều:** phần giám định (bảo mật, rủi ro, số liệu) = Tech Reviewer · T1 kéo chuyên đề security; phần chạy test = QA · T3 |
+| Argon | Chief Architect · T1 (BA:75) | `pro / sonnet / opus` (BA:57; BA:77 thêm `inherit`) | Architect · Tier 3 — lập PLAN, thiết kế; **không** ký cổng |
+| Gemini Flash | Lead Implementer · T2 (BA:78) | `flash / inherit` (BA:61, BA:80) | Implementer · Tier 2 |
+| Astra | QA & Risk Assessor · T3 (BA:81) | `pro / codex / sonnet` (BA:65, BA:83) | **một → nhiều:** phần giám định (bảo mật, rủi ro, số liệu) = Tech Reviewer · Tier 3 kéo chuyên đề security; phần chạy test = QA · Tier 2 |
 
-- **T3 của FineFood không phải T3 của repo.** BA dùng T3 cho giám định độc lập; repo dùng T3 cho QA và
-  Researcher, còn giám định là nhóm kiểm định T1 ([roles/README.md](../roles/README.md)).
+- **T3 của FineFood** là giám định độc lập. Repo dùng Tier 2 cho QA, Tier 1 cho
+  Researcher, còn giám định là nhóm kiểm định Tier 3 ([roles/README.md](../roles/README.md)).
 - **Cảnh báo trùng tên:** tên nhân vật trùng tên model của môi trường đang dùng (`gpt-6-astra`, `gemini-4-argon-high`) chỉ là
   trùng tên. Không suy model từ tên nhân vật; model đọc từ bảng tier.
 - Danh sách model của BA là gợi ý của dự án; repo không buộc model vào vai, PROGRESS ghi model **thật dùng**.
@@ -148,14 +148,14 @@ Tiêu đề phiên làm việc trên công cụ AI (Claude Code, Codex, Antigrav
 
 Khi một quyết định cần đọc nhiều nguồn (tài liệu BA, repo khác, tài liệu web), đi bốn bước; bước soát tuỳ chọn:
 
-1. **Đọc** — Researcher · T3 theo hợp đồng [roles/executor/researcher.md](../roles/executor/researcher.md): tìm,
+1. **Đọc** — Researcher · Tier 1 theo hợp đồng [roles/executor/researcher.md](../roles/executor/researcher.md): tìm,
    đọc, trích ≤2 dòng kèm nguồn; không thấy thì ghi "không tìm thấy"; không kết luận. Kết quả là một file trích
    trong `evidence/` của sprint.
-2. **Tổng hợp** — vai T1 (Analyst hoặc Architect): gom các trích, phân tích, **nêu mâu thuẫn** giữa nguồn; mỗi
+2. **Tổng hợp** — vai Tier 3 (Analyst hoặc Architect): gom các trích, phân tích, **nêu mâu thuẫn** giữa nguồn; mỗi
    nhận định trỏ dòng trích. Trước khi dùng, mở nguồn kiểm lại vài dòng trích và mọi số liệu.
 3. **Soát** (tuỳ chọn) — agent khác người tổng hợp đối chiếu bản tổng hợp với hồ sơ tính cách của dự án nếu có:
    chặn nịnh, chặn khẳng định thiếu nguồn; trả phát hiện có mức (Chặn / Phải sửa / Nên sửa / Ghi chú).
-4. **Khuyến nghị** — vai T1 nêu một phương án khuyến nghị, lý do, sai thì tốn gì; điều thuộc quyền người dùng thành
+4. **Khuyến nghị** — vai Tier 3 nêu một phương án khuyến nghị, lý do, sai thì tốn gì; điều thuộc quyền người dùng thành
    `CQ` (SPEC) hoặc `DN` (PLAN).
 
 ## 8. Đề nghị gửi repo nguồn

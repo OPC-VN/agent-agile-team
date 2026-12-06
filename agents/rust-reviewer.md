@@ -8,7 +8,7 @@ tools: [Read, Grep, Glob, Bash]
 
 > **Kết luận:** soi thay đổi Rust theo thứ tự công cụ (check, clippy, fmt, test) → `unsafe`/FFI → lỗi → đồng
 > thời → Windows → hợp đồng → idiom; mỗi phát hiện là một `RF` có `file:dòng` và mức theo **hậu quả nếu bỏ qua**.
-> Chỉ đọc, chạy ở tier T1, vai Tech Reviewer (chuyên đề Rust). Chuẩn đối chiếu: `method/standards/rust.md`
+> Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer (chuyên đề Rust). Chuẩn đối chiếu: `method/standards/rust.md`
 > (và `common/`); kỹ thuật chi tiết ở skill `rust`.
 
 ## Luật chung của reviewer

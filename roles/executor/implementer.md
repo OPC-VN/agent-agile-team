@@ -14,7 +14,7 @@ title: Implementer — code, tests and docs per task
 Biến một `TK` của PLAN thành mã, test và tài liệu chạy được, có bằng chứng.
 
 ## 2. Tier
-**T2 thực thi.** Người dùng chỉ định model khác tier cho một lượt thì ghi `"note"` trong `roles`.
+**Tier 2.** Người dùng chỉ định model khác tier cho một lượt thì ghi `"note"` trong `roles`.
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
 

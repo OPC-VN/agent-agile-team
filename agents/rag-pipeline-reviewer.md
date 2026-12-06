@@ -9,7 +9,7 @@ tools: [Read, Grep, Glob, Bash]
 > **Kết luận:** soi pipeline RAG theo đường đi của một câu hỏi: tài liệu được **cắt và đánh chỉ mục** đúng →
 > truy xuất **lọc quyền trước khi xếp hạng** → ngữ cảnh được **lọc** trước khi vào mô hình → trích dẫn chỉ trỏ
 > chunk đã truy xuất → có đường "không đủ ngữ cảnh". Trên hết: có **bộ đánh giá** với baseline và ngưỡng trước
-> khi tin output; thiếu là khoảng trống chặn. Chỉ đọc, chạy ở tier T1, vai Tech Reviewer (chuyên đề data).
+> khi tin output; thiếu là khoảng trống chặn. Chỉ đọc, chạy ở Tier 3, vai Tech Reviewer (chuyên đề data).
 
 ## Luật chung của reviewer
 

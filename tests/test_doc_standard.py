@@ -2,7 +2,10 @@
 
 import hashlib
 import re
+import subprocess
 from pathlib import Path
+
+from _common import mask_markdown
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -153,3 +156,198 @@ def test_feature_expansion_defines_product_code_scope() -> None:
     assert "**Mã sản phẩm**" in section
     assert "`FR-47`" in section
     assert "`FR3`" in section
+
+
+LEGACY_TIER_ALLOWLIST = {
+    "tiers/role-catalog.json",
+    "CHANGELOG.md",
+    "docs/MIGRATION.md",
+    "docs/MIGRATION.vi.md",
+    "scripts/check.py",
+    "scripts/_common.py",
+    "tests/",
+    "samples/",
+    "evals/",
+    "skills/*/tests/",
+}
+LEGACY_TIER_TEMP_ALLOWLIST = {
+    "skills/code-review/SKILL.md": "TK10.1",
+    "skills/code-review/references/reviewer.md": "TK10.1",
+    "skills/code-review/references/risk-tiers.md": "TK10.1",
+    "skills/security-review/SKILL.md": "TK10.1",
+    "README.md": "TK11",
+    "README.vi.md": "TK11",
+    "docs/GUIDE.md": "TK11",
+    "docs/GUIDE.vi.md": "TK11",
+    "docs/OVERVIEW.md": "TK11",
+    "docs/OVERVIEW.vi.md": "TK11",
+    "skills/writing-plan/SKILL.md": "lát 3",
+    "skills/intake/SKILL.md": "lát 3",
+    "skills/running-sprint/SKILL.md": "lát 3",
+    "skills/intake/references/agile.md": "lát 3",
+    "skills/closing-sprint/references/agile.md": "lát 3",
+}
+LEGACY_TIER_LABEL = re.compile(r"\bT[123]\b")
+SKILL_TEST_PATH = re.compile(r"skills/[^/]+/tests/")
+MD_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+)")
+TIER_README = "tiers/README.md"
+
+
+def _conversion_section_lines(lines: list[str]) -> set[int]:
+    """Tìm các dòng thuộc mục quy đổi, kể cả mục con."""
+    section_lines = set()
+    depth = None
+    for number, line in enumerate(lines, 1):
+        heading = MD_HEADING.match(line)
+        if heading:
+            level = len(heading[1])
+            if depth is not None and level <= depth:
+                depth = None
+            if depth is None and "quy đổi" in heading[2].casefold():
+                depth = level
+        if depth is not None:
+            section_lines.add(number)
+    return section_lines
+
+
+def test_no_legacy_tier_label_outside_allowlist() -> None:
+    types = ("*.md", "*.json", "*.py", "*.toml", "*.yml", "*.yaml", "*.txt")
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--", *types], cwd=REPO)
+    prefixes = tuple(path for path in LEGACY_TIER_ALLOWLIST if path.endswith("/") and "*" not in path)
+    violations = []
+    for path in tracked.decode("utf-8").split("\0"):
+        if (
+            not path or path in LEGACY_TIER_ALLOWLIST or path in LEGACY_TIER_TEMP_ALLOWLIST
+            or path.startswith(prefixes) or SKILL_TEST_PATH.match(path)
+        ):
+            continue
+        original = _read(REPO / path).splitlines()
+        lines = mask_markdown(original) if path.endswith(".md") else original
+        conversion = _conversion_section_lines(lines) if path == TIER_README else set()
+        for number, (line, raw) in enumerate(zip(lines, original), 1):
+            if number in conversion:
+                continue
+            if path == "method/feature-expansion.md":
+                if raw.lstrip().startswith("|"):
+                    start = 0
+                    cells = []
+                    for cell in raw.split("|"):
+                        end = start + len(cell)
+                        if "BA:" not in cell:
+                            cells.append(line[start:end])
+                        start = end + 1
+                    line = "|".join(cells)
+                elif "FineFood" in raw:
+                    continue
+            if LEGACY_TIER_LABEL.search(line):
+                violations.append(f"{path}:{number}: {raw.strip()}")
+    assert not violations, "\n".join(violations)
+
+
+def test_legacy_tier_temp_allowlist_names_only_planned_files() -> None:
+    planned_files = {
+        "skills/code-review/SKILL.md",
+        "skills/code-review/references/reviewer.md",
+        "skills/code-review/references/risk-tiers.md",
+        "skills/security-review/SKILL.md",
+        "README.md",
+        "README.vi.md",
+        "docs/GUIDE.md",
+        "docs/GUIDE.vi.md",
+        "docs/OVERVIEW.md",
+        "docs/OVERVIEW.vi.md",
+        "skills/writing-plan/SKILL.md",
+        "skills/intake/SKILL.md",
+        "skills/running-sprint/SKILL.md",
+        "skills/intake/references/agile.md",
+        "skills/closing-sprint/references/agile.md",
+    }
+    assert LEGACY_TIER_TEMP_ALLOWLIST.keys() <= planned_files
+    for path, task in LEGACY_TIER_TEMP_ALLOWLIST.items():
+        assert task in {"TK10.1", "TK11", "lát 3"}, path
+        assert (REPO / path).is_file(), path
+        assert LEGACY_TIER_LABEL.search(_read(REPO / path)), f"Gỡ {path} khỏi danh sách tạm"
+
+
+def test_tiers_readme_has_role_based_conversion_table() -> None:
+    expected = {
+        "Researcher": 1,
+        "Implementer": 2,
+        "QA": 2,
+        "Analyst": 3,
+        "Architect": 3,
+        "Tech Reviewer": 3,
+        "Business Reviewer": 4,
+        "Gate Delegate": 4,
+        "Advisor": 4,
+        "rust-reviewer": 3,
+    }
+    lines = _read(REPO / TIER_README).splitlines()
+    section = _conversion_section_lines(mask_markdown(lines))
+    assert section, "Thiếu mục quy đổi"
+    rows = [
+        line.strip().strip("|").split("|")
+        for number, line in enumerate(lines, 1)
+        if number in section and line.lstrip().startswith("|")
+    ]
+    missing = [
+        f"{role} · Tier {tier}"
+        for role, tier in expected.items()
+        if not any(
+            len(row) >= 2 and row[0].strip(" `*") == role and row[1].strip(" `*") == f"Tier {tier}"
+            for row in rows
+        )
+    ]
+    assert not missing, f"Thiếu hàng quy đổi: {', '.join(missing)}"
+    # Mỗi vai chỉ ứng với đúng một tier: một hàng trùng tên mà sai tier cũng là lỗi.
+    conflicting = sorted(
+        {
+            f"{row[0].strip(' `*')} · {row[1].strip(' `*')}"
+            for row in rows
+            if len(row) >= 2
+            and row[0].strip(" `*") in expected
+            and row[1].strip(" `*") != f"Tier {expected[row[0].strip(' `*')]}"
+        }
+    )
+    assert not conflicting, f"Vai có hơn một tier trong bảng quy đổi: {', '.join(conflicting)}"
+
+
+def test_tier_examples_in_code_blocks_use_new_scale() -> None:
+    """Khối code bị che ở test nhãn cũ; ví dụ frontmatter và mẫu khuyến nghị trong luật vẫn phải viết thang mới."""
+    legacy_examples = ("tier: T1", "tier: T2", "tier: T3", "[T1,", "[T2,", "[T3,", "Khuyến nghị (T1", "Khuyến nghị (T2", "Khuyến nghị (T3")
+    hits = []
+    for rel in ("method/agile.md", "method/process.md", "tiers/README.md"):
+        for number, line in enumerate(_read(REPO / rel).splitlines(), 1):
+            if any(example in line for example in legacy_examples):
+                hits.append(f"{rel}:{number}: {line.strip()}")
+    assert not hits, "Ví dụ còn nhãn tier cũ:\n" + "\n".join(hits)
+
+
+def test_tiers_readme_has_no_model_rank_section() -> None:
+    lines = mask_markdown(_read(REPO / TIER_README).splitlines())
+    headings = [heading[2] for line in lines if (heading := MD_HEADING.match(line))]
+    assert not any("bậc model" in heading.casefold() for heading in headings), headings
+
+
+def test_no_model_rank_wording_outside_allowlist() -> None:
+    grep = subprocess.run(
+        ["git", "grep", "-i", "-l", "-z", "-e", "bậc model", "--"],
+        cwd=REPO,
+        capture_output=True,
+        check=False,
+    )
+    assert grep.returncode in (0, 1), grep.stderr.decode("utf-8", errors="replace")
+    paths = grep.stdout.decode("utf-8").split("\0")
+    violations = [
+        path for path in paths if path and path != "CHANGELOG.md" and not path.startswith("tests/")
+        and not re.fullmatch(r"docs/MIGRATION[^/]*\.md", path) and not SKILL_TEST_PATH.match(path)
+        and path not in LEGACY_TIER_TEMP_ALLOWLIST
+    ]
+    assert not violations, "\n".join(violations)
+
+
+def test_no_legacy_tier_schema_wording() -> None:
+    obsolete = ("schema 1 or 2", "schema 1 hoặc 2", "(`1` hoặc `2`)")
+    for path in ("docs/INSTALL.md", TIER_README):
+        content = " ".join(_read(REPO / path).casefold().split())
+        assert not any(wording in content for wording in obsolete), path

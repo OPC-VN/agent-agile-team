@@ -1,32 +1,72 @@
 # Tier
 
-> **Kết luận:** vai được chỉ định theo **tier** (T1 tư duy · T2 thực thi · T3 việc vặt **và QA / chạy
-> test**), không theo tên model. Lõi chỉ biết ba tên tier; bảng tier → model nằm **ngoài repo** và được
-> đọc lúc giao việc. Cạn hạn mức thì **dừng, ghi `BR`, báo** — không tự hạ tier. Gọi chéo hãng chỉ **tư
-> vấn**, người dùng quyết. Luôn ghi model thực tế khi giao việc. Model của từng vai chọn theo **bậc model**
-> (1 thấp → 3 cao) — trục độ mạnh model, khác tier (mục 8).
+> **Kết luận:** giao việc theo vai và tier mặc định trong bảng dưới đây, từ Tier 1 đến Tier 5. Số lớn hơn yêu cầu
+> năng lực cao hơn. Bảng ánh xạ tier sang model nằm ngoài repo và được tra lúc giao việc. Ghi model thực tế vào
+> PROGRESS. Cạn hạn mức thì dừng phần việc đó, ghi `BR` và báo. Người dùng quyết khi có đề xuất gọi chéo hãng.
 
-## 1. Ba tier
+## 1. Quy đổi tier theo vai
 
-| Tier | Mục đích | Vai mặc định | Việc tiêu biểu |
+Bảng theo vai dưới đây thắng khi quy đổi. `legacy_alias` trong [role-catalog.json](role-catalog.json)
+chỉ dùng để đọc dữ liệu hồ sơ cũ. Cột nhãn cũ áp dụng cho hồ sơ thiếu `tier_scale`.
+
+| Vai, thẻ hoặc agent | Tier mặc định | Nhãn cũ | Chọn model |
 |---|---|---|---|
-| `T1` | **Tư duy** — phân tích, thiết kế, kiểm định | Analyst, Architect, Business Reviewer, Tech Reviewer (+ chuyên đề), Gate Delegate, Advisor | tiếp nhận, SPEC, PLAN, ADR, review, phán quyết, REPORT, bài học |
-| `T2` | **Thực thi** — viết mã, viết tài liệu theo plan | Implementer | hiện thực `TK`, test, sửa theo review, tài liệu kỹ thuật |
-| `T3` | **Việc vặt và QA / chạy test** | QA, Researcher | chạy bộ test, đo coverage, kiểm trình duyệt theo kịch bản, đổi tên, dọn file, chạy script sinh, đối chiếu số |
+| Researcher | Tier 1 | `T3` | Nhanh, chi phí thấp |
+| Implementer | Tier 2 | `T2` | Nhanh, chi phí thấp |
+| QA | Tier 2 | `T3` | Nhanh, chi phí thấp |
+| `build-fixer` | Tier 2 | `T2` | Nhanh, chi phí thấp |
+| Analyst | Tier 3 | `T1` | Suy luận mạnh |
+| Architect | Tier 3 | `T1` | Suy luận mạnh |
+| Tech Reviewer | Tier 3 | `T1` | Suy luận mạnh |
+| `dual-review` | Tier 3 | `T1` | Suy luận mạnh |
+| `backend-specialist` | Tier 3 | `T1` | Suy luận mạnh |
+| `data-specialist` | Tier 3 | `T1` | Suy luận mạnh |
+| `frontend-specialist` | Tier 3 | `T1` | Suy luận mạnh |
+| `security-specialist` | Tier 3 | `T1` | Suy luận mạnh |
+| `code-explorer` | Tier 3 | `T1` | Suy luận mạnh |
+| `code-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `comment-analyzer` | Tier 3 | `T1` | Suy luận mạnh |
+| `database-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `fastapi-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `python-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `rag-pipeline-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `react-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `rust-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `security-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| `silent-failure-hunter` | Tier 3 | `T1` | Suy luận mạnh |
+| `test-analyzer` | Tier 3 | `T1` | Suy luận mạnh |
+| `typescript-reviewer` | Tier 3 | `T1` | Suy luận mạnh |
+| Business Reviewer | Tier 4 | `T1` | Suy luận mạnh nhất |
+| Gate Delegate | Tier 4 | `T1` | Suy luận mạnh nhất |
+| Advisor | Tier 4 | `T1` | Suy luận mạnh nhất |
+| `business-reviewer` | Tier 4 | `T1` | Suy luận mạnh nhất |
+| `gate-delegate` | Tier 4 | `T1` | Suy luận mạnh nhất |
+| `advisor` | Tier 4 | `T1` | Suy luận mạnh nhất |
+| Người dùng | Tier 5 | — | Chỉ người dùng đặt |
 
-Nguyên tắc chọn: việc cần **suy luận hoặc phán xét** → T1; việc có PLAN rõ, cần **viết** → T2; việc có
-lệnh rõ, cần **chạy và ghi** → T3. Phân vân giữa hai tier → chọn tier **cao hơn** và ghi lý do.
+Trên Antigravity, Tier 1–2 dùng model có hậu tố mức thấp hoặc vừa. Tier 3 dùng model suy luận mạnh với
+chi phí thấp hơn model Tier 4 của cùng nền tảng.
+
+Khi giao việc, tra mã model của vai ở `ROLE-MATRIX.md` cạnh bảng `AGENT_AGILE_TIERS`. Nếu bảng thiếu
+`roles.<vai>`, lấy ô tier của vai. Nếu ô model lệch tiêu chí trong bảng quy đổi, ghi lý do trong `sources`
+và Analyst ghi `note` `model: <lý do>` khi giao. Chỉ định khác tier do người dùng quyết và được ghi vào `note`.
+Nâng effort trong tier theo độ khó. Mức 4 dùng khi cỡ lớn, rủi ro cao hoặc đầu bài mơ hồ.
+Phiên chính điều phối các phiên phụ dùng model do người dùng chọn.
+
+Chọn vai theo việc cần làm. Researcher tìm và trích nguồn, Implementer viết theo PLAN, QA kiểm theo kịch bản.
+Tier 3 dùng cho phân tích, thiết kế hoặc kiểm định kỹ thuật. Tier 4 dùng cho kiểm định nghiệp vụ, ký cổng hoặc
+tư vấn. Phân vân giữa hai tier trong dải của vai thì chọn tier cao hơn và ghi lý do.
 
 ## 2. Hợp đồng điểm cắm `AGENT_AGILE_TIERS`
 
 - **Giá trị:** đường dẫn tuyệt đối tới một file JSON bảng tier → model. File nằm **ngoài** repo, do môi
   trường dùng repo quản lý. Repo không bao giờ chứa tên model thật.
-- **Hình dạng:** như [`tiers.example.json`](tiers.example.json) — khóa `schema` (`1` hoặc `2`) và `tiers`; mỗi tier có
-  `purpose` và `models` ánh xạ tên harness → mã model. Schema 2 thêm, đều tuỳ chọn: `effort_scale.<harness>` (năm khoá
+- **Hình dạng:** như [`tiers.example.json`](tiers.example.json) với `schema: 3` hiện hành, `tier_scale: 2` và `tiers`.
+  Mỗi tier có `purpose` và `models` ánh xạ tên harness → mã model. Các trường tuỳ chọn gồm `effort_scale.<harness>` (năm khoá
   `"1"`…`"5"` → nhãn native hoặc `null`), `fallback.<harness>: "clamp_to_max"`, `tiers.<T>.effort` và
   `roles.<vai>.{tier, models, effort}`; effort luôn là số 1–5 hoặc `{<harness>: số}` ([thang](../method/effort-scale.md)).
   Mỗi field phân giải riêng: chỉ định của người dùng → `roles.<vai>` → `tiers.<tier>` → "Effort mặc định" của thẻ vai;
-  model không có mặc định. `roles.<vai>.tier` phải bằng tier của thẻ. Schema 1 vẫn hợp lệ. Hình người đọc được:
+  model không có mặc định. `roles.<vai>.tier` phải bằng tier của thẻ. Trình đọc vẫn hỗ trợ schema `1` và `2`. Hình người đọc được:
   [`ROLE-MATRIX.example.md`](ROLE-MATRIX.example.md).
 - **Khi thiếu biến, file không tồn tại hoặc đọc lỗi:** công cụ báo **Chưa chạy** cho phần cần bảng tier,
   không đoán model, không lấy giá trị mặc định (`init` cảnh báo ngay khi dựng sprint). Agent giao việc dùng
@@ -34,7 +74,7 @@ lệnh rõ, cần **chạy và ghi** → T3. Phân vân giữa hai tier → ch�
   nhật ký PROGRESS dòng `Phán quyết:` và phần tử `"note"` trong `roles`. Chưa có cả bảng lẫn chỉ định → hỏi
   **ở Cổng 1**, kèm khuyến nghị (`method/process.md` mục 3) — không hỏi lẻ, không đoán tên model.
 - **Khi thiếu một harness hay một tier trong bảng:** báo Chưa chạy cho đúng ô đó; không tự hạ sang tier
-  khác. Môi trường chưa chốt model cho T3 thì người dùng chỉ định tier thay thế **từng lượt** (mục 4).
+  khác. Môi trường chưa chốt model cho Tier 1–2 thì người dùng chỉ định tier thay thế **từng lượt** (mục 4).
 
 ## 3. Giao việc: luôn ghi model
 
@@ -50,8 +90,8 @@ KHI giao một `TK` cho subagent hoặc phiên khác THÌ Analyst:
 
 1. Đọc tier của vai trong PLAN (`TK` ghi vai + tier).
 2. Tra bảng tier → model theo harness đang dùng.
-3. Ghi vào PROGRESS, cột "Vai · tier · model": `Implementer · T2 · <model-id> · 3 (high)`; nhãn agent vào `roles`
-   của frontmatter (`implementer: [T2, agent-e]`).
+3. Ghi vào PROGRESS, cột "Vai · tier · model": `Implementer · Tier 2 · <model-id> · 3 (high)`; nhãn agent vào `roles`
+   của frontmatter (`implementer: [2, agent-e]`).
 4. Ghi model vào brief của subagent chỉ khi harness cần tham số; không ghi tên model vào SPEC/PLAN.
 
 Thiếu bước 3 là phát hiện mức **Phải sửa** khi kiểm PROGRESS: không có model thì không so được kết quả
@@ -59,11 +99,11 @@ giữa các lượt và không truy được lỗi do model.
 
 ## 4. Người dùng chỉ định đè
 
-KHI người dùng chỉ định một model khác tier mặc định cho một lượt (ví dụ model T2 làm Architect, hoặc model
-T1 làm QA vì chưa có T3) THÌ làm theo và ghi phần tử thứ ba `"note"` trong `roles`:
+KHI người dùng chỉ định một model khác tier mặc định cho một lượt (ví dụ model Tier 2 làm Architect, hoặc model
+Tier 3 làm QA vì chưa có model Tier 2) THÌ làm theo và ghi phần tử thứ ba `"note"` trong `roles`:
 
 ```
-architect: [T1, agent-b, "owner assigned a T2 model for this run"]
+architect: [3, agent-b, "owner assigned a Tier 2 model for this run"]
 ```
 
 Chỉ định đè có hiệu lực trong **scope người dùng đã nói**, có thể một lượt, một vai hoặc cả task; ghi
@@ -105,42 +145,7 @@ và hãng vào PROGRESS như mục 3. Không có cầu thì ghi "cần người 
 | Cạn hạn mức | Dừng tier đó, `BR`, báo; không hạ tier |
 | Muốn hãng khác | Tư vấn một lần; người dùng quyết |
 | Giao việc | Ghi vai · tier · model vào PROGRESS, nhãn agent vào `roles` |
-| Chọn model cho một vai | model thuộc bậc model của vai trên nền tảng đó (mục 8); ngoài bậc = chỉ định của chủ sản phẩm, ghi `note` |
+| Chọn model cho một vai | Tra tier của vai trên nền tảng đó theo mục 1. Khi chủ sản phẩm chỉ định model khác tier, ghi `note` |
 | Phân vân tier | Chọn cao hơn, ghi lý do |
 | Bảng schema 1 | Vẫn đọc được: effort lấy từ thẻ vai, nhãn theo thang mặc định |
 | Vendor không có mức effort cần | Hạ chỉ khi bảng ghi `fallback` (ghi `clamped_by_table`); không có → dừng phần đó, báo |
-
-## 8. Bậc model
-
-Hai trục tách nhau: **tier** nói vai được làm gì, **bậc model** nói model mạnh đến đâu. Không tài liệu nào dùng chữ
-«tier» để nói bậc model; bậc không đổi tier của vai.
-
-| Trục | Giá trị | Quyết định | Ghi ở |
-|---|---|---|---|
-| **Tier** (thẩm quyền) | `T1` · `T2` · `T3` | quyền duyệt, suy luận, luật cổng và `check` | `AGENTS.md`, thẻ vai, `roles`, `check.py` |
-| **Bậc model** (độ mạnh model) | 1 (thấp) · 2 · 3 (cao) | chỉ chọn model và effort khi giao | mục này và ô model của bảng tier ngoài repo |
-
-**Vai → bậc model**
-
-| Bậc model | Vai |
-|---|---|
-| 1 | Researcher · Implementer · QA |
-| 2 | Analyst · Architect · Tech Reviewer |
-| 3 | Advisor · Gate Delegate |
-| không gán | Business Reviewer (theo ô `T1` của bảng tier); phiên chính điều phối các phiên phụ không phải vai, model do người dùng chọn |
-
-**Bậc model → model**, mô tả theo độ mạnh:
-
-| Bậc model | Model |
-|---|---|
-| 1 | model nhanh, rẻ của nền tảng (Antigravity: mức thấp hoặc vừa trong hậu tố id) |
-| 2 | model mạnh, rẻ hơn model mạnh nhất; Tech Reviewer được dùng model bậc 3 khi chủ sản phẩm chỉ định |
-| 3 | model mạnh nhất về suy luận |
-
-Ánh xạ bậc model → model id cụ thể nằm ở bảng tier ngoài repo (`AGENT_AGILE_TIERS`) và ma trận sinh của lớp riêng; repo
-chỉ giữ `<model-id>`. Tra model id của từng vai ở `ROLE-MATRIX.md` cạnh bảng tier (sinh từ `AGENT_AGILE_TIERS`); vai chưa có
-khoá `roles.<vai>` trong bảng thì lấy ô tier của vai — ô đó lệch bậc thì Analyst ghi `note` `model: <lý do>` khi giao.
-
-KHI giao một vai THÌ model thuộc bậc model của vai trên nền tảng đó; effort tăng **trong** bậc (nâng 4 khi cỡ lớn, rủi
-ro cao hoặc đầu bài mơ hồ). Ngoài bậc = chỉ định của chủ sản phẩm, ghi `note` `model: <lý do>`. Ô model của bảng tier
-phải thuộc đúng bậc của vai; ô lệch ghi lý do trong `sources`.

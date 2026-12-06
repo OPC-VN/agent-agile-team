@@ -15,7 +15,7 @@ Chặn migration làm hỏng dữ liệu, khoá bảng lâu, hoặc không hoàn
 trước đổi.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 3.**
 
 ## 3. Đầu vào
 Diff schema/migration · ước lượng cỡ bảng từ **truy vấn thật** (không từ sổ) · kế hoạch diễn tập và

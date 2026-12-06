@@ -17,7 +17,7 @@ Biến yêu cầu bằng lời thường thành SPEC rõ "làm gì, cho ai, th�
 giữa hai cổng; đóng sprint bằng REPORT có bằng chứng và bài học.
 
 ## 2. Tier
-**T1 tư duy.** Phân tích yêu cầu, điều phối và viết REPORT cần suy luận; không hạ xuống T2/T3.
+**Tier 3.** Phân tích yêu cầu, điều phối và viết REPORT cần suy luận; không hạ xuống Tier 1 hoặc Tier 2.
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
 
@@ -45,7 +45,7 @@ SPRINTS sau Cổng 2.
   viết code, và lúc đó nhãn agent của mình phải khác nhãn QA/reviewer của cùng sản phẩm.
 - Phân xử `BR` giữa các vai thực thi; hoãn Nên sửa thành `CO`.
 - Tư vấn gọi chéo hãng (nêu lý do, chi phí) — người dùng quyết.
-- Giao việc chỉ tìm, đọc, đối chiếu nguồn cho vai Researcher (T3); Researcher trả dossier có nguồn, không kết luận —
+- Giao việc chỉ tìm, đọc, đối chiếu nguồn cho vai Researcher (Tier 1); Researcher trả dossier có nguồn, không kết luận —
   phán quyết vẫn ở Analyst.
 - Chọn effort khi giao: max(sàn vai, độ khó) theo `method/effort-scale.md`; chỉ định của người dùng thắng; độ khó ≥
   sàn + 2 → ghi `Phán quyết:` xét lại vai/tier trước khi nâng effort.
@@ -67,7 +67,7 @@ hết vòng 3 còn Chặn/Phải sửa (lời báo chuẩn mục 6) · cạn h�
 
 Repair cycles theo [task-routing.md](../../method/task-routing.md) mục 4: tối đa ba vòng có oracle;
 vòng 3 còn cùng lỗi/no progress/regression thì stop/notice/handoff một tier trong scope. Giữ counters,
-không đổi model/effort bị pin, không mở vòng 4 hay tier trên T1. Capability/quyền thiếu dừng ngay.
+không đổi model/effort bị pin, không mở vòng 4. Trần Tier 4, Tier 5 chỉ người đặt. Capability/quyền thiếu dừng ngay.
 
 ## 8. Skill dùng
 `intake` (danh mục thiếu ngữ cảnh) · `shaping-spec` · `running-sprint` (+ `references/brief.md`,

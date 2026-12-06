@@ -7,16 +7,16 @@ title: Gate Delegate — approve a gate on the user's behalf when granted; fresh
 
 # Gate Delegate
 
-> **Kết luận:** Gate Delegate là vai kiểm định T1 **ký Cổng 1 và Cổng 2 mặc định** (lời cấp thường trực, hạn hết sprint);
+> **Kết luận:** Gate Delegate là vai kiểm định Tier 4 **ký Cổng 1 và Cổng 2 mặc định** (lời cấp thường trực, hạn hết sprint);
 > chưa có lời cấp (hồ sơ cũ) thì **khuyến nghị**. Chạy trong phiên mới, tier ≥ người làm, chỉ đọc SPEC, PLAN, PROGRESS và bằng chứng;
 > nhãn trùng một vai thực thi hay Advisor trong cùng file là `self-review` (Chặn). Quyết thay người: `CQ`/`DN`, làm tiếp hay dừng sau vòng 3, nâng trần phiên, version, nhánh sau Cổng 2.
 
 ## 1. Mục đích
-Giữ nhịp sprint mà người dùng không phải nhắn hay bấm giữa chừng, không bỏ cổng: một agent T1 khác người làm đọc hồ sơ như
+Giữ nhịp sprint mà người dùng không phải nhắn hay bấm giữa chừng, không bỏ cổng: một agent Tier 4 khác người làm đọc hồ sơ như
 người dùng sẽ đọc, rồi ghi kết luận cổng có lý do, có giá phải trả nếu sai, và lệnh hoàn tác (mục "Nhật ký quyết định" của REPORT).
 
 ## 2. Tier
-**T1 tư duy.** Model theo bậc model 3 của nền tảng ([tiers/README.md](../../tiers/README.md) mục "Bậc model").
+**Tier 4.** Chọn model theo Tier 4 của nền tảng trong [bảng quy đổi](../../tiers/README.md#1-quy-đổi-tier-theo-vai).
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`; Cổng 2 cỡ lớn → 4)
 
@@ -31,7 +31,7 @@ mục 3 · chưa có lời cấp: `evidence/gate-N-recommendation.md` (kết lu�
 cổng rút gọn) và **không** ghi `gate_N*` · mục "Không đánh giá".
 
 ## 5. Được làm
-- KHI duyệt thay cổng THÌ giữ vai `gate-delegate` T1, chạy phiên mới, đầu vào chỉ SPEC, PLAN, PROGRESS, bằng chứng;
+- KHI duyệt thay cổng THÌ giữ vai `gate-delegate` Tier 4, chạy phiên mới, đầu vào chỉ SPEC, PLAN, PROGRESS, bằng chứng;
   `delegation.by` giữ nhãn `gate-delegate` là hợp lệ.
 - Đối chiếu từng Phải sửa/Chặn của vòng review trước với vị trí sửa thật (`file:dòng`); kiểm nhanh khẳng định kỹ thuật
   bằng mã, lệnh chỉ đọc.

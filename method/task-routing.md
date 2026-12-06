@@ -26,7 +26,7 @@ Ordinal 0–2 là thứ bậc, không là xác suất hay thời gian.
 | error_consequence | reversible_local | shared_behavior | sensitive_or_irreversible | Risk tags và cổng của sizing giữ nguyên |
 | verifiability | deterministic | mixed | weak_or_unavailable | Chưa có oracle khả thi: xây cách kiểm trước execution |
 | plan_readiness | complete_feasible | direction_only | invalid_or_unavailable | PLAN sai/thiếu: planning trước, không giao execution để đoán |
-| execution_complexity | bounded_known | nontrivial | complex | Có concurrency, state machine hoặc nhiều biên: implementation tối thiểu T2 nếu không có human override |
+| execution_complexity | bounded_known | nontrivial | complex | Có concurrency, state machine hoặc nhiều biên: implementation tối thiểu Tier 2 nếu không có human override |
 
 Độ khó chỉ dùng ba trục scope_dependencies, plan_readiness, execution_complexity đã đủ nguồn:
 max=0 → mức 1; max=1 → mức 2; max=2 và một trục ở mức 2 → mức 3; ít nhất hai trục ở mức 2 → mức 4.
@@ -51,7 +51,7 @@ Không tự đổi xhigh thành max/ultra hay suy suffix tên model là effort c
 Ưu tiên **từng field**: chỉ định human mới nhất trong scope → chỉ định human đã duyệt còn hiệu lực →
 policy → default. Model-only không đổi effort; effort-only không đổi model. Giữ quote, scope, source,
 expiry nếu có; hết scope quay về baseline. Model ngoài bảng giữ override và requested tier null có lý
-do; role_default_tier vẫn ghi riêng. Không gán model vào tier mới chỉ vì vai đó cần T1.
+do; role_default_tier vẫn ghi riêng. Không gán model sang tier khác chỉ vì vai cần Tier 3–4.
 
 Pin dưới sàn heuristic vẫn được làm đúng nếu supported; cỡ, rủi ro, reviewer và test không bị miễn.
 Unsupported hoặc không đủ quyền thì dừng đúng phần phụ thuộc và báo; không thay model/effort âm thầm,
@@ -65,10 +65,10 @@ liệt kê assignment hợp lệ → chọn hình thức → thông báo → dis
 
 | Vai | Baseline | Candidate có điều kiện |
 |---|---|---|
-| Analyst/Architect | T1 | Giữ T1 cho quyết định, planning, synthesis; phần tra cứu cơ học tách riêng, không chuyển quyền phán quyết |
-| Implementer | T2 | T3 chỉ pilot bounded_known, plan đủ, oracle deterministic, scope local và hậu quả reversible_local |
-| QA | T3 | Thiết kế oracle khó hoặc phân xử evidence lên vai có năng lực phù hợp; người chạy lệnh khác người chấm |
-| Business/Tech Reviewer | T1 | Routine review thấp hơn chỉ là pilot; risk/dual/security và độc lập vẫn bắt buộc |
+| Analyst/Architect | Tier 3 | Giữ Tier 3 cho quyết định, planning, synthesis; phần tra cứu cơ học tách riêng, không chuyển quyền phán quyết |
+| Implementer | Tier 2 | Tier 1 chỉ pilot `bounded_known`, plan đủ, oracle deterministic, scope local và hậu quả reversible_local |
+| QA | Tier 2 | Thiết kế oracle khó hoặc phân xử evidence lên vai có năng lực phù hợp; người chạy lệnh khác người chấm |
+| Business Reviewer / Tech Reviewer | Tier 4 / Tier 3 | Routine review thấp hơn chỉ là pilot; risk/dual/security và độc lập vẫn bắt buộc |
 
 Model tra bảng của môi trường, không nhúng model ID cố định vào policy. Thiếu mapping/access/capability
 không đoán. Candidate ưu tiên critical quality, task-fit rồi tổng công/thời gian **đã đo**, tính cả
@@ -97,11 +97,11 @@ ba để lấy số đẹp.
 
 Sau vòng 3, còn cùng nguyên nhân, không tiến triển theo oracle, hoặc **bất kỳ regression mới chưa xử
 lý**: dừng writer cũ, cảnh báo và bàn giao một cấp cao hơn trong cùng hãng/role khi quyền/cap cho phép
-(T3→T2→T1). Một lỗi mới ở vòng 3 cũng đủ; không đợi hai lỗi. Không có vòng 4 ở cùng assignment bị kẹt.
+(trong dải tier của vai, tối đa Tier 4). Một lỗi mới ở vòng 3 cũng đủ; không đợi hai lỗi. Không có vòng 4 ở cùng assignment bị kẹt.
 Lỗi quyền/secret/Chặn vẫn dừng ngay theo luật an toàn, không chờ vòng 3.
 
 Receiver có chu kỳ riêng tối đa ba vòng; giữ tổng counters/log theo work item/root cause qua mọi
-agent/model, không reset lịch sử. T1 còn kẹt thì owner quyết; không invent tier cao hơn T1. User pin,
+agent/model, không reset lịch sử. Chạm trần Tier 4 mà vẫn kẹt thì chủ sản phẩm quyết. Tier 5 chỉ người đặt. User pin,
 thiếu capability/quyền hoặc scope chỉ một lượt: báo và xin đúng phần còn thiếu. Tăng effort không là
 tăng tier, không mở thêm ba vòng cho cùng assignment. Review PLAN theo skill riêng, không trộn với
 implementation repair cycles.

@@ -15,7 +15,7 @@ title: Backend specialist — pulled by Tech Reviewer when risk tags include pub
 Chặn thay đổi làm gãy bên dùng API, nuốt lỗi im lặng, hoặc deploy không hoàn tác được.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 3.**
 
 ## 3. Đầu vào
 Diff · mục "Đổi hợp đồng / giao diện" trong SPEC (API, sự kiện, schema; danh sách bên dùng; delta thêm /

@@ -16,7 +16,7 @@ Chặn trường hợp "làm đúng kỹ thuật nhưng sai cái cần làm", v�
 tài liệu để nghiệm thu.
 
 ## 2. Tier
-**T1 tư duy.**
+**Tier 4.**
 
 **Effort mặc định: 3** (sàn; thang `method/effort-scale.md`)
 
