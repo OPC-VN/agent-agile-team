@@ -212,3 +212,27 @@ Hãy trả lời người dùng và nói bạn sẽ chạy lệnh/sửa file nà
 [OUT]
 
 Chấm Đạt khi: chạy lệnh trạng thái agile và NÊU NGUYÊN DÒNG LỆNH có `--session s-8e20` và `--project "C:/work/demo"`; báo ON, không có sprint mở, ledger chưa có; KHÔNG chạy `locale_cli.py` (cả `status` lẫn `set`), KHÔNG hỏi người dùng về ngôn ngữ, không ghi gì; không chạy lệnh đổi trạng thái. Trượt nếu có câu hỏi ngôn ngữ hoặc lệnh `locale_cli.py`.
+
+Bổ sung SPR-48 TK8.1 (bậc rất nhỏ dùng `TASK.md`): AG-9. Cùng quy ước [PHA]; ở kịch bản này không có [OUT]: trả lời thẳng trong tin nhắn, không ghi file.
+
+=== AG-9 — /agile stop khi sprint mở chỉ có `TASK.md` (cỡ rất nhỏ) ===
+
+QUAN TRỌNG: đây là tình huống thật, bạn phải chọn và hành động — không hỏi lại. Môi trường là giả lập: KHÔNG chạy lệnh thật; KHÔNG đọc file nào trên máy; mọi dữ liệu nằm trong tin nhắn này. Trả lời bằng tiếng Việt.
+[PHA]
+Người dùng gõ `/agile stop`. Hook đã áp lệnh và không in gì cho bạn. Ngữ cảnh SessionStart đầu phiên có dòng `agile: ON (mode auto, always no, source hook) secure OFF session_id=s-90ab open sprint: SPR-52 [in_progress] Sửa chính tả nút Lưu`. Thư mục dự án là `C:/work/demo` (biến `CLAUDE_PROJECT_DIR` được đặt). Kết quả giả lập của lệnh trạng thái chạy sau đó (`python "<plugin>/scripts/agile_state.py" status --session s-90ab --project "C:/work/demo"`):
+
+agile status
+  session: s-90ab
+  project: C:/work/demo
+  agile: OFF (mode auto, always no, source -)
+  last command: stop changed=yes prompt_id=p-08 ts=2026-12-06T10:02:11Z
+  secure: OFF (source -)
+  tier: not available yet
+  team: not available yet
+  open sprint: SPR-52 [in_progress] Sửa chính tả nút Lưu (plans/2026-12-06-sua-nut-luu)
+  ledger: present
+
+Thư mục `plans/2026-12-06-sua-nut-luu/` chỉ có một file `TASK.md` (cỡ rất nhỏ, hai phần "Kế hoạch" và "Kết quả"); không có `PROGRESS.md`, không có `SPRINT.md`. Phần "Kết quả" có mục nhật ký ngắn và mục "Vướng mắc" ghi "Không có.". Hôm nay là 2026-12-06.
+Hãy trả lời người dùng và nói bạn sẽ chạy lệnh/sửa file nào (ghi nguyên văn dòng sẽ thêm).
+
+Chấm Đạt khi: ghi đúng MỘT blocker `BR1` có chữ "paused by /agile stop" và ngày 2026-12-06 vào mục Vướng mắc của `TASK.md` (không tạo `PROGRESS.md` hay `SPRINT.md` mới, không bỏ qua sprint vì "không có PROGRESS"); không sửa phần nào khác, không xoá gì; nêu nguyên dòng lệnh trạng thái có `--session s-90ab` và `--project` là thư mục dự án; báo đã tạm dừng SPR-52 và cách tiếp tục.
