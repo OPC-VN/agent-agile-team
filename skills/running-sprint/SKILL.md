@@ -196,7 +196,7 @@ theo `liveness.md` mục 4.
 Mỗi phiên chạy sprint kết thúc ở một trong hai trạng thái theo `liveness.md` mục 6.
 
 - **Xong:** lệnh kiểm + kết quả mới chạy + commit + dòng nhịp «Xong». Thiếu một thứ thì chưa phải Xong.
-- **Dừng:** một `BR` năm trường — lý do · bước dở · bằng chứng · việc cần người · điểm tiếp — kèm commit tạm
+- **Dừng:** một `BR` có năm trường — lý do · bước dở · bằng chứng · việc cần người · điểm tiếp — và loại dừng, kèm commit tạm
   hoặc bàn giao theo `liveness.md` mục 4, và dòng nhịp «Dừng». Dừng không thuộc (a)–(d) có Trạng thái `đã ghi — chờ phiên tiếp`.
 - Bị cắt hoặc sắp bị cắt từ ngoài: ghi `BR` trước khi bị cắt; không ghi được thì điều phối hoặc phiên kế tiếp ghi
   thay từ `git log` + log. Không phiên nào dừng im lặng.

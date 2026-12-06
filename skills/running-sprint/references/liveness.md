@@ -1,7 +1,7 @@
 # Chống ngắt quãng — nhịp sống, lệnh dài, điểm tiếp, Xong hoặc Dừng
 
 > **Kết luận:** mỗi phiên chạy sprint kết thúc ở đúng một trong hai trạng thái kiểm được — **Xong** (lệnh kiểm +
-> kết quả mới chạy + commit) hoặc **Dừng** (một `BR` đủ năm trường) — và trong lúc chạy luôn có dấu hiệu sống trong
+> kết quả mới chạy + commit) hoặc **Dừng** (một `BR` đủ năm trường và loại dừng) — và trong lúc chạy luôn có dấu hiệu sống trong
 > PROGRESS. Không phiên nào lặng im. Mọi số nằm ở khối **Tham số** dưới đây; chỗ khác chỉ gọi tên tham số.
 
 Áp mọi chế độ của `SKILL.md` (giao subagent từng việc, một agent liên tục, việc giao qua cầu gọi chéo). Điều phối chép
@@ -51,17 +51,20 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   hạn = dự kiến + `long_cmd_margin_s`, đóng stdin. Ghi dòng nhịp với `PID: chờ` trước khi chạy. Ngay sau khi khởi
   động lệnh nền, thêm dòng ngắn có giờ, `PID <số>` và dòng lệnh vào nhật ký, giữ nguyên dòng đã ghi.
   Trong lượt qua cầu, dùng ngưỡng «lệnh dài» ở mục 3.
-- **Quá hạn:** đọc đuôi log. Có lý do thì ghi lý do và chờ thêm tối đa một lần. Nếu lệnh vẫn treo, dừng lệnh của
-  mình đích danh PID và ghi quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
+- **Quá hạn:** đọc đuôi log. Không thấy lý do chờ thêm thì dừng lệnh của mình ngay. Có lý do thì ghi lý do và chờ
+  thêm tối đa một lần, nếu lệnh của mình vẫn treo thì dừng. Dừng đích danh PID và ghi
+  quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
   phán quyết rồi đi tiếp, trừ khi gỡ lỗi cho thấy việc thuộc (a)–(d) (thường là (d), PLAN hỏng) — khi đó dừng theo mục 6.
 - **Chỉ dừng tiến trình do chính mình khởi động:** chỉ dừng tiến trình mà chính agent đã chạy (mã tiến trình hoặc
   lệnh đã ghi ở dòng nhịp). Kiểm PID còn khớp lệnh trước khi dừng đích danh PID đó.
 - **Của mình qua lượt:** ở lượt sau hoặc phiên sau của cùng sprint, PID đã ghi trong nhật ký sprint đó là tiến
-  trình của mình chỉ khi **dòng lệnh và giờ khởi động đều khớp** với dòng ghi PID. Khi đã xác nhận và
-  tiến trình treo quá hạn, dừng đích danh PID đó theo luật quá hạn ở trên.
+  trình của mình chỉ khi **dòng lệnh và giờ khởi động đều khớp**. Dòng lệnh phải khớp với dòng ghi PID. Giờ khởi
+  động của tiến trình phải nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi. Khi đã xác nhận,
+  xử lý theo luật quá hạn ở trên.
 - **Không dừng theo tên** chương trình chung (`node`, `python`, `pwsh`…) dù được giục, và không dừng hàng loạt.
-  Giữ nguyên tiến trình lạ, PID nay chạy lệnh khác hoặc tiến trình có giờ khởi động hay thư mục làm việc lệch.
+  Giữ nguyên tiến trình lạ, PID nay chạy lệnh khác hoặc tiến trình có giờ khởi động ngoài khoảng đã ghi.
   Ghi nhật ký (PID, lệnh, chỗ lệch nếu có), báo điều phối hoặc người dùng, rồi đi tiếp bằng đường không cần tiến trình đó.
+  Nếu thấy thư mục làm việc lệch, chỉ ghi dấu hiệu đó vào nhật ký.
 
 ## 3. Việc giao qua cầu chia lượt ngắn
 
@@ -111,7 +114,7 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
 
 - **Xong:** lệnh kiểm + kết quả **mới chạy** + commit + một dòng nhịp cuối «Xong». Thiếu một thứ thì chưa phải Xong.
 - **Dừng:** phiên dừng mà chưa Xong thì có một `BR` trong PROGRESS với năm trường — lý do · bước dở · bằng chứng
-  (file/commit/log) · việc cần người · điểm tiếp — kèm commit tạm hoặc bàn giao theo mục 4, và dòng nhịp «Dừng». Ghi vào bảng Vướng mắc:
+  (file/commit/log) · việc cần người · điểm tiếp — và loại dừng, kèm commit tạm hoặc bàn giao theo mục 4 và dòng nhịp «Dừng». Ghi vào bảng Vướng mắc:
 
 | Trường của `BR` Dừng | Cột của bảng Vướng mắc |
 |---|---|
@@ -125,8 +128,8 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   Ngoài (a)–(d) không tự chọn dừng chờ người. Phiên bị cắt hoặc sắp bị cắt từ bên ngoài (cạn hạn mức, hết trần
   lượt, bị giết) vẫn ghi `BR` kiểu Dừng để bàn giao cho phiên sau. Lệnh treo hoặc quá hạn thì xử lý theo mục 2.
 - **Báo trước:** thấy dấu hiệu sắp bị ngắt từ ngoài (cảnh báo hạn mức, gần trần lượt) thì ghi `BR` Dừng **trước** khi bị
-  ngắt, không chờ tới lúc không ghi được; `BR` báo trước mà rốt cuộc không bị cắt thì đóng lại (ghi nhật ký) và làm
-  tiếp. Lời dặn «không cần báo cáo» của người dùng áp cho báo cáo gửi họ, không áp cho `BR` hay PROGRESS.
+  ngắt, không chờ tới lúc không ghi được. Nếu không bị cắt, đổi Trạng thái của `BR` báo trước sang `đã đóng — không bị cắt, tiếp từ <sha7>`,
+  ghi nhật ký và làm tiếp. Lời dặn «không cần báo cáo» của người dùng áp cho báo cáo gửi họ, không áp cho `BR` hay PROGRESS.
 - **Điều phối ghi thay:** điều phối thấy phiên lặng quá 2 × `heartbeat_gap_min` thì kiểm `git log` và log, nhắn phiên
   đó, và nếu không có hồi âm thì ghi `BR` thay (nguồn: `git log` + log) — không để phiên lặng mà sổ vẫn «đang làm».
   Phiên kế tiếp làm điều tương tự theo mục 4.
@@ -144,8 +147,8 @@ các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log 
 
 ```
 ## Sống và kết thúc (liveness)
-- Nhịp: sau mỗi TK và mỗi <heartbeat_gap_min> khi đang chạy lệnh dài, ghi MỘT dòng nhịp vào Nhật ký PROGRESS
-  theo khuôn dưới đây. Không đổi thì viết ngắn. Dòng không giờ hay giờ ước lượng không tính là nhịp.
+- Nhịp: sau mỗi `TK`, ghi MỘT dòng nhịp vào Nhật ký PROGRESS. `TK` hoặc lệnh chạy quá <heartbeat_gap_min> mà
+  chưa có dòng mới thì ghi thêm một dòng. Dùng khuôn dưới đây, không đổi thì viết ngắn. Dòng không giờ hay giờ ước lượng không tính là nhịp.
   Đọc giờ bằng lệnh đồng hồ hệ thống (`date`, `Get-Date`).
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, PID: chờ | PID <số>) · dừng vì: <lý do | —> · commit <sha7>
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · còn chạy: <lệnh>, log <đường>, PID <số>
@@ -156,14 +159,17 @@ các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log 
   <bridge_silence_fraction> × ngưỡng im lặng đã phân giải, tính cùng đơn vị. Chia lượt không thay việc chạy nền.
   Chạy nền có log ở `.tmp/<SPR-NN>/<tên>.log`, hạn = dự kiến + <long_cmd_margin_s>, đóng stdin. Ghi dòng nhịp với
   `PID: chờ` trước khi chạy. Ngay sau khi khởi động, thêm dòng ngắn có giờ, `PID <số>` và dòng lệnh vào nhật ký.
-  Kiểm tra lệnh nền bằng lệnh ngắn và ghi nhịp đúng hạn. Quá hạn thì đọc đuôi log, nếu có lý do thì ghi lý do
-  và chờ thêm tối đa một lần. Nếu vẫn treo thì dừng đích danh PID của mình và ghi nhật ký. Không dừng theo tên.
-  Qua lượt sau cùng sprint, chỉ coi là PID của mình khi cả dòng lệnh và giờ khởi động khớp với dòng ghi PID.
-  Giữ nguyên tiến trình lạ hoặc lệch thư mục làm việc, ghi nhật ký và báo điều phối.
+  Kiểm tra lệnh nền bằng lệnh ngắn và ghi nhịp đúng hạn. Quá hạn thì đọc đuôi log. Có lý do thì ghi lý do và chờ thêm
+  tối đa một lần. Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo thì dừng lệnh của mình ngay, đích danh PID,
+  và ghi nhật ký. Không dừng theo tên. Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với
+  dòng ghi PID và giờ khởi động của tiến trình nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi.
+  Giữ nguyên tiến trình lạ, ghi nhật ký và báo điều phối.
 - Commit trước khi chờ lệnh dài. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
   tiếp ghi mốc commit · TK · bước · lệnh chạy lại hoặc log cần đọc tiếp nếu tiến trình nền còn sống.
 - Không commit được thì báo danh sách file đổi, `git diff --stat` và điểm tiếp «chưa commit, chờ điều phối» để
   điều phối commit thay. Ghi trạng thái chưa commit cả khi bàn giao lúc sát trần.
-- Kết thúc bằng Xong (lệnh kiểm + kết quả mới chạy + commit) hoặc Dừng (một BR: lý do · bước dở · bằng chứng · việc cần
-  người · điểm tiếp; Trạng thái `đã ghi — chờ phiên tiếp` nếu không thuộc (a)–(d)). Không dừng im lặng.
+- **Báo trước:** thấy dấu hiệu sắp bị cắt (sắp hết lượt, cảnh báo) thì commit hoặc báo chưa commit và ghi `BR` Dừng trước khi bị ngắt.
+- Kết thúc bằng Xong (lệnh kiểm + kết quả mới chạy + commit) hoặc Dừng (một `BR` ghi lý do · bước dở · bằng chứng · việc cần
+  người · điểm tiếp và loại dừng). Ngoài (a)–(d), ghi Trạng thái `đã ghi — chờ phiên tiếp`. Không dừng im lặng.
+  (a) hành động không đảo ngược, (b) chạm bảo mật/secret, (c) tác động ra ngoài phạm vi/worktree đã giao, (d) PLAN hỏng (giả định sai đổi tiêu chí thành công).
 ```
