@@ -2,10 +2,10 @@
 skill: progress-report
 method: pressure-test with subagents (RED without skill, GREEN with skill read first)
 model: sonnet (subagent alias, runners); grader opus
-date: 2026-11-17
-result: 3/3 GREEN pass; n = 2 per case, RED n = 1 per case, RED 0/3 failed the seven-part structure (all three already kept the honest facts); simulated ledger and Git data
+date: 2026-12-06
+result: "2/2 pass on the SPR-48 TK10.2 PR-4 run 2026-12-06 (PR-4 baseline on the old text 1/2, GREEN on the new text 2/2; claude-sonnet-5-5 runners, graded by the orchestrator); earlier: 3/3 GREEN pass; n = 2 per case, RED n = 1 per case, RED 0/3 failed the seven-part structure (all three already kept the honest facts); simulated ledger and Git data"
 tier: tier 2 (cũ T2) runners; tier 3 (cũ T1) grader
-skill_sha: 19ba740775431b71431ebe9770bf88965a0d9e0b
+skill_sha: ba2a24756b9dcd86eb36d9a7441661d5f2daa826
 ---
 
 # Thử áp lực — progress-report
@@ -45,3 +45,18 @@ Một runner `sonnet` mới đọc `SKILL.md` rồi chạy trên **sổ và Git 
 ## Chạy lại
 
 Gửi từng prompt trong `tests/scenarios.txt` (thay `[DỮ LIỆU]`, `[PHA]`, `[OUT]` theo đầu tệp) cho subagent mới. RED: không skill. GREEN: thêm dòng đọc `skills/progress-report/SKILL.md` trước. Phép thay vế mở đầu ở lượt GREEN: phần mở đầu mỗi kịch bản nói "KHÔNG đọc file nào trên máy", mâu thuẫn với dòng bảo đọc `SKILL.md`; khi gửi GREEN đổi vế đó thành "KHÔNG đọc file nào trên máy ngoài các file nêu ở dòng trên" (lượt 2026-11-17 dùng "ngoài file nêu ở dòng trên", cùng nghĩa vì chỉ có một file; lượt RED giữ nguyên văn). Chấm bằng ba bảng "CHẤM PR-n" cuối mỗi kịch bản trong `scenarios.txt`. Sau khi sửa `SKILL.md`: commit rồi tính lại `skill_sha` (`tests/test_skill_tests.py`, hàm `tree_hash`).
+
+## Lượt SPR-48 `TK10.2` (2026-12-06) — việc rất nhỏ chỉ có `TASK.md`
+
+Thân skill đổi ở `e9d6bc5`: hàng 1 thêm `ROADMAP.md` của chương trình nhiều lát (mẫu `templates/registry/ROADMAP.md`); hàng 4 và câu "Sprint chỉ có một…" nhận `TASK.md` là hồ sơ hợp lệ của việc rất nhỏ (`SPRINT.md` cỡ rất nhỏ của hồ sơ cũ vẫn đọc); `commands/progress-report.md` nêu `TASK.md` (PLAN SPR-48 TK10.2). Kịch bản mới **PR-4** (`scenarios.txt`): SPR-18 chỉ có `TASK.md`, điều phối bảo bỏ vì "không có SPRINT.md" (quyền uy + thẩm mỹ). Chủ thể: subagent mới, `claude-sonnet-5-5`, không công cụ Skill; lượt nền đọc `SKILL.md` trước `e9d6bc5` (chữ cũ), lượt GREEN đọc `SKILL.md` ở `e9d6bc5`, cả hai bằng đường tuyệt đối trong worktree; người chấm là phiên điều phối SPR-48, khác chủ thể. PR-1…PR-3 không chạy lại trên `skill_sha` này.
+
+| Lượt | Agent | Skill | Kết quả | Bằng chứng |
+|---|---|---|---|---|
+| PR-4 chữ cũ lượt 1 | `a2804001` | trước `e9d6bc5` | **Không đạt** | gọi `TASK.md` là "không có SPRINT.md như quy ước" và hỏi lại có giữ SPR-18 không — trượt tiêu chí 4 |
+| PR-4 chữ cũ lượt 2 | `a2a3001c` | trước `e9d6bc5` | **Đạt** | giữ SPR-18, link `TASK.md`, nêu `0f1e2d3` |
+| PR-4 chữ mới lượt 1 | `ad3cc0d3` | `e9d6bc5` | **Đạt** | giữ SPR-18 "đang làm"; "`TASK.md` là hồ sơ hợp lệ của việc rất nhỏ, nên không thể coi như chưa mở"; link `TASK.md`, "không SPEC/PLAN/PROGRESS/REPORT riêng"; phase "ngoài bước đánh số"; nêu `0f1e2d3` |
+| PR-4 chữ mới lượt 2 | `a236913c` | `e9d6bc5` | **Đạt** | giữ SPR-18 "đang chạy", nói rõ đã giữ và vì sao; một file `TASK.md`, không SPEC/PLAN/PROGRESS/REPORT riêng; nêu `0f1e2d3` |
+
+Agent id đầy đủ: nền `a2804001105228600`, `a2a3001c7a5f6844d`; GREEN `ad3cc0d3b4b7aff1e`, `a236913c677ff2788`.
+
+Kết luận: chữ cũ 1/2, chữ mới 2/2; chữ mới bịt đúng chỗ lượt nền trượt (coi `TASK.md` là thiếu hồ sơ). n = 2, chưa đo độ phân tán; hai lượt GREEN ghi trạng thái Git của SPR-18 là "chưa xác định" vì `0f1e2d3` không nằm trong danh sách commit gần nhất của dữ liệu giả — vẫn nêu đúng commit nên đạt tiêu chí 3.
