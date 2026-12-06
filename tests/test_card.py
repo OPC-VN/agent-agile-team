@@ -351,7 +351,7 @@ def test_check_unreadable_card_is_card_missing(tmp_path):
 # --- mẫu (FR1.3) ------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["PROGRESS.md", "SPRINT.md", "SPRINT-tiny.md"])
+@pytest.mark.parametrize("name", ["PROGRESS.md", "SPRINT.md", "TASK.md"])
 def test_templates_carry_card_skeleton(name):
     text = (check.c.TEMPLATES / "sprint" / name).read_text(encoding="utf-8")
     card = _card.find_card(text)
