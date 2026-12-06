@@ -110,3 +110,46 @@ def test_floor_zone_of_sizing_unchanged() -> None:
 
     assert _sha(inner) == SIZING_ZONE_HASHES[0], "Chữ giữa hai mốc khác bản ghim"
     assert _sha(around) == SIZING_ZONE_HASHES[1], "Chữ quanh hai mốc khác bản ghim"
+
+
+def test_agents_md_has_no_legacy_tier_exception() -> None:
+    agents = _read(REPO / "AGENTS.md")
+    assert "Ngoại lệ duy nhất: tier" not in agents
+    assert "`T1/T2/T3`" not in agents
+
+
+def test_agents_md_not_longer_than_baseline() -> None:
+    data = (REPO / "AGENTS.md").read_bytes()
+    assert data.count(b"\n") <= 89
+    assert len(data) <= 9038
+
+
+def test_agents_md_floor_zone_names_task_md() -> None:
+    agents = _read(REPO / "AGENTS.md")
+    start, end = _spans(agents)[0]
+    zone = "\n".join(agents.split("\n")[start:end - 1])
+    assert "`TASK.md`" in zone
+    assert "Việc **rất nhỏ** dùng `TASK.md`" in zone
+
+
+def test_id_convention_has_no_legacy_tier_exception() -> None:
+    convention = _read(REPO / "skills" / "id-convention" / "SKILL.md")
+    assert "Ngoại lệ duy nhất có danh sách" not in convention
+    assert "`tier_scale: 2`" in convention
+    assert "Tier 4" in convention
+
+
+def test_id_convention_us004_row_excepts_product_codes() -> None:
+    convention = _read(REPO / "skills" / "id-convention" / "SKILL.md")
+    row = next(
+        line for line in convention.splitlines() if line.startswith("|") and "`US-004`" in line
+    )
+    assert "mã sản phẩm" in row
+
+
+def test_feature_expansion_defines_product_code_scope() -> None:
+    expansion = _read(REPO / "method" / "feature-expansion.md")
+    section = expansion.partition("\n## 3.")[2].partition("\n## ")[0]
+    assert "**Mã sản phẩm**" in section
+    assert "`FR-47`" in section
+    assert "`FR3`" in section

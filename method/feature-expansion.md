@@ -61,6 +61,8 @@ phải "bằng nhau": mã sản phẩm không đổi tên thành mã repo, chỉ
 Kết luận: **giữ** = BA và repo khớp, dùng như BA · **đổi** = trong hồ sơ dùng quy ước repo, đề nghị sửa BA (mục 8) ·
 **hỏi** = chủ dự án quyết, repo chưa có câu trả lời.
 
+**Mã sản phẩm** là mã của tài liệu sản phẩm (BA, khách) trong dự án gắn với một sản phẩm cụ thể — module, tính năng, màn hình, yêu cầu sản phẩm — luôn có gạch nối (`FR-47`, `SCR-033`). Cảnh báo: `FR-47` của BA ≠ `FR3` của SPEC; nối bằng dòng tham chiếu, không gộp.
+
 | # | Điểm của tài liệu BA (nguồn) | Điểm của repo | Kết luận |
 |---|---|---|---|
 | 1 | `SC` là màn hình (BA:14, BA:32) | `SC` là tiêu chí thành công của SPEC | **đổi** — màn hình viết `SCR-xxx` (mục 4) |
