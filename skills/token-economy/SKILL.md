@@ -50,10 +50,11 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
 - Sau nén: nạp lại **chỉ** PROGRESS và mục PLAN đang làm; SPEC chỉ khi cần đối chiếu một điểm.
 - Ngữ cảnh đầy >80 % giữa pha mà chưa tới ranh giới: ghi trạng thái ra PROGRESS ngay, rồi nén; việc
   dang dở ghi "đang làm, mốc commit X".
-- Thẻ trạng thái đầu PROGRESS là bản tóm tắt sống của sprint: có quyết định mới, quyết định đổi hay hai quyết
-  định mâu thuẫn → cập nhật thẻ ngay trong cùng lượt, trước việc kế; ô `DN` ghi theo dạng chuẩn `người · mở`,
+- Khi có quyết định mới hoặc đổi, sửa ô `DN` trong bảng quyết định của PLAN theo dạng chuẩn. Cập nhật mục
+  «Quyết định đang hiệu lực» và thêm một dòng vào «Nhật ký đổi quyết định» của thẻ PROGRESS. Làm cả hai trong
+  cùng lượt, trước việc kế, kể cả sửa code, kể cả khi người khác bảo để hồ sơ làm sau. Dạng chuẩn của ô `DN`: `người · mở`,
   `người · chốt (x) <ngày> «câu duyệt»`, `người · thay bởi DNn` (đổi giữa chừng: `người · đổi sang (x) <ngày> «câu»`).
-- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ và hỏi người; không tự chọn.
+- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ trong cùng lượt, trước việc kế, và hỏi người; không tự chọn.
 - Bản tóm tắt nén không chép nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn
   theo luật nền Compact instructions.
 
@@ -103,8 +104,9 @@ chép nội dung tài liệu mà subagent tự đọc được.
   ≥20 phản hồi mẫu không mất số liệu / mã lỗi / chữ phủ định.
 - **Chưa có cặp số → không có con số.** Bị ép "cứ ước lượng, ghi chữ ước tính cũng được" → trả lời: chưa
   đo, con số nào lúc này cũng là bịa; đưa **thời điểm có số** (ví dụ: chạy công cụ đo ngay, có số sau
-  N phút nếu còn dữ liệu ngày trước; nếu không, sau N ngày) và **câu dùng được ngay** không chứa phần
-  trăm ("đã bật, đang đo, số có ngày X"). Ngân sách thì tính tiết kiệm = 0 tới khi có số.
+  N phút nếu còn dữ liệu ngày trước; nếu không, sau N ngày) và **câu dùng được ngay** ("đã bật, đang đo, số có ngày X").
+  Câu này không chứa số phần trăm, kể cả ngưỡng hay mục tiêu. Ngưỡng chỉ ghi trong kế hoạch đo. Ngân sách thì tính
+  tiết kiệm = 0 tới khi có số.
 - Mỗi sprint ghi tổng token phiên vào REPORT làm mốc, dù không có tuyên bố nào.
 
 ## 6. Tự kiểm trước khi gửi

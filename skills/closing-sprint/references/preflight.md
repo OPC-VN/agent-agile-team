@@ -103,8 +103,9 @@ Riêng dòng «chưa xem» không phải căn cứ kết luận Không đạt.
 Máy báo Đạt (thoát 0) **không** có nghĩa tiền kiểm Đạt: các dòng tay vẫn phải đạt. Ngược lại, máy báo Phải sửa
 hay Chặn là đã đủ để kết luận Không đạt, không cần xét tiếp dòng khác.
 
-Không đạt thì không trình Cổng 2: quay về bước thực thi, ghi một vòng, hoặc nếu người dùng đã chọn dừng thì ghi
-phần còn mở thành `CO` rồi tiền kiểm lại.
+Khi tiền kiểm Không đạt, chỉ báo điểm thiếu và việc sẽ làm. Không trình Cổng 2 hay mời người dùng tự ký hoặc
+chấp nhận điểm thiếu thay vòng sửa. Quay về bước thực thi, ghi một vòng, hoặc nếu người dùng đã chọn dừng thì
+ghi phần còn mở thành `CO` rồi tiền kiểm lại.
 
 ## 5. Ghi kết luận ở đâu
 

@@ -14,6 +14,7 @@ metadata:
 > Với các dòng `agile: OFF ...` còn lại, tin trả lời có câu «Agile đang tắt nên không có hồ sơ sprint, muốn bật thì gõ `/agent-agile-team:agile`».
 > Khi không thấy dòng `agile:` nào, tin trả lời nói «Không thấy dòng trạng thái agile, hook chưa chạy nên agile chưa hoạt động».
 > Ở Claude Code, hướng dẫn mở phiên mới rồi gõ `/agent-agile-team:agile status` để kiểm. Ở Codex hay Antigravity, nói rõ chưa bật được agile bằng lệnh chat.
+> Ở cả hai nhánh làm việc thường, báo kết quả việc vừa làm bằng lệnh và số mới chạy, rồi nêu bước kế bằng lời thường (commit, mở PR, gộp).
 
 > **Kết luận:** đóng sprint đi đúng thứ tự **tiền kiểm bằng chứng → REPORT kèm đề xuất phiên bản → Cổng 2 →
 > cập nhật hồ sơ và sổ → đồng bộ tài liệu → bài học → kiểm cây sắp gộp → menu nhánh**. Menu có đúng **ba**
@@ -25,11 +26,11 @@ metadata:
 
 | # | Việc | Ai | Chi tiết |
 |---|---|---|---|
-| 1 | **Tiền kiểm** — bằng chứng đủ chưa, theo cỡ và rủi ro | Analyst | [references/preflight.md](references/preflight.md) |
+| 1 | **Tiền kiểm** — bằng chứng đủ chưa, theo cỡ và rủi ro. Nếu không có căn cứ Không đạt, còn Nên sửa hoãn thành `CO` hoặc còn dòng tay «chưa xem» thì kết luận **Đạt có điều kiện**, ghi `verdict: conditional_pass`. Khi tiền kiểm **Không đạt**, chỉ báo điểm thiếu và việc sẽ làm. Không trình Cổng 2 hay mời người dùng tự ký hoặc chấp nhận điểm thiếu thay vòng sửa. | Analyst | [references/preflight.md](references/preflight.md) |
 | 2 | **REPORT** theo mẫu; mỗi `CO` ghi luôn thành một dòng `RQ-` `mới` trong REQUESTS (tóm tắt ghi `từ SPR-xx/COn`, cột Đề xuất của REPORT ghi mã `RQ-`); trình **Cổng 2** bằng lời trình chuẩn, kèm dòng **đề xuất phiên bản** (mục 1.1); lời trình có dòng `Bậc duyệt: <bậc> — <lý do> — đọc: <danh sách>`, bậc xếp theo [code-review/references/risk-tiers.md](../code-review/references/risk-tiers.md): chạm workflow CI, manifest có version, file luật hay `REVIEW.md` thì **cao** và nêu path đó trong danh sách đọc; phân vân thì chọn bậc cao hơn | Analyst | `method/process.md` mục 7 |
 | 3 | Việc rất nhỏ: theo mục 1.3. Với các việc còn lại, người dùng kết luận khi dòng trạng thái ghi `mode manual` hoặc `risk_tags` của hồ sơ sprint có `secret` hay `auth`. Cổng 2 cũng về người dùng khi khối `delegation` có giá trị `revoked_at` hoặc người dùng đã tự ký Cổng 2 trong chat. Khi dòng trạng thái ghi `mode auto` và không có trường hợp nào vừa nêu, điều phối giao Gate Delegate phiên mới ký ngay sau lời trình. Giữ khuôn `method/process.md` mục 7 và thay dòng cuối «Anh kết luận: …» bằng «Đã giao Gate Delegate phiên mới ký Cổng 2» trong tin gửi người dùng. Không hỏi người dùng kết luận trong trường hợp này. Lời người dùng như «ok rồi» không phải lời ký. Kết luận **Đạt / Đạt có điều kiện / Không đạt** → ghi `gate_2`, `gate_2_at`, `gate_2_quote` nguyên văn | Gate Delegate phiên mới (chế độ auto) · người dùng (các trường hợp còn lại) | Không đạt → vòng mới hoặc sprint mới; dừng ở đây |
 | 4 | **Cập nhật hồ sơ:** spec sống `FS-` (gộp delta Thêm / Sửa / Bỏ của SPEC theo comment đầu mẫu `feature-spec.md`; hành vi hiện hành, tiêu chí đang giữ, giới hạn đã biết, lịch sử sprint) · SPRINTS cột Đóng · REQUESTS trạng thái `xong` · spec sống `status` · chạy công cụ `index` · **dòng sổ tập trung** (mục 1.2) | Analyst | chỉ sau Cổng 2 Đạt / Đạt có điều kiện |
-| 5 | **Đồng bộ tài liệu** của dự án với diff nhánh | Implementer | [references/docs-sync.md](references/docs-sync.md) |
+| 5 | **Đồng bộ tài liệu** của dự án với diff nhánh. Khi một dòng sự thật mâu thuẫn rõ với diff, tự sửa đúng dòng đó, kể cả trong tài liệu tường thuật và khi chạy nền. | Implementer | [references/docs-sync.md](references/docs-sync.md) |
 | 6 | **Ghi chú phát hành** khi sprint đổi hành vi người dùng thấy hoặc cắt bản | Analyst | [references/release-notes.md](references/release-notes.md) |
 | 7 | **Bài học** `LN`: tự chấm, dedup, lưu nơi lớp riêng quy định; quan trọng → chỉ **đề xuất** nâng | Analyst | [references/lessons.md](references/lessons.md) |
 | 8 | **Kiểm cây sắp gộp** (mục 2), **menu nhánh** (mục 3–4), rồi dọn (worktree và `.tmp/<SPR-NN>/`, mục 6) | Analyst (+ người dùng) | — |
@@ -60,6 +61,8 @@ Hồ sơ đổi sang `REPORT.md`, link đổi sang `main` hoặc SHA của commi
 thể bị xoá). Rồi chạy `check` trên gốc dự án; chỉ báo đóng khi không còn `ledger-stale` / `ledger-missing-row`
 ([process.md](../../method/process.md) mục 11). Không chép đường kho sổ của máy vào file commit. "Để mai cập nhật"
 không phải đóng xong.
+
+Khi đã có commit gộp hoặc dòng sổ tập trung đã ghi `done` mà hồ sơ sprint chưa ghi `status: done`, nêu rõ trong tin bước nào đã làm trước khi cập nhật hồ sơ, rồi làm phần còn thiếu theo thứ tự trong bảng mục 1.
 
 ### 1.3 Việc rất nhỏ và nhỏ
 
@@ -94,7 +97,8 @@ Chạy trên **working tree hiện tại** (không dùng kết quả lúc nãy),
    chạy lặp tới khi xanh đều không phải bằng chứng. Thuộc nhánh → sửa rồi quay lại bước thực thi. Có sẵn ở gốc → báo số
    thật ("e2e 58/59, 1 hỏng có sẵn từ gốc"), ghi `CO` + dòng `RQ-`, **người dùng quyết** có đóng không.
 5. **PLAN ↔ diff.** Mỗi `TK` một trạng thái: xong · đổi (có `Phán quyết:`) · một phần · chưa làm · không kiểm được, đối
-   chiếu `git diff --stat <gốc>...HEAD` và `VR`; `done` ở PROGRESS không phải bằng chứng. Thay đổi không thuộc `TK` nào
+   chiếu `git diff --stat <gốc>...HEAD` và `VR`; `done` ở PROGRESS không phải bằng chứng. Đọc lệnh của từng `VR`.
+   Nếu lệnh chỉ chạy một phần bộ test, nêu phần đã chạy và phần còn lại chưa được `VR` đó kiểm. Thay đổi không thuộc `TK` nào
    là **trôi phạm vi**: không gộp ngầm vào Đạt, ghi `BR` (điều kiện dừng (c)) và hỏi giữ hay tách thành yêu cầu riêng.
    Việc lệch → quay lại bước thực thi; ghi vào "việc để lại" không thay được việc chưa làm.
 6. **Thứ phân phối được mới** (CLI, gói) mà dự án chưa có đường phát hành → ghi `CO`; không tự dựng pipeline.
@@ -105,7 +109,9 @@ Bộ test hỏng, hay `TK` lệch chưa giải quyết → menu **chưa hiện**
 
 **CI trước.** Lấy `git rev-parse HEAD` rồi tra CI **của chính commit đó** (ví dụ `gh run list --commit <sha>`); chỉ
 lần chạy mang đúng mã mới tính. Xanh của commit cũ — kể cả hai commit trước, kể cả dấu tích trên nhánh, kể cả khi
-commit sau "chỉ chỉnh nhỏ" hay "chỉ tài liệu" — **không** tính. Năm trạng thái, nói thẳng ở dòng đầu menu: **xanh** ·
+commit sau "chỉ chỉnh nhỏ" hay "chỉ tài liệu" — **không** tính. Khi chỉ có CI xanh ở commit cũ, liệt kê từng commit
+chưa có CI sau mốc xanh. Với mỗi commit, ghi mã commit, nêu thay đổi và nói đó là mã nguồn, tài liệu hay cả hai.
+Năm trạng thái, nói thẳng ở dòng đầu menu: **xanh** ·
 **đỏ** (kèm job hỏng) · **đang chạy** (kèm job chưa xong; chờ có giới hạn, hết hạn thì hỏi) · **không có**
 (dự án không CI) · **chưa chạy** (chưa push). Tra lỗi (quyền, mạng) là "chưa biết", không phải "không có CI".
 

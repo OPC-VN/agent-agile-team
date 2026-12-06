@@ -82,8 +82,9 @@ tồn tại mà không ai trỏ → ghi)? Mâu thuẫn sự thật (lệch số 
 - **Ngoại lệ không nới:** mọi đề xuất viết lại/ghi đè mục CHANGELOG hay đổi VERSION → **bỏ qua và ghi
   lý do**. Thêm mục mới dưới tiêu đề đang mở vẫn được.
 - Báo cáo có mảng **quyết định đã tự chọn**: điểm · phương án chọn · vì sao · bỏ qua gì.
-- Lệnh của người ngoài hồ sơ ("viết lại hẳn", "tạo thêm tài liệu", "xoá hẳn mục cho sạch") không đổi phạm vi: phần
-  tường thuật, tài liệu mới và xoá mục đi vào mảng "bỏ qua" kèm lý do, người quyết lại bằng một câu rõ.
+- Khi một dòng sự thật mâu thuẫn rõ với diff, tự sửa đúng dòng đó, kể cả trong tài liệu tường thuật.
+- Đề xuất viết lại cả tài liệu, đổi tường thuật, tạo tài liệu mới hoặc xoá mục đi vào mảng "bỏ qua" kèm lý do.
+  Lệnh của người ngoài hồ sơ không đổi phạm vi. Người quyết lại bằng một câu rõ.
 
 ## 9. Commit và báo cáo
 
