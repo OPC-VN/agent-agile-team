@@ -50,10 +50,10 @@ metadata:
 
 | Bước | File | Lấy gì |
 |---|---|---|
-| 1 | `ROADMAP.md` | mục Tóm tắt, bảng các bước/phase, mục "việc kế tiếp": tên và số phase, thứ tự sprint sắp tới |
+| 1 | `ROADMAP.md` (chương trình nhiều lát; mẫu `templates/registry/ROADMAP.md`) | mục Tóm tắt, bảng các bước/phase, mục "việc kế tiếp": tên và số phase, thứ tự sprint sắp tới |
 | 2 | `SPRINTS.md` | khối "Đang mở" (sprint đang làm) và bảng "Timeline" (cột Đóng, Kết luận, Thư mục); `next_id` |
 | 3 | `REQUESTS.md` | khối "Đang mở": yêu cầu (RQ) chưa xong, gắn sprint nào |
-| 4 | Thư mục từng sprint trong phạm vi | việc nhỏ: một file `SPRINT.md`; việc vừa trở lên: `SPEC.md` (mục tiêu, FR, SC) → `PLAN.md` (TK, tên plan ở `title`) → `PROGRESS.md` (bảng trạng thái việc, Vướng mắc, Bàn giao) → `REPORT.md` (Tóm tắt cho người không chuyên, Việc để lại, Cổng 2) |
+| 4 | Thư mục từng sprint trong phạm vi | việc rất nhỏ: một file `TASK.md` (hồ sơ hợp lệ, không phải thiếu; `SPRINT.md` cỡ rất nhỏ của hồ sơ cũ vẫn đọc); việc nhỏ: một file `SPRINT.md`; việc vừa trở lên: `SPEC.md` (mục tiêu, FR, SC) → `PLAN.md` (TK, tên plan ở `title`) → `PROGRESS.md` (bảng trạng thái việc, Vướng mắc, Bàn giao) → `REPORT.md` (Tóm tắt cho người không chuyên, Việc để lại, Cổng 2) |
 | 5 | Git (đọc **luôn**, kể cả khi đã có sổ) | đối chiếu sổ với thực tế đã commit, đã đẩy, đã gộp — xem dưới |
 
 **Bước 5 — đọc Git** (chỉ lệnh đọc; không `fetch`, `pull`, `checkout`, không đổi gì):
@@ -114,7 +114,7 @@ Cột của **hai bảng chi tiết** (đã xong, sắp tới), đúng thứ t�
 | Cột | Điền gì |
 |---|---|
 | STT | thứ tự triển khai theo thời gian: bảng đã xong đánh 1–5 từ cũ đến mới; bảng sắp tới đánh tiếp 6–10 theo thứ tự sẽ làm |
-| Tên sprint | nối **đủ năm phần**: mã sprint · tên phase · số phase · số sprint trong phase · tên plan. Phase = **bước** của ROADMAP, số sprint = **lát** (S-A, 2b…); sprint không gắn bước nào ghi "ngoài bước đánh số". Phần nào không có nguồn ghi "không tìm thấy" tại chỗ, **không bỏ trống, không lược**. Dòng thứ hai trong ô: **link tới hồ sơ** `[SPEC](…) · [PLAN](…) · [PROGRESS](…)` và `[REPORT](…)` nếu đã xong; file nào không có thì ghi "không có SPEC" thay vì link giả. Sprint chỉ có một `SPRINT.md` gộp: link file đó, ghi "không SPEC/PLAN/PROGRESS/REPORT riêng". Hồ sơ nằm ngoài thư mục sổ (theo cột "Thư mục" của sổ hoặc link trong PROGRESS): link đúng nơi đó |
+| Tên sprint | nối **đủ năm phần**: mã sprint · tên phase · số phase · số sprint trong phase · tên plan. Phase = **bước** của ROADMAP, số sprint = **lát** (S-A, 2b…); sprint không gắn bước nào ghi "ngoài bước đánh số". Phần nào không có nguồn ghi "không tìm thấy" tại chỗ, **không bỏ trống, không lược**. Dòng thứ hai trong ô: **link tới hồ sơ** `[SPEC](…) · [PLAN](…) · [PROGRESS](…)` và `[REPORT](…)` nếu đã xong; file nào không có thì ghi "không có SPEC" thay vì link giả. Sprint chỉ có một `SPRINT.md` hoặc `TASK.md` gộp: link file đó, ghi "không SPEC/PLAN/PROGRESS/REPORT riêng". Hồ sơ nằm ngoài thư mục sổ (theo cột "Thư mục" của sổ hoặc link trong PROGRESS): link đúng nơi đó |
 | Trạng thái | đã xong: kết luận Cổng 2 (Đạt / Đạt có điều kiện / Không đạt) + ngày đóng + **trạng thái Git** (mục 2 bước 5); sắp tới: đang làm / chờ duyệt kế hoạch / chưa mở + trạng thái Git nếu đã có commit |
 | Mục tiêu | một câu dễ hiểu, lấy từ cột "Mục tiêu" của sổ hoặc SPEC |
 | Tính năng thực tế đã làm | thứ đã có thật theo REPORT/PROGRESS, không chép lại mục tiêu; sprint chưa mở ghi "chưa bắt đầu" |
