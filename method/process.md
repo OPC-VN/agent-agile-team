@@ -25,7 +25,7 @@ cỡ việc theo [sizing.md](sizing.md). Gặp tên skill cũ trong hồ sơ l�
 
 | Bước | Tên | Ai làm | Tài liệu ra | Cổng |
 |---|---|---|---|---|
-| 1 | Tiếp nhận | Analyst (T1) | **một** tin trao đổi gom với người dùng; sau xác nhận: dòng `RQ-` trong REQUESTS (hoặc làm thẳng, không hồ sơ) | Không phải cổng — tin mở agile nêu mục tiêu, bậc từng việc, có mở sprint không; không chờ trả lời, bỏ khi đã rõ (mục 2) |
+| 1 | Tiếp nhận | Analyst (Tier 3) | **một** tin trao đổi gom với người dùng; sau xác nhận: dòng `RQ-` trong REQUESTS (hoặc làm thẳng, không hồ sơ) | Không phải cổng — tin mở agile nêu mục tiêu, bậc từng việc, có mở sprint không; không chờ trả lời, bỏ khi đã rõ (mục 2) |
 | 2 | SPEC rồi PLAN | Analyst (SPEC), Architect (PLAN), Tech Reviewer hoặc Advisor (review PLAN từ cỡ vừa) | SPEC, PLAN | **Cổng 1** — duyệt / điều chỉnh |
 | 3 | Thực thi | Implementer, QA, (Architect) theo từng `TK` | PROGRESS | cổng điều chỉnh nội bộ (không hỏi người) |
 | 4 | Kiểm định | Business Reviewer, Tech Reviewer — **agent khác** người làm (thêm reviewer thứ hai khi `risk_tags` có `rules`/`secret`/`auth`) | `VR`, `RF` | vòng lặp 3 ↔ 4 |
@@ -53,7 +53,7 @@ hoặc dừng, ghi vào báo cuối — trừ (a), (b) và bảy mục luôn ch�
 
 Mục đích của bước này là **phối hợp đúng từ đầu và mở yêu cầu chi tiết nhất có thể**: người dùng và agent cùng
 hiểu một mục tiêu, một định nghĩa xong, một phạm vi, một bậc việc — trước khi có bất kỳ hồ sơ nào. Vai làm: Analyst,
-tier **T1** (cần phân tích và phản biện, không hạ tier).
+**Tier 3** (cần phân tích và phản biện, không hạ tier).
 
 KHI người dùng giao một yêu cầu THÌ Analyst:
 
@@ -108,8 +108,8 @@ trình như mọi chỗ khác; ngoại lệ duy nhất là người dùng mở c
 - Từ cỡ **vừa**, Tech Reviewer — hoặc Advisor theo gạch dưới — review PLAN một lượt trước khi trình (skill `plan-review`): thách thức phạm
   vi, kiến trúc, phủ test. Phát hiện mức Chặn/Phải sửa thì sửa PLAN trước khi trình. Phát hiện ghi ở REPORT
   mục "Phát hiện của reviewer", tiểu mục "Review PLAN trước Cổng 1".
-- **Vòng Advisor** (vai tư vấn T1, bậc model 3, thẻ `roles/advisor/advisor.md`): vòng feedback riêng trước Cổng 1; Advisor không viết SPEC/PLAN, ý kiến chỉ là khuyến nghị, không phải duyệt. Từ cỡ vừa, KHI (i) Analyst hoặc Architect chạy ở bậc model 2 trên Codex hoặc Antigravity, hoặc (ii) tác giả PLAN cùng model với Tech Reviewer THÌ vòng Advisor **thay** lượt review PLAN của Tech Reviewer (một lượt, một người chịu, cùng skill `plan-review`, phát hiện ghi cùng chỗ); ngoài hai trường hợp đó Tech Reviewer review PLAN như trên.
-- Giao review PLAN cần model cho tier T1. Chưa có bảng tier (`AGENT_AGILE_TIERS`) thì dùng chỉ định tier →
+- **Vòng Advisor** (vai tư vấn Tier 4, thẻ `roles/advisor/advisor.md`): vòng feedback riêng trước Cổng 1; Advisor không viết SPEC/PLAN, ý kiến chỉ là khuyến nghị, không phải duyệt. Từ cỡ vừa, KHI (i) Analyst hoặc Architect chạy ở Tier 3 trên Codex hoặc Antigravity, hoặc (ii) tác giả PLAN cùng model với Tech Reviewer THÌ vòng Advisor **thay** lượt review PLAN của Tech Reviewer (một lượt, một người chịu, cùng skill `plan-review`, phát hiện ghi cùng chỗ); ngoài hai trường hợp đó Tech Reviewer review PLAN như trên.
+- Giao review PLAN cần model cho tier của vai kiểm định (Tier 3–4). Chưa có bảng tier (`AGENT_AGILE_TIERS`) thì dùng chỉ định tier →
   model người dùng đã nêu trong chat, ghi nguyên văn vào PROGRESS dòng `Phán quyết:`. Chưa có cả hai → không
   đoán: ghi `DN` "chỉ định tier → model" kèm khuyến nghị, trình ở Cổng 1; review PLAN chạy **ngay sau** khi có
   chỉ định, trước khi thực thi (`tiers/README.md` mục 2).
@@ -127,7 +127,7 @@ CQ còn mở: <CQk (tên) — đề xuất: …> (hoặc "không")
 DN cần anh: <DNk (tên) — phương án, khuyến nghị> (hoặc "không")
 Rủi ro Chặn/Phải sửa: <RKk (tên) — cách giảm> (hoặc "không")
 Ước lượng: <số việc, số vòng dự kiến>
-Khuyến nghị (T1, vai <vai>): chọn <…> — vì <…>; loại <…> vì <…>; sai thì tốn <…>
+Khuyến nghị (Tier <n>, vai <vai>): chọn <…> — vì <…>; loại <…> vì <…>; sai thì tốn <…>
 Tài liệu: <đường tới SPEC>, <đường tới PLAN>
 Anh trả lời: "duyệt" / "điều chỉnh: <gì>"
 ```
@@ -147,7 +147,7 @@ không có nghĩa duyệt kết quả. Agent không được suy một lời "ok
 
 ### Duyệt thay (mặc định)
 
-Mặc định cổng do **Gate Delegate** ký: một agent T1 **phiên mới, khác người làm, tier ≥ người làm, không phải Advisor của sprint** ghi kết luận cổng với `gate_N_mode: delegated`, `gate_N_quote` bắt đầu `duyệt thay:`. Ngay khi mở sprint, Analyst ghi khối `delegation`: lời cấp thường trực (trích lời Đức, chat 13/11/2026), phạm vi mặc định `gate_1_2` (cả hai cổng), hạn hết sprint, nhãn và tier người ký, file luật nêu đích danh. Vắng `gate_N_mode` không còn nghĩa cổng là của người. Cổng về người khi: người dùng tự ký trong chat (`gate_N_mode: human`, ghi câu nguyên văn), `risk_tags` có `secret`/`auth`, hoặc việc sửa file luật chưa được gật 5 ý.
+Mặc định cổng do **Gate Delegate** ký: một agent Tier 4 **phiên mới, khác người làm, tier ≥ người làm, không phải Advisor của sprint** ghi kết luận cổng với `gate_N_mode: delegated`, `gate_N_quote` bắt đầu `duyệt thay:`. Ngay khi mở sprint, Analyst ghi khối `delegation`: lời cấp thường trực (trích lời Đức, chat 13/11/2026), phạm vi mặc định `gate_1_2` (cả hai cổng), hạn hết sprint, nhãn và tier người ký, file luật nêu đích danh. Vắng `gate_N_mode` không còn nghĩa cổng là của người. Cổng về người khi: người dùng tự ký trong chat (`gate_N_mode: human`, ghi câu nguyên văn), `risk_tags` có `secret`/`auth`, hoặc việc sửa file luật chưa được gật 5 ý.
 
 - **Lời cấp thường trực mẫu** (khối `delegation`, không cần người dùng nói lại mỗi sprint):
   `lời cấp thường trực — Đức, chat 13/11/2026: "<nguyên văn lời Đức trong chat>"` (kèm `level: gate_1_2`, `expires: sprint_end`); câu mẫu "mặc định coi như là agile luôn…" chỉ là VÍ DỤ minh hoạ, không phải trích dẫn: lời cấp thật phải trích nguyên văn từ chat của người dùng.
@@ -156,20 +156,21 @@ Mặc định cổng do **Gate Delegate** ký: một agent T1 **phiên mới, kh
 - **Câu thu hồi:** `Thu hồi duyệt thay SPR-NN.` (hiệu lực ngay; ghi `revoked_at`).
 - **Agile:** chỉ chạy khi người dùng gõ `/agent-agile-team:agile` (mặc định TẮT); tin mở agile, phiên điều phối, trần phiên, mục "Nhật ký quyết định" ở [agile.md](agile.md).
   `/agent-agile-team:agile stop` tắt công tắc và tạm dừng sprint mở (không ghi `revoked_at`); `Thu hồi duyệt thay SPR-NN.` là câu thu hồi cho một sprint.
-- **Frontmatter khi đã duyệt thay** (SPEC + PLAN cho Cổng 1; REPORT cho Cổng 2; `SPRINT.md` cho cả hai):
+- **Frontmatter khi đã duyệt thay** (SPEC + PLAN cho Cổng 1; REPORT cho Cổng 2; `SPRINT.md` hoặc `TASK.md` cho cả hai):
 
 ```yaml
 gate_1: approved
 gate_1_at: 2026-10-23 09:40 +07
 gate_1_quote: "duyệt thay: chọn DN2 phương án a — bản ghi ở PLAN mục Bản ghi duyệt thay"
 gate_1_mode: delegated
+tier_scale: 2
 delegation:
-  grant: "Cho phép T1 duyệt thay Cổng 1 của SPR-12 tới hết sprint."
+  grant: "lời cấp thường trực — Đức, chat 13/11/2026: \"<nguyên văn lời Đức trong chat>\""
   grant_at: 2026-10-23 09:05 +07
   scope: [gate_1]
   expires: sprint_end
   by: agent-r
-  tier: T1
+  tier: 4
   files: []
   revoked_at: null
 ```
@@ -178,7 +179,7 @@ delegation:
   buộc `Phương án chọn:` · `Phương án bị loại:` (mỗi phương án một lý do) · `Nếu sai thì tốn gì:`, kèm đường tới lời
   cấp.
 - **Giới hạn:** không miễn bốn điều kiện dừng (mục 5); không thay cổng sửa file luật (5 ý, gật trong chat) trừ file nêu đích
-  danh ở `files`; không hạ cỡ hay rủi ro; người duyệt là T1, khác mọi nhãn thực thi của tài liệu và khác nhãn Advisor (Advisor không làm `delegation.by`); nhãn `secret`,
+  danh ở `files`; không hạ cỡ hay rủi ro; người duyệt là vai kiểm định Tier 3–4 (Gate Delegate), khác mọi nhãn thực thi của tài liệu và khác nhãn Advisor (Advisor không làm `delegation.by`); nhãn `secret`,
   `auth` cấm duyệt thay; menu nhánh sau Cổng 2 do Gate Delegate chọn theo skill `closing-sprint` (vào `main` qua PR, chỉ khi Đạt); người dùng thu hồi bất cứ lúc nào.
 - **`check` kiểm** hồ sơ này bằng luật `gate-delegation-invalid` (và `self-review` khi người duyệt trùng nhãn vai thực thi);
   chi tiết ở [scripts/README.md](../scripts/README.md).
@@ -256,7 +257,7 @@ Duyệt thay không miễn bốn điều kiện này: gặp điều kiện nào 
 thay đổi thực tế, cùng oracle và outcome; tối đa ba vòng cho assignment. Ghi repair_cycle_index riêng
 với review_round, root cause/test/regression refs và total counters. Hết vòng 3 còn cùng lỗi, không
 tiến triển hoặc bất kỳ regression chưa xử lý: stop writer, cảnh báo, handoff một tier cao hơn trong
-scope/hãng/role đã cấp. Không vòng 4 cho assignment bị kẹt. Chi tiết và pin/capability/quyền/T1 ceiling:
+scope/hãng đã cấp, trong dải tier của vai. Không vòng 4 cho assignment bị kẹt. Chi tiết về pin, capability, quyền và trần Tier 4 (Tier 5 chỉ người đặt):
 [task-routing.md](task-routing.md) mục 4. Analyst báo:
 
 ```
@@ -265,7 +266,7 @@ Sau 3 vòng sửa có kiểm chứng, sprint <SPR-> còn <n> phát hiện mức 
 ...
 Đã dừng assignment <cũ>; kết quả/oracle/counters: <refs>.
 Bàn giao: <agent/vai/tier/model/effort mới trong scope>; lý do: <cùng lỗi/no progress/regression>.
-Nếu pin, T1 ceiling hoặc thiếu quyền/capability: <đúng phần cần người quyết, kèm khuyến nghị>.
+Nếu pin, chạm trần Tier 4 (Tier 5 chỉ người đặt) hoặc thiếu quyền/capability: <đúng phần cần người quyết, kèm khuyến nghị>.
 ```
 
 Handoff đã có quyền thì thông báo rồi làm, không xin lại. Receiver có chu kỳ riêng tối đa ba vòng,
@@ -339,7 +340,7 @@ Phát hiện còn mở: <RFk (tên) — mức — xử lý> (hoặc "không")
 Việc để lại: <COk (tên) — chủ — mốc> (hoặc "không")
 Cách dùng / đã đổi gì / hoàn tác: <một dòng mỗi ý>; REPORT: <đường dẫn>
 Phiên bản đề xuất: <MAJOR | MINOR | PATCH> → <số>, vì <thay đổi nặng nhất> (hoặc "không áp dụng") — bảng ở conventions.md mục 4.1
-Khuyến nghị (T1, vai <vai>): chọn <…> — vì <…>; loại <…> vì <…>; sai thì tốn <…>
+Khuyến nghị (Tier <n>, vai <vai>): chọn <…> — vì <…>; loại <…> vì <…>; sai thì tốn <…>
 Anh kết luận: Đạt / Đạt có điều kiện (kèm điều kiện) / Không đạt (kèm lý do)
 ```
 
