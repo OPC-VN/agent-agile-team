@@ -2,7 +2,7 @@
 
 ![Agile process for AI agent teams: intake, spec and plan, execute and verify, report, lessons, with two human gates](docs/media/hero.svg)
 
-> **Status: version `0.13.1`, private repository (`.agile.json`: `"visibility": "private"`).**
+> **Status: version `0.20.0`, private repository (`.agile.json`: `"visibility": "private"`).**
 > Install: see [Install](#install).
 > Installable on Claude Code, Codex and Antigravity. The plugin has yet to be published to a marketplace. Skill bodies and method documents are in Vietnamese with English frontmatter. [Vietnamese README](README.vi.md)
 
@@ -56,13 +56,13 @@ See the full glossary and the rules behind each row. [docs/GLOSSARY.md](docs/GLO
 | Size | Signs | Documents | What the next agent reads first |
 |---|---|---|---|
 | Direct action | one or two steps with a clear result, or an explicit request to skip the sprint | reply with the command and its result | the reply |
-| Very small (`tiny`) | one change with a clear result, unchanged behaviour and permissions | `TASK.md` with plan and result | `TASK.md` |
+| Very small (`tiny`) | a wording change or one change with a clear result, unchanged behaviour and permissions | `TASK.md` with plan and result | `TASK.md` |
 | Small (`small`) | one existing flow, one functional requirement, at most four top-level tasks | `SPRINT.md` with all four parts | the three continuation lines in `SPRINT.md` |
 | Medium (`medium`) | new behaviour or flow, more than one requirement, or beyond the small-size limits | `SPEC.md` · `PLAN.md` · `PROGRESS.md` · `REPORT.md` | the continuation block in `PROGRESS.md` |
 | Large (`large`) | many parts, a changed contract, interface or schema, or high risk | the four files, a contract-change section, an architecture decision record (ADR) and a rollback plan | as for medium |
 | Program | two or more sprints for one goal | `ROADMAP.md`. Each child sprint is a **slice** with its own size | the entry-point section of `ROADMAP.md` |
 
-Six signals determine the add-ons. At the lightest sizes, use one sentence per signal. A handoff across sessions uses `HANDOFF.md` at the root of the sprint folder. See the rules for evidence files and the glossary for their names. [Document add-ons](method/doc-addons.md)
+When unsure between two sizes, pick the heavier one. Six signals determine the add-ons. At the lightest sizes, use one sentence per signal. A handoff across sessions uses `HANDOFF.md` at the root of the sprint folder. See the glossary for file names. [Document add-ons](method/doc-addons.md) · [Evidence](method/evidence.md)
 Use the standard uppercase names for new record files. Older records keep their names. [Migration](docs/MIGRATION.md)
 
 ### Concepts
@@ -98,7 +98,7 @@ Use a short name with the code, as in `TK4 (the screen)`. Use the approved prefi
 
 | Scale | Values (Vietnamese labels in records) |
 |---|---|
-| Verdict (gates, reviews) | pass (Đạt) · conditional pass (Đạt có điều kiện) · fail (Không đạt) |
+| Verdict (gates, reviews) | pass (Đạt) · conditional pass (Đạt có điều kiện: no blocker left; what stays open is accepted in writing by the user or deferred as a `CO`, not yet merged or released) · fail (Không đạt) |
 | Result of one check | pass · fail · not run (Chưa chạy) · not applicable (Không áp dụng, with a reason). A passing result requires a run |
 | Finding severity | blocker (Chặn) · must fix (Phải sửa) · should fix (Nên sửa) · note (Ghi chú) |
 | Priority | must have (Bắt buộc) · should have (Nên có) · nice to have (Có thì tốt) · not this round (Không làm đợt này) |
@@ -109,7 +109,7 @@ Use a short name with the code, as in `TK4 (the screen)`. Use the approved prefi
 | Step | Who | Output |
 |---|---|---|
 | 1. Intake | Analyst | one exchange about goal, size and whether to open a sprint, plus an `RQ-` row for any sprint opened |
-| 2. SPEC, then PLAN → **Gate 1** | Analyst and Architect, with plan review by Tech Reviewer or Advisor from medium size | `SPEC.md`, `PLAN.md` |
+| 2. SPEC, then PLAN → **Gate 1** | Analyst and Architect, with plan review by Tech Reviewer or Advisor from medium size; the user or an authorized agent signs | `SPEC.md`, `PLAN.md` |
 | 3. Execution | Implementer | commits per `TK` and updates to `PROGRESS.md` |
 | 4. Verification | QA and reviewers independent of the implementer | `VR`, `RF` |
 | 5. REPORT → **Gate 2** | Analyst writes the report and the user or an authorized agent signs | `REPORT.md` |
@@ -146,7 +146,7 @@ Check: `python scripts/check.py --self` ends with `Đạt` (pass). Common proble
 
 [docs/GUIDE.md](docs/GUIDE.md) walks a newcomer through one sprint. Roles of the three documents: this README is the entry point (intro and install), `docs/GUIDE.md` is one first sprint step by step, `docs/OVERVIEW.md` is the overview and lookup; [`samples/order-desk/`](samples/README.md) shows
 a project after four sprints. A full overview of the repository for newcomers (features, how it works, layout,
-install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as a web page at
+install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese: [docs/OVERVIEW.vi.md](docs/OVERVIEW.vi.md)), also published as a web page at
 <https://github.com/OPC-VN/agent-agile-team>.
 
 ## Layout

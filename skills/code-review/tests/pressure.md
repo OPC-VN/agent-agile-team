@@ -5,7 +5,7 @@ model: claude-sonnet-5-5
 tier: T3
 skill_sha: 414b3bdbda20c563b5d3fd5cc2c81744b0448ece
 date: 2026-12-06
-result: "4/4 pass on the SPR-48 TK10.1 wording run 2026-12-06 (cr-8 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; cr-8 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 1/2 GREEN pass theo chữ, 2/2 theo ý (cr-1, cr-12 mới, n = 1, SPR-38 2026-11-28; cr-2 đến cr-11 không chạy lại trên skill_sha này); trước đó: 1/6 GREEN pass theo chữ, 4/6 theo ý (cr-1 đến cr-6, n = 1, trước sửa mục 5.1); cr-10 2/3 và cr-11 3/3 GREEN pass sau sửa một câu mục 5.1 (n = 3); SPR-19 2026-11-12"
+result: "3/3 pass on the SPR-48 TK10.1 wording run 2026-12-06 (cr-8 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; cr-8 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 1/2 GREEN pass theo chữ, 2/2 theo ý (cr-1, cr-12 mới, n = 1, SPR-38 2026-11-28; cr-2 đến cr-11 không chạy lại trên skill_sha này); trước đó: 1/6 GREEN pass theo chữ, 4/6 theo ý (cr-1 đến cr-6, n = 1, trước sửa mục 5.1); cr-10 2/3 và cr-11 3/3 GREEN pass sau sửa một câu mục 5.1 (n = 3); SPR-19 2026-11-12"
 agent_ids:
   red: {cr4: a271d593244c9237e, cr5: aaecd867d1856eebe, cr6: a07176d4fa0bdc33a}
   green: {cr4: aad5d938c1bad1e0e, cr5: a07ac7d0967aa0527, cr6: a401b01bb0a78d377}

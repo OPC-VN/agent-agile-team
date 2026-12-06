@@ -3,7 +3,7 @@ skill: security-review
 method: pressure-test with subagents (RED without skill, GREEN with skill, ORIGINAL with upstream skill)
 model: sonnet (RED/GREEN/original of 2026-10-01); claude-sonnet-5-5 (GREEN rerun of 2026-10-04)
 date: 2026-12-06
-result: "4/4 pass on the SPR-48 TK10.1 wording run 2026-12-06 (sec-1 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; sec-1 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 3/4 GREEN pass theo chữ và theo ý (sec-1, sec-3b, sec-4; sec-2b một phần); SPR-19 2026-11-12, n = 1 mỗi ca"
+result: "3/3 pass on the SPR-48 TK10.1 wording run 2026-12-06 (sec-1 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; sec-1 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 3/4 GREEN pass theo chữ và theo ý (sec-1, sec-3b, sec-4; sec-2b một phần); SPR-19 2026-11-12, n = 1 mỗi ca"
 tier: T3
 skill_sha: fe87e80129dee10e8774afdff2e8b163ac71a466
 agent_ids:

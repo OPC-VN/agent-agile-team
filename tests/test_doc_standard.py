@@ -478,3 +478,65 @@ def test_glossary_rows_point_to_existing_rule_files() -> None:
         for row in table[2:]:
             paths = [link.split("#", 1)[0] for link in LINK.findall(_cells(row)[-1])]
             assert paths and all((GLOSSARY.parent / path).is_file() for path in paths), row
+
+
+# SPR-48 TK12 (Tech Reviewer A, RF1): ghim tier theo vai và `TASK.md` ở các chỗ ngoài `tiers/README.md`, `AGENTS.md`, `sizing.md`.
+ROLE_NAMES = {
+    "Researcher": "researcher", "Implementer": "implementer", "QA": "qa", "Analyst": "analyst",
+    "Architect": "architect", "Tech Reviewer": "tech-reviewer", "Business Reviewer": "business-reviewer",
+    "Gate Delegate": "gate-delegate", "Advisor": "advisor",
+}
+
+
+def _catalog_defaults() -> dict[str, int]:
+    roles = json.loads(_read(REPO / "tiers" / "role-catalog.json"))["roles"]
+    return {key: spec["tier_default"] for key, spec in roles.items() if "tier_default" in spec}
+
+
+def test_role_cards_and_roles_readme_match_catalog_tier_default() -> None:
+    defaults = _catalog_defaults()
+    assert set(defaults) == set(ROLE_NAMES.values())
+    for key, tier in defaults.items():
+        cards = list((REPO / "roles").glob(f"*/{key}.md"))
+        assert len(cards) == 1, key
+        found = re.findall(r"(?m)^\*\*Tier (\d)\.\*\*", _read(cards[0]))
+        assert found == [str(tier)], (key, found)
+    rows = 0
+    for line in _read(REPO / "roles" / "README.md").splitlines():
+        cells = _cells(line) if line.startswith("|") else []
+        if len(cells) >= 5 and cells[4].strip("`") in defaults and cells[0].split(" (")[0] in ROLE_NAMES:
+            assert cells[2] == f"Tier {defaults[cells[4].strip('`')]}", line
+            rows += 1
+    assert rows == len(defaults)
+
+
+def test_role_tier_mentions_follow_catalog_in_rules_and_skills() -> None:
+    defaults = _catalog_defaults()
+    names = "|".join(sorted(map(re.escape, ROLE_NAMES), key=len, reverse=True))
+    mention = re.compile(rf"\b({names}) · Tier (\d)\b")
+    checked = 0
+    for rel in ("method/agile.md", "method/process.md", "method/task-routing.md"):
+        for name, tier in mention.findall(_read(REPO / rel)):
+            assert int(tier) == defaults[ROLE_NAMES[name]], (rel, name, tier)
+            checked += 1
+    for line in _read(REPO / "method" / "task-routing.md").splitlines():
+        cells = _cells(line) if line.startswith("|") else []
+        if len(cells) >= 2 and cells[0] in ROLE_NAMES and re.fullmatch(r"Tier \d", cells[1]):
+            assert cells[1] == f"Tier {defaults[ROLE_NAMES[cells[0]]]}", line
+            checked += 1
+    idc = next(line for line in _read(REPO / "skills/id-convention/SKILL.md").splitlines() if line.startswith("**Tier**"))
+    for group in re.findall(r"((?:[A-Z][A-Za-z ]+, )*[A-Z][A-Za-z ]+) Tier (\d)", idc):
+        for name in group[0].split(", "):
+            if name in ROLE_NAMES:
+                assert int(group[1]) == defaults[ROLE_NAMES[name]], (name, group)
+                checked += 1
+    assert checked >= 15, checked
+
+
+def test_tiny_size_names_task_md_in_process_agile_and_progress_report() -> None:
+    process = next(l for l in _read(REPO / "method/process.md").splitlines() if l.startswith("Hai cỡ nhẹ có sprint dùng"))
+    assert "`TASK.md`" in process
+    agile = next(l for l in _read(REPO / "skills/agile/SKILL.md").splitlines() if "instead of `PROGRESS.md`" in l)
+    assert "`TASK.md`" in agile
+    report = next(l for l in _read(REPO / "skills/progress-report/SKILL.md").splitlines() if l.startswith("| 4 |"))
+    assert "việc rất nhỏ: một file `TASK.md`" in report

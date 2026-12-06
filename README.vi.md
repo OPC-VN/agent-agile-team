@@ -2,7 +2,7 @@
 
 ![Quy trình agile cho đội agent AI: tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học, với hai cổng người](docs/media/hero.svg)
 
-> **Trạng thái: bản `0.13.1`, kho riêng tư (`.agile.json`: `"visibility": "private"`).**
+> **Trạng thái: bản `0.20.0`, kho riêng tư (`.agile.json`: `"visibility": "private"`).**
 > Cài: xem mục [Cài](#cài).
 > Cài được trên Claude Code, Codex và Antigravity. Plugin chưa được đưa lên kho công khai. [README tiếng Anh](README.md)
 
@@ -42,13 +42,13 @@ Xem bảng thuật ngữ đầy đủ và nguồn luật của từng hàng. [do
 | Bậc | Dấu hiệu | Tài liệu | Agent sau đọc gì trước |
 |---|---|---|---|
 | Làm thẳng | 1–2 thao tác có kết quả rõ hoặc người dùng nói rõ không cần sprint | lời trả lời kèm lệnh và kết quả | lời trả lời |
-| Rất nhỏ (`tiny`) | sửa một chỗ, kết quả rõ, giữ nguyên hành vi và quyền | `TASK.md` gồm Kế hoạch và Kết quả | `TASK.md` |
+| Rất nhỏ (`tiny`) | đổi chữ hoặc sửa một chỗ, kết quả rõ, giữ nguyên hành vi và quyền | `TASK.md` gồm Kế hoạch và Kết quả | `TASK.md` |
 | Nhỏ (`small`) | một luồng có sẵn, một yêu cầu chức năng, tối đa bốn việc cấp một | `SPRINT.md` đủ bốn phần | ba dòng Tiếp nối trong `SPRINT.md` |
 | Vừa (`medium`) | hành vi hay luồng mới, nhiều hơn một yêu cầu hoặc vượt ngưỡng cỡ nhỏ | `SPEC.md` · `PLAN.md` · `PROGRESS.md` · `REPORT.md` | khối Tiếp nối trong `PROGRESS.md` |
 | Lớn (`large`) | nhiều phần, đổi hợp đồng, giao diện hoặc lược đồ, hoặc rủi ro cao | bốn file, mục đổi hợp đồng, bản ghi quyết định kiến trúc (ADR) và kế hoạch hoàn tác | như Vừa |
 | Chương trình | từ hai sprint cho một mục tiêu | `ROADMAP.md`. Mỗi sprint con là một **lát** tự định cỡ | `ROADMAP.md` mục Điểm vào |
 
-Sáu dấu hiệu quyết định phần kèm. Hai bậc nhẹ nhất dùng một câu mỗi dấu hiệu. Bàn giao khác phiên dùng `HANDOFF.md` ở gốc thư mục sprint. Xem luật về bằng chứng và tra tên tệp trong bảng thuật ngữ. [Phần kèm](method/doc-addons.md)
+Phân vân giữa hai bậc thì chọn bậc nặng hơn. Sáu dấu hiệu quyết định phần kèm. Hai bậc nhẹ nhất dùng một câu mỗi dấu hiệu. Bàn giao khác phiên dùng `HANDOFF.md` ở gốc thư mục sprint. Tra tên tệp trong bảng thuật ngữ. [Phần kèm](method/doc-addons.md) · [Bằng chứng](method/evidence.md)
 Hồ sơ mới dùng tên tệp chuẩn viết hoa. Hồ sơ cũ giữ tên cũ. [Chuyển đổi](docs/MIGRATION.md)
 
 ### Khái niệm
@@ -84,7 +84,7 @@ Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố �
 
 | Thang | Giá trị |
 |---|---|
-| Kết luận (cổng, review) | Đạt · Đạt có điều kiện · Không đạt |
+| Kết luận (cổng, review) | Đạt · Đạt có điều kiện (không còn Chặn; phần còn mở được người dùng chấp nhận ghi rõ hoặc hoãn thành `CO`, chưa được gộp hay phát hành) · Không đạt |
 | Kết quả một phép kiểm | Đạt · Không đạt · Chưa chạy · Không áp dụng (kèm lý do). Kết quả Đạt cần phép kiểm đã chạy |
 | Mức phát hiện | Chặn · Phải sửa · Nên sửa · Ghi chú |
 | Ưu tiên | Bắt buộc · Nên có · Có thì tốt · Không làm đợt này |
@@ -95,7 +95,7 @@ Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố �
 | Bước | Ai | Ra gì |
 |---|---|---|
 | 1. Tiếp nhận | Analyst | một lượt trao đổi về mục tiêu, bậc và có mở sprint hay không, thêm dòng `RQ-` nếu mở sprint |
-| 2. SPEC rồi PLAN → **Cổng 1** | Analyst và Architect, có Tech Reviewer hoặc Advisor kiểm PLAN từ cỡ vừa | `SPEC.md`, `PLAN.md` |
+| 2. SPEC rồi PLAN → **Cổng 1** | Analyst và Architect, có Tech Reviewer hoặc Advisor kiểm PLAN từ cỡ vừa; người dùng hoặc agent được cấp quyền ký | `SPEC.md`, `PLAN.md` |
 | 3. Thực thi | Implementer | commit theo `TK` và cập nhật `PROGRESS.md` |
 | 4. Kiểm định | QA và reviewer độc lập với người làm | `VR`, `RF` |
 | 5. REPORT → **Cổng 2** | Analyst viết báo cáo, người dùng hoặc agent được cấp quyền ký | `REPORT.md` |
@@ -104,7 +104,7 @@ Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố �
 Agile mặc định tắt. Người dùng điều khiển bằng `/agent-agile-team:agile` trên Claude Code.
 
 **Theo nền tảng.** Claude Code bật agile bằng lệnh trên. Trên Codex và Antigravity, bật agile cần dùng lối script. Agent ở đó nhận việc qua phần Giao của `HANDOFF.md` và ghi kết quả ở phần Trả.
-Khi được giao thẳng trên Codex hoặc Antigravity mà thiếu `HANDOFF.md`, làm thẳng hoặc dùng `TASK.md` như khi agile tắt. Luật ghi lối bật qua script ở hai nền tảng này là Chưa chạy. [Agile, mục 9](method/agile.md#9-ba-host)
+Khi được giao thẳng trên Codex hoặc Antigravity mà thiếu `HANDOFF.md`, làm thẳng hoặc dùng `TASK.md` như khi agile tắt. Lối bật bằng script trên hai nền tảng này chưa được chạy thử. [Agile, mục 9](method/agile.md#9-ba-host)
 Xem cách nạp luật lõi cho từng nền tảng. [hosts/](hosts/README.md)
 
 ## Cài
@@ -129,7 +129,7 @@ rồi thêm dòng `@~/agent-agile-team/AGENTS.md` vào `~/.claude/CLAUDE.md` đ�
 
 ## Sprint đầu tiên
 
-[docs/GUIDE.md](docs/GUIDE.md) dẫn người mới đi một sprint. Vai ba tài liệu: README này là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, `docs/OVERVIEW.md` là toàn cảnh và tra cứu; [`samples/order-desk/`](samples/README.md) là một dự án
+[docs/GUIDE.vi.md](docs/GUIDE.vi.md) dẫn người mới đi một sprint. Vai ba tài liệu: README này là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, `docs/OVERVIEW.md` là toàn cảnh và tra cứu; [`samples/order-desk/`](samples/README.md) là một dự án
 sau bốn sprint. Tổng quan cả repo cho người mới (tính năng, cách hoạt động, cấu trúc, cài đặt):
 [docs/OVERVIEW.md](docs/OVERVIEW.md) — cũng là trang web <https://github.com/OPC-VN/agent-agile-team>.
 
