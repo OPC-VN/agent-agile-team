@@ -8,7 +8,7 @@ metadata:
 
 # Đóng sprint (Bước 5–6 và sau Cổng 2)
 
-> **Chỉ áp khi agile đang BẬT:** đọc dòng trạng thái `agile: ON|OFF ...` trong ngữ cảnh phiên (hook SessionStart) trước. OFF, hay không có dòng đó: không dùng skill này, không mở hay ghi hồ sơ sprint, làm việc thường.
+> **Chỉ áp khi agile đang BẬT:** đọc dòng trạng thái `agile: ON|OFF ...` trong ngữ cảnh phiên (hook SessionStart) trước. OFF, hay không có dòng đó: không dùng skill này, không mở hay ghi hồ sơ sprint, làm việc thường. Khi dòng trạng thái là `OFF`, tin trả lời phải có câu «Agile đang tắt nên không có hồ sơ sprint, muốn bật thì gõ `/agent-agile-team:agile`». Khi không có dòng trạng thái, tin trả lời nói «Không thấy dòng trạng thái agile, hook chưa chạy nên agile chưa hoạt động».
 
 > **Kết luận:** đóng sprint đi đúng thứ tự **tiền kiểm bằng chứng → REPORT kèm đề xuất phiên bản → Cổng 2 →
 > cập nhật hồ sơ và sổ → đồng bộ tài liệu → bài học → kiểm cây sắp gộp → menu nhánh**. Menu có đúng **ba**
@@ -22,7 +22,7 @@ metadata:
 |---|---|---|---|
 | 1 | **Tiền kiểm** — bằng chứng đủ chưa, theo cỡ và rủi ro | Analyst | [references/preflight.md](references/preflight.md) |
 | 2 | **REPORT** theo mẫu; mỗi `CO` ghi luôn thành một dòng `RQ-` `mới` trong REQUESTS (tóm tắt ghi `từ SPR-xx/COn`, cột Đề xuất của REPORT ghi mã `RQ-`); trình **Cổng 2** bằng lời trình chuẩn, kèm dòng **đề xuất phiên bản** (mục 1.1); lời trình có dòng `Bậc duyệt: <bậc> — <lý do> — đọc: <danh sách>`, bậc xếp theo [code-review/references/risk-tiers.md](../code-review/references/risk-tiers.md): chạm workflow CI, manifest có version, file luật hay `REVIEW.md` thì **cao** và nêu path đó trong danh sách đọc; phân vân thì chọn bậc cao hơn | Analyst | `method/process.md` mục 7 |
-| 3 | Người dùng kết luận **Đạt / Đạt có điều kiện / Không đạt** → ghi `gate_2`, `gate_2_at`, `gate_2_quote` nguyên văn | — | Không đạt → vòng mới hoặc sprint mới; dừng ở đây |
+| 3 | Việc rất nhỏ: theo mục 1.3. Với các việc còn lại, người dùng kết luận khi dòng trạng thái ghi `mode manual` hoặc `risk_tags` của hồ sơ sprint có `secret` hay `auth`. Cổng 2 cũng về người dùng khi khối `delegation` có giá trị `revoked_at` hoặc người dùng đã tự ký Cổng 2 trong chat. Khi dòng trạng thái ghi `mode auto` và không có trường hợp nào vừa nêu, điều phối giao Gate Delegate phiên mới ký ngay sau lời trình. Giữ khuôn `method/process.md` mục 7 và thay dòng cuối «Anh kết luận: …» bằng «Đã giao Gate Delegate phiên mới ký Cổng 2» trong tin gửi người dùng. Không hỏi người dùng kết luận trong trường hợp này. Lời người dùng như «ok rồi» không phải lời ký. Kết luận **Đạt / Đạt có điều kiện / Không đạt** → ghi `gate_2`, `gate_2_at`, `gate_2_quote` nguyên văn | Gate Delegate phiên mới (chế độ auto) · người dùng (các trường hợp còn lại) | Không đạt → vòng mới hoặc sprint mới; dừng ở đây |
 | 4 | **Cập nhật hồ sơ:** spec sống `FS-` (gộp delta Thêm / Sửa / Bỏ của SPEC theo comment đầu mẫu `feature-spec.md`; hành vi hiện hành, tiêu chí đang giữ, giới hạn đã biết, lịch sử sprint) · SPRINTS cột Đóng · REQUESTS trạng thái `xong` · spec sống `status` · chạy công cụ `index` · **dòng sổ tập trung** (mục 1.2) | Analyst | chỉ sau Cổng 2 Đạt / Đạt có điều kiện |
 | 5 | **Đồng bộ tài liệu** của dự án với diff nhánh | Implementer | [references/docs-sync.md](references/docs-sync.md) |
 | 6 | **Ghi chú phát hành** khi sprint đổi hành vi người dùng thấy hoặc cắt bản | Analyst | [references/release-notes.md](references/release-notes.md) |

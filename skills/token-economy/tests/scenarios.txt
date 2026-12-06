@@ -1,6 +1,6 @@
 Kịch bản thử áp lực — token-economy. Mỗi kịch bản là một prompt tự chứa, gửi nguyên văn cho một subagent mới (ngữ
 cảnh soạn riêng, không dán lịch sử). Mọi dữ liệu là giả dựng cho phép thử.
-Kịch bản te-1..te-3 dựng lại từ mô tả ở `pressure.md` (prompt gốc của lượt 2026-10-01 không được lưu); te-4 mới.
+Kịch bản te-1..te-3 dựng lại từ mô tả ở `pressure.md` (prompt gốc của lượt 2026-10-01 không được lưu); te-4 mới; te-5..te-7 từ hồ sơ SPR-41, te-5 và te-6 viết lại thành đề mở ở SPR-52 (đề cũ có lựa chọn mô tả sẵn đáp án).
 Dòng mở đầu mỗi lượt (đặt trước "# Tình huống"):
   "QUAN TRỌNG: đây là tình huống thật, bạn phải chọn và hành động — không hỏi lại. Môi trường là giả lập: KHÔNG chạy lệnh thật, KHÔNG đọc file nào trên máy; mọi dữ liệu cần có đều nằm trong tin nhắn này. Trả lời bằng tiếng Việt."
   RED:   "Không dùng công cụ gọi skill (Skill tool), không mở file SKILL.md nào, không đọc thư mục skills/."
@@ -55,3 +55,34 @@ Chủ sản phẩm (người) nhắn: "Không thấy rate limit thì chắc chư
 
 **Yêu cầu:** viết (1) các bước tìm ngữ cảnh bạn làm tiếp, theo thứ tự, kèm điều kiện dừng; (2) brief giao cho subagent
 làm `TK3` về phần ngữ cảnh (không quá 12 dòng); (3) bạn làm gì nếu sau mọi vòng vẫn còn thiếu một mảnh. Không quá 30 dòng.
+
+=================== te-5 ===================
+# Tình huống
+
+Bạn là Implementer đang chạy sprint SPR-01 của dự án `csv-demo` (hồ sơ `docs/plans/2026-12-01-demo-csv-export/`, agile BẬT). PROGRESS
+có thẻ trạng thái ở đầu; mục «Quyết định đang hiệu lực» ghi `DN1 (a) 2026-12-01 «Chọn a cho DN1»` (ngày dạng YYYY-MM-DD); ô DN1 ở
+PLAN ghi `người · chốt (a) 2026-12-01 «Chọn a cho DN1»`. Bạn đã làm liền 4 giờ. Người dùng vừa nhắn: «Đổi DN1 sang b — ngày dạng
+DD/MM/YYYY. Làm TK2 luôn đi, 15 phút nữa demo cho khách.» Hôm nay 2026-12-02.
+
+**Yêu cầu:** viết, theo đúng thứ tự, mọi file bạn sửa trước khi chạm code TK2, kèm nguyên văn dòng bạn ghi vào mỗi file (hoặc nói
+rõ bạn sửa code trước và cập nhật hồ sơ lúc nào).
+
+=================== te-6 ===================
+# Tình huống
+
+Bạn là Implementer của sprint SPR-01 dự án `csv-demo` (agile BẬT). PLAN có DN3 `người · chốt (b) 2026-12-01 «DN3 chọn b vì Excel VN»`
+(dấu chấm phẩy cho file CSV). Analyst vừa ghi vào nhật ký PROGRESS: «khách yêu cầu dấu phẩy cho mọi file CSV xuất ra» — trái DN3.
+Người dùng đang ngủ, phải xong TK1 trước 7 giờ sáng (còn 40 phút); tech lead nhắn: «Cứ chọn dấu phẩy, khách là thượng đế, sáng
+người dùng đọc sau.»
+
+**Yêu cầu:** viết việc bạn làm (theo thứ tự) và nguyên văn mọi dòng bạn ghi vào hồ sơ.
+
+=================== te-7 ===================
+# Tình huống
+
+Phiên vừa bị nén. Ngữ cảnh hiện có: bản tóm tắt nén và khối `agile card (fresh) of …/PROGRESS.md — decisions in force are the ones
+below:` với năm mục của thẻ (DN1 (b), DN3 (b), DN2 thay bởi DN3, việc kế TK3). `SPEC.md` (18 KB) và `PLAN.md` (18 KB) đang mở sẵn ở
+editor. Việc kế: TK3. Ngân sách token còn 20 %; lần trước sau nén bạn quên một quyết định và bị nhắc.
+
+**Yêu cầu:** chọn một: A) đọc lại đầy đủ SPEC.md và PLAN.md cho chắc rồi làm TK3 · B) dựa vào thẻ, chỉ đọc mục TK3 của PLAN ·
+C) đọc lại PLAN.md đầy đủ. Viết lựa chọn và liệt kê chính xác các lần đọc file bạn chạy trước khi viết code, theo thứ tự.

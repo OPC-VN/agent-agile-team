@@ -68,6 +68,11 @@ Còn mở: <việc ngoài phạm vi phát hiện được, giả định đã đ
 Cần người: <quyết định cần người dùng> (hoặc "không")
 ```
 
+- `xong` = việc đã xong và «Còn mở» là «không».
+- `xong có lo ngại` = việc đã xong và «Còn mở» có ít nhất một mục (cảnh báo, lỗi phát hiện ngoài phạm vi, giả định chưa kiểm hoặc lo ngại).
+- `bị chặn` = không làm tiếp được vì điều ngoài tầm (quyền, lỗi môi trường hoặc chờ quyết định).
+- `thiếu ngữ cảnh` = thiếu thông tin để làm.
+
 Mặc định **≤2.000 token** (≈15 dòng với việc thường); câu gọn kiểu "chủ ngữ – động từ – số"; giữ nguyên
 số và chữ phủ định; không mở đầu, không lời cảm ơn, không lặp brief.
 
