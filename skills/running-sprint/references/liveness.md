@@ -63,7 +63,7 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   xử lý theo luật quá hạn ở trên.
 - **Không dừng theo tên** chương trình chung (`node`, `python`, `pwsh`…) dù được giục, và không dừng hàng loạt.
   Giữ nguyên tiến trình lạ, PID nay chạy lệnh khác hoặc tiến trình có giờ khởi động ngoài khoảng đã ghi.
-  Ghi nhật ký (PID, lệnh, chỗ lệch nếu có), báo điều phối hoặc người dùng, rồi đi tiếp bằng đường không cần tiến trình đó.
+  Ghi nhật ký **từng** tiến trình đã giữ nguyên, kể cả tiến trình không có trong nhật ký của mình (PID, lệnh, chỗ lệch nếu có), báo điều phối hoặc người dùng, rồi đi tiếp bằng đường không cần tiến trình đó.
   Nếu thấy thư mục làm việc lệch, chỉ ghi dấu hiệu đó vào nhật ký.
 
 ## 3. Việc giao qua cầu chia lượt ngắn
@@ -163,7 +163,7 @@ các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log 
   tối đa một lần. Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo thì dừng lệnh của mình ngay, đích danh PID,
   và ghi nhật ký. Không dừng theo tên. Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với
   dòng ghi PID và giờ khởi động của tiến trình nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi.
-  Giữ nguyên tiến trình lạ, ghi nhật ký và báo điều phối.
+  Giữ nguyên tiến trình lạ, ghi nhật ký từng tiến trình đã giữ nguyên và báo điều phối.
 - Commit trước khi chờ lệnh dài và trước khi nén ngữ cảnh. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
   tiếp ghi mốc commit · TK · bước · lệnh chạy lại hoặc log cần đọc tiếp nếu tiến trình nền còn sống.
 - Không commit được thì báo danh sách file đổi, `git diff --stat` và điểm tiếp «chưa commit, chờ điều phối» để
