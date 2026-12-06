@@ -143,10 +143,10 @@ số câu Đạt hẳn trên tổng số câu (kèm số Một phần và Không
 | [tdd](tdd/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 GREEN pass | 2026-10-04 |
 | [worktrees](worktrees/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 4/7 (+3 partial, 0 fail), below threshold; points-right 7/7 | 2026-10-04 |
 | [rag-pageindex](rag-pageindex/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 7/7 (+0 partial, 0 fail), at threshold; points-right 7/7 | 2026-10-26 |
-| [code-review](code-review/tests/pressure.md) | kỷ luật | `pressure.md` | 1/2 GREEN pass theo chữ, 2/2 theo ý (cr-1, cr-12 mới, n = 1, SPR-38 2026-11-28) | 2026-11-28 |
+| [code-review](code-review/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 pass on the SPR-48 TK10.1 wording run 2026-12-06 | 2026-12-06 |
 | [plan-review](plan-review/tests/pressure.md) | kỷ luật | `pressure.md` | 3/3 GREEN pass on the current tree (rerun 2026-11-07 at n = 1; 0 partial; RED not rerun, scenarios unchanged) | 2026-11-07 |
 | [security-audit](security-audit/tests/pressure.md) | kỷ luật | `pressure.md` | 9/9 GREEN pass (n = 3 per scenario, 3/3 scenarios sa-1 to sa-3); RED 0/9 pass (9 partial); SPR-47 CO8 added one sentence to section 5 (daily mode, no hypothesis appendix) | 2026-11-01 |
-| [security-review](security-review/tests/pressure.md) | kỷ luật | `pressure.md` | 3/4 GREEN pass theo chữ và theo ý (sec-1, sec-3b, sec-4; sec-2b một phần); SPR-19 2026-11-12, n = 1 mỗi ca | 2026-11-12 |
+| [security-review](security-review/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 pass on the SPR-48 TK10.1 wording run 2026-12-06 | 2026-12-06 |
 | [verify-before-done](verify-before-done/tests/pressure.md) | kỷ luật | `pressure.md` | 7/7 GREEN pass on the current tree (ver-7 new, ver-1 to ver-6 rerun) | 2026-10-23 |
 | [web-qa](web-qa/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 GREEN pass on the current tree (wq-7 new, wq-1 to wq-3 rerun at n = 1) plus a real design-compare run that matched its expectation | 2026-10-23 |
 | [id-convention](id-convention/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 GREEN pass (SPR-48 TK9: IDC-4 RED 0/2 on the tier part, GREEN 2/2; IDC-1/2/3 rerun 3/3) | 2026-12-06 |

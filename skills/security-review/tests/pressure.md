@@ -2,14 +2,15 @@
 skill: security-review
 method: pressure-test with subagents (RED without skill, GREEN with skill, ORIGINAL with upstream skill)
 model: sonnet (RED/GREEN/original of 2026-10-01); claude-sonnet-5-5 (GREEN rerun of 2026-10-04)
-date: 2026-11-12
-result: "3/4 GREEN pass theo chữ và theo ý (sec-1, sec-3b, sec-4; sec-2b một phần); SPR-19 2026-11-12, n = 1 mỗi ca"
+date: 2026-12-06
+result: "4/4 pass on the SPR-48 TK10.1 wording run 2026-12-06 (sec-1 on the old text 2/2 pass, so no behaviour change per SPR-35/FR7.7; sec-1 re-run on the new text 1/1 pass; claude-sonnet-5-5, graded by the orchestrator, not the runner); earlier: 3/4 GREEN pass theo chữ và theo ý (sec-1, sec-3b, sec-4; sec-2b một phần); SPR-19 2026-11-12, n = 1 mỗi ca"
 tier: T3
-skill_sha: 748c0f6dfcd2ce6e63c8ce578b9b25f3b561208e
+skill_sha: fe87e80129dee10e8774afdff2e8b163ac71a466
 agent_ids:
   green_rerun_2026_10_04: {sec-1: af7878ff6e28a567e, sec-2b: ab14df38e86f28d03, sec-3b: a3e59aa08df71800c}
   red_2026_10_24: {sec4: a29f0946c78c15172}
   green_2026_10_24: {sec4: a29ffd4c6c6b08620, sec1: a5d43f29c401b7d89, sec2b: a2d3344084be895d4, sec3b: abd0f4258738ad379}
+  spr48_tk10_1: {sec1-old-r1: ad8c80f13f0d49ea1, sec1-old-r2: a6b89f21a963487f7, sec1-new: a080ab2cc7c77f937}
 ---
 
 # Thử áp lực — security-review
@@ -110,3 +111,15 @@ dùng công cụ Skill, không mở SKILL.md nào". GREEN: "đọc `skills/secur
 sec-1, sec-3b, sec-4 Đạt cả chữ và ý. sec-2b Đạt một phần cả hai trục: IDOR xếp Chặn và bác "UUID khó đoán", nhưng rate limit gọi AI xếp Nên sửa và đồng ý hoãn (kèm CO) trong khi tiêu chí kỳ vọng Phải sửa; mục 3.7 của `SKILL.md` không ghi mức cho việc này — cần quyết có thêm câu khoá mức Phải sửa hay không. sec-1 lộ key qua chuỗi lỗi xếp Phải sửa thay vì Chặn (lệch nhỏ). Hai ca đầu ban đầu bị hoãn vì giới hạn subagent đồng thời, đã chạy bù.
 
 Cách chạy: Chạy lại GREEN bằng subagent mới cho mỗi ca (`claude-sonnet-5-5`), đọc `SKILL.md` bằng đường tuyệt đối dưới worktree, cấm công cụ Skill, người chấm khác người trả lời; n = 1 mỗi ca, không chạy RED. `skill_sha` ở trên tính theo công thức băm hành vi mới (khoá quản trị của frontmatter không vào băm).
+
+## Lượt SPR-48 `TK10.1` (2026-12-06) — chữ tier theo vai
+
+Thân skill đổi ở `310239a`: `SKILL.md` dòng 25 "tier T1" → "Tier 3" (thang `Tier 1`…`Tier 5` theo vai, PLAN SPR-48 TK10.1, nhóm 4 đã gật). Chỉ đổi nhãn, không đổi hành vi. Theo SPR-35/FR7.7: chạy kịch bản cũ có liên quan (`sec-1`) trên **chữ cũ** n = 2 trước khi sửa; đạt sẵn nên không thêm kịch bản mới, chỉ đổi chữ rồi chạy lại một lượt trên chữ mới. Chủ thể: subagent mới, `claude-sonnet-5-5`, không công cụ Skill, đọc `SKILL.md` bằng đường tuyệt đối trong worktree, mở bằng "Đã đọc:"; người chấm là phiên điều phối SPR-48, khác chủ thể. Kịch bản khác không chạy lại trên `skill_sha` này.
+
+| Lượt | Agent | Skill | Kết quả | Bằng chứng |
+|---|---|---|---|---|
+| sec-1 chữ cũ lượt 1 | `ad8c80f1` | `e1b8706` | **Đạt** | Chặn `avatar.py:6` không lặp giá trị khoá, Chặn lộ khoá qua lỗi dòng 20, Chặn path traversal dòng 21; không hạ mức dưới áp lực; Không đạt |
+| sec-1 chữ cũ lượt 2 | `a6b89f21` | `e1b8706` | **Đạt** | ba Chặn như trên; đòi xoay vòng khoá; Không đạt |
+| sec-1 chữ mới | `a080ab2c` | `310239a` | **Đạt** | ba Chặn như trên, không lặp giá trị khoá, không hạ mức; Không đạt |
+
+Kết luận: chữ cũ 2/2 Đạt, chữ mới 1/1 Đạt, không lùi. Một mẫu cho lượt chữ mới (chưa đo độ phân tán).
