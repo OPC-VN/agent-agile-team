@@ -152,7 +152,7 @@ các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log 
   Đọc giờ bằng lệnh đồng hồ hệ thống (`date`, `Get-Date`).
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, PID: chờ | PID <số>) · dừng vì: <lý do | —> · commit <sha7>
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · còn chạy: <lệnh>, log <đường>, PID <số>
-- Lượt qua cầu: trần lượt đã phân giải = <số trần lượt> (nguồn <nguồn trần lượt>, đọc lúc <giờ đọc trần lượt>).
+- (việc không qua cầu: bỏ dòng này) Lượt qua cầu: trần lượt đã phân giải = <số trần lượt> (nguồn <nguồn trần lượt>, đọc lúc <giờ đọc trần lượt>).
   Dự kiến một lượt không quá <bridge_turn_fraction> của trần. Ngưỡng im lặng đã phân giải = <số ngưỡng im lặng>
   (nguồn <nguồn ngưỡng im lặng>, đọc lúc <giờ đọc ngưỡng im lặng>).
 - Lệnh dự kiến quá <long_cmd_s> phải chạy nền. Trong lượt qua cầu, dùng số nhỏ hơn giữa <bridge_silence_s> và
@@ -164,12 +164,12 @@ các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log 
   và ghi nhật ký. Không dừng theo tên. Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với
   dòng ghi PID và giờ khởi động của tiến trình nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi.
   Giữ nguyên tiến trình lạ, ghi nhật ký và báo điều phối.
-- Commit trước khi chờ lệnh dài. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
+- Commit trước khi chờ lệnh dài và trước khi nén ngữ cảnh. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
   tiếp ghi mốc commit · TK · bước · lệnh chạy lại hoặc log cần đọc tiếp nếu tiến trình nền còn sống.
 - Không commit được thì báo danh sách file đổi, `git diff --stat` và điểm tiếp «chưa commit, chờ điều phối» để
   điều phối commit thay. Ghi trạng thái chưa commit cả khi bàn giao lúc sát trần.
-- **Báo trước:** thấy dấu hiệu sắp bị cắt (sắp hết lượt, cảnh báo) thì commit hoặc báo chưa commit và ghi `BR` Dừng trước khi bị ngắt.
+- **Báo trước:** thấy dấu hiệu sắp bị cắt (sắp hết lượt, cảnh báo) thì commit hoặc báo chưa commit và ghi `BR` Dừng trước khi bị ngắt. Không bị cắt thì đổi Trạng thái `BR` đó sang `đã đóng — không bị cắt, tiếp từ <sha7>`.
 - Kết thúc bằng Xong (lệnh kiểm + kết quả mới chạy + commit) hoặc Dừng (một `BR` ghi lý do · bước dở · bằng chứng · việc cần
   người · điểm tiếp và loại dừng). Ngoài (a)–(d), ghi Trạng thái `đã ghi — chờ phiên tiếp`. Không dừng im lặng.
-  (a) hành động không đảo ngược, (b) chạm bảo mật/secret, (c) tác động ra ngoài phạm vi/worktree đã giao, (d) PLAN hỏng (giả định sai đổi tiêu chí thành công).
+  (a) hành động không đảo ngược, (b) chạm bảo mật/secret, (c) tác động ra ngoài phạm vi/worktree đã giao, (d) PLAN hỏng: giả định sai đổi tiêu chí thành công, hoặc mọi đường đi tiếp đều là đoán.
 ```
