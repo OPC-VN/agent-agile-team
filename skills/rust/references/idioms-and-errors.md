@@ -42,7 +42,7 @@ pub enum RequestState {
 | Tình huống | Lựa chọn chuẩn | Lý do |
 |---|---|---|
 | Crate nội bộ / tập lỗi đóng | `enum` + `#[derive(thiserror::Error)]` | Khớp nhánh rõ ràng, dùng `#[from]` và `#[source]` giữ chuỗi nguyên nhân |
-| Public library ổn định semver | `pub struct Error { kind: ErrorKind }` | Ẩn `ErrorKind` riêng tư, thêm lỗi mới không phá vỡ code downstream |
+| Public library ổn định semver | `pub struct Error(Repr)` + `ErrorKind` công khai `#[non_exhaustive]`, đọc qua `kind()` | Ẩn enum `Repr` riêng tư, thêm lỗi mới không phá mã downstream (mẫu bên dưới) |
 | Binary / CLI / App tầng trên | `anyhow::Result<T>` + `.context(...)` | Gọn ở biên ứng dụng, gắn ngữ cảnh chuỗi lỗi cho người vận hành |
 | Không tìm thấy không cần lý do | `Option<T>` | Tránh tạo kiểu lỗi rỗng vô nghĩa |
 
