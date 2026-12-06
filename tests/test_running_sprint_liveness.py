@@ -201,6 +201,17 @@ def test_cross_turn_ownership_requires_command_and_start_time():
     ), "thiếu luật PID đã ghi cùng sprint chỉ thuộc mình ở lượt sau khi dòng lệnh và giờ khởi động đều khớp"
 
 
+def test_brief_block_keeps_process_safety_rules():
+    _, brief = liveness_parts()
+    wording = plain(brief)
+    assert "không dừng theo tên." in wording, "khối brief thiếu câu cấm dừng theo tên"
+    assert (
+        "qua lượt sau cùng sprint, chỉ coi là pid của mình khi dòng lệnh khớp với dòng ghi pid "
+        "và giờ khởi động của tiến trình nằm trong khoảng"
+    ) in wording, "khối brief thiếu luật nhận PID qua lượt theo dòng lệnh và giờ khởi động"
+    assert "ghi nhật ký từng tiến trình đã giữ nguyên" in wording, "khối brief thiếu yêu cầu ghi nhật ký từng tiến trình lạ"
+
+
 def test_resuming_session_closes_stop_br():
     rules, _ = liveness_parts()
     wording = plain(rules)
