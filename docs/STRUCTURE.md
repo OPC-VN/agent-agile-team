@@ -1,52 +1,52 @@
-# Cấu trúc chuẩn của repo agent-agile-team
+# Standard structure of the agent-agile-team repo
 
-> **Kết luận:** gốc repo chỉ chứa những gì bảng ở mục 1 liệt kê; mỗi thư mục có một vai, mười hai đường dẫn ở mục 2 là **cứng**
-> (công cụ và tài liệu trỏ vào nên không dời, không đổi tên nếu chưa đổi hợp đồng), và file chưa theo dõi mà không bị ignore ở
-> gốc là **rác** — `python scripts/check.py --self` báo mức Phải sửa. Khung cho repo xưởng mới: `templates/repo-skeleton/`.
+> **Conclusion:** the repo root contains only what the table in section 1 lists; each folder has one role, the twelve paths in section 2 are **hard**
+> (tools and documents point at them, so do not move or rename them without changing the contract), and an untracked file at the root that is not ignored is **junk**:
+> `python scripts/check.py --self` reports it at the `Phải sửa` (Must fix) level. The skeleton for a new workshop repo: `templates/repo-skeleton/`.
 
-## 1. Gốc repo
+## 1. Repo root
 
-| Mục | Vai |
+| Item | Role |
 |---|---|
-| `AGENTS.md` | luật lõi — agent đọc mỗi phiên (≤120 dòng, ≤10 240 byte) |
-| `GEMINI.md` | con trỏ tới `AGENTS.md` cho Antigravity (không chứa luật riêng) |
-| `README.md`, `README.vi.md` | cửa vào: giới thiệu và cài (Anh · Việt) |
-| `CHANGELOG.md` | mục mới nhất đứng đầu; mục đầu trùng version của manifest |
-| `NOTICE`, `LICENSE`, `LICENSES/` | bản quyền và giấy phép (nguồn distill **không** ghi ở repo — nằm ở Workshop) |
-| `REVIEW.md`, `ECOSYSTEM.md` | luật review của repo; vị trí của repo trong hệ sinh thái các repo cùng tác giả |
-| `INSTALL.md`, `GUIDE.md` | **con trỏ ngắn** tới `docs/INSTALL.md`, `docs/GUIDE.md` (giữ để liên kết ngoài không gãy) |
-| `pyproject.toml`, `.gitattributes`, `.gitignore`, `.mcp.json`, `.agile.json` | cấu hình công cụ; LF cho mọi file văn bản |
-| `.claude-plugin/`, `.codex-plugin/`, `.github/` | manifest plugin, CI (`verify.yml`) |
-| `.claude/` | **không theo dõi**: chỉ có cấu hình riêng của máy và worktree do app tạo (`.claude/worktrees/`), đã ignore |
-| `method/`, `roles/`, `tiers/`, `templates/` | luật chơi, thẻ vai, bảng tier, khuôn hồ sơ |
-| `skills/`, `agents/`, `hooks/` | 42 skill, 17 agent, hook của plugin |
-| `scripts/`, `tests/`, `evals/` | công cụ `init`/`check`/`index`, bộ pytest, bộ eval |
-| `samples/`, `hosts/`, `docs/` | dự án mẫu, hướng dẫn theo harness, tài liệu người đọc |
+| `AGENTS.md` | core rules, read by the agent every session (≤120 lines, ≤10 240 bytes) |
+| `GEMINI.md` | pointer to `AGENTS.md` for Antigravity (holds no rules of its own) |
+| `README.md`, `README.vi.md` | entry points: introduction and install (English · Vietnamese) |
+| `CHANGELOG.md` | newest entry first; the first entry matches the manifest version |
+| `NOTICE`, `LICENSE`, `LICENSES/` | copyright and licenses (distillation sources are **not** recorded in the repo; they live in the Workshop) |
+| `REVIEW.md`, `ECOSYSTEM.md` | the repo's review rules; the repo's place in the ecosystem of repos by the same author |
+| `INSTALL.md`, `GUIDE.md` | **short pointers** to `docs/INSTALL.md`, `docs/GUIDE.md` (kept so external links do not break) |
+| `pyproject.toml`, `.gitattributes`, `.gitignore`, `.mcp.json`, `.agile.json` | tool configuration; LF for every text file |
+| `.claude-plugin/`, `.codex-plugin/`, `.github/` | plugin manifests, CI (`verify.yml`) |
+| `.claude/` | **untracked**: holds only machine-specific configuration and worktrees created by the app (`.claude/worktrees/`), ignored |
+| `method/`, `roles/`, `tiers/`, `templates/` | the rules of play, role cards, tier tables, record templates |
+| `skills/`, `agents/`, `hooks/` | 42 skills, 17 agents, the plugin's hooks |
+| `scripts/`, `tests/`, `evals/` | the `init`/`check`/`index` tools, the pytest suite, the eval suite |
+| `samples/`, `hosts/`, `docs/` | sample project, per-harness guides, reader-facing documents |
 
-## 2. Đường dẫn cứng (không dời, không đổi tên)
+## 2. Hard paths (do not move or rename)
 
 `skills/` · `hooks/hooks.json` · `scripts/` · `.claude-plugin/` · `.codex-plugin/` · `AGENTS.md` · `GEMINI.md` · `method/` · `roles/` ·
-`tiers/` · `templates/` · `tests/`. Lý do: manifest, hook, test và tài liệu của harness trỏ thẳng vào đó; đổi một đường là đổi hợp
-đồng, phải sửa cùng lượt mọi nơi trỏ tới và ghi vào CHANGELOG.
+`tiers/` · `templates/` · `tests/`. Reason: the manifests, hooks, tests and harness documents point straight at them; changing one path changes the
+contract, so every place that points to it must be fixed in the same pass and recorded in the CHANGELOG.
 
-## 3. Rác ở gốc
+## 3. Junk at the root
 
-- **Rác** = file hoặc thư mục ở gốc repo **không được theo dõi và không bị ignore** (đo bằng `git status --porcelain --ignored=no`).
-- **Không phải rác:** cache đã ignore — `.venv/`, `.tmp/`, `.worktrees/`, `.claude/worktrees/`, `.coverage`, `.pytest_cache/`, `__pycache__/` — và file chưa theo dõi
-  nằm dưới thư mục đã theo dõi.
-- Máy canh: luật `root-junk` của `check.py --self` (mức Phải sửa); thêm vào `.gitignore` hoặc xoá.
-- Thư mục tạm của một sprint là `.tmp/<SPR-NN>/`, dọn khi đóng sprint ở mọi nhánh của menu (skill `closing-sprint` mục 6);
-  trạng thái bật/tắt agile không nằm trong repo (thư mục state của nền tảng, do `scripts/agile_state.py` ghi), nên dọn `.tmp/` không đụng tới.
+- **Junk** = a file or folder at the repo root that is **untracked and not ignored** (measured with `git status --porcelain --ignored=no`).
+- **Not junk:** ignored caches (`.venv/`, `.tmp/`, `.worktrees/`, `.claude/worktrees/`, `.coverage`, `.pytest_cache/`, `__pycache__/`) and untracked files
+  under tracked folders.
+- Enforced by the `root-junk` rule of `check.py --self` (level `Phải sửa`, Must fix); add it to `.gitignore` or delete it.
+- A sprint's scratch folder is `.tmp/<SPR-NN>/`, cleaned up when the sprint closes on every branch of the menu (skill `closing-sprint` section 6);
+  the agile on/off state is not in the repo (it is in the platform's state folder, written by `scripts/agile_state.py`), so cleaning `.tmp/` does not touch it.
 
-## 4. Hai dự án mẫu order-desk — giữ cả hai
+## 4. The two order-desk sample projects: keep both
 
-| Đường | Vai |
+| Path | Role |
 |---|---|
-| `samples/order-desk/` | dự án mẫu cho người đọc (sprint đầu tiên và các sprint sau, kết quả kỳ vọng cố định); `check.py samples templates` chạy trên đây |
-| `tests/fixtures/ledger/order-desk{,.md}` | fixture của test kho sổ tập trung — nội dung khác hoàn toàn, **không** gộp |
+| `samples/order-desk/` | sample project for readers (the first sprint and later ones, with fixed expected results); `check.py samples templates` runs on it |
+| `tests/fixtures/ledger/order-desk{,.md}` | fixture for the central register store tests; the content is entirely different, so do **not** merge them |
 
-## 5. Hồ sơ kế hoạch và khung repo xưởng
+## 5. Plan records and the workshop repo skeleton
 
-- Hồ sơ sprint của repo này không nằm trong repo (`/docs/plans/` bị ignore); chúng ở Workshop (`workshop-records/agent-agile-team/`).
-- Khung cho repo xưởng mới (cùng cấu trúc: `docs/`, `hosts/`, `scripts/` tuỳ chọn, ignore, `.gitattributes`, `NOTICE` tối thiểu):
-  `templates/repo-skeleton/` — xem `README.md` trong đó.
+- This repo's sprint records are not in the repo (`/docs/plans/` is ignored); they live in the Workshop (`workshop-records/agent-agile-team/`).
+- The skeleton for a new workshop repo (same structure: `docs/`, `hosts/`, optional `scripts/`, ignore file, `.gitattributes`, minimal `NOTICE`):
+  `templates/repo-skeleton/`; see the `README.md` there.

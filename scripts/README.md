@@ -214,6 +214,7 @@ dòng vẫn bị quét:
 |---|---|---|---|
 | `NOTICE` | `file` | cả file | giấy phép buộc giữ nguyên thông báo bản quyền |
 | `docs/MIGRATION.md` | `old-skill-id` | code span là mã skill cũ `bộ:tên` / `bộ:*` | hồ sơ lịch sử cố ý nêu tên cũ để tra |
+| `docs/MIGRATION.vi.md` | `old-skill-id` | code span là mã skill cũ `bộ:tên` / `bộ:*` | bản tiếng Việt của hồ sơ lịch sử trên |
 | `skills/*/tests/pressure.md` | `model-line` | dòng có chữ `model` | hồ sơ thử ghi model đã chạy |
 | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json` | `author-field` | dòng của trường `author` / `owner` (cả khối `{…}`) và `repository` / `homepage`; trường khác (`description`, `keywords`…) vẫn bị quét | `author-attribution` |
 | `README.md`, `README.vi.md` | `author-section` | mục `## Author` (README.md) / `## Tác giả` (README.vi.md), từ tiêu đề tới tiêu đề kế tiếp | `author-attribution` |

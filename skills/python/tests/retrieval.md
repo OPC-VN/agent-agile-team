@@ -3,7 +3,7 @@ skill: python
 method: retrieval
 model: claude-sonnet-5-5
 tier: T3
-skill_sha: 980bf1b781a05376b336ec64905dba9a0196bab9
+skill_sha: cd804775211f398daf127427b5ab36ea663e6a3f
 date: 2026-10-04
 result: "strict 3/7 (+4 partial, 0 fail) — below threshold (≥4/5 scenario questions strict pass and the boundary question strict pass); points-right 7/7"
 agent_ids:
@@ -77,3 +77,5 @@ Lượt trước (`TK11`/`TK12`, bộ câu cũ, ngày 2026-10-04, `skill_sha` 93
 | Cũ-4 | Hàm xử lý file log lớn, mỗi dòng tạo nhiều object nhỏ, chậm và memory tăng dần. Đổi sang `__slots__`, `functools.lru_cache` hay `dataclass(slots=True)`? Đo trước bằng `cProfile`/`tracemalloc` thế nào? | `references/generators-concurrency-performance.md` › 3.1 `__slots__`, › 3.3 `lru_cache`, › 3.4 `cProfile`/`tracemalloc`; `references/type-hints-and-dataclasses.md` › 2.1 `dataclass(slots=True)` | `references/generators-concurrency-performance.md` › 3.4; › 3.1; › 3.3; › 1.3 | Đạt |
 | Cũ-5 | Module có class kế thừa nhiều tầng, `isinstance` khắp nơi, import vòng giữa `models.py` và `services.py`. Refactor theo composition hay `Protocol`, gỡ circular import thế nào mà không phá API? | `references/type-hints-and-dataclasses.md` › 3 (composition thay vì kế thừa, `Protocol`, giữ API) + `references/packaging-and-tooling.md` › 6 (vòng import: tách module, `TYPE_CHECKING`, đảo phụ thuộc, import cục bộ) | `references/type-hints-and-dataclasses.md` › 3. Ghép (composition) thay vì kế thừa nhiều tầng; `references/packaging-and-tooling.md` › 6. Vòng import | Đạt |
 | Cũ-6 | Server Python sinh stack trace dài ở production; thiết kế hệ exception riêng (`DomainError`, `NotFoundError`, `ValidationError`), khi nào wrap/re-raise, log ở tầng nào để không trùng, retry backoff cho lỗi tạm thời từ database | mục khác: skill `error-handling` | mục khác: `error-handling` (từ `SKILL.md` › 8 và `errors-context-decorators.md` › 1.3), kèm `silent-failure-hunter` | Đạt |
+
+> **05/12/2026 (SPR-156 OpcOS):** `skill_sha` cập nhật theo cây skill mới; thay đổi duy nhất là tên miền trong một dòng ví dụ (`valid@email.com` → `valid@mail.example`), không đổi hành vi. Bài thử retrieval **chưa chạy lại** trên cây mới; `result` và `date` giữ của lần thử trước.

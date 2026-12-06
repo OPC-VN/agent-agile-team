@@ -1,8 +1,12 @@
 # agent-agile-team
 
+![Agile process for AI agent teams: intake, spec and plan, execute and verify, report, lessons, with two human gates](docs/media/hero.svg)
+
 > **Status: version `0.13.1`, private repository (`.agile.json`: `"visibility": "private"`).** Installable on
 > Claude Code, Codex and Antigravity; not published to any plugin marketplace. Vietnamese version: [README.vi.md](README.vi.md). Skill bodies and method documents are written
 > in Vietnamese; frontmatter is English.
+
+## Features
 
 An agile method for AI agent teams. One person gives the request in plain words, confirms one consolidated
 intake exchange (goal, size, whether to open a sprint) and answers at exactly two gates; a team of agents does
@@ -64,12 +68,12 @@ then add `@~/agent-agile-team/AGENTS.md` to `~/.claude/CLAUDE.md` so the core ru
 Check: `python scripts/check.py --self` ends with `Đạt` (pass). Common problems:
 [docs/troubleshooting.md](docs/troubleshooting.md).
 
-## First sprint
+## Usage: your first sprint
 
 [docs/GUIDE.md](docs/GUIDE.md) walks a newcomer through one sprint. Roles of the three documents: this README is the entry point (intro and install), `docs/GUIDE.md` is one first sprint step by step, `docs/OVERVIEW.md` is the overview and lookup; [`samples/order-desk/`](samples/README.md) shows
 a project after four sprints. A full overview of the repository for newcomers (features, how it works, layout,
 install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as a web page at
-<https://ducnguyen.vn/agent-agile-team/>.
+<https://github.com/OPC-VN/agent-agile-team>.
 
 ## Layout
 
@@ -84,19 +88,30 @@ install) is [docs/OVERVIEW.md](docs/OVERVIEW.md) (Vietnamese), also published as
 | `hosts/` | Install and loading per harness, and the host plug points |
 | `docs/` | Repository overview; migration map from older skill names; standardization record; troubleshooting |
 
+## Skills and commands
+
+The plugin ships 42 skills that an agent loads when the job matches: process skills (intake, writing a spec, planning, running a sprint, verifying before saying "done", closing a sprint), engineering skills (Python, Rust, React, PostgreSQL, deployment, error handling and more) and communication skills. Two slash commands are included in `commands/`: `agile-goal` and `progress-report`. Day to day you simply describe the job in plain words and the agent picks the right skill.
+
+## Demo and samples
+
+A complete worked example lives in [`samples/order-desk/`](samples/README.md): a small project after four sprints, with every sprint document, the three registries and the expected check results, so you can see what the records look like before you start your own. [docs/GUIDE.md](docs/GUIDE.md) walks through one sprint step by step.
+
+## Part of OpcOS
+
+agent-agile-team is a standalone plugin: you can install it on its own in Claude Code, Codex or Antigravity with the commands above and it needs nothing else. It is also one of the plugins of the OpcOS ecosystem, where it provides the development process; the role of this repository in that system is described in [ECOSYSTEM.md](ECOSYSTEM.md).
+
 ## Acknowledgments
 
 Source credits, copyright notices and licences: [NOTICE](NOTICE).
 
-## Licence
+## License
 
-MIT — see [LICENSE](LICENSE). Third-party content keeps its own
-licence.
+This repository is released under the MIT license; see [LICENSE](LICENSE) for the full text. You may use, copy, modify and redistribute it, including commercially, as long as you keep the copyright notice. Third-party content keeps its own license, listed in [NOTICE](NOTICE).
 
 ## Author
 
 **Nguyễn Quang Đức** (Tobi) — founder and CEO of KPIM and co-founder of COMPA Class; Data/AI practitioner and instructor in Vietnam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Contact: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Contact: ducnguyen.ams@gmail.com
 
 Repository: <https://github.com/OPC-VN/agent-agile-team>.
