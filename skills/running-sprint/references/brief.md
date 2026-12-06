@@ -3,8 +3,8 @@
 
 > **Kết luận:** brief là **nguồn yêu cầu duy nhất** của một `TK`: mục `TKn` của PLAN (giá trị chính
 > xác chỉ ở đó) + giao diện và phán quyết từ `TK` trước mà PLAN không biết + điều cấm + hợp đồng báo
-> cáo. **≤40 dòng, không tính khối hợp đồng, không dán lịch sử phiên, không dán cả PLAN.** Một phiên thật từng gửi brief 42 000 ký
-> tự mà 99 % là lịch sử dán vào.
+> cáo. **≤40 dòng, không tính khối hợp đồng và khối «Sống và kết thúc (liveness)» chép từ `liveness.md`.**
+> Không dán lịch sử phiên hay cả PLAN. Một phiên thật từng gửi brief 42 000 ký tự mà 99 % là lịch sử dán vào.
 
 ## 1. Năm phần của brief
 
@@ -21,6 +21,8 @@
 giao trong sprint (Implementer, reviewer, QA…). Vai là tên trong `tiers/role-catalog.json`; việc không thuộc vai nào: `[AAT role=direct]`.
 Thiếu `role=` thì hook `tier_hook` chặn lượt với `role_tag_required` (xem `docs/agents.md`); thiếu `sprint=` thì hook vẫn cho qua nhưng
 biên nhận tier rơi vào `.tmp/` với `sprint` trống, hồ sơ sprint mất dấu lượt đó. Giao bằng tên agent có sẵn (`code-reviewer`, `security-reviewer`…) thì không cần thẻ.
+
+Brief còn mang khối «Chép vào brief» của [liveness.md](liveness.md) (nhịp sống, lệnh nền, điểm tiếp, Xong/Dừng); điều phối điền các giá trị trong khối đó.
 
 Giá trị chính xác (số, chuỗi, chữ ký, test) **chỉ** xuất hiện ở mục `TKn` của PLAN — brief trỏ, không
 chép, để không có hai nguồn lệch nhau.
