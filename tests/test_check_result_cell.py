@@ -39,6 +39,7 @@ def redate(text: str) -> str:
         text = text.replace(old, new)
     return text
 KEY = "vr-result-not-pass"
+STRICT = "vr-result-not-pass-strict"
 
 # (document language, words language, not-run word, not-applicable word): the four combinations of FR4.2.
 COMBOS = [
@@ -80,6 +81,7 @@ def build(
     first_header: str | None = None,
     result_last: bool = False,
     extra_rows: tuple[str, ...] = (),
+    report_created: str | None = None,
 ) -> tuple[Path, int]:
     """Copy the valid fixture of `doc` into tmp_path, rewrite REPORT.md; return (root, 1-based line of the VR1 row)."""
     root = tmp_path / "sprint"
@@ -112,6 +114,10 @@ def build(
     new = new.replace("verdict: pass", f"verdict: {verdict}" if verdict is not None else "@@DROP", 1)
     new = new.replace("gate_2: pending", f"gate_2: {gate_2}" if gate_2 is not None else "@@DROP", 1)
     new = new.replace("@@DROP\n", "")
+    if report_created is not None:
+        old = f"\ncreated: {DATES['2026-02-02']}\n"
+        assert old in new
+        new = new.replace(old, f"\ncreated: {report_created}\n", 1)
     if close_gate_2:
         new = new.replace("gate_2_at: null", "gate_2_at: 2026-11-16 10:00 +07", 1)
         new = new.replace("gate_2_quote: null", 'gate_2_quote: "ok"', 1)
@@ -482,3 +488,69 @@ def test_english_bare_not_applicable_with_gate_2_pass_and_verdict_pending_fires(
     assert rules == {KEY}, [f.render() for f in report.findings]
     assert [f.line for f in hits(report)] == [line]
     assert "Not applicable" in hits(report)[0].message and "lý do" in hits(report)[0].message
+
+
+@pytest.mark.parametrize("doc, word, _na", COMBOS)
+def test_new_report_gets_strict_key_and_exits_nonzero(tmp_path: Path, doc: str, word: str, _na: str) -> None:
+    root, _ = build(tmp_path, doc, word, report_created="2026-12-06")
+    report, rules = run(root)
+    assert rules == {STRICT}, [f.render() for f in report.findings]
+    assert report.exit_code != 0
+
+
+@pytest.mark.parametrize("doc, word, _na", COMBOS)
+def test_day_before_effective_keeps_old_key(tmp_path: Path, doc: str, word: str, _na: str) -> None:
+    root, _ = build(tmp_path, doc, word, report_created="2026-12-05")
+    report, rules = run(root)
+    assert rules == {KEY}, [f.render() for f in report.findings]
+    assert report.exit_code == 0
+
+
+@pytest.mark.parametrize("doc, _word, na", COMBOS)
+def test_new_report_not_applicable_without_reason_is_strict(tmp_path: Path, doc: str, _word: str, na: str) -> None:
+    root, _ = build(tmp_path, doc, na, last="", report_created="2026-12-06")
+    report, rules = run(root)
+    assert rules == {STRICT}, [f.render() for f in report.findings]
+
+
+@pytest.mark.parametrize("doc, word, _na", COMBOS)
+def test_new_report_not_pass_has_no_finding(tmp_path: Path, doc: str, word: str, _na: str) -> None:
+    root, _ = build(tmp_path, doc, word, verdict="conditional_pass", gate_2="pending", report_created="2026-12-06")
+    report, rules = run(root)
+    assert rules == set(), [f.render() for f in report.findings]
+
+
+@pytest.mark.parametrize("doc, word, na", COMBOS)
+def test_nine_column_vr_table(tmp_path: Path, doc: str, word: str, na: str) -> None:
+    shape = TABLE[doc]
+    root, line = build(tmp_path, doc, shape["pass"], report_created="2026-12-06")
+    path = root / "REPORT.md"
+    text = path.read_bytes().decode("utf-8")
+    extra_headers = "Môi trường | Mốc | Thời điểm" if doc == "vi" else "Environment | Checkpoint | Time"
+    old_header, evidence_header = shape["header"].rsplit(" | ", 1)
+    header = f"{old_header} | {extra_headers} | {evidence_header}"
+    row = f"| VR1 (export test) | SC1, FR1.1 | `pytest` | {word} | QA · agent-f | local | 1 | 10:00 | |"
+    reason = "Không có trình duyệt ở máy kiểm" if doc == "vi" else "No browser on this host"
+    row_with_reason = f"| VR2 (browser test) | SC1 | `pytest -k browser` | {na} | QA · agent-f | local | 1 | 10:00 | {reason} |"
+    old_table = f"{shape['header']}\n|---|---|---|---|---|---|\n{shape['row']}"
+    assert old_table in text
+    new_table = f"{header}\n{'|---' * 9}|\n{row}\n{row_with_reason}"
+    write_lf(path, text.replace(old_table, new_table, 1))
+
+    report, rules = run(root)
+    assert rules == {STRICT}, [f.render() for f in report.findings]
+    assert [f.line for f in report.findings if f.rule == STRICT] == [line]
+
+
+def test_new_sprint_md_gets_strict_key(tmp_path: Path) -> None:
+    root = tmp_path / "sprint"
+    root.mkdir()
+    text = redate(two_part_sprint()).replace("verdict: pending", "verdict: pass", 1)
+    old = f"\ncreated: {DATES['2026-01-20']}\n"
+    assert old in text
+    text = text.replace(old, "\ncreated: 2026-12-06\n", 1)
+    write_lf(root / "SPRINT.md", text)
+
+    report, rules = run(root)
+    assert STRICT in rules, [f.render() for f in report.findings]
+    assert KEY not in rules

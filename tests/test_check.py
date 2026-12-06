@@ -21,6 +21,7 @@ SPECIAL_CASES = {
     "routing-invalid", "routing-unknown", "routing-manifest-invalid", "routing-missing", "routing-duplicate",
     "locale-invalid", "locale-differs", "locale-label-mixed",  # tests/test_check_locale_rules.py (need the `locale` key)
     "card-missing", "card-over-budget", "card-stale-decision", "card-decision-format",  # tests/test_card.py (need `created` from the card date)
+    "vr-result-not-pass-strict",  # tests/test_check_result_cell.py (cần created từ VR_RESULT_EFFECTIVE)
 }
 
 
