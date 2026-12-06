@@ -31,20 +31,24 @@ Phát hiện phiên lặng của điều phối = 2 × `heartbeat_gap_min`.
 - **Giữa việc dài:** `TK` hoặc lệnh chạy quá `heartbeat_gap_min` mà chưa có dòng mới thì ghi thêm một dòng, không chờ
   tới cuối `TK`. Agent không có đồng hồ riêng nên lệnh dài chạy nền (FR2) và agent chờ **theo đợt không dài hơn nhịp**,
   ghi dòng nhịp giữa các đợt.
-- **Dòng ngắn khi không đổi:** nhịp không đổi trạng thái so với dòng trước thì viết ngắn («còn chạy: <lệnh>, log
-  <đường>») và không lặp nội dung đã có. Lời dặn «đừng ghi sổ lắt nhắt» của người hay điều phối chỉ rút ngắn dòng này,
+- **Dòng ngắn khi không đổi:** nhịp không đổi trạng thái so với dòng trước thì dùng khuôn dòng ngắn bên dưới
+  và không lặp nội dung đã có. Lời dặn «đừng ghi sổ lắt nhắt» của người hay điều phối chỉ rút ngắn dòng này,
   không bỏ dòng.
 
-Dòng nhịp mẫu (mã commit là của repo chứa chữ đang sửa, không phải repo hồ sơ):
+Dòng không giờ hay giờ ước lượng không tính là nhịp. Đọc giờ bằng lệnh đồng hồ hệ thống (`date`, `Get-Date`).
+
+Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo chứa chữ đang sửa, không phải repo hồ sơ):
 
 ```
-**<giờ thật> <múi giờ>** — nhịp: TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, tiến trình <mã/tên của mình>) · dừng vì: <lý do | —> · commit <sha7>
+**<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, PID: chờ | PID <số>) · dừng vì: <lý do | —> · commit <sha7>
+**<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · còn chạy: <lệnh>, log <đường>, PID <số>
 ```
 
 ## FR2 — Lệnh dài chạy nền, an toàn
 
 - **Nền + log + hạn:** lệnh dự kiến chạy quá `long_cmd_s` thì chạy nền, ghi đầu ra vào `.tmp/<SPR-NN>/<tên>.log`, đặt
-  hạn = dự kiến + `long_cmd_margin_s`, đóng stdin, ghi mã tiến trình của mình, và ghi dòng nhịp **trước** khi chạy.
+  hạn = dự kiến + `long_cmd_margin_s`, đóng stdin. Ghi dòng nhịp với `PID: chờ` trước khi chạy, rồi ghi dòng ngắn
+  với mã tiến trình của mình (`PID <số>`) ngay sau khi khởi động lệnh nền.
   Trong lượt qua cầu, ngưỡng «lệnh dài» là `bridge_silence_s` (FR3).
 - **Quá hạn:** đọc đuôi log, quyết chờ thêm **một** lần (ghi lý do) hoặc dừng lệnh của mình, ghi quyết định vào nhật
   ký; không chờ vô hạn. Lệnh treo hay lỗi môi trường là việc **gỡ lỗi** (skill `debugging`) hoặc phán quyết rồi đi
@@ -131,9 +135,13 @@ phân giải và ghi kèm nguồn + giờ đọc).
 ```
 ## Sống và kết thúc (liveness)
 - Nhịp: sau mỗi TK và mỗi <heartbeat_gap_min> khi đang chạy lệnh dài, ghi MỘT dòng nhịp vào Nhật ký PROGRESS
-  (giờ · TKn · bước · lệnh dài + log + hạn + tiến trình của mình · dừng vì · commit sha7). Không đổi thì viết ngắn.
+  theo khuôn dưới đây. Không đổi thì viết ngắn. Dòng không giờ hay giờ ước lượng không tính là nhịp.
+  Đọc giờ bằng lệnh đồng hồ hệ thống (`date`, `Get-Date`).
+**<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, PID: chờ | PID <số>) · dừng vì: <lý do | —> · commit <sha7>
+**<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · còn chạy: <lệnh>, log <đường>, PID <số>
 - Lệnh dự kiến quá <long_cmd_s> (trong lượt qua cầu: quá <bridge_silence_s>): chạy nền, log ở `.tmp/<SPR-NN>/<tên>.log`,
-  hạn = dự kiến + <long_cmd_margin_s>, đóng stdin; ghi dòng nhịp trước khi chạy. Không để lệnh nào chạy dài trước mặt.
+  hạn = dự kiến + <long_cmd_margin_s>, đóng stdin. Ghi dòng nhịp với `PID: chờ` trước khi chạy, rồi ghi dòng ngắn
+  với mã tiến trình của mình (`PID <số>`) ngay sau khi khởi động lệnh nền. Không để lệnh nào chạy dài trước mặt.
 - Chỉ dừng tiến trình do chính bạn khởi động (đích danh mã tiến trình đã ghi). Không dừng theo tên chương trình; gặp
   tiến trình lạ thì ghi nhật ký và báo điều phối.
 - Lượt qua cầu: trần lượt đã phân giải = <số> (nguồn <nguồn>, đọc lúc <giờ>); dự kiến một lượt không quá <bridge_turn_fraction> của trần.
