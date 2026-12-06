@@ -75,7 +75,7 @@ RULES: dict[str, tuple[str, str]] = {
     "self-review": (CHAN, "một nhãn agent vừa giữ vai thực thi vừa giữ vai kiểm định"),
     "qa-not-independent": (PHAI, "QA trùng nhãn với implementer/architect mà không khai tự kiểm, hoặc khai tự kiểm mà verdict là pass"),
     "vr-result-not-pass": (NEN, "dòng `VR` ghi 'Chưa chạy' (hoặc 'Không áp dụng' không kèm lý do) ở cột Kết quả trong khi `verdict` hoặc `gate_2` là pass (tài liệu có `created` trước `VR_RESULT_EFFECTIVE` hoặc không đọc được `created`)"),
-    "vr-result-not-pass-strict": (PHAI, "như `vr-result-not-pass`, cho tài liệu có `created` từ `VR_RESULT_EFFECTIVE`"),
+    "vr-result-not-pass-strict": (PHAI, "như `vr-result-not-pass`, cho tài liệu có `created` từ `VR_RESULT_EFFECTIVE` (2026-12-06)"),
     "roles-invalid": (PHAI, "`roles` sai hình: vai lạ, tier ngoài T1–T3, thiếu nhãn agent"),
     "gate-invalid": (PHAI, "cổng đã kết luận mà thiếu thời điểm/câu nguyên văn, hoặc trạng thái vượt cổng"),
     "gate-delegation-invalid": (PHAI, "duyệt thay thiếu lời cấp/phạm vi/hạn/bản ghi, quá hạn, đã thu hồi, người duyệt không phải T1, hoặc vào vùng cấm"),

@@ -554,3 +554,11 @@ def test_new_sprint_md_gets_strict_key(tmp_path: Path) -> None:
     report, rules = run(root)
     assert STRICT in rules, [f.render() for f in report.findings]
     assert KEY not in rules
+
+
+@pytest.mark.parametrize("doc, word, _na", COMBOS)
+def test_unreadable_created_keeps_old_key(tmp_path: Path, doc: str, word: str, _na: str) -> None:
+    # RF1 review TK3 (SPR-47): `created` không đọc được thì giữ khoá cũ; luật frontmatter riêng báo ngày sai.
+    root, _ = build(tmp_path, doc, word, report_created="khong-phai-ngay")
+    report, rules = run(root)
+    assert KEY in rules and STRICT not in rules, [f.render() for f in report.findings]
