@@ -22,7 +22,7 @@ metadata:
 | Tầng | Dùng khi | Ai chạy | Đầu ra |
 |---|---|---|---|
 | **`security-review`** (skill này) | đang viết hoặc review code thêm bề mặt mới: auth, đầu vào, upload, endpoint, secret, thanh toán, dữ liệu nhạy cảm, API bên thứ ba | Implementer khi viết; Tech Reviewer (chuyên đề security) khi kiểm | bảng chín mục Đạt / Không đạt / Không áp dụng + `RF` |
-| **agent `security-reviewer`** | săn lỗ hổng trong **diff** hoặc vùng code đã viết; security escalation | agent chỉ đọc, khác người làm, tier T1 | `RF` có `file:dòng` + kết luận |
+| **agent `security-reviewer`** | săn lỗ hổng trong **diff** hoặc vùng code đã viết; security escalation | agent chỉ đọc, khác người làm, Tier 3 | `RF` có `file:dòng` + kết luận |
 | **`security-audit`** | audit **cả repo** (lịch sử git, CI, hạ tầng, chuỗi cung ứng, skill): trước phát hành lớn, định kỳ, hoặc khi được giao rõ | Tech Reviewer (security) | báo cáo tư thế bảo mật |
 
 Security escalation (`risk_tags` có `secret`, `auth`, `external_input`, `infra`, `rules`): chạy skill này

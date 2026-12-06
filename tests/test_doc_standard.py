@@ -171,10 +171,6 @@ LEGACY_TIER_ALLOWLIST = {
     "skills/*/tests/",
 }
 LEGACY_TIER_TEMP_ALLOWLIST = {
-    "skills/code-review/SKILL.md": "TK10.1",
-    "skills/code-review/references/reviewer.md": "TK10.1",
-    "skills/code-review/references/risk-tiers.md": "TK10.1",
-    "skills/security-review/SKILL.md": "TK10.1",
     "README.md": "TK11",
     "README.vi.md": "TK11",
     "docs/GUIDE.md": "TK11",
