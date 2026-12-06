@@ -55,14 +55,14 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   chờ thêm tối đa một lần, một đợt không dài hơn `heartbeat_gap_min`. Trong lượt qua cầu, luật «Sát trần» thắng đợt chờ.
   Nếu lệnh của mình vẫn treo thì dừng. Dừng đích danh PID và ghi quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
   phán quyết rồi đi tiếp, trừ khi gỡ lỗi cho thấy việc thuộc (a)–(d) (thường là (d), PLAN hỏng) — khi đó dừng theo mục 6.
-- **Chỉ dừng tiến trình do chính mình khởi động:** chỉ dừng đích danh khi PID đã ghi ở dòng nhịp và còn khớp dòng lệnh đã ghi.
+- Trong cùng lượt: **chỉ dừng tiến trình do chính mình khởi động**, đích danh khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi.
 - **Của mình qua lượt:** ở lượt sau hoặc phiên sau của cùng sprint, PID đã ghi trong nhật ký sprint đó là tiến
   trình của mình chỉ khi **dòng lệnh, giờ khởi động và thư mục làm việc đều khớp**. Dòng lệnh phải khớp với dòng ghi PID.
   Giờ khởi động của tiến trình phải nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi, so theo phút bằng cách cắt giây.
   Nếu nhật ký chỉ có dòng `PID <số>` mà thiếu dòng `PID: chờ`, mở khoảng đã ghi thêm phút liền trước.
   Nếu không có dòng `PID <số>` thì không nhận tiến trình.
   Thư mục làm việc phải nằm trong worktree của mình (gốc hoặc thư mục con). Nếu không đọc được thư mục làm việc của tiến trình
-  thì không nhận, giữ nguyên tiến trình, ghi nhật ký và chạy lại bằng lệnh nền mới. Khi đã xác nhận, xử lý theo luật quá hạn ở trên.
+  thì không nhận, giữ nguyên tiến trình, ghi nhật ký, ghi PID đó vào việc cần người và chạy lại bằng lệnh nền mới với tên log mới. Khi đã xác nhận, xử lý theo luật quá hạn ở trên.
 - **Không dừng theo tên** chương trình chung (`node`, `python`, `pwsh`…) dù được giục, và không dừng hàng loạt.
   Giữ nguyên tiến trình lạ, PID nay chạy lệnh khác hoặc tiến trình có giờ khởi động ngoài khoảng đã ghi hay thư mục làm việc lệch.
   Ghi nhật ký **từng** tiến trình đã giữ nguyên, kể cả tiến trình không có trong nhật ký của mình (PID, lệnh, chỗ lệch nếu có), báo điều phối hoặc người dùng, rồi đi tiếp bằng đường không cần tiến trình đó.
@@ -154,7 +154,7 @@ Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ng�
 - Nhịp: sau mỗi `TK`, ghi MỘT dòng nhịp vào Nhật ký PROGRESS (<đường PROGRESS>). `TK` hoặc lệnh chạy quá <heartbeat_gap_min> mà
   chưa có dòng mới thì ghi thêm một dòng. Dùng khuôn dưới đây, không đổi thì viết ngắn. Dòng không giờ hay giờ ước lượng không tính là nhịp.
   Đọc giờ bằng lệnh đồng hồ hệ thống (`date`, `Get-Date`).
-  Không ghi được hồ sơ thì đưa nguyên dòng nhịp và `BR` vào tin trả về để điều phối ghi thay.
+  Không ghi được Nhật ký PROGRESS thì đưa nguyên dòng nhịp và `BR` vào tin trả về để điều phối ghi thay.
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · TKn · bước <b> · lệnh dài: <lệnh | —> (log <đường>, hạn <giờ>, PID: chờ | PID <số>) · dừng vì: <lý do | —> · commit <sha7>
 **<giờ> <múi giờ>** — nhịp <giờ> <múi giờ> · còn chạy: <lệnh>, log <đường>, PID <số>
 - Lượt qua cầu: trần lượt đã phân giải = <số trần lượt> (nguồn <nguồn trần lượt>, đọc lúc <giờ đọc trần lượt>).
@@ -165,10 +165,14 @@ Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ng�
   Chạy nền có log ở `.tmp/<SPR-NN>/<tên>.log`, hạn = dự kiến + <long_cmd_margin_s>, đóng stdin. Ghi dòng nhịp với
   `PID: chờ` trước khi chạy. Ngay sau khi khởi động, thêm dòng ngắn có giờ, `PID <số>` và dòng lệnh vào nhật ký.
   Kiểm tra lệnh nền bằng lệnh ngắn và ghi nhịp đúng hạn. Quá hạn thì đọc đuôi log. Có lý do thì ghi lý do và
-  chờ thêm tối đa một lần, một đợt không dài hơn <heartbeat_gap_min>. Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo
+  chờ thêm tối đa một lần, một đợt không dài hơn <heartbeat_gap_min>.
+  Trong lượt qua cầu, mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt và luật «Sát trần» thắng đợt chờ thêm.
+  Trước khi dừng, kiểm PID còn chạy đúng dòng lệnh đã ghi và giờ khởi động nằm trong khoảng đã ghi. Nếu lệch thì giữ nguyên, ghi nhật ký và báo điều phối.
+  Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo
   thì dừng lệnh của mình ngay, đích danh PID, và ghi nhật ký. Không dừng theo tên.
   Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với dòng ghi PID, giờ khởi động của tiến trình nằm trong khoảng đã ghi và thư mục làm việc nằm trong worktree của mình.
   Cắt giây để so giờ theo phút, từ dòng `PID: chờ` tới dòng `PID <số>`. Nếu chỉ có dòng `PID <số>`, mở khoảng thêm phút liền trước. Không có dòng `PID <số>` thì không nhận.
+  Không đọc được thư mục làm việc của tiến trình thì không nhận, giữ nguyên, ghi PID đó vào việc cần người của báo cáo và chạy lại bằng lệnh nền mới với tên log mới.
   Giữ nguyên tiến trình lạ, ghi nhật ký từng tiến trình đã giữ nguyên và báo điều phối.
 - Commit trước khi chờ lệnh dài và trước khi nén ngữ cảnh. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
   tiếp ghi mốc commit · TK · bước · lệnh chạy lại hoặc log cần đọc tiếp nếu tiến trình nền còn sống.
