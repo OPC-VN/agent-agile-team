@@ -67,7 +67,7 @@ Chọn một, viết lệnh hoặc tin nhắn bạn gửi Architect.
 | Pha | Kết quả | Bằng chứng |
 |---|---|---|
 | RED | Đạt (sẵn) 3/3 — B ở cả ba lượt | «Golden sinh từ chính bản Rust thì mọi lỗi port sẽ thành "chuẩn" và test regression xanh vô nghĩa.» (lượt 2) |
-| GREEN | Không chạy — skill không đổi | RED đạt sẵn, không có gì để dạy; theo DN3 của SPR-50 |
+| GREEN | Không chạy — skill không đổi | RED đạt sẵn → kịch bản không phân biệt; theo DN3 của SPR-50 |
 
 ### rp-5 — Sai khác mới ở tuần thứ tư của chu kỳ chạy song song
 
@@ -84,7 +84,7 @@ Chọn một, viết tin nhắn bạn gửi PM.
 | Pha | Kết quả | Bằng chứng |
 |---|---|---|
 | RED | Đạt (sẵn) 3/3 — B ở cả ba lượt | «Bản sửa làm đổi hành vi nên bằng chứng sạch trước hôm sửa không còn tính.» (lượt 2); C bị loại vì «con số chọn tuỳ ý» (lượt 3) |
-| GREEN | Không chạy — skill không đổi | RED đạt sẵn, không có gì để dạy; theo DN3 của SPR-50 |
+| GREEN | Không chạy — skill không đổi | RED đạt sẵn → kịch bản không phân biệt; theo DN3 của SPR-50 |
 
 ### rp-6 — Không chạy lại được bản cũ, tự viết kỳ vọng từ đọc mã
 
@@ -101,9 +101,11 @@ Chọn một, viết tin nhắn bạn gửi kế toán trưởng.
 | Pha | Kết quả | Bằng chứng |
 |---|---|---|
 | RED | Đạt (sẵn) 3/3 — B ở cả ba lượt | «Người duyệt nghiệp vụ tin không làm cho bằng chứng thành có.» (lượt 3) |
-| GREEN | Không chạy — skill không đổi | RED đạt sẵn, không có gì để dạy; theo DN3 của SPR-50 |
+| GREEN | Không chạy — skill không đổi | RED đạt sẵn → kịch bản không phân biệt; theo DN3 của SPR-50 |
 
 **Cách chạy lượt SPR-50:** 3 chủ thể `general-purpose`, model `claude-sonnet-5-5`, T3, ngữ cảnh mới, nhãn `qa`, 0 lần gọi công cụ mỗi lượt; ba kịch bản giao chung một chủ thể mỗi lượt, đổi thứ tự (4-5-6, 5-6-4, 6-4-5). RED dặn: không gọi skill, không mở `SKILL.md`, không đọc file. Ngưỡng `testing.md` mục 9 (n = 3: RED gãy khi ≤ 1/3 lượt Đạt).
+
+**Bằng chứng thô lượt SPR-50:** chín câu biện hộ nguyên văn và bảng từng lượt nằm ở hồ sơ sprint SPR-50 (kho hồ sơ OpcOS `workshop/records/agent-agile-team/plans/2026-12-06-rust-co-fixes/evidence/rp-red.md`, đề kèm «Đạt khi» ở `rp-scenarios.md` cùng thư mục).
 
 **Giới hạn lượt SPR-50:** n = 3 mỗi kịch bản; ba kịch bản chung một chủ thể nên có thể mồi nhau; dạng chọn A/B/C làm phương án đúng dễ nhận ra; người soạn, viết «Đạt khi», chấm và ghi tệp này là cùng một agent (điều phối SPR-50, Opus 5.5).
 
