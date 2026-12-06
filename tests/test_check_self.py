@@ -16,6 +16,8 @@ WORD = "zq-private-marker"
 # Từ chữ thật của danh sách cấm, ghép lúc chạy để chính file này không chứa nó đứng riêng; "brainstorming"
 # (tên skill gốc của shaping-spec) phải lọt qua vì khớp nguyên từ.
 PLAIN = "bra" + "in"
+# Ghép lúc chạy để file test không chứa nguyên văn mục đường dẫn (quy ước a9fee59).
+MACHINE_PATH_ENTRIES = ("/" + "us" + "ers/", "/" + "ho" + "me/")
 
 
 def make_repo(tmp_path: Path) -> Path:
@@ -31,6 +33,12 @@ def make_repo(tmp_path: Path) -> Path:
 def denylist(tmp_path: Path, *words: str) -> Path:
     path = tmp_path / "deny.txt"
     path.write_text("# từ cấm thử\n\n" + "\n".join(words) + "\n", encoding="utf-8")
+    return path
+
+
+def _write_deny(tmp_path: Path) -> Path:
+    path = tmp_path / "deny.txt"
+    path.write_text("\n".join(MACHINE_PATH_ENTRIES) + "\n", encoding="utf-8")
     return path
 
 
@@ -258,6 +266,36 @@ def test_self_cli_standalone():
 def _git(root: Path, *args: str) -> None:
     import subprocess
     subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, stdin=subprocess.DEVNULL)
+
+
+def test_self_has_no_machine_path_false_positives(tmp_path: Path) -> None:
+    """RQ-150 (SPR-47): repo sạch với danh sách đường dẫn máy tạo riêng cho test.
+
+    Như `--self`, phép quét gồm cả file chưa add mà không bị ignore: file nháp chứa đường dẫn máy ở checkout cục bộ cũng làm
+    test đỏ (CI checkout sạch thì không) — chuyển nháp vào `.tmp/` hoặc xoá đường dẫn."""
+    report = check.run_self(REPO, _write_deny(tmp_path))
+    assert report.denylist_status == "ok"
+    hits = [finding for finding in report.findings if finding.rule == "leak-denylist"]
+    locations = "\n".join(f"{finding.path.relative_to(REPO).as_posix()}:{finding.line}" for finding in hits)
+    assert not hits, (
+        f"Phát hiện mục đường dẫn máy tại:\n{locations}\n"
+        "Ghép chuỗi lúc chạy trong mã hoặc dữ liệu mẫu (quy ước a9fee59). "
+        "Trong tài liệu .md, viết lại đường dẫn bằng ~ hay $HOME."
+    )
+
+
+def test_self_still_catches_a_literal_machine_path(tmp_path: Path) -> None:
+    """RQ-150 (SPR-47): đường dẫn máy viết nguyên văn vẫn bị chặn."""
+    root = make_repo(tmp_path)
+    path = root / "notes.md"
+    path.write_text("see " + MACHINE_PATH_ENTRIES[0] + "runner/x\n", encoding="utf-8")
+    _git(root, "init", "-q")
+    _git(root, "add", "notes.md")
+
+    report = check.run_self(root, _write_deny(tmp_path))
+    hits = [finding for finding in report.findings if finding.rule == "leak-denylist"]
+    assert len(hits) == 1, hits
+    assert (hits[0].path, hits[0].line, hits[0].level) == (path, 1, "Chặn"), hits
 
 
 def test_self_scans_untracked_but_not_ignored_files(tmp_path):
