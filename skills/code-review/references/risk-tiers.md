@@ -34,5 +34,5 @@ Lời trình Cổng 2 có đúng một dòng, đặt trước danh sách `RF`:
 Ví dụ: `Bậc duyệt: cao — chạm .github/workflows/verify.yml — đọc: diff verify.yml, RF2 bị bác, cách hoàn tác`.
 
 - Phân vân giữa hai bậc → chọn bậc cao hơn và nói vì sao ngay trong dòng lý do.
-- Reviewer hay agent T1 kết luận Đạt: ghi đó là **kết luận kiểm định**. Có commit sau `sha7` đã trình thì phần đổi cần
+- Reviewer hay vai kiểm định Tier 3–4 kết luận Đạt: ghi đó là **kết luận kiểm định**. Có commit sau `sha7` đã trình thì phần đổi cần
   duyệt lại.
