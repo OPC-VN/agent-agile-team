@@ -2702,6 +2702,7 @@ def _denied(word: str, text: str) -> bool:
 LEAK_EXEMPTIONS = (
     ("NOTICE", "file", "giấy phép MIT/Apache-2.0 buộc giữ nguyên thông báo bản quyền của tác giả nguồn"),
     ("docs/MIGRATION.md", "old-skill-id", "hồ sơ lịch sử cố ý nêu mã skill cũ để tra tên mới tương ứng"),
+    ("docs/MIGRATION.vi.md", "old-skill-id", "bản tiếng Việt của hồ sơ lịch sử trên, cùng lý do"),
     ("skills/*/tests/pressure.md", "model-line", "hồ sơ thử áp lực ghi model đã chạy kịch bản"),
     (".claude-plugin/plugin.json", "author-field", "author-attribution: trường tác giả, repository, homepage của manifest Claude"),
     (".claude-plugin/marketplace.json", "author-field", "author-attribution: chủ marketplace và trường tác giả của mục plugin"),
@@ -2716,7 +2717,7 @@ LEAK_EXEMPTION_KINDS = frozenset({"file", "credit-line", "old-skill-id", "model-
 # Hai URL của tác giả — chỉ đúng hai chuỗi này được che; `owner/repo` viết tắt, repo khác của cùng tài khoản, tên
 # miền khác có cùng tiền tố, email đều vẫn bị quét.
 AUTHOR_REPO_URL = "github.com/OPC-VN/agent-agile-team"
-AUTHOR_SITE = "ducnguyen.vn"
+AUTHOR_SITE = "opc-os.one"
 _AUTHOR_URL = re.compile(
     r"(?i)(?<![A-Za-z0-9-])(?:" + re.escape(AUTHOR_REPO_URL) + r"(?![A-Za-z0-9_-])|"
     + re.escape(AUTHOR_SITE) + r"(?![A-Za-z0-9-]))")

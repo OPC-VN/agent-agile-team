@@ -1,7 +1,11 @@
 # agent-agile-team
 
+![Quy trình agile cho đội agent AI: tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học, với hai cổng người](docs/media/hero.svg)
+
 > **Trạng thái: bản `0.13.1`, kho riêng tư (`.agile.json`: `"visibility": "private"`).** Cài được trên Claude Code,
 > Codex và Antigravity; chưa đưa lên kho plugin công khai nào. Bản tiếng Anh: [README.md](README.md).
+
+## Tính năng
 
 Phương pháp agile cho đội agent AI. Một người giao việc bằng lời thường, xác nhận một tin trao đổi lúc tiếp
 nhận (mục tiêu, bậc việc, có mở sprint không) và chỉ trả lời ở đúng hai cổng; đội agent làm phần còn lại và ghi sổ.
@@ -52,7 +56,7 @@ rồi thêm dòng `@~/agent-agile-team/AGENTS.md` vào `~/.claude/CLAUDE.md` đ�
 
 [docs/GUIDE.md](docs/GUIDE.md) dẫn người mới đi một sprint. Vai ba tài liệu: README này là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, `docs/OVERVIEW.md` là toàn cảnh và tra cứu; [`samples/order-desk/`](samples/README.md) là một dự án
 sau bốn sprint. Tổng quan cả repo cho người mới (tính năng, cách hoạt động, cấu trúc, cài đặt):
-[docs/OVERVIEW.md](docs/OVERVIEW.md) — cũng là trang web <https://ducnguyen.vn/agent-agile-team/>.
+[docs/OVERVIEW.md](docs/OVERVIEW.md) — cũng là trang web <https://github.com/OPC-VN/agent-agile-team>.
 
 ## Cấu trúc
 
@@ -67,18 +71,30 @@ sau bốn sprint. Tổng quan cả repo cho người mới (tính năng, cách h
 | `hosts/` | Cài và nạp theo từng harness, điểm cắm của lớp riêng |
 | `docs/` | Tổng quan repo; bảng tên cũ → tên mới; hồ sơ áp khuôn chuẩn hóa; xử lý sự cố |
 
+## Skill và lệnh
+
+Plugin có 42 skill; agent tự nạp skill khi việc khớp: skill quy trình (tiếp nhận, viết SPEC, lập PLAN, chạy sprint, kiểm trước khi nói «xong», đóng sprint), skill kỹ thuật (Python, Rust, React, PostgreSQL, triển khai, xử lý lỗi và nhiều hơn) và skill giao tiếp. Thư mục `commands/` có hai lệnh gạch chéo: `agile-goal` và `progress-report`. Hằng ngày bạn chỉ cần tả việc bằng lời thường, agent tự chọn skill phù hợp.
+
+## Demo và mẫu
+
+Ví dụ làm trọn vẹn nằm ở [`samples/order-desk/`](samples/README.md): một dự án nhỏ sau bốn sprint, có đủ tài liệu sprint, ba sổ gốc và kết quả kiểm kỳ vọng, để bạn thấy hồ sơ trông ra sao trước khi tự bắt đầu. [docs/GUIDE.vi.md](docs/GUIDE.vi.md) dẫn đi một sprint từng bước.
+
+## Thuộc hệ OpcOS
+
+agent-agile-team là plugin cài riêng được: bạn cài một mình trên Claude Code, Codex hay Antigravity bằng các lệnh ở trên và không cần thêm gì. Repo cũng là một plugin của hệ sinh thái OpcOS, nơi nó cung cấp quy trình phát triển; vai của repo trong hệ đó nằm ở [ECOSYSTEM.md](ECOSYSTEM.md).
+
 ## Ghi nhận
 
 Nguồn, thông báo bản quyền và giấy phép: [NOTICE](NOTICE).
 
 ## Giấy phép
 
-MIT — xem [LICENSE](LICENSE). Nội dung bên thứ ba giữ giấy phép gốc.
+Repo phát hành theo giấy phép MIT; xem toàn văn ở [LICENSE](LICENSE). Bạn được dùng, sao chép, sửa và phân phối lại, kể cả thương mại, miễn là giữ thông báo bản quyền. Nội dung bên thứ ba giữ giấy phép riêng, ghi ở [NOTICE](NOTICE).
 
 ## Tác giả
 
 **Nguyễn Quang Đức** (Tobi) — nhà sáng lập, CEO KPIM và đồng sáng lập COMPA Class; chuyên gia Data/AI và giảng viên công nghệ tại Việt Nam.
 
-Website: https://ducnguyen.vn · GitHub: [@ducnguyen221](https://github.com/ducnguyen221) · Liên hệ: ducnguyen.ams@gmail.com
+Website: https://opc-os.one/ · GitHub: [OPC-VN](https://github.com/OPC-VN) · Liên hệ: ducnguyen.ams@gmail.com
 
 Repo: <https://github.com/OPC-VN/agent-agile-team>.

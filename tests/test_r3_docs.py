@@ -47,7 +47,7 @@ def test_law_lists_the_child_session_residual_and_the_resume_hypothesis():
 
 
 def test_agile_skill_run_counts_are_consistent_in_the_docs():
-    for rel in ("skills/README.md", "docs/OVERVIEW.md"):
+    for rel in ("skills/README.md", "docs/OVERVIEW.vi.md"):
         text = read(rel)
         assert "0/4 kịch bản" not in text and "chưa chạy (0/4" not in text, rel
         assert "42 trong 42 skill có tệp thử đã chạy" in text and "9/10 lượt GREEN" in text, rel

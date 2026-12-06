@@ -1,40 +1,40 @@
 # agents/
 
-Agent chuyên đề, mỗi agent một file `<tên>.md`. Agent **chỉ đọc** (không sửa code, không chạy lệnh ghi; cây làm việc "sạch" = `git status --short` rỗng, và khi chạy kiểm
-thì dùng cờ không ghi cache nếu có, như `-p no:cacheprovider`, `PYTHONDONTWRITEBYTECODE=1`), riêng
-`build-fixer` được sửa file (chỉ sửa đúng chỗ lỗi build đòi, chỉ dùng khi build đang đỏ). Reviewer, analyzer và
-`code-explorer` là agent **khác** người làm, được Tech Reviewer (hoặc Analyst, Architect với `code-explorer`) kéo
-theo trigger (skill `code-review`, thẻ `roles/verifier/`). Frontmatter không ghi `model:`; model thực tế do bảng tier của môi trường quyết. Nguồn và giấy phép: xem `NOTICE`.
+Topic-specific agents, one `<name>.md` file per agent. The agents are **read-only** (they do not edit code or run write commands; a "clean" working tree = empty `git status --short`, and when running
+checks they use no-cache-write flags where available, such as `-p no:cacheprovider`, `PYTHONDONTWRITEBYTECODE=1`), except
+`build-fixer`, which may edit files (only exactly where the build error requires, and only used while the build is red). Reviewers, analyzers and
+`code-explorer` are agents **other than** the one who did the work, pulled in by the Tech Reviewer (or by the Analyst or Architect for `code-explorer`)
+through triggers (skill `code-review`, the cards in `roles/verifier/`). The frontmatter has no `model:`; the actual model is decided by the environment's tier table. Sources and licenses: see `NOTICE`.
 
-## Mục lục — 17 agent
+## Index — 17 agents
 
-| Agent | Kéo khi |
+| Agent | Pulled when |
 |---|---|
-| [python-reviewer](../agents/python-reviewer.md) | code Python đổi: bảo mật, xử lý lỗi, type hint, idiom, đồng thời |
-| [rust-reviewer](../agents/rust-reviewer.md) | code Rust đổi: check/clippy/fmt/test, `unsafe` và FFI, lỗi, async, đường dẫn và tiến trình Windows, hợp đồng exit/stdout; chỉ đọc nhưng `cargo check` vẫn chạy `build.rs` và ghi `target` |
-| [fastapi-reviewer](../agents/fastapi-reviewer.md) | ứng dụng FastAPI đổi: route, schema, dependency, async, auth, CORS, OpenAPI — soát sẵn sàng chạy thật |
-| [database-reviewer](../agents/database-reviewer.md) | SQL, migration, schema, index, RLS hay hiệu năng CSDL đổi (PostgreSQL trước); không có Write/Edit |
-| [security-reviewer](../agents/security-reviewer.md) | diff chạm đầu vào người dùng, xác thực/phân quyền, endpoint, secret, tích hợp ngoài — đích của security escalation |
-| [silent-failure-hunter](../agents/silent-failure-hunter.md) | code bắt, bọc, thử lại hay fallback lỗi — săn lỗi bị nuốt, fallback sai, mất ngữ cảnh lỗi |
-| [comment-analyzer](../agents/comment-analyzer.md) | code thêm/sửa comment, docstring, tài liệu API — kiểm khớp code, đủ ý, không mục |
-| [rag-pipeline-reviewer](../agents/rag-pipeline-reviewer.md) | pipeline RAG đổi: kho vector, chunking, embedding, rerank, trích dẫn, bộ đánh giá |
-| [code-explorer](../agents/code-explorer.md) | cần hiểu tính năng có sẵn trước khi đổi: lần điểm vào, luồng chạy, tầng, phụ thuộc thành bản đồ `file:dòng`; chỉ đọc |
-| [code-reviewer](../agents/code-reviewer.md) | review độc lập tổng quát một diff trước khi gộp (bảo mật, đúng, chất lượng, test), lọc theo độ chắc chắn, được trả 0 phát hiện |
-| [test-analyzer](../agents/test-analyzer.md) | thay đổi thêm/sửa hành vi: kiểm test có thật sự phủ — nhánh và đường lỗi chưa test, assert không bắt hồi quy, mẫu flaky; không viết test |
-| [typescript-reviewer](../agents/typescript-reviewer.md) | TypeScript/JavaScript đổi: an toàn kiểu, đúng async, xử lý lỗi, bảo mật Node, idiom |
-| [react-reviewer](../agents/react-reviewer.md) | component React/Next.js đổi (`.tsx`/`.jsx`): hook, state, ranh giới server/client, a11y, hiệu năng render, bảo mật React; chạy cạnh `typescript-reviewer` |
-| [build-fixer](../agents/build-fixer.md) | build, compile, import hay kiểm kiểu đang đỏ và cần sửa nhỏ nhất để xanh — **agent duy nhất được sửa file**; không nuốt lỗi, không bỏ/xoá test, không nới config; dừng sau 3 lần sửa hỏng |
+| [python-reviewer](../agents/python-reviewer.md) | Python code changed: security, error handling, type hints, idioms, concurrency |
+| [rust-reviewer](../agents/rust-reviewer.md) | Rust code changed: check/clippy/fmt/test, `unsafe` and FFI, errors, async, Windows paths and processes, exit/stdout contracts; read-only, but `cargo check` still runs `build.rs` and writes `target` |
+| [fastapi-reviewer](../agents/fastapi-reviewer.md) | a FastAPI application changed: routes, schemas, dependencies, async, auth, CORS, OpenAPI — checks readiness for real use |
+| [database-reviewer](../agents/database-reviewer.md) | SQL, migrations, schema, indexes, RLS or database performance changed (PostgreSQL first); has no Write/Edit |
+| [security-reviewer](../agents/security-reviewer.md) | a diff touches user input, authentication/authorization, endpoints, secrets, external integrations — the target of security escalation |
+| [silent-failure-hunter](../agents/silent-failure-hunter.md) | code that catches, wraps, retries or falls back on errors — hunts swallowed errors, wrong fallbacks, lost error context |
+| [comment-analyzer](../agents/comment-analyzer.md) | code adds/edits comments, docstrings, API documentation — checks they match the code, are complete, and will not go stale |
+| [rag-pipeline-reviewer](../agents/rag-pipeline-reviewer.md) | a RAG pipeline changed: vector store, chunking, embedding, rerank, citations, evaluation set |
+| [code-explorer](../agents/code-explorer.md) | you need to understand an existing feature before changing it: traces entry points, execution flow, layers, dependencies into a `file:line` map; read-only |
+| [code-reviewer](../agents/code-reviewer.md) | general independent review of a diff before merge (security, correctness, quality, tests), filtered by certainty, allowed to return 0 findings |
+| [test-analyzer](../agents/test-analyzer.md) | a change adds/edits behavior: checks whether tests really cover it — untested branches and error paths, assertions that catch no regression, flaky patterns; does not write tests |
+| [typescript-reviewer](../agents/typescript-reviewer.md) | TypeScript/JavaScript changed: type safety, async correctness, error handling, Node security, idioms |
+| [react-reviewer](../agents/react-reviewer.md) | React/Next.js components changed (`.tsx`/`.jsx`): hooks, state, server/client boundary, a11y, render performance, React security; runs beside `typescript-reviewer` |
+| [build-fixer](../agents/build-fixer.md) | build, compile, import or type-check is red and needs the smallest fix to turn green — **the only agent allowed to edit files**; does not swallow errors, skip/delete tests, or loosen config; stops after 3 failed fixes |
 
-## Ba agent vai quyết định (chỉ khi agile BẬT)
+## Three decision-role agents (only when agile is ON)
 
-| Agent | Thẻ vai | Làm gì |
+| Agent | Role card | What it does |
 |---|---|---|
-| [business-reviewer](../agents/business-reviewer.md) | [roles/verifier/business-reviewer.md](../roles/verifier/business-reviewer.md) | đọc sản phẩm như người dùng, báo `RF` đối chiếu `US`/`FR`/`SC` trước Cổng 2 |
-| [gate-delegate](../agents/gate-delegate.md) | [roles/verifier/gate-delegate.md](../roles/verifier/gate-delegate.md) | ghi kết luận Cổng 1/2 thay người dùng khi có lời cấp; không phải người làm |
-| [advisor](../agents/advisor.md) | [roles/advisor/advisor.md](../roles/advisor/advisor.md) | phản biện SPEC/PLAN trước Cổng 1; chỉ khuyến nghị |
+| [business-reviewer](../agents/business-reviewer.md) | [roles/verifier/business-reviewer.md](../roles/verifier/business-reviewer.md) | reads the product as a user would, reports `RF` findings against `US`/`FR`/`SC` before Gate 2 |
+| [gate-delegate](../agents/gate-delegate.md) | [roles/verifier/gate-delegate.md](../roles/verifier/gate-delegate.md) | records the Gate 1/2 conclusion on the user's behalf when a delegation sentence exists; is not the one who did the work |
+| [advisor](../agents/advisor.md) | [roles/advisor/advisor.md](../roles/advisor/advisor.md) | challenges SPEC/PLAN before Gate 1; recommendations only |
 
-Ba agent này chỉ đọc, thân mỏng, chỉ trỏ về thẻ vai. Các vai lõi còn lại (researcher, qa, implementer…) không có file agent riêng,
-nên khi agile BẬT, giao việc qua subagent chung (`general-purpose`, `claude`, `Plan`, `Explore` hoặc để trống) phải mở đầu brief bằng thẻ
-`[AAT role=<vai>]` (vai là tên trong `tiers/role-catalog.json`); `tier_hook` đọc thẻ đầu tiên và ép model theo vai như khi giao bằng tên agent.
-`[AAT role=direct]` dành cho việc làm thẳng, không ép model. Thiếu thẻ bị chặn `role_tag_required`, vai lạ bị chặn `unknown_role`;
-lối thoát: thêm thẻ, dùng `role=direct`, hoặc `/agent-agile-team:agile stop`. Agent có tên trong catalog và agent của plugin khác giữ nguyên.
+These three agents are read-only, thin, and only point back to the role card. The remaining core roles (researcher, qa, implementer…) have no agent file of their own,
+so when agile is ON, delegating through a generic subagent (`general-purpose`, `claude`, `Plan`, `Explore` or left blank) must open the brief with the tag
+`[AAT role=<role>]` (the role is a name in `tiers/role-catalog.json`); `tier_hook` reads the first tag and forces the model by role, just as when delegating by agent name.
+`[AAT role=direct]` is for direct work and does not force a model. A missing tag is blocked with `role_tag_required`, an unknown role with `unknown_role`;
+ways out: add the tag, use `role=direct`, or `/agent-agile-team:agile stop`. Agents named in the catalog and agents from other plugins are left unchanged.

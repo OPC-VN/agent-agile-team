@@ -332,7 +332,7 @@ def test_denylist_plain_word_matches_whole_words_only(tmp_path):
 def test_denylist_path_entry_matches_substring(tmp_path):
     root = make_repo(tmp_path)
     # mục chứa ký tự đường dẫn khớp chuỗi con, kể cả khi dính liền chữ cái
-    (root / "README.md").write_text("# Repo\n\nMở file ở XC:\\Users\\someone\\a.txt.\n", encoding="utf-8")
+    (root / "README.md").write_text("# Repo\n\nMở file ở XC:\\Users\\username\\a.txt.\n", encoding="utf-8")
     assert rules_of(check.run_self(root, denylist(tmp_path, "c:\\users"))) == {"leak-denylist"}
     home = "/" + "home" + "/"  # ghép lúc chạy: chính file này cũng bị quét bằng danh sách thật
     (root / "README.md").write_text(f"# Repo\n\nĐường {home}someone/x.\n", encoding="utf-8")
