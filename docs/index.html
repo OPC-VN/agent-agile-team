@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="opcos-site-template" content="index/1">
+<title>Agent Agile Team</title>
+<meta name="description" content="Six-step agile process, tiered roles and sprint templates for AI agent teams">
+<style>
+:root {
+  --bg: #0b0b0e;
+  --bg-elevated: #111115;
+  --panel: #121216;
+  --panel-2: #18181d;
+  --rail: #0f0f12;
+  --active-nav: #161a22;
+  --text: #f4f4f6;
+  --text-soft: #b8b8c2;
+  --accent: #00d4ff;
+  --accent-cool: #38bdf8;
+  --accent-glow: rgba(0, 212, 255, .32);
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .16);
+  --hover: rgba(255, 255, 255, .05);
+  --btn-light-bg: #f4f4f6;
+  --btn-light-fg: #0b0b0d;
+  --stage-bg: #07090e;
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --space-5: 16px;
+  --space-7: 256px;
+  --size-topbar: 54px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 999px;
+  --shadow-focus: 0 0 0 2px var(--accent-glow);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-stage: 0 24px 60px rgba(0, 0, 0, .55);
+  --bg-tint: var(--bg-elevated); --surface: var(--panel); --surface-2: var(--panel-2); --muted: var(--text-soft); --faint: var(--text-soft);
+  --accent-ink: var(--accent); --accent-weak: var(--hover); --accent-solid: var(--accent); --accent-solid-hover: var(--accent-cool); --on-accent: var(--btn-light-fg);
+  --code-bg: var(--stage-bg); --code-text: var(--text);
+  --radius: var(--radius-xl); --radius-xs: var(--radius-sm); --radius-pill: var(--radius-full);
+  --shadow-sm: var(--shadow-pop);
+  --sans: var(--font-sans); --mono: var(--font-mono);
+  --gutter: 22px; --maxw: 1160px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--sans); }
+a { color: var(--accent); }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+header.top { border-bottom: 1px solid var(--border); background: var(--bg-tint); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+header.top .brand { font-weight: 700; margin-right: auto; }
+nav a { font: 500 14.5px/1.4 var(--sans); text-decoration: none; color: var(--muted); padding: 4px 10px; border-radius: var(--radius-pill); }
+nav a:hover { background: var(--accent-weak); color: var(--accent-ink); }
+.lang a { font-size: 14.5px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); text-decoration: none; }
+section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+.eyebrow { font: 600 12.5px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 8px; }
+h1 { font: 800 clamp(30px, 5vw, 46px)/1.15 var(--sans); letter-spacing: -.02em; margin: 0 0 16px; }
+h2 { font: 800 clamp(26px, 4vw, 35px)/1.15 var(--sans); letter-spacing: -.02em; margin: 0 0 16px; }
+h3 { font: 700 18px/1.3 var(--sans); margin: 0 0 8px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.hero-img { display: block; max-width: 100%; height: auto; margin-top: 24px; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+.card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+pre { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); padding: 16px; overflow-x: auto; font: 400 14px/1.6 var(--mono); }
+code { font-family: var(--mono); background: var(--surface-2); border-radius: var(--radius-xs); padding: 1px 6px; }
+pre code { background: none; padding: 0; }
+.btn { display: inline-block; margin-top: 16px; padding: 10px 18px; border-radius: var(--radius-sm); background: var(--accent-solid); color: var(--on-accent); font: 600 15px/1.2 var(--sans); text-decoration: none; }
+.btn:hover { background: var(--accent-solid-hover); }
+footer { background: var(--bg-tint); padding: 36px 0; font-size: 14.5px; color: var(--faint); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand">Agent Agile Team</span>
+    <nav aria-label="Sections">
+      <a href="#intro">Intro</a>
+      <a href="#install">Install</a>
+      <a href="#usage">Usage</a>
+      <a href="#features">Features</a>
+      <a href="#docs">Docs</a>
+      <a href="#license">License</a>
+    </nav>
+    <div class="lang">
+      <a href="#" data-lang-link="en">EN</a>
+      <a href="#" data-lang-link="vi">VI</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="intro">
+    <div data-lang="en">
+      <p class="eyebrow">agent-agile-team</p>
+      <h1>An agile method for teams of AI agents</h1>
+      <p class="lead">You describe the job in plain words, confirm one intake exchange and answer at exactly two gates. A team of agents does the rest and keeps the records: a spec, a plan, a progress log and a report for every sprint.</p>
+      <img class="hero-img" src="media/hero.svg" alt="Six steps from intake to lessons with two human gates" width="960" height="320">
+    </div>
+    <div data-lang="vi" hidden>
+      <p class="eyebrow">agent-agile-team</p>
+      <h1>Phương pháp agile cho đội agent AI</h1>
+      <p class="lead">Bạn tả việc bằng lời thường, xác nhận một tin trao đổi lúc tiếp nhận và chỉ trả lời ở đúng hai cổng. Đội agent làm phần còn lại và ghi sổ: mỗi sprint có SPEC, PLAN, PROGRESS và REPORT.</p>
+      <img class="hero-img" src="media/hero.svg" alt="Sáu bước từ tiếp nhận đến bài học với hai cổng người" width="960" height="320">
+    </div>
+  </section>
+
+  <section id="install">
+    <div data-lang="en">
+      <h2>Install</h2>
+      <p>Install it in Claude Code from a clone of the repository (Codex and Antigravity are covered in the install guide), then add the core rules to your user instructions so every session loads them.</p>
+      <pre><code>git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+claude plugin marketplace add ~/agent-agile-team
+claude plugin install agent-agile-team@agent-agile-team</code></pre>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Cài đặt</h2>
+      <p>Cài vào Claude Code từ bản clone của repo (Codex và Antigravity có trong hướng dẫn cài), rồi thêm luật lõi vào chỉ dẫn người dùng để phiên nào cũng nạp.</p>
+      <pre><code>git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+claude plugin marketplace add ~/agent-agile-team
+claude plugin install agent-agile-team@agent-agile-team</code></pre>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div data-lang="en">
+      <h2>Usage</h2>
+      <p>Check the install, then switch the process on when you want sprints. Without the switch, work goes on as normal with no sprint, gate or ledger.</p>
+      <pre><code>python scripts/check.py --self
+/agent-agile-team:agile</code></pre>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Cách dùng</h2>
+      <p>Kiểm lại bản cài, rồi bật quy trình khi bạn muốn có sprint. Chưa bật thì việc vẫn làm như bình thường, không sprint, không cổng, không sổ.</p>
+      <pre><code>python scripts/check.py --self
+/agent-agile-team:agile</code></pre>
+    </div>
+  </section>
+
+  <section id="features">
+    <div data-lang="en">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card"><h3>Six steps, two gates</h3><p>Intake, spec and plan, execute and verify, report, lessons. You answer only at Gate 1 and Gate 2.</p></div>
+        <div class="card"><h3>Roles by tier</h3><p>Nine roles on three tiers. Whoever does the work never grades it.</p></div>
+        <div class="card"><h3>Cheap to search records</h3><p>Four sprint documents, three registries and two-letter item codes that an agent can find fast.</p></div>
+      </div>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Tính năng</h2>
+      <div class="grid">
+        <div class="card"><h3>Sáu bước, hai cổng</h3><p>Tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học. Bạn chỉ trả lời ở Cổng 1 và Cổng 2.</p></div>
+        <div class="card"><h3>Vai theo tier</h3><p>Chín vai trên ba tier. Người làm không tự chấm.</p></div>
+        <div class="card"><h3>Hồ sơ tra rẻ</h3><p>Bốn tài liệu sprint, ba sổ gốc và mã mục hai chữ cái để agent tìm nhanh.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div data-lang="en">
+      <h2>Documentation</h2>
+      <p>The guide walks a newcomer through one sprint, step by step; the overview, install guide and troubleshooting notes sit next to it in the docs folder.</p>
+      <a class="btn" href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.md">Guide</a>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Tài liệu</h2>
+      <p>Hướng dẫn dẫn người mới đi một sprint từng bước; tổng quan, hướng dẫn cài và xử lý sự cố nằm cạnh trong thư mục docs.</p>
+      <a class="btn" href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.vi.md">Hướng dẫn</a>
+    </div>
+  </section>
+
+  <section id="license">
+    <div data-lang="en">
+      <h2>License and author</h2>
+      <p>Released under the MIT license. Author: Nguyễn Quang Đức (<a href="https://opc-os.one">https://opc-os.one</a>).</p>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Giấy phép và tác giả</h2>
+      <p>Phát hành theo giấy phép MIT. Tác giả: Nguyễn Quang Đức (<a href="https://opc-os.one">https://opc-os.one</a>).</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-lang="en">MIT license. Nguyễn Quang Đức. Part of OpcOS.</span>
+    <span data-lang="vi" hidden>Giấy phép MIT. Nguyễn Quang Đức. Part of OpcOS.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.hidden = el.getAttribute("data-lang") !== lang; });
+  }
+  document.querySelectorAll("[data-lang-link]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); setLang(a.getAttribute("data-lang-link")); });
+  });
+})();
+</script>
+</body>
+</html>

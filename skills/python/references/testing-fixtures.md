@@ -193,7 +193,7 @@ def test_add(a, b, expected):
 
 ```python
 @pytest.mark.parametrize("email,expected", [
-    ("valid@email.com", True),
+    ("valid@mail.example", True),
     ("invalid", False),
     ("@no-domain.com", False),
 ], ids=["valid-email", "missing-at", "missing-domain"])
