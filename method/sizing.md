@@ -2,7 +2,7 @@
 title: Sizing — direct action and four sizes, risk only raises
 type: method
 status: active
-updated: 2026-11-13
+updated: 2026-12-06
 ---
 
 # Cỡ việc: làm thẳng và bốn mức, rủi ro chỉ nâng
@@ -17,8 +17,8 @@ updated: 2026-11-13
 
 | Cỡ | Dấu hiệu đo được | Tài liệu | Kiểm định | Cổng |
 |---|---|---|---|---|
-| **Làm thẳng** (không sprint) | việc chỉ gồm **1–2 thao tác** có kết quả rõ (đổi một giá trị cấu hình, chạy một lệnh, trả lời một câu tra cứu, sửa một chữ người dùng đã chỉ đích danh); **hoặc** người dùng nói rõ "không cần sprint" | **không có** hồ sơ: không `RQ-`, không `SPRINT.md`, không dòng sổ | agent tự kiểm bằng lệnh + kết quả **mới chạy** và báo ngay trong lời trả lời (kết quả, bằng chứng, cách hoàn tác nếu có) | không cổng hồ sơ; vẫn giữ nguyên **Git và điều cấm** (`AGENTS.md`) và mọi cổng xin phép khác |
-| **Rất nhỏ** | đổi chữ hoặc một chỗ; không đổi hành vi hay quyền; lời giao đã nêu rõ kết quả; không cần người quyết gì | **một** `SPRINT.md` hai phần: "Kế hoạch" (mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`) rồi "Kết quả" (nhật ký ngắn, `VR` cho mỗi `SC`) — "có kế hoạch rồi làm cho hoàn thiện", không SPEC / PLAN riêng | tự kiểm ghi "chưa độc lập" (kết luận tối đa Đạt có điều kiện), hoặc agent khác chạy kiểm nhanh | Cổng 1 "đạt theo lời giao" + trích lời giao; Cổng 2 gộp vào lời báo cuối ([process.md](process.md) mục 9) |
+| **Làm thẳng** (không sprint) | việc chỉ gồm **1–2 thao tác** có kết quả rõ (đổi một giá trị cấu hình, chạy một lệnh, trả lời một câu tra cứu, sửa một chữ người dùng đã chỉ đích danh); **hoặc** người dùng nói rõ "không cần sprint" | **không có** hồ sơ: không `RQ-`, không `TASK.md`/`SPRINT.md`, không dòng sổ | agent tự kiểm bằng lệnh + kết quả **mới chạy** và báo ngay trong lời trả lời (kết quả, bằng chứng, cách hoàn tác nếu có) | không cổng hồ sơ; vẫn giữ nguyên **Git và điều cấm** (`AGENTS.md`) và mọi cổng xin phép khác |
+| **Rất nhỏ** | đổi chữ hoặc một chỗ; không đổi hành vi hay quyền; lời giao đã nêu rõ kết quả; không cần người quyết gì | **một** `TASK.md` hai phần: "Kế hoạch" (mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`) rồi "Kết quả" (nhật ký ngắn, `VR` cho mỗi `SC`) — "có kế hoạch rồi làm cho hoàn thiện", không SPEC / PLAN riêng (`SPRINT.md` cỡ `tiny` của hồ sơ cũ vẫn hợp lệ) | tự kiểm ghi "chưa độc lập" (kết luận tối đa Đạt có điều kiện), hoặc agent khác chạy kiểm nhanh | Cổng 1 "đạt theo lời giao" + trích lời giao; Cổng 2 gộp vào lời báo cuối ([process.md](process.md) mục 9); duyệt thay ở bậc rất nhỏ do Tech Reviewer ký, không có vai Gate Delegate riêng |
 | **Nhỏ** | sửa cục bộ một luồng có sẵn; một `FR`; không đổi hợp đồng / giao diện / schema; không có quyết định kiến trúc | **một** `SPRINT.md` đủ bốn phần SPEC · PLAN · PROGRESS · REPORT, mỗi phần ngắn | **một** reviewer (agent khác người làm) kiểm cả nghiệp vụ lẫn kỹ thuật | Cổng 1 thật (trình ngắn), Cổng 2 thật |
 | **Vừa** | tính năng, hành vi hay luồng mới; hoặc nhiều hơn một `FR` | 4 file đầy đủ; Tech Reviewer hoặc Advisor review PLAN trước Cổng 1 ([process.md](process.md) mục 3) | cả Business Reviewer **và** Tech Reviewer | đủ 2 cổng |
 | **Lớn** | nhiều phần, đổi hợp đồng / giao diện / schema, hoặc **rủi ro cao** (mục 2) | 4 file + mục "Đổi hợp đồng / giao diện" trong SPEC + ADR cho quyết định kiến trúc + kế hoạch hoàn tác | cả hai reviewer + thẻ chuyên đề theo rủi ro; diễn tập migration nếu có dữ liệu | đủ 2 cổng; Cổng 2 có kiểm kế hoạch hoàn tác |
@@ -45,9 +45,9 @@ trông ra sao, hay phải chọn giữa nhiều cách) không phải làm thẳn
 - **Rủi ro chỉ nâng cỡ** (mục 2): `risk: high` luôn là lớn. Diff nhỏ không bao giờ là lý do hạ cỡ.
 - **Hạ cỡ chỉ ở Cổng 1, do người dùng quyết** (mục 4).
 - **Cấu hình quyền, hook hay workflow CI không bao giờ là rất nhỏ**, dù diff một dòng (mục 2).
-- **Hình tài liệu khớp cỡ:** `init --tiny` dựng `SPRINT.md` hai phần, `init --size small` dựng `SPRINT.md` bốn phần;
+- **Hình tài liệu khớp cỡ:** `init --tiny` dựng `TASK.md` hai phần, `init --size small` dựng `SPRINT.md` bốn phần;
   `check` báo `sprint-size-mismatch` khi `SPRINT.md` ở cỡ vừa/lớn hoặc khi cỡ rất nhỏ lại dựng bốn file. Sprint cũ
-  vẫn hợp lệ: `SPRINT.md` cỡ rất nhỏ bốn phần, và bốn file cỡ nhỏ ([templates/README.md](../templates/README.md) mục 4).
+  vẫn hợp lệ: `SPRINT.md` cỡ rất nhỏ hai hoặc bốn phần, và bốn file cỡ nhỏ ([templates/README.md](../templates/README.md) mục 4).
 - **Người làm không tự chấm ở mọi bậc.** Việc rất nhỏ không có agent thứ hai thì ghi "tự kiểm, chưa độc lập".
 
 <!-- san-cung:start -->
@@ -82,6 +82,8 @@ cả hai Đạt mới Đạt ([roles/verifier/dual-review.md](../roles/verifier/
 **Cỡ khác độ khó và effort.** Sáu trục ở [task-routing.md](task-routing.md) đánh giá work item và chọn
 assignment có nguồn; cỡ ở đây quyết hồ sơ/cổng/reviewer cho toàn mục tiêu. Một dòng auth có thể ít
 phức tạp kỹ thuật nhưng vẫn lớn/high. Human model/effort override không hạ cỡ/risk hoặc miễn kiểm định.
+
+**Chương trình và lát.** Một mục tiêu cần từ hai sprint là một **chương trình**: vật chứa, không phải cỡ thứ sáu. Tài liệu của chương trình là `ROADMAP.md` (mẫu `templates/registry/ROADMAP.md`); mỗi sprint con là một **lát**, tự định cỡ theo mục 1 và có hồ sơ riêng. ROADMAP chỉ giữ trạng thái hiện hành và trỏ sổ; khi lệch, sổ thắng.
 
 - Một sprint phục vụ đúng một mục tiêu đã "định hình": biết làm gì, biết thế nào là xong, biết giới hạn
   công sức. Dài ngắn tuỳ mục tiêu — một phiên, một tính năng, một đợt chỉnh đều là sprint.
@@ -158,3 +160,5 @@ Luật đi kèm:
   `TK`; push, mở PR và gộp nhánh chính chỉ sau Cổng 2 và khi người dùng gật ([process.md](process.md) mục 7).
 - **Kiểm định luôn do agent khác** người làm ở mọi luồng và mọi cỡ; thêm Tech Reviewer kéo thẻ chuyên đề security khi
   việc chạm secret, xác thực hay đầu vào từ ngoài (mục 2).
+
+Việc cần thêm tài liệu gì theo dấu hiệu (nguồn ngoài, số đo, người làm khác…): [doc-addons.md](doc-addons.md).

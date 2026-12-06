@@ -2,7 +2,7 @@
 title: Process — six steps, two gates signed by an independent Gate Delegate
 type: method
 status: active
-updated: 2026-10-05
+updated: 2026-12-06
 ---
 
 # Quy trình: sáu bước, hai cổng
@@ -371,19 +371,19 @@ mở REPORT cũ.
 ## 9. Việc nhẹ — làm thẳng, cỡ rất nhỏ và cỡ nhỏ
 
 **Làm thẳng** (không sprint) — việc 1–2 thao tác có kết quả rõ, hoặc người dùng nói rõ không cần sprint
-([sizing.md](sizing.md) mục 1, kèm điều kiện loại trừ): không `RQ-`, không `SPRINT.md`, không dòng sổ; làm ngay,
+([sizing.md](sizing.md) mục 1, kèm điều kiện loại trừ): không `RQ-`, không `TASK.md`/`SPRINT.md`, không dòng sổ; làm ngay,
 kiểm bằng lệnh + kết quả mới chạy, báo kết quả và bằng chứng trong lời trả lời. Giữ nguyên Git và điều cấm, giữ
 mọi cổng xin phép khác (file luật, hành động không đảo ngược, secret). Lộ ra phức tạp hơn → dừng, mở lượt trao
 đổi tiếp nhận (mục 2).
 
-Hai cỡ nhẹ có sprint dùng **một** file `SPRINT.md` (bảng cỡ và dấu hiệu đo được: [sizing.md](sizing.md) mục 1); phân
+Hai cỡ nhẹ có sprint dùng **một** file (`TASK.md` hoặc `SPRINT.md`; bảng cỡ và dấu hiệu đo được: [sizing.md](sizing.md) mục 1); phân
 vân giữa hai bậc thì chọn bậc nặng hơn.
 
 **Cỡ rất nhỏ** (đổi chữ hoặc một chỗ, không đổi hành vi hay quyền, lời giao đã nêu rõ kết quả) — "có kế hoạch
 rồi làm cho hoàn thiện":
-- `SPRINT.md` có **hai** phần: "Kế hoạch" (lời giao, mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`) và "Kết
-  quả" (nhật ký ngắn, `VR` cho mỗi `SC`, cách hoàn tác). Không SPEC / PLAN riêng. `SPRINT.md` bốn phần của
-  sprint cũ vẫn hợp lệ.
+- `TASK.md` có **hai** phần: "Kế hoạch" (lời giao, mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`) và "Kết
+  quả" (nhật ký ngắn, `VR` cho mỗi `SC`, cách hoàn tác). Không SPEC / PLAN riêng. `SPRINT.md` cỡ rất nhỏ của
+  hồ sơ cũ vẫn hợp lệ.
 - **Cổng 1** không mở lượt hỏi mới: khi lời giao của người dùng đã nêu rõ kết quả, ghi
   `gate_1: approved`, `gate_1_at` là thời điểm giao, `gate_1_quote` là **trích nguyên văn** lời giao với
   tiền tố "đạt theo lời giao: …". Lời giao chưa nêu rõ kết quả thì không phải việc rất nhỏ — nâng cỡ.
@@ -431,15 +431,15 @@ lượt** — mỗi lần ghi trạng thái cụ thể kèm bằng chứng, khô
 
 | Thời điểm | Ghi gì | Ở đâu | Bằng chứng |
 |---|---|---|---|
-| Mở sprint | `status: drafting`, ngày mở; thêm **dòng mới** trong sổ, link trỏ nhánh sprint | PROGRESS (hoặc `SPRINT.md`) + SPRINTS + dòng sổ | dòng sổ vừa thêm; `check` không báo `ledger-missing-row` |
-| Qua Cổng 1 | `in_progress`, `gate_1: approved` và câu duyệt nguyên văn | PROGRESS (hoặc `SPRINT.md`) + dòng sổ | `gate_1_quote` |
+| Mở sprint | `status: drafting`, ngày mở; thêm **dòng mới** trong sổ, link trỏ nhánh sprint | PROGRESS (hoặc `SPRINT.md`/`TASK.md`) + SPRINTS + dòng sổ | dòng sổ vừa thêm; `check` không báo `ledger-missing-row` |
+| Qua Cổng 1 | `in_progress`, `gate_1: approved` và câu duyệt nguyên văn | PROGRESS (hoặc `SPRINT.md`/`TASK.md`) + dòng sổ | `gate_1_quote` |
 | Quay lại bước 3 sau kiểm định **mà trạng thái đổi** | `in_progress` hoặc `blocked`, `review_round` mới; việc `RF` phải sửa còn mở | PROGRESS + dòng sổ | `RF` và `VR` của vòng vừa xong |
 | Cổng 2 | `awaiting_gate_2`, rồi `done` hoặc `dropped` theo lời người dùng; `verdict` | REPORT + PROGRESS + dòng sổ | `gate_2_quote`; kết quả trong REPORT |
 | Đóng sprint | trạng thái cuối; cột Hồ sơ đổi sang `REPORT.md`; link đổi sang `main` hoặc SHA khi hồ sơ nằm trong repo | dòng sổ (cập nhật, không thêm dòng) | lệnh gộp hoặc commit vừa chạy |
 
-Dòng sổ có năm cột: `Sprint` · `Trạng thái` (đúng giá trị `status` của PROGRESS hoặc `SPRINT.md`) · `Cập nhật`
+Dòng sổ có năm cột: `Sprint` · `Trạng thái` (đúng giá trị `status` của PROGRESS hoặc `SPRINT.md`/`TASK.md`) · `Cập nhật`
 (ngày `YYYY-MM-DD`, không cũ hơn `updated` của hồ sơ) · `Hồ sơ` (`<repo>:docs/plans/<slug>/<tài-liệu>.md`; `<tài-liệu>` là `PROGRESS.md` khi sprint đang mở, `REPORT.md` khi đã
-`done`/`dropped`, và luôn `SPRINT.md` với sprint một file) ·
+`done`/`dropped`, và luôn `SPRINT.md` hoặc `TASK.md` với sprint một file) ·
 `Link` bấm được. Hồ sơ **trong repo** → URL GitHub blob với `<ref>` là nhánh sprint khi đang mở, `main` hoặc SHA khi
 đã đóng. Hồ sơ **ngoài repo** → đường tương đối trong kho sổ tới thư mục plan. Visibility của repo chỉ khuyến nghị
 nơi đặt hồ sơ, không quyết hình link.
