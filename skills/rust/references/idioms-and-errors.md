@@ -21,6 +21,18 @@
 ## 2. Type-Driven Design và Idioms
 
 - **Dùng `enum` thay cặp cờ `bool`/`Option`:** nếu 2 trường `Option` luôn có đúng 1 trường `Some`, gộp thành `enum` 2 nhánh để loại bỏ trạng thái vô lý lúc biên dịch.
+
+```rust
+pub struct Payload(pub Vec<u8>);
+
+// Ba trạng thái loại trừ nhau: không còn tổ hợp vô lý như vừa có `data` vừa có `error`.
+pub enum RequestState {
+    Loading,
+    Loaded(Payload),
+    Failed(String),
+}
+```
+
 - **Parse ở biên, không validate lặp lại:** giữ trường bên trong newtype ở trạng thái riêng tư (`struct Email(String);`) và chỉ cho tạo qua `Email::parse(&str) -> Result<Self, EmailError>`.
 - **Derive trước, viết tay sau:** ưu tiên `#[derive(Debug, Clone, PartialEq, Eq, Hash)]`; chỉ tự viết `Debug` khi cần che secret, hoặc tự viết `Default`/`PartialEq` khi có bất biến đặc biệt. Không derive `Eq` cho kiểu chứa `f32`/`f64` và không derive `Copy` cho kiểu lớn hoặc quản lý tài nguyên.
 - **Chuyển đổi an toàn:** triển khai `From` (cho phép gọi `Into`) khi không thể thất bại; dùng `TryFrom` cho chuyển đổi có thể lỗi hoặc thu hẹp số học (`u16::try_from(val)`), tránh `as` âm thầm cắt bit.
@@ -30,15 +42,67 @@
 | Tình huống | Lựa chọn chuẩn | Lý do |
 |---|---|---|
 | Crate nội bộ / tập lỗi đóng | `enum` + `#[derive(thiserror::Error)]` | Khớp nhánh rõ ràng, dùng `#[from]` và `#[source]` giữ chuỗi nguyên nhân |
-| Public library ổn định semver | `pub struct Error { kind: ErrorKind }` | Ẩn `ErrorKind` riêng tư, thêm lỗi mới không phá vỡ code downstream |
+| Public library ổn định semver | `pub struct Error(Repr)` + `ErrorKind` công khai `#[non_exhaustive]`, đọc qua `kind()` | Ẩn enum `Repr` riêng tư, thêm lỗi mới không phá mã downstream (mẫu bên dưới) |
 | Binary / CLI / App tầng trên | `anyhow::Result<T>` + `.context(...)` | Gọn ở biên ứng dụng, gắn ngữ cảnh chuỗi lỗi cho người vận hành |
 | Không tìm thấy không cần lý do | `Option<T>` | Tránh tạo kiểu lỗi rỗng vô nghĩa |
+
+Thư viện công khai: struct `Error` bọc enum riêng dẫn xuất `thiserror::Error`, người dùng crate chỉ khớp `ErrorKind` (đã `cargo fmt --check` và `cargo clippy --all-targets -- -D warnings` không cảnh báo với `thiserror 2.0`):
+
+```rust
+use std::{io, path::Path};
+
+/// Lỗi công khai của crate: một struct, chi tiết ẩn sau `kind()`.
+#[derive(Debug, thiserror::Error)]
+#[error(transparent)]
+pub struct Error(Repr);
+
+/// Loại lỗi người dùng crate được khớp; `non_exhaustive` để thêm loại mới không phá semver.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ErrorKind {
+    Io,
+    InvalidConfig,
+}
+
+#[derive(Debug, thiserror::Error)]
+enum Repr {
+    #[error("không đọc được cấu hình")]
+    Io(#[from] io::Error),
+    #[error("cấu hình sai ở dòng {line}")]
+    InvalidConfig { line: usize },
+}
+
+impl Error {
+    pub fn kind(&self) -> ErrorKind {
+        match self.0 {
+            Repr::Io(_) => ErrorKind::Io,
+            Repr::InvalidConfig { .. } => ErrorKind::InvalidConfig,
+        }
+    }
+}
+
+impl From<io::Error> for Error {
+    fn from(e: io::Error) -> Self {
+        Self(Repr::Io(e))
+    }
+}
+
+pub fn load(path: &Path) -> Result<String, Error> {
+    let text = std::fs::read_to_string(path)?; // `?` đổi io::Error qua `impl From`
+    if text.trim().is_empty() {
+        return Err(Error(Repr::InvalidConfig { line: 1 }));
+    }
+    Ok(text)
+}
+```
+
+`load` dùng `?` trên `io::Error` nhờ `impl From`; thêm biến thể vào `Repr` hay `ErrorKind` không phá mã người dùng.
 
 - **Chính sách Panic:** panic chỉ dành cho lỗi lập trình (bất biến nội bộ vỡ) hoặc test; input từ người dùng, file, socket hoặc IPC phải luôn trả `Result`.
 
 ## 4. Async Tokio và Concurrency
 
-- **Không chặn executor:** thao tác file đồng bộ, nén, mã hoá nặng hoặc `std::thread::sleep` làm treo toàn bộ worker thread; chuyển sang `tokio::task::spawn_blocking` hoặc `rayon`.
+- **Không chặn executor:** chuyển thao tác file đồng bộ, nén hoặc mã hoá nặng sang `tokio::task::spawn_blocking` hoặc `rayon`. Khi cần chờ trong task async, dùng `tokio::time::sleep(dur).await` thay cho `std::thread::sleep` để worker thread tiếp tục xử lý việc khác.
 - **Tránh giữ lock qua `.await`:** `std::sync::MutexGuard` không phải `Send`; drop guard trong block `{ ... }` trước khi `.await`, hoặc dùng `tokio::sync::Mutex` khi bắt buộc giữ khóa qua `.await`.
 - **Thu nhỏ kích thước Future:** thả buffer lớn trước `.await` để state machine không phình to khi đẩy vào `tokio::spawn` hoặc `JoinSet`.
 - **An toàn huỷ (Cancellation safety):** mọi future đều có thể bị drop tại bất kỳ `.await` nào trong `tokio::select!` hoặc `timeout`; gom bước không thể đảo ngược thành một thao tác nguyên tử hoặc hỗ trợ tiếp tục lại.
