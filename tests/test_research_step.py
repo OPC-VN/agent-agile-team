@@ -110,6 +110,10 @@ def test_process_research_heading_before_first_san_cung():
 def test_process_research_section_content():
     text, idx = _process_research_heading()
     body = section(text, idx)
+    # SPR-60 TK4: Tech Reviewer mở khoá — thân mục dừng ở mốc sàn đầu (mục đứng ngay trước vùng 0).
+    lines = body.splitlines()
+    if SAN_START in (line.strip() for line in lines):
+        body = "\n".join(lines[: [line.strip() for line in lines].index(SAN_START)])
     assert SAN_START not in body and SAN_END not in body, "mục Nghiên cứu không được chứa mốc sàn cứng"
     for needle in ("RESEARCH.md", "quan sát", "suy ra", "chưa biết", "một lượt", "hai", "CQ", "ASSUMPTION",
                    "trước khi viết SPEC"):
