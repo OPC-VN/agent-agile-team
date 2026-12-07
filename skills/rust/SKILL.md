@@ -47,11 +47,14 @@ metadata:
 
 ```bash
 cargo fmt --check
-cargo check --all-targets
 cargo clippy --all-targets --all-features -- -D warnings   # nếu repo đã có [lints], giữ đúng mức repo cấu hình
 cargo test --all-targets --all-features
+cargo test --doc --all-features   # bỏ khi gói chỉ có bin: cargo báo "no library targets found"
 ```
 
+- Đây là cổng kiểm trước bàn giao duy nhất của skill; các trang khác trỏ về mục này. Repo có `deny.toml` thì chạy thêm `cargo deny --offline check`.
+- `cargo test --all-targets` không chạy doctest, nên cần dòng `cargo test --doc --all-features`; gói chỉ có bin (không có crate lib) thì bỏ dòng này vì cargo báo `no library targets found`. `--all-features` chạy được cả khi workspace không khai feature nào.
+- `cargo check --all-targets` dùng cho vòng sửa nhanh (xem [build-loop.md](references/build-loop.md)); `cargo clippy` đã gồm phần kiểm của `cargo check`.
 - Khi sửa `unsafe` hoặc atomics: chạy thêm `cargo miri test` (nếu môi trường có nightly; nếu thiếu thì báo `not_run`, không tự cài toolchain).
 - Rà nhanh điểm panic tiềm ẩn trước khi báo xong: `rg '\.unwrap\(\)|\.expect\(' --glob '!**/tests/**' src/`.
 - Không thêm `#![allow(...)]` để giấu cảnh báo; nếu cần miễn trừ có chủ đích, dùng `#[expect(lint, reason = "...")]` (Rust ≥ 1.81) hoặc `#[allow(...)]` kèm comment lý do.
@@ -60,7 +63,7 @@ cargo test --all-targets --all-features
 
 | Cần | Đọc |
 |---|---|
-| Ownership, borrowing, `Cow`, `mem::take`, `thiserror` vs `anyhow`, async `Send + Sync`, huỷ task/`select!`/`CancellationToken`/`spawn_blocking`, bảng lỗi borrow `E0499`–`E0716` và an toàn FFI/process Windows | [idioms-and-errors.md](references/idioms-and-errors.md) |
+| Ownership, borrowing, `Cow`, `mem::take`, `thiserror` vs `anyhow`, async `Send + Sync`, huỷ task/`select!`/`CancellationToken`/`spawn_blocking`/huỷ đọc file, bảng lỗi borrow `E0499`–`E0716` và an toàn FFI/process Windows | [idioms-and-errors.md](references/idioms-and-errors.md) |
 | Phân tầng unit/integration/`proptest`/`insta`, workspace `Cargo.toml`, `[lints.clippy]`, `rustfmt`, feature flags và kiểm tra CI | [testing-and-tooling.md](references/testing-and-tooling.md) |
 | Chạy `cargo` để xác minh, sửa lỗi biên dịch, trần 3 vòng, thư mục `target`, giới hạn Claude/Codex/Antigravity | [build-loop.md](references/build-loop.md) |
 | Đường dẫn, tiền tố đường dài/UNC, junction, placeholder đám mây, exe bị khoá, tiến trình con làm treo lệnh, quy tắc FFI Win32 (UTF-16 NUL cuối, `GetLastError`, bọc `HANDLE`), Job Object | [windows-pitfalls.md](references/windows-pitfalls.md) |

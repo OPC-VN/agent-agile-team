@@ -6,14 +6,37 @@
 - [3. Xử lý lỗi và Chính sách Panic](#3-xử-lý-lỗi-và-chính-sách-panic) — Khi chọn `thiserror`, `anyhow` hay `Option`
 - [4. Async Tokio và Concurrency](#4-async-tokio-và-concurrency) — Khi viết task async, mutex và thread
 - [5. FFI và An toàn Process Windows](#5-ffi-và-an-toàn-process-windows) — Khi dùng `unsafe`, `extern "C"` hoặc `Command`
-- [6. Huỷ tác vụ async, hạn giờ và giới hạn song song](#6-huỷ-tác-vụ-async-hạn-giờ-và-giới-hạn-song-song) — Khi cần dừng task, đặt timeout, giới hạn số việc chạy cùng lúc
+- [6. Huỷ tác vụ async, hạn giờ và giới hạn song song](#6-huỷ-tác-vụ-async-hạn-giờ-và-giới-hạn-song-song) — Khi cần dừng task, đặt timeout, giới hạn số việc chạy cùng lúc, huỷ đọc file
 - [7. Lỗi borrow checker hay gặp](#7-lỗi-borrow-checker-hay-gặp) — Khi compiler báo `E0499`, `E0502`, `E0505`, `E0506`, `E0597`, `E0716`
 
 ## 1. Ownership, Borrowing và Lifetimes
 
 - **Chữ ký hàm rẻ nhất ở đầu vào:** nhận `&str` thay vì `&String`, `&[T]` thay vì `&Vec<T>`, `Option<&T>` thay vì `&Option<T>`, `impl AsRef<Path>` cho đường dẫn chỉ đọc.
 - **Nhận theo giá trị khi cần sở hữu:** nếu hàm lưu trữ hoặc đẩy dữ liệu sang thread khác, nhận `String` hoặc `T` để caller tự quyết định move hay clone.
-- **Tách mượn theo trường (Borrow splitting):** thay vì gọi nhiều method `&mut self` chồng chéo, destructure struct một lần (`let Self { items, log, .. } = self;`) hoặc dùng `slice::split_at_mut`.
+- **Tách mượn theo trường (Borrow splitting):** thay vì gọi nhiều method `&mut self` chồng chéo, destructure struct một lần (`let Self { items, log, .. } = self;`) hoặc dùng `slice::split_at_mut`. Method `&mut self` mượn **cả** struct, kể cả trường đang lặp, nên tách trường xong mà vẫn gọi method thì vẫn lỗi `E0502`; chuyển thân method thành hàm tự do (hoặc hàm liên kết không nhận `self`) nhận đúng trường cần:
+
+```rust
+pub struct Worker {
+    items: Vec<String>,
+    log: Vec<String>,
+}
+
+impl Worker {
+    pub fn process(&mut self) {
+        // `for item in self.items.iter() { self.log_event(item); }` báo E0502:
+        // method `&mut self` mượn cả struct, kể cả `items` đang được lặp.
+        let Self { items, log } = self;
+        for item in items.iter() {
+            push_event(log, item);
+        }
+    }
+}
+
+fn push_event(log: &mut Vec<String>, msg: &str) {
+    log.push(msg.to_owned());
+}
+```
+
 - **`mem::take` và `mem::replace`:** khi đang giữ `&mut` và cần lấy ra giá trị sở hữu (như đổi variant enum tại chỗ), dùng `std::mem::take` để thay bằng `Default` mà không cấp phát.
 - **`Cow<'_, str>`:** dùng khi nhánh phổ biến trả về lát cắt mượn (`Cow::Borrowed`) và chỉ nhánh hiếm mới cấp phát (`Cow::Owned`).
 - **Struct ưu tiên sở hữu:** trừ các view ngắn hạn, giữ `String`/`Vec<u8>` trong struct thay vì gắn lifetime `'a` xuyên suốt nhiều tầng API.
@@ -128,6 +151,45 @@ Huỷ trong Tokio là **hợp tác**: drop một future hoặc `abort()` một t
 | Giới hạn số việc chạy cùng lúc | `Semaphore`: `sem.clone().acquire_owned().await` rồi giữ `permit` suốt thời gian làm việc | Đừng `spawn` không giới hạn rồi mới nghĩ chuyện giới hạn; permit tự trả khi drop |
 
 **`spawn_blocking` không huỷ được giữa chừng.** `JoinHandle::abort()` trên tác vụ blocking chỉ bỏ chờ kết quả; closure vẫn chạy đến hết trên thread của nó (và runtime không tắt nhanh khi còn tác vụ blocking). Muốn dừng sớm, đưa cờ huỷ (`Arc<AtomicBool>` hoặc một bản `CancellationToken` đã clone, kiểm bằng `is_cancelled()`) vào closure và **kiểm cờ trong vòng lặp blocking**, thoát sớm khi cờ bật.
+
+**Huỷ việc đọc file.** Chọn theo cách đọc:
+
+- **Đọc async theo khối:** `tokio::fs::File` + `AsyncReadExt::read` trong `select!` có nhánh huỷ (mẫu dưới). `read` an toàn huỷ: thua trong `select!` thì không byte nào bị đọc mất. Hàm trả về ngay khi nhánh huỷ thắng; khối đang đọc dở vẫn chạy nốt trên pool blocking ở nền (mỗi lần đọc của `tokio::fs::File` chạy ở đó), không cần cờ.
+- **Đọc theo khối trong `spawn_blocking`:** kiểm cờ giữa hai khối như đoạn trên. File rất lớn (nhiều GB) thường hợp cách này hơn: đọc async theo khối đi qua pool blocking một lượt cho mỗi khối, và `File::open` hay khối đang dở vẫn chạy nốt khi đã huỷ (ổ mạng hay placeholder đang kéo về thì thread đó vẫn kẹt).
+- **Đọc trọn một lần** (`tokio::fs::read`, `std::fs::read`, `read_to_end` trong `spawn_blocking`) **không dừng được giữa chừng**: drop future hay `timeout` chỉ bỏ chờ, lệnh đọc vẫn chạy hết trên thread blocking. File lớn cần huỷ được thì đọc theo khối.
+
+Minh hoạ (đã `cargo fmt --check` và `cargo clippy -- -D warnings` không cảnh báo với `tokio 1.54`, feature `fs`, `io-util`, `macros`, `rt`; người gọi truyền bất kỳ future báo huỷ nào, ví dụ `token.cancelled()` của `tokio-util` — chưa biên dịch với `tokio-util`):
+
+```rust
+use std::{future::Future, io, path::Path};
+use tokio::{fs::File, io::AsyncReadExt};
+
+/// Đọc file theo khối 64 KiB; trả `Ok(None)` nếu bị huỷ giữa chừng.
+pub async fn read_cancellable(
+    path: &Path,
+    cancelled: impl Future<Output = ()>,
+) -> io::Result<Option<Vec<u8>>> {
+    tokio::pin!(cancelled);
+    let mut file = tokio::select! {
+        biased;
+        () = &mut cancelled => return Ok(None),
+        f = File::open(path) => f?,
+    };
+    let mut out = Vec::new();
+    let mut buf = vec![0u8; 64 * 1024];
+    loop {
+        let n = tokio::select! {
+            biased;
+            () = &mut cancelled => return Ok(None),
+            r = file.read(&mut buf) => r?,
+        };
+        if n == 0 {
+            return Ok(Some(out));
+        }
+        out.extend_from_slice(&buf[..n]);
+    }
+}
+```
 
 **Không giữ `std::sync::MutexGuard` qua `.await`** (xem mục 4): future thành `!Send` nên không `spawn` được, và nếu biên dịch được vẫn dễ deadlock; drop guard trước `.await` hoặc dùng `tokio::sync::Mutex`.
 

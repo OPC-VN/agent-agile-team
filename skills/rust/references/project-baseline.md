@@ -42,10 +42,11 @@ Mỗi crate khai `[lints] workspace = true`. Thiếu dòng đó thì bảng lint
 - `.expect("…")` chỉ khi bất biến đã được chứng minh bằng mã ngay trước đó, và thông điệp nêu chính bất biến. Cấm trên dữ liệu từ người dùng, file, mạng.
 - Không đặt lint `expect_used`; reviewer kiểm quy tắc này.
 - Trong test: `clippy.toml` cho phép `unwrap`, `expect`, `panic!` (khoá `allow-panic-in-tests` có hiệu lực trên clippy 0.1.100; bỏ khoá thì `panic!` trong test bị `deny`). `allow-expect-in-tests` chỉ có tác dụng khi repo tự bật `expect_used`; để sẵn.
+- `allow-*-in-tests` phủ thân hàm `#[test]` và mục trong `#[cfg(test)]`, kể cả trong `tests/*.rs`, nhưng **không** phủ hàm trợ giúp cấp tệp của test tích hợp (ví dụ `tests/common/mod.rs`): `.unwrap()` hay `panic!` ở đó vẫn bị `deny`. Đánh `#[cfg(test)]` lên hàm trợ giúp hoặc đặt nó trong `mod` có `#[cfg(test)]` (đo trên clippy 0.1.100 với khuôn này).
 
 ## Kiểm và hook
 
-- Cổng kiểm trước khi gộp: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `cargo deny --offline check` (tải cơ sở cảnh báo một lần ngoài sandbox: `cargo deny fetch`).
+- Cổng kiểm trước khi gộp: chuỗi lệnh ở [SKILL.md](../SKILL.md) mục 3. Khuôn có `deny.toml` nên chạy cả `cargo deny --offline check` (tải cơ sở cảnh báo một lần ngoài sandbox: `cargo deny fetch`).
 - git pre-commit (khi repo có `Cargo.toml`): **chỉ `cargo fmt --check`**. Clippy trong pre-commit có thể kéo một lần biên dịch nguội dài hàng phút.
 - **Không** có hook PostToolUse chạy cargo/fmt/clippy trên bất kỳ nền tảng nào (lý do ở `build-loop.md`).
 - `rustfmt.toml`: dùng mặc định, không tạo file.
