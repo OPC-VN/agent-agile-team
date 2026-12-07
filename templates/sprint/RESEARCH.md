@@ -1,7 +1,6 @@
 ---
 id: SPR-01-research
 doc: research
-locale: vi
 title: Sprint goal title
 sprint: SPR-01
 request: RQ-001
