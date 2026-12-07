@@ -35,7 +35,7 @@ updated: 2026-01-15
 <!-- Mỗi nguồn một dòng: đường `file:dòng` hoặc URL + ngày đọc + nhãn chính thức / cộng đồng; ai đọc (Researcher, hoặc
      Analyst tự đọc kèm lý do khi nguồn gọn trong repo và sổ). -->
 
-| Số | Nguồn | Ai đọc · ngày | Ghi chú |
+| Số | Nguồn | Ai đọc · ngày | Nhãn nguồn |
 |---|---|---|---|
 | 1 | `path/to/file.md:10-20` | Researcher · 2026-01-15 | chính thức |
 
