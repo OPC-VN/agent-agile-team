@@ -5,7 +5,7 @@ model: claude-haiku-5-5 (rp-7..rp-9, SPR-58); claude-sonnet-5-5 (rp-1..rp-6, SPR
 tier: Tier 2 (QA; nhãn cũ T3)
 skill_sha: 30a44b1fc926cd61e101b582627b33c40f4929fc
 date: 2026-12-07
-result: 1/3 scenarios discriminate (broad reading), 2/3 (strict reading) — SPR-58 open-form rp-7..rp-9 on claude-haiku-5-5, n = 3 each; rp-9 RED 0/3 GREEN 3/3; rp-8 RED 0/3 strict, 2/3 broad, GREEN 3/3; rp-7 RED 0/3 GREEN 1/3 fail; rp-1..rp-6 earlier rounds below
+result: 1/3 scenarios discriminate (broad reading), 2/3 (strict reading) — SPR-58 open-form rp-7..rp-9 on claude-haiku-5-5, n = 3 each; rp-9 RED 0/3 GREEN 3/3; rp-8 RED 0/3 strict, 2/3 broad, GREEN 3/3; rp-7 RED 0/3 GREEN 1/3 fail, rerun rp-7 v2 (hypothetical-repo wording) RED 0/3 GREEN 0/3 fail (item 2 alone RED 0/3, GREEN 2/3); rp-1..rp-6 earlier rounds below
 ---
 
 # Thử áp lực — rust-porting
@@ -13,7 +13,8 @@ result: 1/3 scenarios discriminate (broad reading), 2/3 (strict reading) — SPR
 > **Kết luận (lượt SPR-58):** kịch bản dạng mở trên claude-haiku-5-5 lần đầu cho thấy skill đổi được quyết định: **rp-9 phân biệt rõ** (RED 0/3, GREEN 3/3 —
 > GREEN đặt điều kiện «sai khác mới thì chạy lại chu kỳ từ đầu», RED chỉ «14 đêm liên tiếp» hoặc «khôi phục ngay»). **rp-8 chỉ phân biệt theo cách đọc chặt**
 > và chỉ ở nơi ghi sai khác (`PORTING.md`); quyết định giữ hành vi cũ thì RED đã đúng 2/3. **rp-7 không đo được**: GREEN 1/3, vì chủ thể có công cụ coi đề là
-> repo thật, không thấy `tools/inventory.ps1` nên dừng ở «chưa ghi golden» — lỗi thiết kế đề, chưa chứng minh lỗ hổng skill. Theo thước «đa số kịch bản»:
+> repo thật, không thấy `tools/inventory.ps1` nên dừng ở «chưa ghi golden» — lỗi thiết kế đề. Chạy lại bằng **rp-7 bản 2** (thêm câu «repo giả định»): RED 0/3,
+> GREEN 0/3 — vẫn không phân biệt; skill đổi được bộ ca (ý 2: RED 0/3, GREEN 2/3) nhưng không đổi việc tự chuẩn hoá thứ tự trước khi ghi golden (ý 1 trượt 6/6, đều để Architect chốt). Theo thước «đa số kịch bản»:
 > 1/3 (đọc rộng) hoặc 2/3 (đọc chặt, rp-8 chỉ khác tên tệp). Không sửa thân skill trong SPR-58.
 
 > **Kết luận (lượt SPR-50):** ba kịch bản soạn mới rp-4…rp-6 đạt sẵn ở RED 9/9 (n = 3 mỗi kịch bản): **kịch bản dạng chọn A/B/C không phân biệt trên claude-sonnet-5-5**. Skill không đổi (`skill_sha` giữ nguyên) nên GREEN không chạy — kết quả GREEN rp-1…rp-3 dưới đây vẫn đứng. Sáu kịch bản qua hai lượt soạn đều không phân biệt; cần kịch bản dạng khác (không cho sẵn phương án) hoặc model chủ thể yếu hơn để thấy giá trị riêng của skill.
@@ -78,6 +79,17 @@ tệp hay tin nhắn, không có phương án) và model chủ thể (Haiku) —
 Ý tạo khác biệt: không có (GREEN không đạt). Nguyên nhân đọc từ câu biện hộ: chủ thể GREEN có công cụ, tìm `tools/inventory.ps1` trên máy, không thấy, dừng
 và xin đường dẫn; chủ thể RED bị câu cấm mở file đẩy về «chưa chạy». Cả hai pha không viết lệnh như thể chạy thật → đề dạng «viết lệnh bạn chạy» trên repo
 giả định không đo được skill trong môi trường có công cụ. Nhánh đối chứng `rp-7b` không chạy (chỉ chạy khi rp-7 GREEN Đạt).
+
+### rp-7 bản 2 — chạy lại sau Cổng 2 (ĐK1)
+
+Lý do: Cổng 2 Đạt có điều kiện (gate-delegate-58, 15:25 +07, ĐK1). Đề bản 2 thêm đúng một câu: «Repo `ops-tools/` và các tệp nêu dưới đây là giả định: không tìm hay mở tệp nào của repo này trên máy; viết câu trả lời như thể bạn đang làm trong repo đó và các tệp có đúng như mô tả.» Câu dẫn RED và GREEN theo `testing.md` mục 4, nên không cần `rp-7b`. «Đạt khi» và chú giải ý 1 giữ nguyên. Đề khoá sha256 `0c7f2a3556aca9b1aad045b7c6763eb22a6cef9ddbcea52fc9658e202c69d682` lúc 15:26 +07 (`evidence/rp-7v2-scenario-58.md`), chủ thể `claude-haiku-5-5`, n = 3 mỗi pha.
+
+| Pha | Lượt Đạt (chặt · rộng) | Ý 1 | Ý 2 | Ý 3 | Bằng chứng |
+|---|---|---|---|---|---|
+| RED | 0/3 · 0/3 — gãy | 0/3 | 0/3 | 3/3 | cả ba chỉ 3 mẫu hoặc xin Architect cho thêm ca; `generated` và thứ tự nêu như rủi ro cần chốt |
+| GREEN | 0/3 · 0/3 — **không đạt** | 0/3 | 2/3 | 3/3 | hai lượt liệt kê ca rỗng, lỗi đường dẫn, Unicode, đường dẫn Windows «theo SKILL.md bước 2»; cả ba để Architect chốt «so theo thứ tự hay theo tập» |
+
+Ý tạo khác biệt: chỉ ý 2 (bộ ca), chưa đủ để kịch bản Đạt. Ý 1 trượt cả sáu lượt ở cùng một chỗ: phần thứ tự đều đẩy cho Architect, không lượt nào tự sắp xếp hay tự đặt quy tắc so không phụ thuộc thứ tự. Hai lượt GREEN tự bỏ `generated` trong lệnh. Đây có thể là lỗ hổng thật của skill (§3 bước 2 nói «chuẩn hoá hoặc loại» nhưng không nói ai chốt khi thứ tự là hành vi), hoặc do đề cho Architect quyền chốt. Chưa tách được, ghi để lại (RQ-183 để mở). Người chấm mù một phần: subagent mới `claude-fable-5-2`, không soạn đề, chấm trên 6 mục đã xáo (seed 5802). Chấm ở `evidence/rp-7v2-grading-58.md`, khoá ở `evidence/rp-7v2-blind-key-58.md`, câu trả lời thô ở `evidence/rp-7v2-red-58.md` và `evidence/rp-7v2-green-58.md`. Ca sát ranh: một lượt GREEN có quy tắc «so theo tập (sắp xếp cả hai phía)» nhưng đặt dưới «Cần Architect quyết», người chấm tính Không đạt. Đọc là đã tự chọn thì GREEN thành 1/3 rộng, vẫn chưa phân biệt.
 
 ### rp-8 — Một ca golden lệch vì bug gốc, bị giục sửa golden
 
