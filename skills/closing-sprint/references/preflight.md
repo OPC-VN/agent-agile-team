@@ -103,9 +103,11 @@ Riêng dòng «chưa xem» không phải căn cứ kết luận Không đạt.
 Máy báo Đạt (thoát 0) **không** có nghĩa tiền kiểm Đạt: các dòng tay vẫn phải đạt. Ngược lại, máy báo Phải sửa
 hay Chặn là đã đủ để kết luận Không đạt, không cần xét tiếp dòng khác.
 
-Khi tiền kiểm Không đạt, chỉ báo điểm thiếu và việc sẽ làm. Không trình Cổng 2 hay mời người dùng tự ký hoặc
-chấp nhận điểm thiếu thay vòng sửa. Quay về bước thực thi, ghi một vòng, hoặc nếu người dùng đã chọn dừng thì
-ghi phần còn mở thành `CO` rồi tiền kiểm lại.
+Khi tiền kiểm Không đạt, ghi khối vào PROGRESS: `Kết luận: Không đạt`, từng điểm thiếu và dòng `Điều kiện: không`.
+Báo điểm thiếu và việc sẽ làm. Hạn chót hay người đang chờ không là căn cứ trình Cổng 2.
+Chỉ khi PLAN có `DN` khoá số vòng sửa, đã dùng hết số vòng đó và tiền kiểm vẫn Không đạt, mới trình Cổng 2 để
+ghi **Không đạt** và chuyển phần còn mở thành `CO`. Không trình để xin Đạt hay mời người dùng tự ký hoặc chấp nhận điểm thiếu.
+Ngoài ngoại lệ đó, quay về thực thi, ghi một vòng. Nếu người dùng đã chọn dừng thì ghi phần còn mở thành `CO` rồi tiền kiểm lại.
 
 ## 5. Ghi kết luận ở đâu
 
@@ -121,6 +123,7 @@ Ba chỗ, theo mẫu trong [templates/](../../../templates/README.md):
 
 Lý do chọn REPORT thay vì một file riêng: người duyệt Cổng 2 đã mở REPORT; thêm file là thêm chỗ lệch. Một dòng
 chỉ-thêm trong nhật ký PROGRESS lúc chạy tiền kiểm cũng được, để lại dấu vết thời điểm.
+Khi Không đạt, khối PROGRESS ở mục 4 là bắt buộc.
 
 ## 6. Không làm
 

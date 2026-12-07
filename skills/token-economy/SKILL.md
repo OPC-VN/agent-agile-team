@@ -50,9 +50,9 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
 - Sau nén: nạp lại **chỉ** PROGRESS và mục PLAN đang làm; SPEC chỉ khi cần đối chiếu một điểm.
 - Ngữ cảnh đầy >80 % giữa pha mà chưa tới ranh giới: ghi trạng thái ra PROGRESS ngay, rồi nén; việc
   dang dở ghi "đang làm, mốc commit X".
-- Khi có quyết định mới hoặc đổi, sửa ô `DN` trong bảng quyết định của PLAN theo dạng chuẩn. Cập nhật mục
-  «Quyết định đang hiệu lực» và thêm một dòng vào «Nhật ký đổi quyết định» của thẻ PROGRESS. Làm cả hai trong
-  cùng lượt, trước việc kế, kể cả sửa code, kể cả khi người khác bảo để hồ sơ làm sau. Dạng chuẩn của ô `DN`: `người · mở`,
+- Khi có quyết định mới hoặc đổi, sửa ô `DN` trong bảng quyết định của PLAN theo dạng chuẩn. Chép cùng câu duyệt
+  nguyên văn từ ô `DN` vào «Quyết định đang hiệu lực» và thêm một dòng vào «Nhật ký đổi quyết định» của thẻ PROGRESS.
+  Làm cả hai trong cùng lượt, trước việc kế, kể cả sửa code, kể cả khi người khác bảo để hồ sơ làm sau. Dạng chuẩn của ô `DN`: `người · mở`,
   `người · chốt (x) <ngày> «câu duyệt»`, `người · thay bởi DNn` (đổi giữa chừng: `người · đổi sang (x) <ngày> «câu»`).
 - Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ trong cùng lượt, trước việc kế, và hỏi người; không tự chọn.
 - Bản tóm tắt nén không chép nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn
@@ -60,7 +60,8 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
 
 ## 3. Giữa agent: khung báo cáo 4 phần
 
-Báo cáo từ subagent về điều phối, và từ điều phối lên sổ:
+Báo cáo từ subagent về điều phối, và từ điều phối lên sổ: đúng **4 dòng**, mỗi phần **đúng một dòng**.
+Nhiều mục trong một phần thì nối bằng `;` trên cùng dòng.
 
 ```
 Kết quả: <xong / xong có lo ngại / bị chặn / thiếu ngữ cảnh> — <một câu>
@@ -74,8 +75,8 @@ Cần người: <quyết định cần người dùng> (hoặc "không")
 - `bị chặn` = không làm tiếp được vì điều ngoài tầm (quyền, lỗi môi trường hoặc chờ quyết định).
 - `thiếu ngữ cảnh` = thiếu thông tin để làm.
 
-Mặc định **≤2.000 token** (≈15 dòng với việc thường); câu gọn kiểu "chủ ngữ – động từ – số"; giữ nguyên
-số và chữ phủ định; không mở đầu, không lời cảm ơn, không lặp brief.
+Giới hạn mặc định **≤2.000 token**. Viết gọn theo kiểu "chủ ngữ – động từ – số", giữ nguyên số và chữ phủ định.
+Không mở đầu, không lời cảm ơn, không lặp brief.
 
 **Brief cho subagent** gồm: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
 `FR2.2`, không phải "đọc SPEC") · lệnh truy xuất lặp khi subagent chưa biết tệp hoặc tên khái niệm (mục 7):
