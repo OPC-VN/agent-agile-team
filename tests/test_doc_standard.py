@@ -175,7 +175,6 @@ LEGACY_TIER_ALLOWLIST = {
 LEGACY_TIER_TEMP_ALLOWLIST = {
     "skills/writing-plan/SKILL.md": "lát 3",
     "skills/intake/SKILL.md": "lát 3",
-    "skills/running-sprint/SKILL.md": "lát 3",
     "skills/intake/references/agile.md": "lát 3",
     "skills/closing-sprint/references/agile.md": "lát 3",
 }
