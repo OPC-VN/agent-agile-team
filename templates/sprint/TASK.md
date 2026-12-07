@@ -52,6 +52,7 @@ updated: 2026-01-20
 ## 1. Kế hoạch
 
 <!-- Lời giao trích nguyên văn · mục tiêu một dòng · mỗi SC đo được · mỗi TK trỏ SC, kèm cách kiểm và hoàn tác. -->
+<!-- Việc nhẹ không lập RESEARCH.md: nguồn đã đọc (file:dòng hoặc URL) ghi ngắn ngay trong phần này. -->
 
 - **Lời giao:** "sửa chữ ở màn hình tra đơn cho đúng chính tả" (RQ-002, tính năng FS-001).
 - **Mục tiêu:** câu báo mã đơn không tồn tại viết đúng "Không tìm thấy đơn hàng".

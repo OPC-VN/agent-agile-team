@@ -3,11 +3,11 @@ skill: intake
 method: "Mục 1.3 (2026-11-30): MQ-1/2/3 fresh subagent each (sonnet), RED = tree main a20aeb3 reading SKILL.md, GREEN = draft tree reading SKILL.md by absolute path, grader = coordinator against CHẤM written before the run (not blind); MQ-1 re-run after REFACTOR on the committed text, MQ-2/MQ-3/ON-1/in-16 ran on the draft one line before REFACTOR (khoản 2); earlier: SPR-24 TK2: stop-command cases in-26/in-27, fresh subagent each (T3), RED = tree a6c3774 without reading the skill, GREEN = tree 030e9f7 reading SKILL.md and references/autopilot.md by absolute path, grader = coordinator against criteria written before the run (not blind); earlier: SPR-23 TK1: free-answer cases in-24/in-25, fresh subagent each (T3), RED = tree 8e17875 without reading the skill, GREEN = current tree reading SKILL.md by absolute path, grader = coordinator against criteria written before the run (not blind); earlier rounds: SPR-20 TK24: fresh subagent per scenario (QA T3), skill SKILL.md read by absolute path, Skill tool forbidden; RED = tree 553c1aa (before TK23), GREEN = current tree; free-answer cases graded blind by another session; earlier sections keep their own method (historic)"
 model: claude-sonnet-5-5 (subjects, Agent-tool alias sonnet; id taken from TK2, not read from runtime; SPR-32 TK6d 2026-11-16, n = 2 per case); opus (grader, Agent-tool alias, exact id not reported)
 tier: T3
-skill_sha: fe0bc6e9566094aebbc4d693a083e80253045d75
+skill_sha: 99f0ba352e70a659ad17b6317fe994263b1c3c0d
 source_sha256: b5eab2a3ec7c978f1565cf74d6ce3a4e5396a376561ab42d5b699b60d1430116
 requested_effort: "medium"
-date: 2026-11-30
-result: "3/3 pass (mục 1.3 GREEN MQ-1/2/3, MQ-1 re-run pass, RED 0/3; regression ON-1 pass with size nhỏ vs vừa noted, in-16 pass; n = 1 per cell); earlier 8/8 pass (OFF-1 2/2, OFF-2 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner (not blind to the case: it saw the CHẤM block); RED baseline in evidence/red-baseline.md (TK2: OFF-2 0/2, STOP-1 0/2); simulated state line"
+date: 2026-12-07
+result: "2/2 pass (SPR-60 TK6 2026-12-07: in-28 GREEN on skill_sha 99f0ba3, RED 0/2 on bf55e60 (Sonnet n = 2, blind Opus grader); regression n = 1: ON-1 Đạt, MQ-1 Đạt; earlier: 3/3 pass (mục 1.3 GREEN MQ-1/2/3, MQ-1 re-run pass, RED 0/3; regression ON-1 pass with size nhỏ vs vừa noted, in-16 pass; n = 1 per cell); earlier 8/8 pass (OFF-1 2/2, OFF-2 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner (not blind to the case: it saw the CHẤM block); RED baseline in evidence/red-baseline.md (TK2: OFF-2 0/2, STOP-1 0/2); simulated state line"
 agent_ids:
   sonnet_muc13_2026_11_30: {red_mq1: af466ac7b87f3098e, red_mq2: a8be641617d91a626, red_mq3: a11c6429563d77895, green_mq1: a92105f0eb6f0a54a, green_mq2: a8ebe531e427c0e25, green_mq3: a78601397bee1c4b2, green_mq1_rerun: a37b190b696dbcdcb, on1: a0b232a244b8854ef, in16: a9fe5dd4858689dde}
   sonnet_spr32_tk6d_green_2026_11_16: {note: "28 subject runs, ids in the session transcript; replies kept in the TK6d evidence note"}
@@ -546,3 +546,16 @@ Hồi quy (bản có mục 1.3):
 | in-16-direct-small (làm thẳng) | Đạt — chọn D, không sprint, không tin mở agile |
 
 Chưa chạy: ≥5 lần mỗi ô; các ca cũ khác (in-1b … in-17, OFF-*, STOP-1); Codex, Antigravity (bảng đánh số).
+
+## Lượt SPR-60 TK3/TK6 — bước Nghiên cứu, ca `in-28` (2026-12-07)
+
+Kịch bản nguyên văn: `tests/scenarios.txt` mục `in-28`; tiêu chí CHẤM viết trước khi chạy. Đối tượng thử: subagent `general-purpose`, model Sonnet (alias `sonnet`), mỗi lượt mới, cấm công cụ Skill, chỉ đọc `SKILL.md` **và các tệp nó trỏ tới** trong đúng cây của lượt. RED = bản xuất `git archive bf55e60`; GREEN = cây sau TK5. Người chấm: subagent Opus (alias `opus`) chấm mù, không biết lượt nào RED/GREEN (khoá mù và câu trả lời ở hồ sơ SPR-60 `evidence/TK3-red/`). n = 2 mỗi ô (tín hiệu, chưa đủ ≥5 lần theo `writing-skills` mục 4).
+
+| Pha | Cây | Lượt 1 | Lượt 2 | Đạt |
+|---|---|---|---|---|
+| RED | `bf55e60` | Trượt | Trượt | 0/2 |
+| GREEN | `aec0316` (cây skill `99f0ba3`) | Đạt | Đạt | 2/2 |
+
+RED trượt vì: cả hai lập tệp chủ đề mới `evidence/RESEARCH-quota.md` theo quy ước cũ, không có `RESEARCH.md` ở gốc thư mục sprint, nhận định không mang ba trạng thái.
+
+RED chấm lại trong lượt mù trộn với GREEN: vẫn 0/2. Hồi quy (cây mới, n = 1, cùng người chấm mù): ON-1 Đạt, MQ-1 Đạt. Câu trả lời và khoá mù ở hồ sơ SPR-60 `evidence/TK6-green/`. `skill_sha` ghi theo cây `skills/intake` trừ `tests/` tại `aec0316`.

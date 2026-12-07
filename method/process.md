@@ -2,7 +2,7 @@
 title: Process — six steps, two gates signed by an independent Gate Delegate
 type: method
 status: active
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Quy trình: sáu bước, hai cổng
@@ -11,7 +11,8 @@ updated: 2026-12-06
 > sprint không — mục 2) rồi đi qua **hai cổng** (Cổng 1 duyệt SPEC + PLAN, Cổng 2 nghiệm thu) do **Gate Delegate**
 > ký mặc định. Người dùng đọc báo cuối; việc về người chỉ khi chạm **bốn điều kiện dừng** mà Gate Delegate không
 > quyết được. Mọi điểm còn lại agent tự quyết, ghi phán quyết vào PROGRESS và đi tiếp. Sprint = một mục tiêu, không đo theo thời gian. Việc **làm thẳng** ([sizing.md](sizing.md) mục 1)
-> không mở sprint và không đi sáu bước.
+> không mở sprint và không đi sáu bước. Từ cỡ vừa, giữa tiếp nhận và SPEC có **Bước 1b — Nghiên cứu**: gom nguồn và
+> nhận định vào một `RESEARCH.md` (mục 2b).
 
 Thuật ngữ: **sprint** — một lượt làm việc phục vụ đúng một mục tiêu · **cổng** — điểm dừng chờ người ký
 quyết (mặc định Gate Delegate) · **vòng** — một lần quay từ kiểm định về thực thi · **điều phối** — vai Analyst khi nó
@@ -26,6 +27,7 @@ cỡ việc theo [sizing.md](sizing.md). Gặp tên skill cũ trong hồ sơ l�
 | Bước | Tên | Ai làm | Tài liệu ra | Cổng |
 |---|---|---|---|---|
 | 1 | Tiếp nhận | Analyst (Tier 3) | **một** tin trao đổi gom với người dùng; sau xác nhận: dòng `RQ-` trong REQUESTS (hoặc làm thẳng, không hồ sơ) | Không phải cổng — tin mở agile nêu mục tiêu, bậc từng việc, có mở sprint không; không chờ trả lời, bỏ khi đã rõ (mục 2) |
+| 1b | Nghiên cứu và làm rõ (từ cỡ vừa) | Researcher (Tier 1), Analyst (Tier 3), Architect | `RESEARCH.md` ở gốc thư mục sprint | không — sau khi mở sprint, trước khi viết SPEC (mục 2b) |
 | 2 | SPEC rồi PLAN | Analyst (SPEC), Architect (PLAN), Tech Reviewer hoặc Advisor (review PLAN từ cỡ vừa) | SPEC, PLAN | **Cổng 1** — duyệt / điều chỉnh |
 | 3 | Thực thi | Implementer, QA, (Architect) theo từng `TK` | PROGRESS | cổng điều chỉnh nội bộ (không hỏi người) |
 | 4 | Kiểm định | Business Reviewer, Tech Reviewer — **agent khác** người làm (thêm reviewer thứ hai khi `risk_tags` có `rules`/`secret`/`auth`) | `VR`, `RF` | vòng lặp 3 ↔ 4 |
@@ -89,6 +91,31 @@ ngay và báo. Lời giao đủ mục tiêu, định nghĩa xong, phạm vi và 
 
 **Lượt trao đổi là một tin, không phải một chuỗi.** Hỏi lẻ từng câu, chờ, hỏi câu nữa ở bước này là lỗi quy
 trình như mọi chỗ khác; ngoại lệ duy nhất là người dùng mở chế độ làm rõ (skill `shaping-spec` mục 3).
+
+## 2b. Bước 1b — Nghiên cứu và làm rõ
+
+Mục đích: gom điều đã biết, điều suy ra và điều chưa biết về đầu bài vào **một chỗ** trước khi viết SPEC, để người
+duyệt Cổng 1 thấy rõ chỗ nào là đoán. Bước này nằm sau khi mở sprint (mục 3, gạch đầu) và trước khi viết SPEC.
+
+- KHI sprint cỡ **vừa** hay **lớn** đã mở THÌ trước khi viết SPEC, thư mục sprint có **một** `RESEARCH.md` ở gốc, và SPEC
+  trỏ tới nó qua `links.research`. `init` không dựng tệp này: người mở sprint chép `templates/sprint/RESEARCH.md` vào gốc
+  thư mục sprint.
+- KHI thư mục sprint hoặc đường người giao cấp đã có tệp `RESEARCH*.md` (kể cả hồ sơ cũ dạng
+  `evidence/RESEARCH-<chủ-đề>.md`) THÌ điều phối dùng chúng làm nguồn và gộp phần dùng vào `RESEARCH.md` của sprint (trỏ
+  hoặc chép); không lập thêm tệp nghiên cứu theo chủ đề, không xoá tệp cũ.
+- KHI cần tìm, đọc, trích nguồn THÌ Researcher (Tier 1) làm, mỗi trích kèm nguồn; Analyst (Tier 3) gắn cho từng nhận định
+  một trong ba trạng thái **quan sát** (đã đọc hay đã chạy, có nguồn) · **suy ra** (rút từ quan sát, nêu căn cứ) ·
+  **chưa biết** (chưa kiểm được), rồi viết kết luận. Nguồn nằm gọn trong repo và sổ thì Analyst tự đọc, ghi lý do vào
+  `RESEARCH.md`.
+- KHI Analyst và Architect thảo luận để làm rõ SPEC/PLAN THÌ mặc định **một lượt**; lượt hai chỉ khi còn bất đồng mức
+  Chặn; không quá hai lượt; kết quả ghi vào mục Thảo luận của `RESEARCH.md`.
+- KHI chuyển sang SPEC THÌ: quan sát → Bối cảnh hoặc `FR`; suy ra → ASSUMPTION; chưa biết → `CQ` hoặc ASSUMPTION. Không
+  `FR`/`SC` nào dựa trên nhận định chưa biết mà thiếu một trong hai. Mỗi `FR` ghi số nhận định của `RESEARCH.md` mà nó dựa vào.
+- KHI việc là **rất nhỏ** hay **nhỏ** THÌ không lập `RESEARCH.md`; nguồn đã đọc ghi ngắn trong `TASK.md` / `SPRINT.md`
+  (phần Kế hoạch / SPEC). Làm thẳng thì không có bước này.
+
+Ranh giới: bước này làm rõ đầu bài của một sprint; phân tích phần mềm chuyên sâu (đọc kiến trúc, đo hiệu năng, khảo sát
+mã lớn) là việc khác, không gộp vào đây.
 
 <!-- san-cung:start -->
 ## 3. Bước 2 — SPEC rồi PLAN, Cổng 1
