@@ -38,6 +38,9 @@ Dù đường nào, Kết luận SPEC nêu đủ ba yếu tố: mục tiêu · x
 4. **Đọc repo trước:** cấu trúc, tài liệu, commit gần đây, spec sống `FS-` liên quan. Theo khuôn có sẵn;
    chỉ đề xuất cải thiện cục bộ ở chỗ việc này chạm, không refactor lan. Tính năng đã có mã mà chưa có spec sống:
    rút hành vi hiện tại từ mã, caller và test — không từ docstring — theo `references/spec-mining.md`.
+5. **Từ cỡ vừa, đọc `RESEARCH.md` trước** (`method/process.md` mục 2b) và trỏ nó ở frontmatter `links.research`:
+   nhận định quan sát → Bối cảnh hoặc `FR`; suy ra → ASSUMPTION; chưa biết → `CQ` hoặc ASSUMPTION kèm đề xuất.
+   Mỗi `FR` ghi số nhận định của `RESEARCH.md` mà nó dựa vào.
 
 ## 3. Hỏi thế nào — một câu mỗi tin hay gom `CQ`
 
@@ -76,7 +79,8 @@ Mã theo skill `id-convention`: tiền tố hai chữ, mã kèm tên ngắn lầ
 
 ## 6. Tự review SPEC — 4 điểm, sửa tại chỗ
 
-1. **Chỗ trống:** "TBD", mục rỗng, yêu cầu mơ hồ → viết rõ hoặc thành `CQ`.
+1. **Chỗ trống:** "TBD", mục rỗng, yêu cầu mơ hồ → viết rõ hoặc thành `CQ`. Từ cỡ vừa: không `FR`/`SC` nào dựa
+   trên nhận định «chưa biết» mà thiếu `CQ` hay ASSUMPTION; mỗi `FR` có số nhận định.
 2. **Nhất quán:** các mục có mâu thuẫn nhau không? `SC` có đo đúng `FR` không?
 3. **Phạm vi:** vừa một PLAN, hay phải tách sprint?
 4. **Nước đôi:** một `FR` có hai cách hiểu → chọn một, viết tường minh.

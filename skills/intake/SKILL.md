@@ -34,13 +34,13 @@ mapping hay chỉ định cho người nhận việc. Trước PLAN/assignment, 
 
 | # | Việc | Ghi vào |
 |---|---|---|
-| 1 | **Đọc và phân tích** đầu bài: tra repo, sổ gốc, spec sống; đọc `method/sizing.md` mục 1–2 và rà 11 điểm (mục 2) — tra được thì tra, không hỏi | nháp của Analyst |
+| 1 | **Đọc và phân tích** đầu bài: tra repo, sổ gốc, spec sống; đọc `method/sizing.md` mục 1–2 và rà 11 điểm (mục 2) — tra được thì tra, không hỏi; tìm `RESEARCH*.md` có sẵn trong thư mục kế hoạch hay đường người giao cấp, ghi chúng là nguồn | nháp của Analyst |
 | 2 | **Một tin gom** cho người dùng (mục 1.1, đi cùng tin mở agile, mục 6): mục tiêu theo cách hiểu · câu hỏi phản biện kèm đề xuất · khuyến nghị bậc · có mở sprint không | chat |
 | 3 | **Không chờ trả lời** — trừ khi bước kế là việc tốn quota ở mục 1.3. Người dùng nói lại thì lời đó thắng; không thì theo khuyến nghị: `RQ-`, sprint (làm thẳng → làm ngay, kiểm, báo; hết bước) | — |
 | 4 | Một dòng `RQ-` mới: ngày, tóm tắt một câu, trạng thái `mới`, **kèm câu trả lời của người dùng nếu có** (mục tiêu, định nghĩa xong, phạm vi ngoài, bậc); không có thì ghi khuyến nghị đã theo | sổ REQUESTS |
 | 5 | Tách mục tiêu: một mục tiêu = một sprint; nhiều mục tiêu → nhiều sprint cùng trỏ một `RQ-` | sổ SPRINTS (khi mở sprint) |
 | 6 | Ghi bậc đã chọn và `risk_tags`; bất kỳ nhãn rủi ro nào ở `method/sizing.md` mục 2 → `risk: high`, `size: large`, kể cả khi người dùng muốn hạ (báo lại một câu) | frontmatter SPEC |
-| 7 | Điểm còn lại ở 11 điểm → **ASSUMPTION** hoặc `CQ` (mục 3); rồi sang skill `shaping-spec`, không hỏi thêm lượt nào tới Cổng 1 | SPEC mục Câu hỏi cần làm rõ |
+| 7 | Điểm còn lại ở 11 điểm → **ASSUMPTION** hoặc `CQ` (mục 3); từ cỡ vừa, qua bước Nghiên cứu (`method/process.md` mục 2b): một `RESEARCH.md` ở gốc thư mục sprint, dùng lại tệp nghiên cứu có sẵn, không lập tệp nghiên cứu theo chủ đề mới, không xoá tệp cũ; rồi sang skill `shaping-spec`, không hỏi thêm lượt nào tới Cổng 1 | SPEC mục Câu hỏi cần làm rõ |
 
 Lời giao đã nêu rõ mục đích, ràng buộc và kết quả thì phản ánh lại trong tin trao đổi, không hỏi lại điều đã có.
 
