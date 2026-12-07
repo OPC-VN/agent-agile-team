@@ -57,7 +57,7 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   Nếu lệnh của mình vẫn treo thì dừng. Dừng đích danh PID và ghi quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
   phán quyết rồi đi tiếp, trừ khi gỡ lỗi cho thấy việc thuộc (a)–(d) (thường là (d), PLAN hỏng) — khi đó dừng theo mục 6.
 - Trong cùng lượt, **chỉ dừng tiến trình do chính mình khởi động** khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi,
-  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở mục dưới).
+  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở ý «Của mình qua lượt» ngay dưới).
 - **Của mình qua lượt:** ở lượt sau hoặc phiên sau của cùng sprint, PID đã ghi trong nhật ký sprint đó là tiến
   trình của mình chỉ khi **dòng lệnh, giờ khởi động và thư mục làm việc đều khớp**. Dòng lệnh phải khớp với dòng ghi PID.
   Giờ khởi động của tiến trình phải nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi, so theo phút bằng cách cắt giây.
@@ -177,7 +177,7 @@ Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ng�
   chờ thêm tối đa một lần, một đợt không dài hơn <heartbeat_gap_min>.
   Trong lượt qua cầu, mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt và luật «Sát trần» thắng đợt chờ thêm.
   Trong cùng lượt, **chỉ dừng tiến trình do chính mình khởi động** khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi,
-  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở mục dưới). Nếu lệch thì giữ nguyên, ghi nhật ký và báo điều phối.
+  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở câu «Cắt giây…» vài dòng dưới). Nếu lệch thì giữ nguyên, ghi nhật ký và báo điều phối.
   Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo
   thì dừng lệnh của mình ngay, đích danh PID, và ghi nhật ký. Không dừng theo tên.
   Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với dòng ghi PID, giờ khởi động của tiến trình nằm trong khoảng đã ghi và thư mục làm việc nằm trong worktree của mình.
