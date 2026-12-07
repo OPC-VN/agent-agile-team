@@ -41,7 +41,7 @@ links:
 - **Mục tiêu và cổng đã qua:** <!-- mục tiêu sprint một dòng; cổng đã qua kèm ngày + câu duyệt nguyên văn. -->
 - **Quyết định đang hiệu lực:** <!-- mỗi DN đã chốt: `DNn (x)` + câu duyệt nguyên văn; khớp ô 'Người quyết' của PLAN. Chưa có thì ghi "chưa có". -->
 - **Nhật ký đổi quyết định:** <!-- cũ → mới, lý do, thời điểm; DN bị thay ghi ở đây, không ở mục trên. -->
-- **Vấn đề mới phát sinh:** <!-- rủi ro/vấn đề mới; có mâu thuẫn chưa giải thì thêm dòng con "Mâu thuẫn chờ quyết" và hỏi người. -->
+- **Vấn đề mới phát sinh:** <!-- rủi ro/vấn đề mới; có mâu thuẫn chưa giải thì thêm dòng con "Mâu thuẫn chờ quyết" rồi xử lý theo skill `token-economy` mục 2 (agile BẬT: không hỏi người giữa chừng). -->
 - **Việc kế tiếp và mốc commit:** <!-- việc kế + commit gần nhất. -->
 <!-- agile:card:end -->
 <!-- Thẻ trạng thái (SPR-41): bản tóm tắt sống của sprint, ≤ 3.396 ký tự (~2.000 token). Cập nhật trong cùng lượt khi có quyết định

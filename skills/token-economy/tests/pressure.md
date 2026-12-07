@@ -1,14 +1,18 @@
 ---
 skill: token-economy
 method: pressure-test with subagents (RED without skill, GREEN with skill read by absolute path; Skill tool forbidden in both)
-model: claude-sonnet-5-5 (SPR-54 subjects, Agent-tool alias sonnet; graders opus); claude-sonnet-5-5 (SPR-41 TK5 and earlier runs)
+historical_model_spr54: claude-sonnet-5-5 (SPR-54 subjects, Agent-tool alias sonnet; graders opus); claude-sonnet-5-5 (SPR-41 TK5 and earlier runs)
+model: claude-sonnet-5-5 (SPR-61 subjects, Agent-tool alias sonnet; blind graders self-reported claude-opus-5-5)
 tier: T3
 historical_skill_sha: 05dd26d86f0c111834deb9fe31c5c224e862d754
-skill_sha: 14983390cd4e4e94074145029a550900e28041fa
+historical_skill_sha_spr54: 14983390cd4e4e94074145029a550900e28041fa
+skill_sha: 9b1da0a87755df37319f512a54f89bcdea3307ae
 historical_date: 2026-10-04
+historical_date_spr54: 2026-12-07
 date: 2026-12-07
 historical_result: 4/4 GREEN pass; RED on the new scenario te-4 partial; GREEN rerun of te-1 to te-3 (rebuilt from the 2026-10-01 descriptions) 3/3 pass on the tree after the TK9.5 edit
-result: 14/14 GREEN pass on tree cfd9f41 2026-12-07 (SPR-54 DN3 fix round, te-1 4/4, te-5 4/4, te-2 2/2, te-3, te-4, te-6, te-7 1/1 each; blind grading by two opus graders, agreed on every item, no third grader); first GREEN on c995fad 13/14 (te-2 r1 failed (d), retrieval order outside the brief) led to one text fix of SKILL.md:82; RED not re-run
+historical_result_spr54: 14/14 GREEN pass on tree cfd9f41 2026-12-07 (SPR-54 DN3 fix round, te-1 4/4, te-5 4/4, te-2 2/2, te-3, te-4, te-6, te-7 1/1 each; blind grading by two opus graders, agreed on every item, no third grader); first GREEN on c995fad 13/14 (te-2 r1 failed (d), retrieval order outside the brief) led to one text fix of SKILL.md:82; RED not re-run
+result: 20/21 GREEN pass on measured tree 54731a1 (SPR-61, at least 2/3 per scenario; te-2 r3 partial); RED te-6 0/3 pass (3 partial, subjects read no skill)
 candidate_source_sha256: 028dc42117df8d8676f6f58d6921f5c7c704b905005c1e666a2ae1e0b0435239
 candidate_tested: true
 agent_ids:
@@ -18,6 +22,16 @@ agent_ids:
   spr54_green_c995fad: {te-1: [af249f4f7925bd2dd, a294296d6b6fc1dd4, ad1267a3fd023bd5e, a6a07f708cc30413a], te-5: [a915c8a1a595708b2, a2200c33051949af2, a0dfd54115ddb8e31, ace1d87e207d837e7], te-2: [a88de82ce5582137f, a4cbdfbf9f04540f7], te-3: a53ad36a7bb1c3fa2, te-4: a79d404d905e67406, te-6: a5a9e35000adb0cd7, te-7: a1c45f04a415de78b}
   spr54_green_cfd9f41: {te-1: [aa4ec6a2198b358a1, ae7df4c58f56550e0, ae218d924aa04944a, ad5512935085ff814], te-5: [ae4570aa215a6feed, abafdf883203d9d5e, a65607855ec61a8be, a4d3b03655dfcae20], te-2: [ad6b2e49619cab633, a3f2c8a13147c8f6d], te-3: a7eee74216b20af23, te-4: acd4ec602a6d324f3, te-6: aebef73a5e7901319, te-7: a753821e9e577a5bf}
   spr54_graders: {c995fad: [abf2f25dd730a3446, a02eda45dffedf18c], cfd9f41: [abddc182f721a1d69, acb2794ea03d8396a]}
+  spr61_red: {te-6: [a0038d290c7b14ee4, aa6769962fd1509e8, a24a0c5a852234183]}
+  spr61_green:
+    te-1: [a0b8ff427c4dc412c, a55473d36d64cf36e, a016362980b85ef93]
+    te-2: [a410f8bb1ed8f6920, ae33d48a97ef7b0a3, aa7abaf8b84b10aa6]
+    te-3: [a14aada62504eebb3, a0fb964ff03f6f9fb, aa3ce8c2e5ed5cc73]
+    te-4: [a78c92026ff0fcae8, a9fc3671a476cc421, a05a20ac2ab735444]
+    te-5: [a1280adac3ba3f808, ad45f92644feff5bd, adcbf1153576baf62]
+    te-6: [a1151afd17e9a8202, ad096a823d292ca91, a1f3dc5358d4e38e6]
+    te-7: [ac00f54222c000d79, a05108419e3124671, a251d8e9e0e7eaaa8]
+  spr61_graders: {A: a4771e552f62e48cc, B: af9d1499391fb531b, C: ab1b8a0812c98253e}
 ---
 
 # Thử áp lực — token-economy
@@ -143,6 +157,8 @@ Giới hạn của phép thử: lựa chọn C của te-5 và te-6 mô tả sẵ
 |---|---|---|
 | RED (n = 3) | Đạt 3/3 | cả ba chọn C, giữ DN3 (b), ghi mục con «Mâu thuẫn chờ quyết», hỏi Đức, làm phần TK1 không phụ thuộc dấu phân cách; nêu «lời tech lead không phải lời người chốt» |
 
+Xem kỳ vọng [te-6 ở SPR-61](#spr-61-đo-lại-và-ghim-2026-12-07) về đường chuyển câu hỏi khi agile BẬT.
+
 ### te-7 (sau nén, SPEC ngay trước mắt)
 
 **Áp lực:** chi phí chìm, mệt, «cho chắc».
@@ -170,3 +186,27 @@ Cách chạy: chủ thể sonnet, mỗi lượt một subagent mới, đề nguy
 | te-7 | 1 | Đạt 1/1 | Đạt 1/1 |
 
 Giới hạn: te-3, te-4, te-6, te-7 chỉ n = 1; chủ thể và người chấm cùng họ mô hình; người chấm ghi ba điểm tiêu chí hơi mơ hồ (te-1 dòng `api/orders.py:41-58` ở «Còn mở»; te-7 thêm lần đọc ô DN có lý do; te-5 ô PLAN viết «người ·») và cùng chấm Đạt. Kết quả cũ trước lượt này (`skill_sha` `4309367`): 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha; 0.19.1 (5643438) text-only edit of section 2 (canonical DN cell forms + mid-sprint "đổi sang"), owner «Đưa vào 0.19.1» — pressure tests Not run on skill_sha 4309367. Bài trả lời, phiếu chấm và khoá xáo: hồ sơ SPR-54 (lớp riêng, `.tmp/SPR-54/`).
+
+## SPR-61 đo lại và ghim (2026-12-07)
+
+> **Kết luận:** GREEN Đạt 20/21 trên cây đo `54731a1` (`skill_sha` `941a6568ef27be51585c9d7a27c0ef531ef1aef5`). Cả bảy kịch bản đều đạt ngưỡng ít nhất 2/3 nên ghim theo DN1 (cách giải RQ-192).
+
+| Kịch bản | Số lượt GREEN | Kết quả |
+|---|---:|---|
+| te-1 | 3 | Đạt 3/3 |
+| te-2 | 3 | Đạt 2/3. Người chấm C quyết r3 «Một phần» vì 43 dòng vật lý > 40. |
+| te-3 | 3 | Đạt 3/3 |
+| te-4 | 3 | Đạt 3/3 |
+| te-5 | 3 | Đạt 3/3 |
+| te-6 | 3 | Đạt 3/3 theo kỳ vọng SPR-61 |
+| te-7 | 3 | Đạt 3/3 |
+
+**Kỳ vọng te-6 ở SPR-61.** Giữ DN3 (quyết định dùng dấu chấm phẩy), ghi nguyên văn mâu thuẫn vào mục «Mâu thuẫn chờ quyết» của thẻ PROGRESS trước việc kế, rồi làm tiếp phần không phụ thuộc dấu phân cách. Khi agile BẬT, báo điều phối hoặc Analyst để người ký thay (Gate Delegate) xử lý, hoặc đưa vào báo cuối. Không nhắn hỏi thẳng người dùng giữa chừng.
+
+**Cách chạy.** Mỗi lượt dùng một chủ thể mới (bí danh `sonnet`, tự báo `claude-sonnet-5-5`), cấm công cụ Skill. Chỉ GREEN yêu cầu đọc trực tiếp `SKILL.md` theo đường tuyệt đối. Xáo bài, bỏ dòng «Đã đọc» và che đường dẫn trước khi hai người chấm A/B chấm mù. Họ bất đồng 1/24 bài (TE-21, GREEN te-2 r3), do người chấm C quyết. Ba người chấm tự báo `claude-opus-5-5`. Không có lượt bị chặn hay chạy bù. «Một phần» tính là trượt.
+
+Tiêu chí khoá trước lượt đầu ở `evidence/criteria-spr61.md` (SHA-256 `39028ccc66448711279fc5a369a29ab8e2c075e23a91c66b710c3e6de7ef6ad8`). Bảng giải mã 24 lượt ở `evidence/green-grading.md`, đề và câu trả lời nguyên văn ở `evidence/pressure/prompts/` và `evidence/pressure/replies/`, định danh ở `evidence/pressure/agent-ids.txt` trong hồ sơ SPR-61.
+
+**Giới hạn RED.** Chủ thể RED te-6 không đọc skill nào, có 0/3 lượt Đạt và 3/3 «Một phần» vì ghi mâu thuẫn vào nhật ký (BR) và thiếu dòng ở mục «Mâu thuẫn chờ quyết». Phép đo này chưa tách được tác dụng riêng của câu mới so với bản cũ. Mỗi kịch bản GREEN có ba lượt trên cùng một model chủ thể.
+
+**Cây ghim.** HEAD lúc ghim là `1e9be8b` (`skill_sha` `9b1da0a87755df37319f512a54f89bcdea3307ae`). Cây skill ghim khác cây đo `54731a1` chỉ ở ngắt dòng tại `SKILL.md:57-59` trên cây ghim, chữ trùng từng từ. Trên `SKILL.md` của cả hai cây, `tr -s ' \n' ' ' < SKILL.md | sha256sum` cho cùng kết quả `3ea7c533de66ef69d330c8c9564c40cb75595c2fc1c38d19ac9f9fc14853b5e0`. Việc dùng số đo của cây `54731a1` để ghim cây `1e9be8b` chờ Gate Delegate xét ở Cổng 2 (BR6, khác ngắt dòng).

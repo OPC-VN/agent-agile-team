@@ -54,7 +54,9 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
   nguyên văn từ ô `DN` vào «Quyết định đang hiệu lực» và thêm một dòng vào «Nhật ký đổi quyết định» của thẻ PROGRESS.
   Làm cả hai trong cùng lượt, trước việc kế, kể cả sửa code, kể cả khi người khác bảo để hồ sơ làm sau. Dạng chuẩn của ô `DN`: `người · mở`,
   `người · chốt (x) <ngày> «câu duyệt»`, `người · thay bởi DNn` (đổi giữa chừng: `người · đổi sang (x) <ngày> «câu»`).
-- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ trong cùng lượt, trước việc kế, và hỏi người; không tự chọn.
+- Mâu thuẫn chưa giải → không tự chọn bên nào: ghi mục ‹Mâu thuẫn chờ quyết› của thẻ trong cùng lượt, trước việc kế, rồi làm tiếp phần không phụ thuộc.
+  Agile BẬT: mâu thuẫn trong quyền Analyst (SPEC ↔ PLAN, PLAN mơ hồ) thì Analyst phán quyết; trái `DN` người đã chốt hay câu hỏi nghiệp vụ
+  thì giữ `DN`, báo điều phối — Gate Delegate quyết hoặc vào báo cuối (`method/process.md` mục 5), không hỏi người giữa chừng. Agile TẮT: hỏi người.
 - Bản tóm tắt nén không chép nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn
   theo luật nền Compact instructions.
 
