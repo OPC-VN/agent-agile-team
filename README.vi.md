@@ -2,7 +2,7 @@
 
 ![Quy trình agile cho đội agent AI: tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học, với hai cổng người](docs/media/hero.svg)
 
-> **Trạng thái: bản `0.20.0`, kho riêng tư (`.agile.json`: `"visibility": "private"`).**
+> **Trạng thái: bản `0.20.1`, kho riêng tư (`.agile.json`: `"visibility": "private"`).**
 > Cài: xem mục [Cài](#cài).
 > Cài được trên Claude Code, Codex và Antigravity. Plugin chưa được đưa lên kho công khai. [README tiếng Anh](README.md)
 
