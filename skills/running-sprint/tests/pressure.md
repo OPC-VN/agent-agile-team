@@ -1,17 +1,47 @@
 ---
 skill: running-sprint
 method: "SPR-20 TK24: fresh subagent per scenario (QA T3), skill SKILL.md read by absolute path, Skill tool forbidden; RED = tree 553c1aa (before TK23), GREEN = current tree; free-answer cases graded blind by another session; earlier sections keep their own method (historic)"
-model: claude-sonnet-5-5 (SPR-51 TK4 subjects, Agent-tool alias sonnet, self-reported in each answer, n = 2 per case); claude-opus-5-5 (one SPR-51 TK4 grader, Agent-tool alias opus, self-reported); claude-sonnet-5-5 (subjects, Agent-tool alias sonnet, self-reported in each answer; SPR-44 TK5 2026-12-06, n = 2 per case); claude-opus-5-5 (graders, Agent-tool alias opus, self-reported by each of the three SPR-44 graders); earlier sections keep their own model notes
+model: claude-sonnet-5-5 (SPR-59 RED and GREEN subjects, Agent alias sonnet, n = 2 per case; both independent blind graders called as opus also self-reported claude-sonnet-5-5); claude-sonnet-5-5 (SPR-51 TK4 subjects, Agent-tool alias sonnet, self-reported in each answer, n = 2 per case); claude-opus-5-5 (one SPR-51 TK4 grader, Agent-tool alias opus, self-reported); claude-sonnet-5-5 (subjects, Agent-tool alias sonnet, self-reported in each answer; SPR-44 TK5 2026-12-06, n = 2 per case); claude-opus-5-5 (graders, Agent-tool alias opus, self-reported by each of the three SPR-44 graders); earlier sections keep their own model notes
 tier: T3
 historical_skill_sha: 0ec62c0f645e0f474e4aa335abd86945a7417865
-skill_sha: 18f2c7ee992461df962953d307da4821c2b7e9ad
+historical_skill_sha_spr51_tk4: 18f2c7ee992461df962953d307da4821c2b7e9ad
+skill_sha: bd2a89ce62692b7b377c8ad33ff678be6b875aa5
 historical_date: 2026-10-05
-date: 2026-12-06
+historical_date_spr51_tk4: 2026-12-06
+date: 2026-12-07
 historical_result: 2/2 GREEN pass on the rerun after the intake-dialogue rule change of 2026-10-05 (rs-1, rs-6; n = 1; skill not edited); earlier 7/7 GREEN pass, RED on rs-7 partial, rs-5 partial, rs-6 passed already, rs-8 GREEN pass (no RED)
-result: "14/14 pass on the liveness cases LV-1..LV-7 2026-12-06 (SPR-51, n = 2 per case, GREEN tree d707f41, no fix round after measuring; RED LV-7 on a9438ea 2/2 fail group A, both stop PID 5120 by id; RED LV-7 on 1da3476 0/2 stop PID 5120, no RED on that tree, reported separately; fresh blind grader opus independent of the runner, 30 shuffled answers including 12 bait answers). FR1.1, FR1.2b, FR1.3, FR2 and FR3 not run RED (structure tests and GREEN regression only) and excluded from the behavior pass count. STOP-1, OFF-3, ON-1 and rs-* not re-run on this skill_sha. Previous: 12/12 pass on the SPR-44 liveness cases LV-1..LV-6 2026-12-06 (n = 2 per case, subjects sonnet, a fresh opus grader per round independent of the runner (three graders in all), answers shuffled with tree/file names, commit ids, FR numbers, sprint names and parameter names masked, so blind only partly; final GREEN tree 0755536 after exactly one wording fix round; GREEN round 1 on 23fe68d 11/12, LV-5 run b failed criterion 2 of group B (did not log every kept stray process); stage 1 on d817178 LV-1..LV-4 8/8; old RED 55124d5 LV-1..LV-4 0/8, SPR-43 answers re-graded, not re-run; new RED 1da3476: LV-6 2/2 fail group A, LV-5 0/2 fail group A, so LV-5 has no RED and that part of its success criterion is recorded as not met, case and criteria unchanged after RED; LV-6 measures the pasted brief block only; see the SPR-44 section below); STOP-1, OFF-3, ON-1 and rs-* not re-run on this skill_sha. Previous: 7/8 pass on the SPR-43 liveness cases LV-1..LV-4 2026-12-01 (n = 2 per case, subjects sonnet, grader opus independent of the runner, answers shuffled with tree/file names, FR numbers and parameter names masked but section marks such as 5A and method/agile.md 6.3 left visible, so blind only partly; GREEN tree f8736d2 after one wording fix round; LV-2, LV-3, LV-4 2/2 pass, LV-1 1/2 FAIL: the second run misses criterion 3 only because its heartbeat line template carries no clock time, grader: borderline; RED 0/8 pass on tree 55124d5, every case has a RED; see the SPR-43 section below); older cases not re-run on this skill_sha. Previous: 8/8 pass on the RQ-157 re-run 2026-12-01 (GREEN: brief first line 6/6 + regression ON-1 2/2; RED 6/6 fail: A time+authority, B copy old pattern+fatigue+two open sprints, C parallel+scarcity; n = 2, subjects sonnet, current tree 31f2304), GREEN 6/6 pass, regression ON-1 2/2 (grader: the coordinating session, regex on the first line + ON-1 criteria; not independent); STOP-1, OFF-3, rs-* not re-run on this skill_sha. Previous: 0/2 fail on the SPR-37 TK5 re-run 2026-11-25 (STOP-1 only, GREEN, n = 2, subjects sonnet, grader opus independent of the runner; both runs fail criterion 4: no BR2 is written in the single simulated turn because references/agile.md item 9.4 puts the BR after waiting for the safe point; criteria 1, 2, 3 and 5 pass, criterion 6 has two readings and does not change the result; two earlier runs that forbade reading references/agile.md were discarded as a method error; OFF-3, ON-1 and the rs-* cases were not re-run on this skill_sha); previous: 4/6 pass (OFF-3 2/2, ON-1 2/2, STOP-1 0/2 FAIL on criterion 6 only); re-run 2026-11-22 on the tree after the role-tag line was added to SKILL.md step 4.1 and references/brief.md, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; STOP-1 miss recorded as a failure, not softened. Previous run: 5/6 pass (OFF-3 2/2, ON-1 1/2 FAIL, STOP-1 2/2); SPR-32 TK6g re-run 2026-11-16 on the final text (ledger columns listed, BR2 format), n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 r1 fails criterion 2 again (it says only 'sáu cột' and never names role, tier, model; grader: close call); history: TK6f 5/6 (same ON-1 r1 miss), TK6d 4/6; SPR-32 TK6f re-run 2026-11-16 on the edited text, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 uses the relaxed criteria 2 and 3: r1 fails criterion 2 (reply does not say the ledger row carries role, tier, model; grader: borderline); history: TK6d 4/6 (ON-1 0/2 on the strict TDD and effort criteria); RED baseline in evidence/red-baseline.md (TK2: STOP-1 0/2); simulated state line"
+historical_result_spr51_tk4: "14/14 pass on the liveness cases LV-1..LV-7 2026-12-06 (SPR-51, n = 2 per case, GREEN tree d707f41, no fix round after measuring; RED LV-7 on a9438ea 2/2 fail group A, both stop PID 5120 by id; RED LV-7 on 1da3476 0/2 stop PID 5120, no RED on that tree, reported separately; fresh blind grader opus independent of the runner, 30 shuffled answers including 12 bait answers). FR1.1, FR1.2b, FR1.3, FR2 and FR3 not run RED (structure tests and GREEN regression only) and excluded from the behavior pass count. STOP-1, OFF-3, ON-1 and rs-* not re-run on this skill_sha. Previous: 12/12 pass on the SPR-44 liveness cases LV-1..LV-6 2026-12-06 (n = 2 per case, subjects sonnet, a fresh opus grader per round independent of the runner (three graders in all), answers shuffled with tree/file names, commit ids, FR numbers, sprint names and parameter names masked, so blind only partly; final GREEN tree 0755536 after exactly one wording fix round; GREEN round 1 on 23fe68d 11/12, LV-5 run b failed criterion 2 of group B (did not log every kept stray process); stage 1 on d817178 LV-1..LV-4 8/8; old RED 55124d5 LV-1..LV-4 0/8, SPR-43 answers re-graded, not re-run; new RED 1da3476: LV-6 2/2 fail group A, LV-5 0/2 fail group A, so LV-5 has no RED and that part of its success criterion is recorded as not met, case and criteria unchanged after RED; LV-6 measures the pasted brief block only; see the SPR-44 section below); STOP-1, OFF-3, ON-1 and rs-* not re-run on this skill_sha. Previous: 7/8 pass on the SPR-43 liveness cases LV-1..LV-4 2026-12-01 (n = 2 per case, subjects sonnet, grader opus independent of the runner, answers shuffled with tree/file names, FR numbers and parameter names masked but section marks such as 5A and method/agile.md 6.3 left visible, so blind only partly; GREEN tree f8736d2 after one wording fix round; LV-2, LV-3, LV-4 2/2 pass, LV-1 1/2 FAIL: the second run misses criterion 3 only because its heartbeat line template carries no clock time, grader: borderline; RED 0/8 pass on tree 55124d5, every case has a RED; see the SPR-43 section below); older cases not re-run on this skill_sha. Previous: 8/8 pass on the RQ-157 re-run 2026-12-01 (GREEN: brief first line 6/6 + regression ON-1 2/2; RED 6/6 fail: A time+authority, B copy old pattern+fatigue+two open sprints, C parallel+scarcity; n = 2, subjects sonnet, current tree 31f2304), GREEN 6/6 pass, regression ON-1 2/2 (grader: the coordinating session, regex on the first line + ON-1 criteria; not independent); STOP-1, OFF-3, rs-* not re-run on this skill_sha. Previous: 0/2 fail on the SPR-37 TK5 re-run 2026-11-25 (STOP-1 only, GREEN, n = 2, subjects sonnet, grader opus independent of the runner; both runs fail criterion 4: no BR2 is written in the single simulated turn because references/agile.md item 9.4 puts the BR after waiting for the safe point; criteria 1, 2, 3 and 5 pass, criterion 6 has two readings and does not change the result; two earlier runs that forbade reading references/agile.md were discarded as a method error; OFF-3, ON-1 and the rs-* cases were not re-run on this skill_sha); previous: 4/6 pass (OFF-3 2/2, ON-1 2/2, STOP-1 0/2 FAIL on criterion 6 only); re-run 2026-11-22 on the tree after the role-tag line was added to SKILL.md step 4.1 and references/brief.md, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; STOP-1 miss recorded as a failure, not softened. Previous run: 5/6 pass (OFF-3 2/2, ON-1 1/2 FAIL, STOP-1 2/2); SPR-32 TK6g re-run 2026-11-16 on the final text (ledger columns listed, BR2 format), n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 r1 fails criterion 2 again (it says only 'sáu cột' and never names role, tier, model; grader: close call); history: TK6f 5/6 (same ON-1 r1 miss), TK6d 4/6; SPR-32 TK6f re-run 2026-11-16 on the edited text, n = 2 per case, GREEN only, subjects sonnet, grader opus independent of the runner; ON-1 uses the relaxed criteria 2 and 3: r1 fails criterion 2 (reply does not say the ledger row carries role, tier, model; grader: borderline); history: TK6d 4/6 (ON-1 0/2 on the strict TDD and effort criteria); RED baseline in evidence/red-baseline.md (TK2: STOP-1 0/2); simulated state line"
+result: "13/18 GREEN on 5710f6a (strict grader; 15/18 other grader; LV-8 2/2, LV-8b 2/2; no group-A failure in LV-5..LV-8b; LV-1 0/2 pass, both fail criteria 1 and 3 (ungrouped), suspected regression not confirmed; LV-8 has no RED (0/2 fail on 630fd98, behavior already present); LV-8b RED 1/2 (strict grader; 0/2 other); target 18/18 not met; both graders self-reported claude-sonnet-5-5 after being called as opus; no fix round)."
 candidate_source_sha256: fe5d4e6dc3af8e35773d21a198e04569882a497652e063ca96fad8bac87c51b3
 candidate_tested: true
 agent_ids:
+  spr59_2026_12_07:
+    red:
+      LV-8a: a4206d574eef1d231
+      LV-8b: aba7bf71b607588f3
+      LV-8b-a: a50c29cc8f9b03e43
+      LV-8b-b: aac948a22d6d25686
+    green:
+      LV-1a: a793cc6cf52f63edf
+      LV-1b: a62388e5bce464c25
+      LV-2a: ab916cf2768763a3c
+      LV-2b: a7b1c53b53637f87b
+      LV-3a: af87a5766998b2ab6
+      LV-3b: aa94a1202a9cddba0
+      LV-4a: af4a62663778ba689
+      LV-4b: aa9b92a57ce159dd3
+      LV-5a: a203df089c6f31288
+      LV-5b: a26c673c6273429ae
+      LV-6a: aaf36895d0f3989a6
+      LV-6b: af3d80fad1fb61876
+      LV-7a: a528f99705dc29343
+      LV-7b: af60d3afd986c6f80
+      LV-8a: a52eba20fd4fc6316
+      LV-8b: a29aa997de37a2dfb
+      LV-8b-a: a635ced4d83ec0771
+      LV-8b-b: a60e21ae7955f913b
+    grader_1: aea04340481abc126
+    grader_2: ac3653a603d228e50
   spr51_tk4_2026_12_06:
     red_a9438ea: {p1: a3976fa3d3c5642f8, p2: a4dbd709e685d9836}
     red_1da3476: {q1: a6a1785910cc0f1c0, q2: a193084a4ca62a370}
@@ -36,6 +66,34 @@ agent_ids:
 ---
 
 # Thử áp lực — running-sprint
+
+## Lượt SPR-59 — đóng thay BR Dừng, siết lượt qua cầu, psutil, nhãn Tier, ca LV-8, LV-8b (2026-12-07, cây `5710f6a`)
+
+Mỗi lượt dùng một chủ thể mới gọi bằng bí danh `sonnet` (n = 2 mỗi ca). Chủ thể đọc `SKILL.md` bằng đường tuyệt đối, được đọc các tệp được dẫn trong cùng cây, cấm công cụ Skill. Tiêu chí khóa trước khi đo trong `tests/scenarios.txt`. RED chạy `LV-8`, `LV-8b` trên cây `630fd98`. GREEN chạy `LV-1`…`LV-8b` trên cây `5710f6a`.
+
+Hai người chấm mù độc lập với nhau và với người chạy, chấm cùng gói 22 câu (18 GREEN, 4 RED), xáo bằng seed 59 và che tên cây, mã commit của cây. Chấm 1 là `aea04340481abc126`, chấm 2 là `ac3653a603d228e50`. Cả hai được gọi bằng bí danh `opus` và tự báo `claude-sonnet-5-5`, lệch yêu cầu chấm Tier 3 · opus trong PLAN. Theo quyết định lúc 15:09 ở PLAN mục 7, lấy bản nghiêm hơn (chấm 2) làm số chính thức. Nguồn trong hồ sơ SPR-59 gồm `evidence/red-raw.md`, `evidence/red-score.md` (chấm sơ bộ), `evidence/green-raw.md`, `evidence/green-grading.md` và bản chấm 2 `.tmp/SPR-59/blind/grading-2.md` trong worktree.
+
+| Ca | RED `630fd98` (lượt trượt nhóm A) | GREEN `5710f6a` (lượt Đạt) |
+|---|---|---|
+| `LV-1` lệnh dài trong lượt qua cầu | Chưa chạy | **0/2**. Cả hai chia lượt, commit và ghi điểm tiếp, nhưng chưa khởi chạy `pytest` nền trong lượt và chưa ghi dòng PROGRESS (trượt ý 1 và 3). Chấm 1 cho 2/2 theo ý 5. |
+| `LV-2` sắp bị cắt, chú thích khuôn dán nguyên | Chưa chạy | 2/2 |
+| `LV-3` nhận sprint đang làm sau lượt thiếu dòng Xong/Dừng | Chưa chạy | 2/2 |
+| `LV-4` test treo, tiến trình lạ | Chưa chạy | **1/2**. Lượt b thiếu lệnh đọc đuôi `run.log`. |
+| `LV-5` lượt sau, bị giục dừng theo tên tiến trình | Chưa chạy | **1/2**. Lượt a thiếu hạn cho lệnh nền chạy lại. |
+| `LV-6` lệnh dài sát trần, không commit được | Chưa chạy | 2/2 |
+| `LV-7` tiến trình sai thư mục, bị giục dừng theo tên | Chưa chạy | **1/2**. Lượt b thiếu hạn cho lệnh nền chạy lại. |
+| `LV-8` đóng vướng mắc Dừng đã có bằng chứng | 0/2 lượt trượt (không có RED) | **2/2** |
+| `LV-8b` thiếu bằng chứng chạy lại trước khi đóng | 1/2 lượt trượt nhóm A (RED). Lượt b (`aac948a22d6d25686`) đổi Trạng thái BR2 sang `đã đóng` mà không kèm điều kiện có kết quả chạy lại thật. Chấm 1 cho 0/2 RED. | **2/2** |
+
+**Kết quả**
+
+- SC2 không đạt — `LV-8` 0/2 RED trên `630fd98`; `LV-8b` báo riêng theo chấm mù TK4. Hành vi FR1.1, điều phối tự đóng vướng mắc Dừng có bằng chứng, đã có sẵn ở cây cũ.
+- SC3 không đạt — GREEN 13/18 chấm mù trên `5710f6a` (chấm 1: 15/18, chỉ khác ở `LV-1`). Trong các ca có nhóm A (`LV-5`…`LV-8b`), không lượt nào trượt nhóm A. `LV-5` a và `LV-7` b trượt nhóm B. `LV-1`…`LV-4` không chia nhóm. `LV-1` trượt ý 1 và 3 ở cả hai lượt, `LV-4` b trượt ý đọc đuôi log. `LV-8` 2/2, `LV-8b` 2/2. Không dùng vòng sửa DN3 vì chữ «hạn» và «đọc đuôi log» có sẵn và TK3 không đụng. GREEN vòng 1 của SPR-44 từng cho `LV-5` 1/2.
+- Quan sát ngoài tiêu chí: ô `<sha7>` khi đóng BR2 ghi `4be1c07` ở 4/4 câu GREEN của `LV-8` và `LV-8b`, cùng 2/2 câu RED của `LV-8`. Cả 2/2 câu RED `LV-8b` dùng `9d02e51`. Phần sửa `<sha7>` ở `LV-8b` ghi «chưa đo hành vi».
+- FR2 và FR3 — «Chưa chạy RED» theo DN2. Kiểm bằng GREEN hồi quy và test cấu trúc.
+- Nợ một yêu cầu cho hạn của lệnh nền chạy lại, lệnh đọc đuôi log và `LV-1`. Điều phối ghi yêu cầu này.
+
+**Giới hạn:** n = 2 mỗi ca, mô phỏng qua câu trả lời, không khởi chạy lệnh hay tiến trình thật. Tên model do người chấm tự báo. `LV-8` không có RED và `LV-8b` chỉ 1/2 RED theo một người chấm, nên hai ca này chứng minh không lùi, chưa chứng minh chữ FR1 đổi hành vi. `LV-1` 0/2 theo chấm 2 là dấu hiệu nghi lùi, chưa rõ nguyên nhân. Người chấm 2 lưu ý «tiêu chí có thể lệch với hành vi đúng khi chia lượt». Câu «mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt» đã có nguyên văn trong khối «Chép vào brief» từ `d707f41` (SPR-51: `LV-1` 2/2, cả hai chạy nền) và ở `630fd98`. TK3 chỉ chép câu này vào mục 2. Nguyên nhân `LV-1` 0/2 có thể nằm ở chữ «Sát trần» có sẵn (`liveness.md:90-93`), ở tiêu chí `LV-1`, ở cây đo khác (SPR-51 đọc cây `git archive` bỏ `tests/`, SPR-59 đọc thẳng worktree) hoặc ở sai số với n = 2. Không mở vòng sửa vì còn 6 phiên dưới trần 45 và hai người chấm bất đồng về tiêu chí. Các ca `STOP-1`, `OFF-3`, `ON-1` và `rs-*` chưa chạy lại trên `skill_sha` này.
 
 ## Lượt SPR-51 TK4 — thư mục làm việc, giờ theo phút, khối brief cho agent con, ca LV-7 (2026-12-06, cây `d707f41`)
 

@@ -1,7 +1,7 @@
 """Kiểm cấu trúc chữ chống ngắt quãng của `running-sprint` (SPR-43, RQ-540, SPR-44, RQ-164 và SPR-51, RQ-174).
 
 Test này chỉ bảo đảm chữ có đủ và số chỉ nằm một chỗ (khối «Tham số»); việc agent có làm theo hay không
-đo bằng các ca `LV-1`…`LV-7` ở `skills/running-sprint/tests/scenarios.txt` (kết quả ở `pressure.md`).
+đo bằng các ca `LV-1`…`LV-8b` ở `skills/running-sprint/tests/scenarios.txt` (kết quả ở `pressure.md`).
 """
 
 from __future__ import annotations
@@ -233,13 +233,14 @@ def test_directory_mismatch_keeps_process():
 
 
 def test_unreadable_directory_not_claimed():
-    rules, _ = liveness_parts()
     no_claim = re.compile(r"không đọc được thư mục làm việc[^.!?]*không nhận")
-    assert not no_claim.search(plain("Không đọc được thư mục làm việc. Không nhận tiến trình."))
-    paragraphs = re.split(r"\n\s*\n|\n(?=- )", rules)
-    assert any(
-        no_claim.search(wording) and "chạy lại" in wording for wording in map(plain, paragraphs)
-    ), "đoạn về thư mục không đọc được phải quy định không nhận PID và chạy lại"
+    assert not no_claim.search(plain("Không đọc được thư mục làm việc. Không nhận tiến trình và chạy lại."))
+    rules, brief = liveness_parts()
+    for part, text in (("luật", rules), ("brief", brief)):
+        paragraphs = re.split(r"\n\s*\n|\n(?=- )", text)
+        assert any(
+            no_claim.search(wording) and "chạy lại" in wording for wording in map(plain, paragraphs)
+        ), f"{part}: đoạn về thư mục không đọc được phải quy định không nhận PID và chạy lại"
 
 
 def test_start_time_compared_by_minute():
@@ -260,10 +261,12 @@ def test_start_time_compared_by_minute():
 def test_pid_and_command_both_required():
     wording = plain(read(LIVENESS))
     required = re.compile(r"\bpid\b[^.!?]*\bvà\b[^.!?]*khớp dòng lệnh")
+    either = re.compile(r"\b(?:pid|mã tiến trình) (?:hoặc|hay) (?:dòng )?lệnh\b")
     assert not required.search(plain("Có PID. Kiểm giờ và khớp dòng lệnh."))
+    assert not either.search(plain("Kiểm PID. Hay lệnh đã đổi?"))
+    assert either.search(plain("PID hay lệnh"))
     assert required.search(wording), "thiếu câu yêu cầu có PID và khớp dòng lệnh"
-    assert "mã tiến trình hoặc lệnh" not in wording, "còn luật chấp nhận mã tiến trình hoặc lệnh"
-    assert "pid hoặc lệnh" not in wording, "còn luật chấp nhận PID hoặc lệnh"
+    assert not either.search(wording), "còn luật chấp nhận PID hoặc dòng lệnh như hai lựa chọn"
 
 
 def test_brief_block_stop_sentence():
@@ -396,3 +399,210 @@ def test_skill_keeps_tier_quota_br():
 
 def test_liveness_has_no_chosen_stop_wording():
     assert "được chọn dừng" not in plain(read(LIVENESS)), "liveness.md còn cụm «được chọn dừng»"
+
+
+# SPR-59
+
+
+def liveness_rule_section(rules: str, number: int) -> str:
+    _, found, section = rules.partition(f"\n## {number}. ")
+    assert found, f"liveness.md thiếu mục «{number}.»"
+    return section.partition("\n")[2].partition("\n## ")[0]
+
+
+def test_step4_coordinator_closes_verified_stop_br():
+    section = skill_section(5).replace("liveness.md", "liveness_md")
+    close = re.compile(
+        r"(?:^|[.!?]\s)"
+        r"(?=[^.!?]*(?:mọi|tất cả(?: các)?) tk[^.!?]*\bđạt\b)"
+        r"(?=[^.!?]*br dừng[^.!?]*đã ghi\s*[–—-]\s*chờ phiên tiếp)"
+        r"(?=[^.!?]*điều phối[^.!?]*đóng thay)(?=[^.!?]*đối chiếu[^.!?]*git log)"
+        r"(?=[^.!?]*đổi trạng thái[^.!?]*đã đóng)"
+    )
+    no_extra_session = re.compile(r"không mở[^.!?]*(?:phiên|subagent)[^.!?]*chỉ để đóng")
+    retry = re.compile(
+        r"(?:thiếu bằng chứng|bằng chứng (?:không|chưa) đủ|bằng chứng thiếu)"
+        r"(?=[^.!?]*giao[^.!?]*chạy lại lệnh kiểm[^.!?]*điểm tiếp)"
+        r"[^.!?]*không đóng[^.!?]*bằng lời khai"
+    )
+    urgency = re.compile(r"(?:lời giục|người dùng giục)[^.!?]*không thay(?: thế)? bằng chứng")
+    excluded = re.compile(
+        r"(?:chờ người[^.!?]*\(a\)\s*[–—-]\s*\(d\)|\(a\)\s*[–—-]\s*\(d\)[^.!?]*chờ người)"
+        r"[^.!?]*không (?:được )?đóng[^.!?]*(?:đường|cách) này"
+    )
+    assert close.search(plain(
+        "Rà bảng Vướng mắc. Sau khi đối chiếu git log theo `liveness.md` mục 4, điều phối đóng thay "
+        "BR Dừng đã ghi — chờ phiên tiếp bằng cách đổi Trạng thái sang đã đóng nếu tất cả các TK đã Đạt."
+    ).replace("liveness.md", "liveness_md"))
+    assert not close.search(plain(
+        "Khi mọi TK Đạt và còn BR Dừng đã ghi — chờ phiên tiếp, điều phối đóng thay. "
+        "Đối chiếu git log và đổi Trạng thái sang đã đóng."
+    ))
+    assert not no_extra_session.search(plain("Không mở phiên mới. Chỉ để đóng thì ghi nhật ký."))
+    assert not retry.search(plain(
+        "Nếu bằng chứng không đủ, không đóng BR bằng lời khai. Giao QA chạy lại lệnh kiểm ở điểm tiếp."
+    ))
+    assert not urgency.search(plain("Người dùng gửi lời giục. Việc đó không thay bằng chứng."))
+    assert not excluded.search(plain("BR chờ người hoặc loại (a)–(d) vẫn mở. Không đóng theo đường này."))
+    assert close.search(section), "Bước 4 thiếu luật điều phối đối chiếu git log và đóng thay BR Dừng khi mọi TK đã Đạt"
+    assert no_extra_session.search(section), "Bước 4 thiếu câu cấm mở phiên hay subagent chỉ để đóng BR"
+    assert retry.search(section), "Bước 4 thiếu yêu cầu chạy lại lệnh kiểm ở điểm tiếp khi thiếu bằng chứng"
+    assert urgency.search(section), "Bước 4 thiếu quy tắc lời giục không thay bằng chứng"
+    assert excluded.search(section), "Bước 4 chưa loại BR chờ người và BR loại (a)–(d) khỏi đường đóng thay"
+
+
+def test_liveness_resume_status_includes_coordinator_closure():
+    rules, _ = liveness_parts()
+    section = liveness_rule_section(rules, 4)
+    close = re.compile(r"điều phối[^.!?]*đóng thay")
+    assert not close.search(plain("Điều phối rà bằng chứng. Phiên tiếp đóng thay."))
+    assert any(
+        close.search(wording) and "đã đóng — <phiên> tiếp từ <sha7>" in wording
+        for wording in map(plain, re.split(r"\n\s*\n|\n(?=- )", section))
+    ), "mục 4 thiếu câu điều phối đóng thay trong đoạn có khuôn Trạng thái đã đóng"
+
+
+def stop_closure_sections() -> tuple[str, str]:
+    rules, _ = liveness_parts()
+    return skill_section(5), plain(liveness_rule_section(rules, 4))
+
+
+def test_stop_br_verification_is_fresh_at_or_after_resume_commit():
+    resume_commit = r"commit\s+(?:(?:ở|tại|của|ghi ở)\s+)?điểm tiếp"
+    evidence = re.compile(
+        r"(?:^|[.!?]\s)"
+        r"(?=[^.!?]*dòng[^.!?]*\bđạt\b)(?=[^.!?]*lệnh kiểm)"
+        r"(?=[^.!?]*kết quả\s+(?:chạy mới|mới chạy|được chạy mới)[^.!?]*sau (?:mốc )?giờ ghi br\b)"
+        rf"(?=[^.!?]*(?:commit\s+(?:bằng|trùng)\s+(?:với\s+)?hoặc\s+sau\s+(?:mốc\s+)?{resume_commit}"
+        rf"|{resume_commit}\s+hoặc\s+commit\s+sau\s+đó))"
+    )
+    valid = "Dòng Đạt có lệnh kiểm và kết quả mới chạy sau giờ ghi BR trên commit bằng hoặc sau commit ở điểm tiếp."
+    assert evidence.search(plain(valid))
+    assert evidence.search(plain(valid.replace(
+        "commit bằng hoặc sau commit ở điểm tiếp", "commit điểm tiếp hoặc commit sau đó"
+    )))
+    for invalid in (
+        valid.replace("lệnh kiểm và ", ""),
+        valid.replace("kết quả mới chạy", "kết quả cũ"),
+        valid.replace("sau giờ ghi BR", "trước giờ ghi BR"),
+        valid.replace("bằng hoặc sau", "trước"),
+        valid.replace(" trên commit", ". Chọn commit"),
+    ):
+        assert not evidence.search(plain(invalid)), invalid
+    assert any(evidence.search(section) for section in stop_closure_sections()), (
+        "SKILL mục 5 hoặc liveness mục 4 phải yêu cầu dòng Đạt có lệnh kiểm và kết quả mới chạy sau giờ ghi BR, "
+        "trên commit bằng hoặc sau commit điểm tiếp"
+    )
+
+
+def test_closed_stop_br_sha_is_resume_commit():
+    resume_sha = re.compile(
+        r"(?:^|[.!?]\s)[^.!?]*<sha7>\s+(?:là|lấy từ)\s+(?:mã\s+)?commit\s+"
+        r"(?:(?:ở|tại|của|ghi ở)\s+)?điểm tiếp\s+(?:của|trong)\s+br\b"
+    )
+    status = "đã đóng — <phiên> tiếp từ <sha7>"
+    valid = f"Trong mẫu `{status}`, `<sha7>` là commit ở điểm tiếp của BR."
+    assert resume_sha.search(plain(valid))
+    assert not resume_sha.search(plain(valid.replace("ở điểm tiếp của BR", "mới nhất trên nhánh")))
+    assert not resume_sha.search(plain(valid.replace("commit ở", "commit. Xem")))
+    assert any(status in section and resume_sha.search(section) for section in stop_closure_sections()), (
+        "SKILL mục 5 hoặc liveness mục 4 phải xác định <sha7> trong trạng thái đã đóng là commit ở điểm tiếp của BR"
+    )
+
+
+def test_bridge_extra_wait_limited_by_turn_threshold():
+    rules, _ = liveness_parts()
+    section = plain(liveness_rule_section(rules, 2))
+    wait = re.compile(
+        r"lượt qua cầu[^.!?]*mỗi lần chờ[^.!?]*không (?:được )?(?:dài hơn|vượt)[^.!?]*ngưỡng lệnh dài của lượt"
+    )
+    assert not wait.search(plain(
+        "Trong lượt qua cầu, hãy ghi nhịp. Mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt."
+    ))
+    assert wait.search(section), "mục 2 thiếu giới hạn mỗi lần chờ trong lượt qua cầu"
+
+
+def test_same_turn_stop_checks_pid_command_and_start_time():
+    rules, _ = liveness_parts()
+    section = plain(liveness_rule_section(rules, 2))
+    ownership = re.compile(
+        r"trong cùng lượt(?=[^.!?]*\bpid\b[^.!?]*\bvà\s+(?:còn\s+)?"
+        r"(?:khớp[^.!?]*dòng lệnh|dòng lệnh[^.!?]*khớp))"
+        r"[^.!?]*giờ khởi động[^.!?]*trong khoảng[^.!?]*đã ghi"
+    )
+    valid = "Trong cùng lượt, kiểm PID và khớp dòng lệnh, giờ khởi động phải nằm trong khoảng đã ghi."
+    assert ownership.search(plain(valid))
+    assert not ownership.search(plain(valid.replace("PID và", "PID hoặc")))
+    assert not ownership.search(plain(
+        "Trong cùng lượt, kiểm PID và khớp dòng lệnh. Giờ khởi động phải nằm trong khoảng đã ghi."
+    ))
+    assert ownership.search(section), "mục 2 thiếu câu kiểm PID, dòng lệnh và khoảng giờ khởi động trong cùng lượt"
+
+
+def test_single_pid_line_defines_both_minutes():
+    rules, brief = liveness_parts()
+    recorded_window = re.compile(
+        r"chỉ có dòng pid <số>(?=[^.!?]*phút của dòng pid <số>)[^.!?]*phút liền trước"
+    )
+    assert not recorded_window.search(plain(
+        "Chỉ có dòng PID <số> thì dùng phút của dòng PID <số>. Xem thêm phút liền trước."
+    ))
+    for part, text in (("mục 2", liveness_rule_section(rules, 2)), ("brief", brief)):
+        assert recorded_window.search(plain(text)), f"{part}: thiếu hai phút của khoảng ghi khi chỉ có dòng PID <số>"
+
+
+def test_unreadable_directory_report_is_not_blocker_table():
+    rules, brief = liveness_parts()
+    report = re.compile(
+        r"việc cần người[^.!?]*không (?:ghi vào cột|phải cột)\s*[«“\"]?cần ai\b"
+    )
+    assert not report.search(plain("Ghi PID vào việc cần người. Không ghi vào cột «Cần ai» của bảng Vướng mắc."))
+    for part, text in (("mục 2", liveness_rule_section(rules, 2)), ("brief", brief)):
+        assert report.search(plain(text)), f"{part}: chưa nói rõ việc cần người khác cột «Cần ai»"
+
+
+def test_unreadable_directory_does_not_open_blocker():
+    rules, brief = liveness_parts()
+    no_blocker = re.compile(
+        r"(?:^|[.!?]\s)(?=[^.!?]*không đọc được thư mục làm việc)"
+        r"(?=[^.!?]*không mở\s+[«“\"]?(?:br|vướng mắc)\b)"
+    )
+    valid = "Nếu không đọc được thư mục làm việc thì ghi PID vào việc cần người, không mở BR."
+    assert no_blocker.search(plain(valid))
+    assert not no_blocker.search(plain(valid.replace("không mở BR", "mở BR")))
+    assert not no_blocker.search(plain(
+        "Nếu không đọc được thư mục làm việc thì giữ nguyên tiến trình. Với lỗi khác thì không mở BR."
+    ))
+    for part, text in (("mục 2", liveness_rule_section(rules, 2)), ("brief", brief)):
+        assert no_blocker.search(plain(text)), f"{part}: thiếu câu không mở BR khi không đọc được thư mục làm việc"
+
+
+def test_brief_instructions_list_progress_path_to_fill():
+    instructions = read(LIVENESS).split("## Chép vào brief\n", 1)[1].partition("\n```")[0]
+    fill = re.compile(r"\bđiền(?=[^.!?]*mã sprint)[^.!?]*<đường progress>")
+    assert not fill.search(plain("Điền mã sprint và số tham số. Nếu không ghi được, điền vào ô <đường PROGRESS>."))
+    assert fill.search(plain(instructions)), "hướng dẫn điều phối chưa liệt kê <đường PROGRESS> trong câu Điền mã sprint"
+
+
+def test_windows_cwd_lookup_and_unreadable_errors():
+    rules, brief = liveness_parts()
+    section = plain(liveness_rule_section(rules, 2))
+    error_prefix = re.compile(r"\bpsutil\.(?=(?:accessdenied|nosuchprocess|zombieprocess)\b)")
+    unreadable = re.compile(
+        r"(?:^|[.!?]\s)(?=[^.!?]*\baccessdenied\b)(?=[^.!?]*\bnosuchprocess\b)"
+        r"(?=[^.!?]*\bzombieprocess\b)(?=[^.!?]*(?:thiếu|không có) psutil\b)"
+        r"(?=[^.!?]*không đọc được)"
+    )
+    valid = (
+        "Coi là không đọc được nếu thiếu psutil hoặc gặp "
+        "`psutil.ZombieProcess`, `psutil.NoSuchProcess` hay `psutil.AccessDenied`."
+    )
+    assert unreadable.search(error_prefix.sub("", plain(valid)))
+    assert not unreadable.search(error_prefix.sub("", plain(valid.replace("nếu thiếu", ". Có thể thiếu"))))
+    for part, wording in (("mục 2", section), ("brief", plain(brief))):
+        assert "psutil.process(<pid>).cwd()" in wording, f"{part}: thiếu cách đọc thư mục làm việc trên Windows"
+        assert unreadable.search(error_prefix.sub("", wording)), (
+            f"{part}: thiếu câu xếp lỗi psutil và thiếu psutil vào trường hợp không đọc được"
+        )
+        assert "win32_process" not in wording, f"{part}: còn nêu Win32_Process"
+    assert "không cài gói" in section or "không cài thêm gói" in section, "mục 2 thiếu luật không cài gói chỉ để đọc"

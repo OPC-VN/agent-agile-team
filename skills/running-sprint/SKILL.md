@@ -26,14 +26,14 @@ có hypothesis → thay đổi thực tế → chạy lại cùng oracle → out
 permission denial trước thực thi không tăng counter. Sau ba lần sửa còn cùng lỗi, không tiến triển hoặc
 có regression mới: dừng assignment cũ, giữ finding/gates và bàn giao theo mục 4 của method; không có lần
 thứ tư bằng đổi nhãn, tăng effort hay đổi agent cùng tier. Trong quyền đã có, đề xuất receiver cùng vai/vendor
-ở tier kế tiếp T3 → T2 → T1; T1 ceiling, pin hoặc thiếu quyền/mapping/capability/access thì xin đúng quyết định
+một cấp cao hơn trong dải tier của vai, tối đa Tier 4. Chạm trần Tier 4, pin hoặc thiếu quyền/mapping/capability/access thì xin đúng quyết định
 còn thiếu. Receiver mới có counter riêng, lịch sử và tổng counter vẫn giữ; lỗi môi trường không tự nâng tier. Khi mục 4.4 dùng “không trần cứng” hoặc phân xử sau vòng 3, giới hạn assignment ở mục này thắng; phân xử không cho phép tiếp tục sửa assignment đã dừng hoặc hoãn finding bắt buộc để báo Đạt.
 ## 1. Hai chế độ — chọn ở Cổng 1
 
 | Chế độ | Cách chạy | Được gì | Tốn gì | Chọn khi |
 |---|---|---|---|---|
 | **Giao subagent từng việc** (mặc định khi harness có subagent) | mỗi `TK` một Implementer mới + review theo việc; review toàn nhánh cuối | ngữ cảnh sạch mỗi việc; lỗi bị bắt ngay sau `TK` gây ra | một ngữ cảnh mỗi việc và mỗi review | nhiều `TK` phụ thuộc giao diện nhau; lỗi lọt ra tốn kém; PLAN dài tới mức việc cuối sẽ chạy trên ngữ cảnh đã nén |
-| **Một agent làm liên tục** (mục 6) | agent điều phối tự làm từng `TK`; chỉ review toàn nhánh cuối | rẻ, nhanh; PLAN đủ rõ thì chạy tốt ở T2 | không có mắt thứ hai cho tới cuối; việc cuối nhận ngữ cảnh mỏi nhất | ít `TK`, PLAN đầy đủ, harness không có subagent, hoặc người dùng chọn |
+| **Một agent làm liên tục** (mục 6) | agent điều phối tự làm từng `TK`; chỉ review toàn nhánh cuối | rẻ, nhanh; PLAN đủ rõ thì chạy tốt ở Tier 2 | không có mắt thứ hai cho tới cuối; việc cuối nhận ngữ cảnh mỏi nhất | ít `TK`, PLAN đầy đủ, harness không có subagent, hoặc người dùng chọn |
 
 Người dùng đã chọn thì không hỏi lại. Harness không có công cụ subagent → không "giả vờ" giao việc;
 chạy chế độ một agent và nói rõ.
@@ -100,7 +100,7 @@ chạy chế độ một agent và nói rõ.
   PLAN.** Có phát hiện gác lại ở vùng `TK` này chạm → trỏ dòng PROGRESS đó.
 - Brief mang khối «Chép vào brief» của [references/liveness.md](references/liveness.md). Khi giao qua cầu gọi
   chéo, điều phối phân giải trần lượt và ngưỡng im lặng theo `liveness.md` mục 3, ghi từng số kèm nguồn và giờ đọc.
-- Ghi dòng bắt đầu: `**<giờ>** — giao TKn (<tên>) cho Implementer · T2 · <model>; brief <đường dẫn>;
+- Ghi dòng bắt đầu: `**<giờ>** — giao TKn (<tên>) cho Implementer · Tier 2 · <model>; brief <đường dẫn>;
   BASE <sha7>`; nhãn agent vào `roles`. Thiếu model là Phải sửa khi kiểm PROGRESS.
 - **Không giao hai Implementer song song** lên cùng file; việc độc lập chạy song song theo
   [references/parallel.md](references/parallel.md). Việc nhỏ cùng hình (một sửa lặp ở nhiều file) gộp
@@ -174,12 +174,24 @@ Chặn/Phải sửa chưa sửa hay chưa gác lại có phán quyết.
 
 ## 5. Sau việc cuối — kiểm định toàn sprint (Bước 4)
 
-Điều phối (Analyst) rà bảng Vướng mắc trước khi giao Tech Reviewer. Nếu còn `BR` Dừng ở trạng thái
-`đã ghi — chờ phiên tiếp` thì giao phiên tiếp theo `liveness.md` mục 4 để đóng trước.
+Điều phối rà bảng Vướng mắc trước khi giao Tech Reviewer. Nếu còn `TK` chưa Đạt và có `BR` Dừng
+`đã ghi — chờ phiên tiếp`, giao phiên tiếp theo `liveness.md` mục 4 để đóng trước.
+
+Khi mọi `TK` đã Đạt mà còn `BR` Dừng `đã ghi — chờ phiên tiếp`, điều phối đóng thay phiên tiếp bằng cách
+đối chiếu `git log` và log với điểm tiếp của `BR`, xác nhận đủ bằng chứng rồi đổi Trạng thái sang
+`đã đóng — <phiên đã tiếp> tiếp từ <sha7>` và ghi một dòng nhật ký.
+Bằng chứng là dòng Đạt của `TK` ghi ở điểm tiếp của `BR`, có lệnh kiểm ở điểm tiếp (hoặc lệnh kiểm của `TK` đó)
+và kết quả mới chạy sau giờ ghi `BR`, trên commit bằng hoặc sau commit ở điểm tiếp.
+Trong mẫu này, `<sha7>` là commit ở điểm tiếp của `BR`. Không mở phiên hay subagent mới chỉ để đóng `BR`.
+
+Nếu thiếu bằng chứng, không đóng `BR` bằng lời khai, giữ dòng Đạt và giao QA chạy lại lệnh kiểm ở điểm tiếp của `BR`.
+QA đạt thì dùng lượt QA làm `<phiên đã tiếp>` và đóng như trên. QA trượt thì mở lại `TK` ghi ở điểm tiếp, ghi dòng `Phán quyết:`
+và giao phần tiếp theo mục 4 của `liveness.md`. Lời giục của người dùng không thay bằng chứng.
+`BR` `chờ người` hay `BR` loại (a)–(d) không đóng theo đường này. Không giao Tech Reviewer khi còn `BR` Dừng `đã ghi — chờ phiên tiếp`.
 Khi vào Bước 4, không còn `BR` Dừng ở trạng thái `đã ghi — chờ phiên tiếp`.
 
 1. Gói diff **cả nhánh**: `MERGE_BASE=$(git merge-base <nhánh chính> HEAD)` → gói như 4.3. Giao
-   Tech Reviewer (agent khác, T1) theo skill `code-review` phần yêu cầu review, kèm đường dẫn PLAN +
+   Tech Reviewer (agent khác, Tier 3) theo skill `code-review` phần yêu cầu review, kèm đường dẫn PLAN +
    SPEC, mục **Trọng tâm review** nguyên văn, và con trỏ tới các dòng `Phán quyết:` và `Nên sửa hoãn`
    để reviewer cân lại. Business Reviewer kiểm `US`/`FR`/`SC` song song. `risk_tags` có `rules`/`secret`/`auth` →
    kiểm định kỹ thuật theo `roles/verifier/dual-review.md`: giao **hai** Tech Reviewer độc lập (cùng gói, không
@@ -218,7 +230,7 @@ Giữ nguyên sổ, tiền kiểm, bốn điều kiện dừng, phán quyết. K
   range). Ghi cùng lượt với commit. Cộng dòng nhịp theo [references/liveness.md](references/liveness.md).
 - Output test dài ghi ra `.tmp/<SPR-NN>/` và đọc đuôi; đọc mục `TK` trong PLAN, không đọc lại cả PLAN.
 - **Review toàn nhánh vẫn bắt buộc** bởi agent khác (mục 5): đó là ngữ cảnh mới duy nhất chế độ này
-  mua. Có subagent → giao T1. Không có → tự review theo brief ở `code-review`, ghi "tự review, chưa độc
+  mua. Có subagent → giao Tech Reviewer Tier 3. Không có → tự review theo brief ở `code-review`, ghi "tự review, chưa độc
   lập" vào PROGRESS và REPORT; kết luận sprint tối đa **Đạt có điều kiện** cho tới khi agent khác chạy
   lại. Chặn/Phải sửa từ review cuối: agent tự sửa **một lượt**, mỗi sửa đi RED → GREEN + cả bộ xanh, ghi
   `Final: sửa <phát hiện> — <test> RED→GREEN, bộ <n>/<n>`; không re-review (test phủ đã trả lời "đã
