@@ -7,16 +7,21 @@ Sao chép file này vào gốc repo rồi điền các chỗ `<...>`.
 - Mỗi crate khai `[lints] workspace = true`; thiếu dòng này thì bảng lint không có hiệu lực.
 - Bộ feature: `<liệt kê feature, hoặc "không có">`.
 
-## Lệnh xác minh (chạy từ gốc repo, theo thứ tự)
+## Lệnh xác minh (chạy từ gốc repo)
+Vòng sửa (lặp đến khi xanh):
 ```
 cargo check --all-targets
 cargo test <tên_ca>
+```
+Cổng trước khi bàn giao hay gộp (theo thứ tự):
+```
 cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+cargo test --doc --all-features
 cargo deny --offline check
 ```
-Tải phụ thuộc một lần (`cargo fetch --locked`) rồi thêm `--frozen` cho các lệnh sau khi môi trường không có mạng. Lần đầu (chưa có `Cargo.lock`): chạy `cargo generate-lockfile`, commit `Cargo.lock`, rồi mới dùng `--locked`/`--frozen`.
+`cargo test --all-targets` không chạy doctest nên cần `cargo test --doc --all-features`; gói chỉ có bin (không có crate lib) thì bỏ dòng đó vì cargo báo `no library targets found`. Tải phụ thuộc một lần (`cargo fetch --locked`) rồi thêm `--frozen` cho các lệnh sau khi môi trường không có mạng. Lần đầu (chưa có `Cargo.lock`): chạy `cargo generate-lockfile`, commit `Cargo.lock`, rồi mới dùng `--locked`/`--frozen`. `cargo deny` cần cơ sở cảnh báo tải một lần khi có mạng (`cargo deny fetch`); máy chưa cài `cargo-deny` thì báo `not_run`, không tự cài.
 
 ## Quy ước
 - `target/` dùng chung theo repo cho việc tuần tự; hai tiến trình cargo chạy đồng thời thì đặt `CARGO_TARGET_DIR` riêng cho mỗi bên. Không tự `cargo clean` ngoài vùng tạm của task.
