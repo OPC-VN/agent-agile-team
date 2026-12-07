@@ -155,7 +155,7 @@ Huỷ trong Tokio là **hợp tác**: drop một future hoặc `abort()` một t
 **Huỷ việc đọc file.** Chọn theo cách đọc:
 
 - **Đọc async theo khối:** `tokio::fs::File` + `AsyncReadExt::read` trong `select!` có nhánh huỷ (mẫu dưới). `read` an toàn huỷ: thua trong `select!` thì không byte nào bị đọc mất. Hàm trả về ngay khi nhánh huỷ thắng; khối đang đọc dở vẫn chạy nốt trên pool blocking ở nền (mỗi lần đọc của `tokio::fs::File` chạy ở đó), không cần cờ.
-- **Đọc theo khối trong `spawn_blocking`:** kiểm cờ giữa hai khối như đoạn trên. File rất lớn (nhiều GB) thường hợp cách này hơn vì đọc async theo khối đi qua pool blocking một lượt cho mỗi khối (tài liệu `tokio::fs`). Ở cả hai cách, `File::open` hay khối đang dở đều chạy nốt sau khi huỷ; ổ mạng hay placeholder đang kéo về thì thread đó vẫn kẹt.
+- **Đọc theo khối trong `spawn_blocking`:** kiểm cờ đầu mỗi vòng: `std::fs::File` + `Read::read` vào bộ đệm cố định, gặp cờ huỷ thì trả về ngay (khung vòng lặp ở dòng «Phần blocking» cuối mục này). File rất lớn (nhiều GB) thường hợp cách này hơn vì đọc async theo khối đi qua pool blocking một lượt cho mỗi khối (tài liệu `tokio::fs`). Ở cả hai cách, `File::open` hay khối đang dở đều chạy nốt sau khi huỷ; ổ mạng hay placeholder đang kéo về thì thread đó vẫn kẹt.
 - **Đọc trọn một lần** (`tokio::fs::read`, `std::fs::read`, `read_to_end` trong `spawn_blocking`) **không dừng được giữa chừng**: drop future hay `timeout` chỉ bỏ chờ, lệnh đọc vẫn chạy hết trên thread blocking. File lớn cần huỷ được thì đọc theo khối.
 
 Minh hoạ (đã `cargo fmt --check` và `cargo clippy -- -D warnings` không cảnh báo với `tokio 1.54`, feature `fs`, `io-util`, `macros`, `rt`; người gọi truyền bất kỳ future báo huỷ nào, ví dụ `token.cancelled()` của `tokio-util` — chưa biên dịch với `tokio-util`):
@@ -190,6 +190,8 @@ pub async fn read_cancellable(
     }
 }
 ```
+
+Mẫu gom cả file vào `out`; file nhiều GB thì xử lý từng khối thay vì gom.
 
 **Không giữ `std::sync::MutexGuard` qua `.await`** (xem mục 4): future thành `!Send` nên không `spawn` được, và nếu biên dịch được vẫn dễ deadlock; drop guard trước `.await` hoặc dùng `tokio::sync::Mutex`.
 

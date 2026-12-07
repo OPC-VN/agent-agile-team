@@ -47,12 +47,12 @@ metadata:
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings   # nếu repo đã có [lints], giữ đúng mức repo cấu hình
+cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-targets --all-features
 cargo test --doc --all-features   # bỏ khi gói chỉ có bin: cargo báo "no library targets found"
 ```
 
-- Đây là cổng kiểm trước bàn giao duy nhất của skill; các trang khác trỏ về mục này. Repo có `deny.toml` thì chạy thêm `cargo deny --offline check`.
+- Đây là cổng kiểm trước bàn giao duy nhất của skill; các trang khác trỏ về mục này. Repo có `deny.toml` thì chạy thêm `cargo deny --offline check`. Luôn giữ `-D warnings`; không sửa `[lints]` của repo để qua lệnh này.
 - `cargo test --all-targets` không chạy doctest, nên cần dòng `cargo test --doc --all-features`; gói chỉ có bin (không có crate lib) thì bỏ dòng này vì cargo báo `no library targets found`. `--all-features` chạy được cả khi workspace không khai feature nào.
 - `cargo check --all-targets` dùng cho vòng sửa nhanh (xem [build-loop.md](references/build-loop.md)); `cargo clippy` đã gồm phần kiểm của `cargo check`.
 - Khi sửa `unsafe` hoặc atomics: chạy thêm `cargo miri test` (nếu môi trường có nightly; nếu thiếu thì báo `not_run`, không tự cài toolchain).
