@@ -2,7 +2,7 @@
 title: Glossary — documents, sizes, concepts, codes, scales
 type: reference
 status: active
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Bảng thuật ngữ
@@ -171,3 +171,17 @@ Trong chat, luôn ghi mã kèm tên ngắn, ví dụ `TK4 (giao diện)`. Dùng 
 | Tên kỹ năng, agent và cách nâng cấp hồ sơ | Tra tên cũ khi đọc hồ sơ lịch sử | [Bảng chuyển đổi](MIGRATION.md) |
 | Tên file kèm | Tra tên chuẩn và vị trí cho hồ sơ mới | [Mẫu, mục 1](../templates/README.md) |
 | Nhãn tier cũ | Tra theo vai trước khi đọc bản ghi cũ | [Tier, mục 1](../tiers/README.md#1-quy-đổi-tier-theo-vai) |
+
+## 11. Quy trình đích (lộ trình)
+
+| Tên | Ý nghĩa | Nguồn luật |
+|---|---|---|
+| `RESEARCH.md` (lộ trình) | Một tệp tập hợp nguồn và nhận định, đặt trong thư mục plan của sprint cạnh SPEC và PLAN. | [PROCESS, mục 11](PROCESS.vi.md#documents) |
+| `SUMMARY.html` (lộ trình) | Bản tổng kết đọc ngoại tuyến, sinh sau khi gộp và đẩy thành công theo lời cấp. | [PROCESS, mục 11](PROCESS.vi.md#documents) |
+| Autopilot (lộ trình) | Hai mức uỷ quyền, một mức giữ Cổng 2 cho người và một mức giao cả hai cổng cho Tier 4. | [PROCESS, mục 7](PROCESS.vi.md#gates) |
+| `isolation` (lộ trình) | Tuỳ chọn cách ly sprint bằng cây làm việc riêng, làn Git OpcOS hoặc cây làm việc dùng chung. | [PROCESS, mục 2](PROCESS.vi.md#concepts) |
+| Checklist SPEC (lộ trình) | Danh sách kiểm khi rà đặc tả trước Cổng 1. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
+| Đối soát / đối soát mở rộng (lộ trình) | Kiểm chứng cứ và truy vết hai chiều từ câu chuyện đến tiêu chí đo. Rà mở rộng so thêm luật, tệp sàn, hồ sơ đang mở, ca biên và hoàn tác. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
+| Khoá test bằng biên nhận (lộ trình) | Ghi lệnh, lỗi khi test đỏ, mã băm và người soát. Đối chiếu lại mã băm khi test xanh. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
+| Luật hội tụ (lộ trình) | Quay lại thực thi khi yêu cầu còn thiếu kết quả kiểm Đạt, tối đa ba vòng sửa mỗi lượt giao. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
+| Bộ skill gốc và nhánh (lộ trình) | Skill gốc agile định tuyến đến 12 nhánh theo quy trình hoặc chuyên môn. | [PROCESS, mục 12](PROCESS.vi.md#skills) |

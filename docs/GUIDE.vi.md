@@ -57,6 +57,9 @@ Muốn vai kiểm định **duyệt thay**, bạn cần nêu lời cấp quyền
 
 Câu lệnh mẫu để bắt đầu: *"Dùng agent-agile-team: thêm chức năng tra cứu đơn theo mã cho dự án này."*
 
+Khi chạy sprint hiện nay, dùng sáu bước ở trên. Quy trình bảy bước (lộ trình) dự kiến thêm bước Nghiên cứu trước SPEC và PLAN, còn Autopilot (lộ trình) thêm các mức uỷ quyền ký cổng.
+Xem các lệnh dùng được và quy trình dự kiến trong [tài liệu quy trình](PROCESS.vi.md).
+
 ## 4. Khi nào agent được dừng hỏi bạn
 
 Ngoài tin trao đổi lúc tiếp nhận và hai cổng, agent chỉ dừng hỏi khi: (a) sắp làm việc **không hoàn tác được**, (b) chạm **bảo mật hoặc

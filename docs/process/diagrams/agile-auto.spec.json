@@ -1,0 +1,395 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Quy trình agile — chế độ chuẩn (auto) · lệnh: /agent-agile-team:agile",
+    "subtitle": "Quy trình đích bảy bước (lộ trình, chưa có hiệu lực ở bản hiện hành) · Bật cho mọi phiên của repo: /agent-agile-team:agile always · tắt: /agent-agile-team:agile stop · Gate Delegate ký hai cổng · ô viền đậm = thao tác của người",
+    "output": "workflow.html",
+    "animation": "trace",
+    "feedback_links": false,
+    "visual_preset": "signal-flow"
+  },
+  "lanes": [
+    {
+      "id": "human",
+      "label": "Người dùng",
+      "emphasis": true
+    },
+    {
+      "id": "coord",
+      "label": "Điều phối · Analyst/Architect · Tier 3"
+    },
+    {
+      "id": "research",
+      "label": "Nghiên cứu · Researcher · Tier 1"
+    },
+    {
+      "id": "build",
+      "label": "Thi công · Implementer · Tier 2"
+    },
+    {
+      "id": "review",
+      "label": "Kiểm định · Reviewer · Tier 3–4"
+    },
+    {
+      "id": "gate",
+      "label": "Gate Delegate · Tier 4",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-define",
+      "label": "Xác định (Bước 0–3)",
+      "fromCol": 0,
+      "toCol": 3,
+      "variant": "default"
+    },
+    {
+      "id": "ph-run",
+      "label": "Thực thi ⇄ Kiểm định (Bước 4–5)",
+      "fromCol": 4,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "ph-close",
+      "label": "Đóng (Bước 6–7)",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "default"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "c-intake",
+      "lane": "coord",
+      "col": 0,
+      "type": "backend",
+      "label": "1 · Tiếp nhận",
+      "sublabel": "tin gom · dòng RQ-",
+      "icon": "start",
+      "explanation": "Một tin gom: mục tiêu, câu hỏi phản biện có đề xuất, bậc từng việc, có mở sprint không. Ghi RQ- vào REQUESTS. Không chờ trả lời."
+    },
+    {
+      "id": "c-find",
+      "lane": "coord",
+      "col": 1,
+      "type": "backend",
+      "label": "2a · Có RESEARCH.md?",
+      "sublabel": "một tệp trong thư mục plan",
+      "icon": "decision",
+      "explanation": "Bắt buộc trước SPEC/PLAN. Có tệp nghiên cứu sẵn thì dùng làm đầu vào và chỉ nghiên cứu bổ sung chỗ còn thiếu; chưa có thì mở nghiên cứu mới.",
+      "tag": "MỚI"
+    },
+    {
+      "id": "x-research",
+      "lane": "research",
+      "col": 1,
+      "type": "backend",
+      "label": "2b · Nghiên cứu + thảo luận",
+      "sublabel": "1 lượt, tối đa 2",
+      "icon": "active",
+      "explanation": "Researcher Tier 1 tìm và trích nguồn; Analyst + Architect thảo luận mặc định 1 lượt, lượt 2 chỉ khi còn bất đồng mức Chặn. Ghi một tệp RESEARCH.md đặt thẳng trong thư mục plan (có sẵn thì bổ sung vào chính tệp đó) với trạng thái quan sát / suy ra / chưa biết."
+    },
+    {
+      "id": "c-specplan",
+      "lane": "coord",
+      "col": 2,
+      "type": "backend",
+      "label": "3 · SPEC → PLAN",
+      "sublabel": "từ RESEARCH · Checklist · truy vết",
+      "icon": "active",
+      "explanation": "SPEC dựa trên RESEARCH: US, FR, SC đo được, Checklist soát SPEC. PLAN: TK có file, lệnh RED/GREEN, bảng truy vết FR↔TK↔SC."
+    },
+    {
+      "id": "r-planrev",
+      "lane": "review",
+      "col": 2,
+      "type": "backend",
+      "label": "Rà SPEC/PLAN",
+      "sublabel": "đối soát mở rộng: RESEARCH↔SPEC↔PLAN",
+      "icon": "decision",
+      "explanation": "Đối soát: mọi kết luận của RESEARCH có vào SPEC không; US↔FR↔TK↔SC đủ hai chiều; xung đột với luật, tệp sàn cứng, phạm vi. Mở rộng đối soát: phát hiện thiếu ca biên, rủi ro, câu hỏi CQ. Advisor là phiên mới chưa dự thảo luận."
+    },
+    {
+      "id": "b-exec",
+      "lane": "build",
+      "col": 4,
+      "type": "backend",
+      "label": "4 · Thực thi TK",
+      "sublabel": "worktree · khoá test (biên nhận RED)",
+      "icon": "active",
+      "explanation": "Implementer không commit; biên nhận khoá test: lệnh, lỗi RED, sha256 tệp test, người soát. PROGRESS là sổ."
+    },
+    {
+      "id": "r-verify",
+      "lane": "review",
+      "col": 4,
+      "type": "backend",
+      "label": "5 · Kiểm định",
+      "sublabel": "Tech + Business · luật hội tụ",
+      "icon": "decision",
+      "explanation": "Sprint chạm luật cần hai Tech Reviewer độc lập. Còn Chặn/Phải sửa hoặc FR chưa có VR Đạt thì quay lại thực thi."
+    },
+    {
+      "id": "c-report",
+      "lane": "review",
+      "col": 5,
+      "type": "backend",
+      "label": "6 · REPORT",
+      "sublabel": "VR · RF · CO → RQ- mới",
+      "icon": "active"
+    },
+    {
+      "id": "b-merge",
+      "lane": "build",
+      "col": 5,
+      "type": "cloud",
+      "label": "Gộp · push · dọn",
+      "sublabel": "theo lời cấp",
+      "icon": "success"
+    },
+    {
+      "id": "c-lessons",
+      "lane": "coord",
+      "col": 5,
+      "type": "backend",
+      "label": "7 · Bài học",
+      "sublabel": "LN · đề xuất nâng luật",
+      "icon": "success"
+    },
+    {
+      "id": "g-exhaust",
+      "lane": "gate",
+      "col": 4,
+      "type": "security",
+      "label": "Hết 3 vòng sửa",
+      "sublabel": "quyết làm tiếp / dừng",
+      "icon": "waiting"
+    },
+    {
+      "id": "h-start",
+      "lane": "human",
+      "col": 0,
+      "type": "frontend",
+      "label": "Giao việc + gõ /agile",
+      "sublabel": "auto | manual · isolation",
+      "icon": "person",
+      "explanation": "Chỉ người gõ lệnh mới bật được agile.",
+      "emphasis": true
+    },
+    {
+      "id": "h-answer",
+      "lane": "human",
+      "col": 1,
+      "type": "frontend",
+      "label": "Sửa tin gom (nếu muốn)",
+      "sublabel": "không chặn việc",
+      "icon": "person",
+      "emphasis": true
+    },
+    {
+      "id": "h-rules",
+      "lane": "human",
+      "col": 2,
+      "type": "security",
+      "label": "Duyệt 5 ý sửa file luật",
+      "sublabel": "trước khi chạm tệp luật",
+      "icon": "person",
+      "explanation": "Luật OpcOS GOVERNANCE-GUARD: sửa file luật phải trình 5 ý và chờ người gật trong chat.",
+      "emphasis": true
+    },
+    {
+      "id": "h-gate1",
+      "lane": "human",
+      "col": 3,
+      "type": "security",
+      "label": "Ký Cổng 1 trực tiếp",
+      "sublabel": "khi chạm tệp sàn cứng / rào",
+      "icon": "decision",
+      "explanation": "check.py gate-route-floor chặn ký thay khi PLAN khai tệp sàn cứng hoặc tệp rào.",
+      "emphasis": true
+    },
+    {
+      "id": "h-defer",
+      "lane": "human",
+      "col": 4,
+      "type": "security",
+      "label": "Việc cần người (báo cuối)",
+      "sublabel": "7 mục luôn chặn · không hỏi giữa chừng",
+      "icon": "stop",
+      "explanation": "Agent không dừng hỏi: bước chạm secret, auth, giấy phép, xoá không hoàn tác… được hoãn, việc khác chạy tiếp, dồn vào báo cuối.",
+      "emphasis": true
+    },
+    {
+      "id": "h-gate2",
+      "lane": "human",
+      "col": 5,
+      "type": "security",
+      "label": "Ký Cổng 2",
+      "sublabel": "Đạt có điều kiện · tệp sàn",
+      "icon": "decision",
+      "explanation": "Đạt có điều kiện không mở gộp tự động; sprint chạm tệp sàn cứng thì người ký.",
+      "emphasis": true
+    },
+    {
+      "id": "g-gate1",
+      "lane": "gate",
+      "col": 3,
+      "type": "security",
+      "label": "Cổng 1",
+      "sublabel": "phiên mới · khác người làm",
+      "icon": "decision"
+    },
+    {
+      "id": "g-gate2",
+      "lane": "gate",
+      "col": 5,
+      "type": "security",
+      "label": "Cổng 2",
+      "sublabel": "Đạt / có điều kiện / Không đạt",
+      "icon": "decision"
+    }
+  ],
+  "edges": [
+    {
+      "from": "c-intake",
+      "to": "c-find",
+      "role": "main"
+    },
+    {
+      "from": "c-find",
+      "to": "c-specplan",
+      "role": "main",
+      "label": "có → dùng + bổ sung"
+    },
+    {
+      "from": "c-find",
+      "to": "x-research",
+      "role": "branch",
+      "label": "chưa có"
+    },
+    {
+      "from": "x-research",
+      "to": "c-specplan",
+      "role": "main",
+      "label": "RESEARCH.md"
+    },
+    {
+      "from": "c-specplan",
+      "to": "r-planrev",
+      "role": "main"
+    },
+    {
+      "from": "r-planrev",
+      "to": "c-specplan",
+      "role": "return",
+      "label": "Chặn / Phải sửa"
+    },
+    {
+      "from": "b-exec",
+      "to": "r-verify",
+      "role": "main"
+    },
+    {
+      "from": "r-verify",
+      "to": "b-exec",
+      "role": "error",
+      "label": "Không đạt (≤ 3 vòng)"
+    },
+    {
+      "from": "r-verify",
+      "to": "g-exhaust",
+      "role": "error",
+      "label": "hết vòng"
+    },
+    {
+      "from": "r-verify",
+      "to": "c-report",
+      "role": "main",
+      "label": "Đạt"
+    },
+    {
+      "from": "b-merge",
+      "to": "c-lessons",
+      "role": "main"
+    },
+    {
+      "from": "h-start",
+      "to": "c-intake",
+      "role": "main",
+      "label": "giao"
+    },
+    {
+      "from": "c-intake",
+      "to": "h-answer",
+      "role": "async",
+      "label": "tin gom",
+      "variant": "dashed"
+    },
+    {
+      "from": "c-specplan",
+      "to": "h-rules",
+      "role": "branch",
+      "label": "nếu sửa luật",
+      "variant": "dashed"
+    },
+    {
+      "from": "r-planrev",
+      "to": "g-gate1",
+      "role": "main",
+      "label": "qua rà"
+    },
+    {
+      "from": "g-gate1",
+      "to": "h-gate1",
+      "role": "branch",
+      "label": "tệp sàn cứng",
+      "variant": "security"
+    },
+    {
+      "from": "g-gate1",
+      "to": "b-exec",
+      "role": "main",
+      "label": "Đạt"
+    },
+    {
+      "from": "h-gate1",
+      "to": "b-exec",
+      "role": "branch",
+      "label": "Đạt"
+    },
+    {
+      "from": "b-exec",
+      "to": "h-defer",
+      "role": "async",
+      "label": "hoãn bước bị chặn",
+      "variant": "dashed"
+    },
+    {
+      "from": "c-report",
+      "to": "g-gate2",
+      "role": "main"
+    },
+    {
+      "from": "g-gate2",
+      "to": "h-gate2",
+      "role": "branch",
+      "label": "có điều kiện / tệp sàn",
+      "variant": "security"
+    },
+    {
+      "from": "g-gate2",
+      "to": "b-merge",
+      "role": "main",
+      "label": "Đạt"
+    },
+    {
+      "from": "h-gate2",
+      "to": "b-merge",
+      "role": "branch",
+      "label": "đồng ý"
+    }
+  ]
+}

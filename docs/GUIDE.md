@@ -63,6 +63,9 @@ To have an authorized verifier **approve on your behalf**, state the grant with 
 
 A sample command to get started: *"Use agent-agile-team: add an order lookup by code to this project."*
 
+Use the six steps above for a sprint today. The seven-step workflow (roadmap) plans a research step before SPEC and PLAN, and Autopilot (roadmap) adds levels of gate delegation.
+See the [process reference](PROCESS.md) for the available commands and the planned workflow.
+
 ## 4. When the agent may stop and ask you
 
 Besides the intake message and the two gates, the agent stops to ask only when: (a) it is about to do something

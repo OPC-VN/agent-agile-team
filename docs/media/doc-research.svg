@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RESEARCH.md">
+<title>RESEARCH.md</title>
+<g font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+<rect x="1" y="1" width="238" height="238" rx="14" fill="#121216" stroke="rgba(255,255,255,.16)"/>
+<path d="M20 20h56l14 14v34H20z" fill="#18181d" stroke="#a78bfa" stroke-width="1.5"/><path d="M76 20v14h14" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="30" y="44" width="40" height="3" rx="1.5" fill="#b8b8c2" opacity=".5"/><rect x="30" y="52" width="30" height="3" rx="1.5" fill="#b8b8c2" opacity=".5"/>
+<rect x="150" y="18" width="78" height="22" rx="11" fill="none" stroke="#a78bfa"/><text x="189" y="33" font-size="11" text-anchor="middle" fill="#a78bfa">roadmap</text>
+<text x="20" y="90" font-size="17" font-weight="600" fill="#f4f4f6">RESEARCH.md</text>
+<rect x="34" y="108" width="10" height="10" rx="2" fill="#a78bfa" opacity=".85"/><text x="54" y="117" font-size="13" fill="#b8b8c2">[QS] observed</text><rect x="34" y="138" width="10" height="10" rx="2" fill="#a78bfa" opacity=".85"/><text x="54" y="147" font-size="13" fill="#b8b8c2">[SR] inferred</text><rect x="34" y="168" width="10" height="10" rx="2" fill="#a78bfa" opacity=".85"/><text x="54" y="177" font-size="13" fill="#b8b8c2">[CB] unknown</text><rect x="34" y="198" width="10" height="10" rx="2" fill="#a78bfa" opacity=".85"/><text x="54" y="207" font-size="13" fill="#b8b8c2">Sources · options</text>
+</g></svg>
