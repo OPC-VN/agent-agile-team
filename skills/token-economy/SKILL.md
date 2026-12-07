@@ -79,7 +79,7 @@ Giới hạn mặc định **≤2.000 token**. Viết gọn theo kiểu "chủ n
 Không mở đầu, không lời cảm ơn, không lặp brief.
 
 **Brief cho subagent** gồm: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
-`FR2.2`, không phải "đọc SPEC") · lệnh truy xuất lặp khi subagent chưa biết tệp hoặc tên khái niệm (mục 7):
+`FR2.2`, không phải "đọc SPEC") · lệnh truy xuất lặp (mục 7) luôn ghi trong brief, kể cả khi đã trỏ tệp, cho tệp hoặc tên khái niệm chưa có con trỏ:
 tối đa 3 vòng, dừng khi có vài tệp mức cao và hết lỗ hổng then chốt hoặc hết số vòng; giao đúng một vòng nếu
 điều phối đã dùng hết 3 vòng · giao diện dùng/sinh · phạm vi file được sửa · điều cấm · cách báo cáo
 (khung trên) · khối văn phong rút gọn. Brief ≤40 dòng; không dán lịch sử phiên, không dán log, không
