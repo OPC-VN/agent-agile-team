@@ -146,6 +146,7 @@ git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
 # Windows PowerShell
 git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</code></pre>
       <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.md">Full installation guide</a> for loading the core rules and checking the setup.</p>
+      <p>Platform setup guides for <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/codex/README.md">Codex</a> and <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/antigravity/README.md">Antigravity</a>.</p>
     </div>
     <div data-lang="vi" hidden>
       <h2>Cài đặt</h2>
@@ -171,13 +172,15 @@ git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
 # Windows PowerShell
 git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</code></pre>
       <p>Xem cách nạp luật lõi và kiểm tra bản cài trong <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.vi.md">hướng dẫn cài đặt đầy đủ</a>.</p>
+      <p>Hướng dẫn cài đặt theo nền tảng cho <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/codex/README.md">Codex</a> và <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/antigravity/README.md">Antigravity</a>.</p>
     </div>
   </section>
 
   <section id="usage">
     <div data-lang="en">
       <h2>Usage</h2>
-      <p>In Claude Code, type the agile command to enable the workflow, then describe what you want done. Agile is off by default. For Codex and Antigravity, see <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/method/agile.md#9-ba-host">the platform instructions</a>.</p>
+      <p>In Claude Code, type the agile command to enable the workflow, then describe what you want done. Agile is off by default.</p>
+      <p>In the current release, the chat command cannot enable agile on Codex or Antigravity. The fallback, untested on both platforms, is to run <code>python scripts/agile_state.py always --project &lt;project dir&gt;</code> and paste the <code>agile: ON …</code> line printed by <code>status</code> into chat. See <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.md#commands">commands and platform support</a>.</p>
       <h3>Six steps in a sprint</h3>
       <ol>
         <li><strong>Intake.</strong> The analyst restates the goal and proposes a work size.</li>
@@ -192,7 +195,7 @@ git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</c
         <table style="min-width:32rem;border-spacing:8px;text-align:left">
           <thead><tr><th scope="col">Command</th><th scope="col">Effect</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Enable auto for this session.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Enable agile for this session in auto mode. A Gate Delegate agent signs both gates within your authorization.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile always</code></th><td>Enable agile for sessions in this repository.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile manual</code></th><td>Enable manual mode and sign both gates yourself.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile stop</code></th><td>Turn off agile and the current session’s secure mode, and clear the repository’s always setting.</td></tr>
@@ -207,7 +210,8 @@ git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</c
     </div>
     <div data-lang="vi" hidden>
       <h2>Cách dùng</h2>
-      <p>Trong Claude Code, gõ lệnh agile để bật quy trình, rồi mô tả việc bạn muốn làm. Agile mặc định tắt. Với Codex và Antigravity, xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/method/agile.md#9-ba-host">hướng dẫn theo nền tảng</a>.</p>
+      <p>Trong Claude Code, gõ lệnh agile để bật quy trình, rồi mô tả việc bạn muốn làm. Agile mặc định tắt.</p>
+      <p>Ở bản hiện hành, Codex và Antigravity chưa bật được agile bằng lệnh chat. Cách dự phòng, chưa kiểm trên cả hai nền tảng, là chạy <code>python scripts/agile_state.py always --project &lt;thư mục dự án&gt;</code> rồi dán dòng <code>agile: ON …</code> do <code>status</code> in ra vào chat. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.vi.md#commands">lệnh và hỗ trợ theo nền tảng</a>.</p>
       <h3>Sáu bước trong một sprint</h3>
       <ol>
         <li><strong>Tiếp nhận.</strong> Agent phân tích nhắc lại mục tiêu và đề xuất cỡ việc.</li>
@@ -222,7 +226,7 @@ git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</c
         <table style="min-width:32rem;border-spacing:8px;text-align:left">
           <thead><tr><th scope="col">Lệnh</th><th scope="col">Tác dụng</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Bật chế độ auto cho phiên này.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Bật agile cho phiên này ở chế độ auto. Agent Gate Delegate ký hai cổng trong phạm vi bạn cấp.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile always</code></th><td>Bật agile cho các phiên trong kho mã này.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile manual</code></th><td>Bật chế độ manual để bạn ký cả hai cổng.</td></tr>
             <tr><th scope="row"><code>/agent-agile-team:agile stop</code></th><td>Tắt agile và chế độ bảo vệ của phiên này, đồng thời bỏ thiết lập always của kho mã.</td></tr>

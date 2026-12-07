@@ -179,7 +179,7 @@ Trong chat, luôn ghi mã kèm tên ngắn, ví dụ `TK4 (giao diện)`. Dùng 
 | `RESEARCH.md` (lộ trình) | Một tệp tập hợp nguồn và nhận định, đặt trong thư mục plan của sprint cạnh SPEC và PLAN. | [PROCESS, mục 11](PROCESS.vi.md#documents) |
 | `SUMMARY.html` (lộ trình) | Bản tổng kết đọc ngoại tuyến, sinh sau khi gộp và đẩy thành công theo lời cấp. | [PROCESS, mục 11](PROCESS.vi.md#documents) |
 | Autopilot (lộ trình) | Hai mức uỷ quyền, một mức giữ Cổng 2 cho người và một mức giao cả hai cổng cho Tier 4. | [PROCESS, mục 7](PROCESS.vi.md#gates) |
-| `isolation` (lộ trình) | Tuỳ chọn cách ly sprint bằng cây làm việc riêng, làn Git OpcOS hoặc cây làm việc dùng chung. | [PROCESS, mục 2](PROCESS.vi.md#concepts) |
+| `isolation` (lộ trình) | Tuỳ chọn cách ly sprint bằng cây làm việc riêng, làn Git do môi trường chủ cung cấp (lộ trình) hoặc cây làm việc dùng chung. | [PROCESS, mục 2](PROCESS.vi.md#concepts) |
 | Checklist SPEC (lộ trình) | Danh sách kiểm khi rà đặc tả trước Cổng 1. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
 | Đối soát / đối soát mở rộng (lộ trình) | Kiểm chứng cứ và truy vết hai chiều từ câu chuyện đến tiêu chí đo. Rà mở rộng so thêm luật, tệp sàn, hồ sơ đang mở, ca biên và hoàn tác. | [PROCESS, mục 3](PROCESS.vi.md#steps) |
 | Khoá test bằng biên nhận (lộ trình) | Ghi lệnh, lỗi khi test đỏ, mã băm và người soát. Đối chiếu lại mã băm khi test xanh. | [PROCESS, mục 3](PROCESS.vi.md#steps) |

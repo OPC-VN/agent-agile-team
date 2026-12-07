@@ -35,12 +35,12 @@ updated: 2026-12-07
 |---|---|
 | Sáu bước từ tiếp nhận đến bài học, hai cổng duyệt | Quy trình bảy bước (lộ trình), có Bước 0 để bật và Bước 2 để nghiên cứu |
 | Công tắc theo phiên hoặc theo repo, chế độ auto và manual | Autopilot (lộ trình) có hai mức uỷ quyền |
-| Bốn tài liệu SPEC, PLAN, PROGRESS, REPORT từ cỡ vừa và HANDOFF khi cần | `RESEARCH.md` và `SUMMARY.html` (lộ trình), cùng bảng ánh xạ tên tài liệu OpcOS (lộ trình) |
+| Bốn tài liệu SPEC, PLAN, PROGRESS, REPORT từ cỡ vừa và HANDOFF khi cần | `RESEARCH.md` và `SUMMARY.html` (lộ trình), tương thích với bộ tên tài liệu của môi trường gọi (lộ trình) |
 | Rà SPEC/PLAN, bảng truy vết và kiểm định độc lập | Checklist SPEC, đối soát hai chiều, khoá test bằng biên nhận, luật hội tụ (lộ trình) |
 | Skill `worktrees` hướng dẫn dùng cây làm việc tách riêng | Tuỳ chọn cách ly `isolation` (lộ trình) |
 | Skill riêng theo nhóm công việc | Một skill gốc và 12 nhánh (lộ trình) |
 
-Luật hiện hành nằm trong [AGENTS.md](../AGENTS.md) và [quy trình sáu bước](../method/process.md). Các phần có nhãn lộ trình dẫn theo bản phân tích lộ trình đã duyệt 07/12/2026.
+Luật hiện hành nằm trong [AGENTS.md](../AGENTS.md) và [quy trình sáu bước](../method/process.md).
 
 <a name="concepts"></a>
 
@@ -67,11 +67,11 @@ Luật hiện hành nằm trong [AGENTS.md](../AGENTS.md) và [quy trình sáu b
 | Đối soát / đối soát mở rộng (lộ trình) | Đối chiếu nguồn với SPEC, truy vết xuôi và ngược từ câu chuyện đến tiêu chí đo. Rà mở rộng so thêm luật, tệp sàn, hồ sơ đang mở, ca biên và hoàn tác. |
 | Khoá test bằng biên nhận (lộ trình) | Ghi lệnh, lỗi khi test đỏ, mã băm SHA-256 của tệp test và người soát. Khi test xanh, so lại mã băm. |
 | Luật hội tụ (lộ trình) | Yêu cầu thiếu kết quả kiểm Đạt quay lại thực thi. Tối đa ba vòng sửa mỗi lượt giao. |
-| `isolation` (lộ trình) | Cách ly sprint bằng cây làm việc riêng, làn Git của OpcOS hoặc cây làm việc dùng chung, tùy cỡ và điều kiện. |
+| `isolation` (lộ trình) | Cách ly sprint bằng cây làm việc riêng, làn Git do môi trường chủ cung cấp (lộ trình) hoặc cây làm việc dùng chung, tùy cỡ và điều kiện. |
 | Lát | Một gói việc của lộ trình. Mã sprint được cấp khi mở lát. Các lát trong một đợt có thể chạy song song nếu phạm vi tệp tách nhau. |
 | Mã hồ sơ và mã mục | Sổ cấp mã ổn định cho yêu cầu, tính năng và sprint. Mỗi tài liệu dùng tiền tố riêng cho các mục bên trong. |
 | `SUMMARY.html` (lộ trình) | Bản HTML tự chứa cho người đọc, sinh sau khi gộp và đẩy thành công theo lời cấp. Nội dung và số liệu lấy từ hồ sơ đã kiểm. |
-| Mission và Task trong Orbit (lộ trình) | Một sprint là một Mission, mỗi việc là một Task có vòng sửa riêng, chạy trong Khung đã được người dùng ký. |
+| Bộ điều phối bên ngoài (lộ trình) | Điều phối sprint và các việc trong phạm vi người dùng cấp. Mỗi việc có vòng sửa riêng. |
 
 Quy tắc đặt mã, kèm tên ngắn, giữ mã khi bỏ mục và tham chiếu chéo nằm trong [id-convention](../skills/id-convention/SKILL.md).
 
@@ -119,7 +119,7 @@ Bước 0 (lộ trình) là thao tác mở quy trình. Bảy bước làm việc
 | 6 | REPORT → Cổng 2 → xử lý nhánh (lộ trình) | Người ký nghiệm thu. Khi Đạt và có lời cấp, gộp, đẩy và dọn cây làm việc. Điều phối sinh `SUMMARY.html` (lộ trình) sau khi gộp và đẩy thành công. |
 | 7 | Bài học (lộ trình) | Analyst ghi bài học và đề xuất điều chỉnh luật nếu cần. |
 
-**Cách ly sprint (lộ trình).** Tuỳ chọn `isolation` (lộ trình) mặc định dùng `worktree` từ cỡ vừa và đặt cây làm việc ngoài thư mục plugin. `lane` dùng làn Git của OpcOS khi có hỗ trợ. `shared` dành cho làm thẳng và cỡ rất nhỏ.
+**Cách ly sprint (lộ trình).** Tuỳ chọn `isolation` (lộ trình) mặc định dùng `worktree` từ cỡ vừa và đặt cây làm việc ngoài thư mục plugin. `lane` dùng làn Git do môi trường chủ cung cấp (lộ trình) khi có hỗ trợ. `shared` dành cho làm thẳng và cỡ rất nhỏ.
 
 **Nghiên cứu (lộ trình).** Từ cỡ vừa, bổ sung vào đúng một tệp `RESEARCH.md` (lộ trình) ở thư mục plan, cạnh SPEC và PLAN. Dùng mục Nghiên cứu trong `SPRINT.md` hoặc `TASK.md` cho cỡ tương ứng. Vị trí `evidence/` dành cho các bằng chứng khác.
 
@@ -147,7 +147,7 @@ Bảng công tắc áp dụng ở Claude Code khi trình xử lý lệnh của p
 | `/agent-agile-team:agile autopilot` (lộ trình) | Chưa có, gõ lệnh này không làm gì. |
 | `/agent-agile-team:agile autopilot gate2` (lộ trình) | Chưa có, gõ lệnh này không làm gì. |
 
-Claude Code cũng nhận dạng dạng ngắn `/agile`. Khi phiên thiếu dòng trạng thái của `SessionStart`, kiểm xem plugin và hook (trình xử lý sự kiện) đã chạy. Skill chỉ đọc và báo trạng thái, đồng thời ghi một vướng mắc tạm dừng cho mỗi sprint mở sau lệnh `stop` có hiệu lực. Xem [skill agile](../skills/agile/SKILL.md).
+Hook (trình xử lý sự kiện) của Claude Code áp dụng lệnh `/agent-agile-team:agile` do người dùng gõ. Khi phiên thiếu dòng trạng thái của `SessionStart`, kiểm xem plugin và hook đã chạy. Skill báo trạng thái công tắc. Sau lệnh `stop` có hiệu lực, skill ghi một vướng mắc tạm dừng cho mỗi sprint mở. Xem [skill agile](../skills/agile/SKILL.md).
 
 | Lệnh hỗ trợ | Tác dụng |
 |---|---|
@@ -272,10 +272,11 @@ Gate Delegate chỉ có thể hoãn, bỏ hoặc đổi cách làm. Ghi mục b�
 |---|---|---|
 | Làm thẳng | Một đến hai thao tác đã rõ kết quả, hoặc người dùng nói rõ không cần sprint. | Không mở hồ sơ sprint. Tự kiểm bằng bằng chứng mới chạy. Mọi rào và điều cấm vẫn áp dụng. |
 | Rất nhỏ | Đổi chữ hoặc một chỗ, không đổi hành vi hay quyền. | `TASK.md` với Kế hoạch và Kết quả. Cổng 1 đạt theo lời giao, Cổng 2 gộp vào báo cuối. Nếu duyệt thay, Tech Reviewer ký, không có Gate Delegate riêng. Tự kiểm ghi chưa độc lập, kết luận tối đa Đạt có điều kiện. |
-| Nhỏ | Một yêu cầu, sửa cục bộ luồng đã có, không đổi hợp đồng. Tối đa bốn việc cấp một và ước tính tối đa tám phiên agent. | `SPRINT.md` gộp SPEC, PLAN, PROGRESS, REPORT. Một reviewer độc lập kiểm cả nghiệp vụ lẫn kỹ thuật. Có hai cổng thật. |
+| Nhỏ | Một yêu cầu chức năng, sửa cục bộ luồng đã có, không đổi hợp đồng, giao diện hoặc schema và không có quyết định kiến trúc. Tối đa bốn việc cấp một và ước tính tối đa tám phiên agent. | `SPRINT.md` gộp SPEC, PLAN, PROGRESS, REPORT. Một reviewer độc lập kiểm cả nghiệp vụ lẫn kỹ thuật. Có hai cổng thật. |
 | Vừa | Hành vi hoặc luồng mới, hay nhiều hơn một yêu cầu chức năng. | Bốn tệp đầy đủ. Tech Reviewer hoặc Advisor rà PLAN trước Cổng 1, hai vai kiểm định ở Bước 4. |
 | Lớn | Nhiều phần, đổi hợp đồng, giao diện hoặc cấu trúc dữ liệu, hay rủi ro cao. | Bốn tệp, mục đổi hợp đồng, bản ghi quyết định kiến trúc (ADR) và kế hoạch hoàn tác. Có kiểm định chuyên đề, diễn tập chuyển đổi dữ liệu khi áp dụng và kiểm hoàn tác ở Cổng 2. |
-| Chương trình | Nhiều mục tiêu hoặc nhiều lát, mỗi sprint một mục tiêu. | `ROADMAP.md` xếp thứ tự các lát, từng sprint giữ hồ sơ và cổng theo cỡ của nó. |
+
+Một mục tiêu cần từ hai sprint trở lên là một chương trình, theo dõi trong `ROADMAP.md`. Mỗi sprint là một lát có cỡ, hồ sơ và cổng riêng.
 
 Rủi ro chỉ nâng cỡ. Nếu phân vân giữa hai cỡ, chọn cỡ cao hơn. Người dùng là người quyết hạ cỡ ở Cổng 1. Xem [quy tắc định cỡ](../method/sizing.md).
 
@@ -312,17 +313,7 @@ Sổ gốc cấp mã **request** (RQ), **sprint** (SPR) và xếp các lát tron
 
 Xem [khuôn tài liệu](../templates/README.md) và [ghi sổ tại cổng](../method/process.md#11-ghi-sổ-tại-cổng).
 
-### Ánh xạ tên tài liệu OpcOS (lộ trình)
-
-| Tên ở OpcOS | Bộ tên chung dự kiến (lộ trình) |
-|---|---|
-| PLAN | `PLAN.md` cùng `SPEC.md` khi cần tách đặc tả (lộ trình). |
-| CHANGESET | `PROGRESS.md` và bản chênh lệch tệp (lộ trình). |
-| VERIFICATION | `REPORT.md`, gồm kết quả từng phép kiểm (lộ trình). |
-| HANDOFF | `HANDOFF.md` khi cần chuyển phiên (lộ trình). |
-| Nghiên cứu và tổng kết | Bổ sung `RESEARCH.md` và `SUMMARY.html` (lộ trình). |
-
-Ánh xạ tên OpcOS (lộ trình) giữ nguyên hồ sơ lịch sử. Phần mở rộng agile gồm hai cổng, mã định danh, sổ và vai Gate Delegate.
+Dự kiến tương thích với bộ tên tài liệu của môi trường gọi (lộ trình).
 
 <a name="skills"></a>
 
@@ -348,7 +339,7 @@ Bộ 13 skill (lộ trình) được gom sau bản 0.21.0.
 
 | Skill dự kiến (lộ trình) | Loại | Nội dung gom | Khi dùng |
 |---|---|---|---|
-| `agile` (lộ trình) | Gốc | Công tắc, chế độ, bản đồ bước, định tuyến, mã, cỡ, rào, vai, báo tiến độ, goal và mẫu Orbit. | Khi agile bật hoặc người dùng gọi lệnh. |
+| `agile` (lộ trình) | Gốc | Công tắc, chế độ, bản đồ bước, định tuyến, mã, cỡ, rào, vai, báo tiến độ, goal và mẫu quy trình cho bộ điều phối bên ngoài (lộ trình). | Khi agile bật hoặc người dùng gọi lệnh. |
 | `sprint-plan` (lộ trình) | Quy trình | Tiếp nhận, nghiên cứu, đối soát mở rộng, SPEC, PLAN, rà kế hoạch, ADR và Cổng 1. | Bước 1–3. |
 | `sprint-run` (lộ trình) | Quy trình | Thực thi, cách ly `isolation` (lộ trình), vòng kiểm định và theo dõi phiên. | Bước 4–5. |
 | `sprint-close` (lộ trình) | Quy trình | Tiền kiểm, Cổng 2, đồng bộ tài liệu, ghi chú phát hành, bài học và chọn cách xử lý nhánh. | Bước 6–7. |
@@ -372,5 +363,4 @@ Bố cục skill (lộ trình) dùng các thư mục phẳng dưới `skills/`. 
 
 - [Luật lõi](../AGENTS.md), [quy trình](../method/process.md), [công tắc và quyền](../method/agile.md), [cỡ việc](../method/sizing.md), [thang chữ](../method/severity.md) và [bằng chứng](../method/evidence.md).
 - [Hướng dẫn sprint đầu tiên](GUIDE.vi.md), [tổng quan plugin](OVERVIEW.vi.md) và [bảng thuật ngữ](GLOSSARY.md).
-- [Trang sơ đồ quy trình](process/index.html), được bổ sung cùng bộ tài liệu.
-- Nguồn cho các mục có nhãn (lộ trình) là bản phân tích lộ trình đã duyệt 07/12/2026.
+- Trang offline có ba sơ đồ quy trình đích (lộ trình). [Trang sơ đồ quy trình](process/index.html)

@@ -35,12 +35,12 @@ updated: 2026-12-07
 |---|---|
 | Six steps from intake through lessons, with two approval gates | Seven-step workflow (roadmap), with Step 0 to enable agile and Step 2 for research |
 | Session or repository switch, auto and manual modes | Two levels of delegation with Autopilot (roadmap) |
-| Four documents from medium size upward: SPEC, PLAN, PROGRESS, REPORT, plus HANDOFF as needed | `RESEARCH.md` and `SUMMARY.html` (roadmap), plus a document name mapping for OpcOS (roadmap) |
+| Four documents from medium size upward: SPEC, PLAN, PROGRESS, REPORT, plus HANDOFF as needed | `RESEARCH.md` and `SUMMARY.html` (roadmap), with compatibility for the calling environment's document names (roadmap) |
 | SPEC and PLAN review, a traceability table, and independent verification | SPEC checklist, two-way reconciliation, test lock receipts, and the convergence rule (roadmap) |
 | The `worktrees` skill covers separated working trees | Sprint `isolation` option (roadmap) |
 | Individual skills grouped by work type | One root skill and 12 branches (roadmap) |
 
-The active rules live in [AGENTS.md](../AGENTS.md) and the [six-step process](../method/process.md). The roadmap sections follow the roadmap analysis approved on 7 December 2026.
+The active rules live in [AGENTS.md](../AGENTS.md) and the [six-step process](../method/process.md).
 
 <a name="concepts"></a>
 
@@ -67,11 +67,11 @@ The active rules live in [AGENTS.md](../AGENTS.md) and the [six-step process](..
 | Reconciliation and extended reconciliation (roadmap) | Check research against SPEC and trace stories through measurable criteria in both directions. The extended pass checks rules, floor files, open work, edge cases, and rollback. |
 | Test lock receipt (roadmap) | Record the command, the failing test result, the test file's SHA-256 hash, and the reviewer. Compare the hash when the test passes. |
 | Convergence rule (roadmap) | A requirement without a passing verification result returns to execution. At most three repair rounds per assignment. |
-| `isolation` (roadmap) | Isolate a sprint with a separate working tree, an OpcOS Git lane, or a shared working tree, subject to work size and availability. |
+| `isolation` (roadmap) | Isolate a sprint with a separate working tree, a Git lane provided by the host environment (roadmap), or a shared working tree, subject to work size and availability. |
 | Slice | One package of roadmap work. It receives a sprint identifier when opened. Slices in a wave can run in parallel when their file scopes are separate. |
 | Record and item identifiers | Registers allocate stable identifiers for requests, features, and sprints. Each document has its own prefixes for items. |
 | `SUMMARY.html` (roadmap) | A self-contained HTML summary for readers, generated after an authorized merge and push succeed. It draws its content and numbers from verified records. |
-| Orbit Mission and Task (roadmap) | One Mission per sprint and one Task per work item, each with its own repair cycle, within the framework signed by the user. |
+| External orchestrator (roadmap) | Coordinates sprints and work items within the scope authorized by the user. Each work item has its own repair cycle. |
 
 See [id-convention](../skills/id-convention/SKILL.md) for identifiers, short names, dropped items, and cross-references.
 
@@ -119,7 +119,7 @@ Step 0 (roadmap) enables the process. The seven work steps are numbered 1 throug
 | 6 | REPORT → Gate 2 → branch handling (roadmap) | The signer accepts the result. A pass and authorization allow merge, push, and working-tree cleanup. The coordinator generates `SUMMARY.html` (roadmap) after the merge and push succeed. |
 | 7 | Lessons (roadmap) | The Analyst records lessons and proposes rule changes when warranted. |
 
-**Sprint isolation (roadmap).** The `isolation` option (roadmap) defaults to `worktree` at medium size or above and places the working tree outside the plugin directory. `lane` uses an OpcOS Git lane once supported. `shared` is for direct and tiny work.
+**Sprint isolation (roadmap).** The `isolation` option (roadmap) defaults to `worktree` at medium size or above and places the working tree outside the plugin directory. `lane` uses a Git lane provided by the host environment (roadmap) once supported. `shared` is for direct and tiny work.
 
 **Research (roadmap).** For medium and larger sprints, maintain one `RESEARCH.md` (roadmap) directly in the plan directory, alongside SPEC and PLAN. Use a research section in `SPRINT.md` or `TASK.md` for the corresponding smaller sizes. The `evidence/` directory holds other evidence.
 
@@ -147,7 +147,7 @@ The switch table applies in Claude Code when the plugin's command hook has run.
 | `/agent-agile-team:agile autopilot` (roadmap) | Unavailable. Typing this command does nothing. |
 | `/agent-agile-team:agile autopilot gate2` (roadmap) | Unavailable. Typing this command does nothing. |
 
-Claude Code also recognizes the short form `/agile`. If a session has no `SessionStart` state line, check whether the plugin and hook ran. The skill reads and reports state and records one pause blocker per open sprint after an effective `stop`. See the [agile skill](../skills/agile/SKILL.md).
+The Claude Code hook applies `/agent-agile-team:agile` when typed by the user. If a session has no `SessionStart` state line, check whether the plugin and hook ran. The skill reports the switch state. After an effective `stop`, it records one pause blocker per open sprint. See the [agile skill](../skills/agile/SKILL.md).
 
 | Support command | Effect |
 |---|---|
@@ -272,10 +272,11 @@ The Gate Delegate can defer, drop, or change the approach. Record the blocked ac
 |---|---|---|
 | Direct work | One or two actions with a clear result, or the user explicitly says no sprint is needed. | No sprint records. Self-check using fresh evidence. Guards and prohibited actions still apply. |
 | Tiny | A wording or single-location change without a change to behavior or permissions. | `TASK.md` with Plan and Result. Gate 1 is approved by the assignment, and Gate 2 is included in the final response. A Tech Reviewer signs if delegated, with no separate Gate Delegate. Record that self-checks are not independent, with a verdict of at most Conditional pass. |
-| Small | One requirement and a local change to an existing flow, with no contract change. At most four top-level tasks and eight estimated agent sessions. | `SPRINT.md` combines SPEC, PLAN, PROGRESS, and REPORT. One independent reviewer covers business and technical concerns. Both gates apply. |
+| Small | One functional requirement and a local change to an existing flow, with no change to a contract, interface, or schema and no architecture decision. At most four top-level tasks and eight estimated agent sessions. | `SPRINT.md` combines SPEC, PLAN, PROGRESS, and REPORT. One independent reviewer covers business and technical concerns. Both gates apply. |
 | Medium | A new behavior or flow, or more than one functional requirement. | Four full records. A Tech Reviewer or Advisor reviews PLAN before Gate 1, and both reviewer roles verify in Step 4. |
 | Large | Multiple parts, a contract, interface or schema change, or high risk. | Four records, a contract change section, an architecture decision record (ADR), and a rollback plan. Add specialist review, rehearse applicable data migration, and check rollback at Gate 2. |
-| Program | Multiple goals or slices, with one goal per sprint. | `ROADMAP.md` schedules the slices. Each sprint keeps the records and gates appropriate to its size. |
+
+A goal that takes two or more sprints is a program tracked in `ROADMAP.md`. Each sprint is a slice with its own size, records, and gates.
 
 Risk raises the size. When in doubt between two sizes, select the larger one. A reduction is for the user to decide at Gate 1. See the [sizing rules](../method/sizing.md).
 
@@ -312,17 +313,7 @@ The root registers allocate **request** (RQ) and **sprint** (SPR) identifiers an
 
 See the [record templates](../templates/README.md) and [register updates at each gate](../method/process.md#11-ghi-sổ-tại-cổng).
 
-### OpcOS document name mapping (roadmap)
-
-| Name in OpcOS | Proposed common name set (roadmap) |
-|---|---|
-| PLAN | `PLAN.md` and `SPEC.md` when the specification needs a separate file (roadmap). |
-| CHANGESET | `PROGRESS.md` and the file diff (roadmap). |
-| VERIFICATION | `REPORT.md`, containing the verification results (roadmap). |
-| HANDOFF | `HANDOFF.md` when switching sessions (roadmap). |
-| Research and summary | Add `RESEARCH.md` and `SUMMARY.html` (roadmap). |
-
-The OpcOS name mapping (roadmap) preserves historical records. The agile extensions include the gates, identifiers, registers, and Gate Delegate.
+Compatibility with the calling environment's document names is planned (roadmap).
 
 <a name="skills"></a>
 
@@ -348,7 +339,7 @@ The 13-skill set (roadmap) is scheduled for consolidation after release 0.21.0.
 
 | Proposed skill (roadmap) | Kind | Work grouped under it | When to use it |
 |---|---|---|---|
-| `agile` (roadmap) | Root | Switch, modes, steps, routing, identifiers, sizing, guard rules, roles, progress reporting, goal, and Orbit workflow template. | Agile is on or the user types a command. |
+| `agile` (roadmap) | Root | Switch, modes, steps, routing, identifiers, sizing, guard rules, roles, progress reporting, goal, and a workflow template for an external orchestrator (roadmap). | Agile is on or the user types a command. |
 | `sprint-plan` (roadmap) | Process | Intake, research, extended reconciliation, SPEC, PLAN, plan review, ADR, and Gate 1. | Steps 1–3. |
 | `sprint-run` (roadmap) | Process | Execution, `isolation` (roadmap), verification loop, and session monitoring. | Steps 4–5. |
 | `sprint-close` (roadmap) | Process | Preflight, Gate 2, documentation sync, release notes, lessons, and branch handling. | Steps 6–7. |
@@ -372,5 +363,4 @@ The skill consolidation (roadmap) preserves the commands typed by users in secti
 
 - [Core rules](../AGENTS.md), [process](../method/process.md), [switch and authorization](../method/agile.md), [sizing](../method/sizing.md), [severity](../method/severity.md), and [evidence](../method/evidence.md).
 - [First sprint guide](GUIDE.md), [plugin overview](OVERVIEW.md), and [glossary](GLOSSARY.md).
-- [Process diagrams](process/index.html), to be added with the documentation set.
-- The source for sections marked (roadmap) is the roadmap analysis approved on 7 December 2026.
+- The offline page contains three diagrams of the target workflow (roadmap). [Process diagrams](process/index.html)

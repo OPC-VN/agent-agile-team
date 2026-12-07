@@ -1,8 +1,8 @@
 # Hướng dẫn dùng — sprint đầu tiên
 
-> **Kết luận:** bạn giao việc bằng lời thường, trả lời **một tin trao đổi** lúc tiếp nhận (agent nhắc lại mục
-> tiêu, hỏi phản biện, khuyến nghị bậc việc và có mở sprint không), rồi chỉ phải lên tiếng **hai lần** — "duyệt"
-> ở Cổng 1 và "Đạt / Đạt có điều kiện / Không đạt" ở Cổng 2. Mọi bước còn lại agent tự làm, tự ghi sổ, và nhờ
+> **Kết luận:** trong Claude Code, gõ `/agent-agile-team:agile` để bật chế độ auto. Gate Delegate ký hai cổng
+> trong phạm vi bạn cấp, bạn đọc báo cáo cuối và mục «Việc cần người». Muốn tự ký, gõ `/agent-agile-team:agile manual`
+> rồi trả lời "duyệt" ở Cổng 1 và "Đạt / Đạt có điều kiện / Không đạt" ở Cổng 2. Agent thực thi, ghi sổ và nhờ
 > **agent khác** kiểm. Việc 1–2 thao tác rõ, hay bạn nói "không cần sprint", thì agent **làm thẳng**, không hồ sơ.
 > File này dẫn bạn đi một sprint thật từ đầu tới cuối.
 
@@ -45,27 +45,28 @@ python "$HOME\agent-agile-team\scripts\init.py" . --apply
 
 | Bước | Bạn | Agent |
 |---|---|---|
-| 1. Tiếp nhận | Nói yêu cầu bằng lời thường; trả lời **một tin** của agent: mục tiêu đúng chưa, câu hỏi phản biện, bậc việc và có mở sprint không | Đọc và phân tích, gửi **một tin gom** (nhắc lại mục tiêu, câu hỏi phản biện, khuyến nghị bậc: làm thẳng / rất nhỏ / nhỏ / vừa / lớn, có mở sprint không). Bạn xác nhận rồi mới ghi dòng `RQ-` vào REQUESTS kèm câu trả lời của bạn, rủi ro, giả định, câu hỏi còn lại. Không hỏi lẻ nhiều lượt. Việc **làm thẳng** (1–2 thao tác rõ, hoặc bạn nói "không cần sprint"): làm ngay, không hồ sơ, vẫn kiểm và báo trong lời trả lời |
-| 2. SPEC rồi PLAN | **Cổng 1:** đọc bản tóm tắt, trả lời "duyệt" hoặc "điều chỉnh: …" | Mở sprint bằng `init --sprint`, viết SPEC + PLAN; từ cỡ vừa nhờ reviewer soát PLAN trước khi trình. Chưa duyệt thì **không viết code** |
+| 1. Tiếp nhận | Nói yêu cầu bằng lời thường. Bạn có thể điều chỉnh mục tiêu, bậc việc hoặc quyết định mở sprint trong **một tin** của agent | Gửi **một tin gom** với mục tiêu, câu hỏi, bậc khuyến nghị và có mở sprint không. Agent tiếp tục theo khuyến nghị nếu bạn không điều chỉnh, ghi yêu cầu vào REQUESTS khi mở sprint. Việc **làm thẳng** (1–2 thao tác rõ, hoặc bạn nói "không cần sprint") thì làm ngay, không mở hồ sơ, vẫn kiểm và báo trong lời trả lời |
+| 2. SPEC rồi PLAN | **Cổng 1** ở chế độ manual: đọc bản tóm tắt và trả lời "duyệt" hoặc "điều chỉnh: …". Ở auto, Gate Delegate ký trong phạm vi bạn cấp | Mở sprint bằng `init --sprint`, viết SPEC + PLAN; từ cỡ vừa nhờ reviewer soát PLAN trước khi trình. Chưa duyệt thì **không viết code** |
 | 3. Thực thi | Không cần làm gì | Làm từng việc theo PLAN, cập nhật PROGRESS kèm bằng chứng; chỗ PLAN chưa nói thì tự quyết và ghi một dòng `Phán quyết:` |
-| 4. Kiểm định | Không cần làm gì | Agent **khác** người làm kiểm; còn lỗi nặng thì quay lại bước 3. Sau 3 vòng còn lỗi → hỏi bạn làm tiếp hay dừng |
-| 5. REPORT | **Cổng 2:** kết luận Đạt / Đạt có điều kiện / Không đạt | Viết REPORT (kết luận trước, cách dùng, cách hoàn tác, việc để lại), nợ còn lại thành dòng `RQ-` mới |
+| 4. Kiểm định | Ở chế độ manual, quyết làm tiếp hay dừng nếu sau ba vòng kiểm định vẫn còn phát hiện mức Chặn hoặc Phải sửa | Agent độc lập kiểm. Còn phát hiện mức Chặn hoặc Phải sửa thì quay lại bước 3. Nếu sau ba vòng vẫn còn, ở chế độ auto, Gate Delegate quyết trong phạm vi bạn cấp |
+| 5. REPORT | **Cổng 2** ở chế độ manual: ký Đạt / Đạt có điều kiện / Không đạt. Ở auto, Gate Delegate ký trong phạm vi bạn cấp và bạn đọc báo cáo cuối | Viết REPORT (kết luận trước, cách dùng, cách hoàn tác, việc để lại), nợ còn lại thành dòng `RQ-` mới |
 | 6. Bài học | Quyết có nâng bài học thành luật hay không | Ghi bài học vào nơi môi trường quy định; bài quan trọng chỉ **đề xuất** nâng |
 
 Ở mỗi cổng, bạn có thể xin vai kiểm định (Tier 3–4) **khuyến nghị** về lựa chọn, lý do và chi phí nếu sai.
 Muốn vai kiểm định **duyệt thay**, bạn cần nêu lời cấp quyền có phạm vi và hạn. Nói "Thu hồi duyệt thay SPR-NN." để dừng ngay. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
 
-Câu lệnh mẫu để bắt đầu: *"Dùng agent-agile-team: thêm chức năng tra cứu đơn theo mã cho dự án này."*
+Trong Claude Code, gõ `/agent-agile-team:agile` hoặc `/agent-agile-team:agile manual`, rồi giao việc bằng lời thường. Ví dụ, *"Thêm chức năng tra cứu đơn theo mã cho dự án này."*
 
 Khi chạy sprint hiện nay, dùng sáu bước ở trên. Quy trình bảy bước (lộ trình) dự kiến thêm bước Nghiên cứu trước SPEC và PLAN, còn Autopilot (lộ trình) thêm các mức uỷ quyền ký cổng.
 Xem các lệnh dùng được và quy trình dự kiến trong [tài liệu quy trình](PROCESS.vi.md).
 
-## 4. Khi nào agent được dừng hỏi bạn
+## 4. Khi nào agent dừng và ai quyết
 
-Ngoài tin trao đổi lúc tiếp nhận và hai cổng, agent chỉ dừng hỏi khi: (a) sắp làm việc **không hoàn tác được**, (b) chạm **bảo mật hoặc
-secret**, (c) sắp tác động **ra ngoài phạm vi** đã giao (push, deploy, gửi tin, sửa file ngoài dự án), (d) PLAN
-hỏng vì giả định sai. Cộng thêm: sau 3 vòng kiểm định còn lỗi, và khi model của một tier cạn hạn mức. Agent hỏi
-ngoài các trường hợp này là lỗi quy trình — bạn cứ nhắc.
+Agent ghi vướng mắc khi gặp (a) **hành động không hoàn tác được**, (b) **bảo mật hoặc secret**, (c) tác động **ra ngoài
+phạm vi** đã giao, hoặc (d) **PLAN hỏng vì giả định sai**. Ở auto, agent dừng bước liên quan khi gặp (a), (b) hoặc một trong
+[bảy mục luôn chặn](PROCESS.vi.md#always-blocked), rồi đưa vào mục «Việc cần người» của báo cáo cuối. Với (c), agent dừng
+bước liên quan. Gate Delegate quyết trong phạm vi lời cấp hoặc ghi việc cần quyết vào báo cáo cuối. PLAN hỏng (d) thì dừng sprint. Ở manual,
+bạn quyết tại các điểm dừng và ký hai cổng. Nếu model của một tier cạn hạn mức, agent dừng phần việc đó và ghi vướng mắc vào báo cáo cuối.
 
 ## 5. Ba công cụ giữ sổ sách
 

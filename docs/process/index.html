@@ -130,13 +130,13 @@ tbody tr:last-child > * { border-bottom: 0; }
     <div data-lang="en">
       <h2>Three workflow diagrams (roadmap)</h2>
       <figure class="mode">
-        <h3>Auto (default)</h3>
+        <h3>Auto (target, roadmap)</h3>
         <div class="scroll diagram-frame" role="region" aria-label="Workflow diagram for auto mode (roadmap)" tabindex="0">
           <div class="diagram-canvas">
             <img src="diagrams/agile-auto.svg" alt="Workflow diagram for auto mode (roadmap)" width="1389" height="915" loading="lazy">
           </div>
         </div>
-        <figcaption>In default auto mode, the Gate Delegate (Tier 4) signs both gates within the authorization. A person signs directly for protected files and decides when Gate 2 is a conditional pass. Step 2 (roadmap) uses and expands the existing <code>RESEARCH.md</code> (roadmap), or starts research and discussion if the file is missing.</figcaption>
+        <figcaption>In the target auto workflow (roadmap), the Gate Delegate (Tier 4) signs both gates within the authorization. A person signs directly for protected files and decides when Gate 2 is a conditional pass. Step 2 (roadmap) uses and expands the existing <code>RESEARCH.md</code> (roadmap), or starts research and discussion if the file is missing.</figcaption>
       </figure>
       <figure class="mode">
         <h3>Manual</h3>
@@ -160,13 +160,13 @@ tbody tr:last-child > * { border-bottom: 0; }
     <div data-lang="vi" hidden>
       <h2>Ba sơ đồ quy trình (lộ trình)</h2>
       <figure class="mode">
-        <h3>Auto (mặc định)</h3>
+        <h3>Auto (quy trình đích, lộ trình)</h3>
         <div class="scroll diagram-frame" role="region" aria-label="Sơ đồ quy trình chế độ auto (lộ trình)" tabindex="0">
           <div class="diagram-canvas">
             <img src="diagrams/agile-auto.svg" alt="Sơ đồ quy trình chế độ auto (lộ trình)" width="1389" height="915" loading="lazy">
           </div>
         </div>
-        <figcaption>Ở chế độ auto mặc định, người được ủy quyền duyệt cổng (Tier 4) ký hai cổng trong phạm vi đã cấp. Người dùng ký trực tiếp khi công việc chạm tệp được bảo vệ và quyết khi Cổng 2 ra «Đạt có điều kiện». Bước 2 (lộ trình) dùng và bổ sung <code>RESEARCH.md</code> (lộ trình) nếu đã có, hoặc bắt đầu nghiên cứu và thảo luận để tạo tệp.</figcaption>
+        <figcaption>Trong quy trình đích của chế độ auto (lộ trình), người được ủy quyền duyệt cổng (Tier 4) ký hai cổng trong phạm vi đã cấp. Người dùng ký trực tiếp khi công việc chạm tệp được bảo vệ và quyết khi Cổng 2 ra «Đạt có điều kiện». Bước 2 (lộ trình) dùng và bổ sung <code>RESEARCH.md</code> (lộ trình) nếu đã có, hoặc bắt đầu nghiên cứu và thảo luận để tạo tệp.</figcaption>
       </figure>
       <figure class="mode">
         <h3>Manual</h3>
@@ -197,7 +197,7 @@ tbody tr:last-child > * { border-bottom: 0; }
           <thead>
             <tr>
               <th scope="col">Decision point</th>
-              <th scope="col">Auto (available today)</th>
+              <th scope="col">Auto (target, roadmap)</th>
               <th scope="col">Autopilot with human Gate 2 (roadmap)</th>
               <th scope="col">Full Autopilot (roadmap)</th>
             </tr>
@@ -290,6 +290,7 @@ tbody tr:last-child > * { border-bottom: 0; }
           </tbody>
         </table>
       </div>
+      <p>In the current release, a conditional pass at Gate 2 in auto mode leads to one repair round before a Gate Delegate signs again in a fresh session. Tagging and releasing require authorization in PLAN and a pass at Gate 2. In manual mode, you sign both gates and make the decision at each stop. See <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.md#gates">the current gate rules</a>.</p>
     </div>
     <div data-lang="vi" hidden>
       <h2>So sánh chế độ</h2>
@@ -298,7 +299,7 @@ tbody tr:last-child > * { border-bottom: 0; }
           <thead>
             <tr>
               <th scope="col">Điểm trong quy trình</th>
-              <th scope="col">Auto (đang có)</th>
+              <th scope="col">Auto (quy trình đích, lộ trình)</th>
               <th scope="col">Autopilot giữ Cổng 2 (lộ trình)</th>
               <th scope="col">Autopilot toàn phần (lộ trình)</th>
             </tr>
@@ -391,6 +392,7 @@ tbody tr:last-child > * { border-bottom: 0; }
           </tbody>
         </table>
       </div>
+      <p>Ở bản hiện hành, trong chế độ auto, Cổng 2 «Đạt có điều kiện» dẫn tới một vòng sửa rồi Gate Delegate ký lại ở phiên mới. Gắn thẻ và phát hành cần lời cấp trong PLAN và Cổng 2 Đạt. Ở chế độ manual, bạn ký hai cổng và quyết tại từng điểm dừng. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.vi.md#gates">luật cổng hiện hành</a>.</p>
     </div>
   </section>
 
@@ -482,14 +484,14 @@ tbody tr:last-child > * { border-bottom: 0; }
       <h2>Screenshot</h2>
       <figure class="capture">
         <img src="../media/screen-process-tabs.png" width="1280" height="900" alt="Screenshot of the diagram page with tabs for each mode and the comparison table" loading="lazy">
-        <figcaption>Tabbed diagram page built with agent-graph-studio.</figcaption>
+        <figcaption>agent-graph-studio generates this separate tabbed preview during a rebuild. The preview is unavailable on this site. See the <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.md">rebuild guide</a>.</figcaption>
       </figure>
     </div>
     <div data-lang="vi" hidden>
       <h2>Ảnh màn hình</h2>
       <figure class="capture">
         <img src="../media/screen-process-tabs.png" width="1280" height="900" alt="Ảnh màn hình trang sơ đồ có các tab cho từng chế độ và bảng so sánh" loading="lazy">
-        <figcaption>Trang sơ đồ nhiều tab dựng bằng agent-graph-studio.</figcaption>
+        <figcaption>agent-graph-studio sinh bản xem trước nhiều tab riêng khi dựng lại. Site này chỉ có ảnh chụp của bản xem trước. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.md">cách dựng lại</a>.</figcaption>
       </figure>
     </div>
   </section>

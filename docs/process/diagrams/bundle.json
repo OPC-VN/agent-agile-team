@@ -124,7 +124,7 @@
       },
       "columns": [
         "Điểm trong quy trình",
-        "Auto (đang có)",
+        "Auto (quy trình đích, lộ trình)",
         "Autopilot giữ Cổng 2 (lộ trình)",
         "Autopilot toàn phần (lộ trình)"
       ],
