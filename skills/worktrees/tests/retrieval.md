@@ -3,12 +3,12 @@ skill: worktrees
 method: retrieval
 model: claude-sonnet-5-5
 tier: T3
-skill_sha: f23653b720bffe876ed3fe34d5cfe0b2800a6da8
-date: 2026-10-04
+skill_sha: c0d713147c3dab124716dd61138bc1d1f3f5f4c8
+date: 2026-12-08
 result: "strict 4/7 (+3 partial, 0 fail) — below threshold (≥4/5 scenario questions strict pass and the boundary question strict pass); points-right 7/7"
 agent_ids:
   questions: abe5bcf322f036c4e
-  answers: a5fb1194f757b0ca7
+  answers: a8b761b63d8bc7df0
 ---
 
 Đã đọc: `<gốc worktree>/skills/worktrees/SKILL.md`, thêm `references/integration-and-special-cases.md`
@@ -48,6 +48,8 @@ Cách chấm (một thước cho mọi tệp truy xuất): **Đạt** = trỏ đ
 - Skill không sửa thêm sau lượt này (giới hạn hai lượt của `TK13`); còn dưới ngưỡng thì điều phối ghi `CO`.
 
 ## Lịch sử
+
+Lượt lại 2026-12-08 (SPR-188 của OpcOS, sau commit `50a2add` TK6 thêm lõi làn vào › 2 (1b), › 3 và › 6): giữ nguyên bộ 7 câu, cột "Mục kỳ vọng" và cách chấm của lượt `TK13` lần 2 (đã cố định trong tệp này trước khi giao chủ thể); chủ thể mới (id ở `agent_ids.answers`, `claude-sonnet-5-5`, chỉ đọc `SKILL.md` và `references/integration-and-special-cases.md`); điều phối OpcOS chấm, không phải người sửa skill (Codex Sol sửa). Kết quả không đổi: câu 1, 2, 5, 7 Đạt; câu 3, 4, 6 Một phần với cùng chỗ thiếu ở mục cuối; points-right 7/7. Lượt `TK13` lần 2 trước đó: ngày 2026-10-04, `skill_sha` f23653b720bffe876ed3fe34d5cfe0b2800a6da8, chủ thể a5fb1194f757b0ca7, cùng `result`.
 
 Lượt `TK13` lần 1 (bộ câu độc lập đầu, ngày 2026-10-04, `skill_sha` fbcbc7509618b5c69a8f372a7125c106fb3719db, người soạn ad7571c8749be685c (câu ranh giới soạn lại: aa696805706ace3cf, vì bản đầu trùng câu cũ), chủ thể a0d95341d7037b278): `result` là `strict 3/7 (+4 partial, 0 fail) — below threshold (≥4/5 scenario questions strict pass and the boundary question strict pass); points-right 7/7`.
 Bảng lần 1 giữ nguyên chữ, nhãn `L1-n`:

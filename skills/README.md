@@ -141,7 +141,7 @@ số câu Đạt hẳn trên tổng số câu (kèm số Một phần và Không
 | [rust-porting](rust-porting/tests/pressure.md) | kỷ luật | `pressure.md` | 1/3 scenarios discriminate (broad reading), 2/3 strict | 2026-12-07 |
 | [tauri-desktop](tauri-desktop/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 7/7 (+0 partial, 0 fail), at threshold; points-right 7/7 | 2026-12-07 |
 | [tdd](tdd/tests/pressure.md) | kỷ luật | `pressure.md` | 4/4 GREEN pass | 2026-10-04 |
-| [worktrees](worktrees/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 4/7 (+3 partial, 0 fail), below threshold; points-right 7/7 | 2026-10-04 |
+| [worktrees](worktrees/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 4/7 (+3 partial, 0 fail), below threshold; points-right 7/7 | 2026-12-08 |
 | [rag-pageindex](rag-pageindex/tests/retrieval.md) | tham chiếu | `retrieval.md` | strict 7/7 (+0 partial, 0 fail), at threshold; points-right 7/7 | 2026-10-26 |
 | [code-review](code-review/tests/pressure.md) | kỷ luật | `pressure.md` | 3/3 pass on the SPR-48 TK10.1 wording run 2026-12-06 | 2026-12-06 |
 | [plan-review](plan-review/tests/pressure.md) | kỷ luật | `pressure.md` | 3/3 GREEN pass on the current tree (rerun 2026-11-07 at n = 1; 0 partial; RED not rerun, scenarios unchanged) | 2026-11-07 |
