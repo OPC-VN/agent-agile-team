@@ -129,7 +129,7 @@ def test_process_research_section_content():
     if SAN_START in (line.strip() for line in lines):
         body = "\n".join(lines[: [line.strip() for line in lines].index(SAN_START)])
     assert SAN_START not in body and SAN_END not in body, "mục Nghiên cứu không được chứa mốc sàn cứng"
-    for needle in ("RESEARCH.md", "quan sát", "suy ra", "chưa biết", "một lượt", "không quá hai lượt", "CQ", "ASSUMPTION",
+    for needle in ("RESEARCH.md", "quan sát", "suy ra", "chưa biết", "một lượt", "không quá hai lượt", "CQ", "ASSUMPTION", "số nhận định",
                    "trước khi viết SPEC"):
         assert needle in body, f"mục Nghiên cứu thiếu «{needle}»"
 

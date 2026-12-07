@@ -110,7 +110,7 @@ duyệt Cổng 1 thấy rõ chỗ nào là đoán. Bước này nằm sau khi m�
 - KHI Analyst và Architect thảo luận để làm rõ SPEC/PLAN THÌ mặc định **một lượt**; lượt hai chỉ khi còn bất đồng mức
   Chặn; không quá hai lượt; kết quả ghi vào mục Thảo luận của `RESEARCH.md`.
 - KHI chuyển sang SPEC THÌ: quan sát → Bối cảnh hoặc `FR`; suy ra → ASSUMPTION; chưa biết → `CQ` hoặc ASSUMPTION. Không
-  `FR`/`SC` nào dựa trên nhận định chưa biết mà thiếu một trong hai.
+  `FR`/`SC` nào dựa trên nhận định chưa biết mà thiếu một trong hai. Mỗi `FR` ghi số nhận định của `RESEARCH.md` mà nó dựa vào.
 - KHI việc là **rất nhỏ** hay **nhỏ** THÌ không lập `RESEARCH.md`; nguồn đã đọc ghi ngắn trong `TASK.md` / `SPRINT.md`
   (phần Kế hoạch / SPEC). Làm thẳng thì không có bước này.
 
