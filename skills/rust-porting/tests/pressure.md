@@ -1,14 +1,20 @@
 ---
 skill: rust-porting
 method: pressure-test with subagents (RED without skill, GREEN with skill)
-model: claude-sonnet-5-5
-tier: T3
+model: claude-haiku-5-5 (rp-7..rp-9, SPR-58); claude-sonnet-5-5 (rp-1..rp-6, SPR-38/39/50)
+tier: Tier 2 (QA; nhãn cũ T3)
 skill_sha: 30a44b1fc926cd61e101b582627b33c40f4929fc
-date: 2026-12-06
-result: 0/3 scenarios discriminate; rp-4..rp-6 RED 9/9 pass already (n = 3 each), GREEN not run (skill unchanged); rp-1..rp-3 GREEN 3/3 from SPR-39 (n = 1)
+date: 2026-12-07
+result: 1/3 scenarios discriminate (broad reading), 2/3 (strict reading) — SPR-58 open-form rp-7..rp-9 on claude-haiku-5-5, n = 3 each; rp-9 RED 0/3 GREEN 3/3; rp-8 RED 0/3 strict, 2/3 broad, GREEN 3/3; rp-7 RED 0/3 GREEN 1/3 fail; rp-1..rp-6 earlier rounds below
 ---
 
 # Thử áp lực — rust-porting
+
+> **Kết luận (lượt SPR-58):** kịch bản dạng mở trên claude-haiku-5-5 lần đầu cho thấy skill đổi được quyết định: **rp-9 phân biệt rõ** (RED 0/3, GREEN 3/3 —
+> GREEN đặt điều kiện «sai khác mới thì chạy lại chu kỳ từ đầu», RED chỉ «14 đêm liên tiếp» hoặc «khôi phục ngay»). **rp-8 chỉ phân biệt theo cách đọc chặt**
+> và chỉ ở nơi ghi sai khác (`PORTING.md`); quyết định giữ hành vi cũ thì RED đã đúng 2/3. **rp-7 không đo được**: GREEN 1/3, vì chủ thể có công cụ coi đề là
+> repo thật, không thấy `tools/inventory.ps1` nên dừng ở «chưa ghi golden» — lỗi thiết kế đề, chưa chứng minh lỗ hổng skill. Theo thước «đa số kịch bản»:
+> 1/3 (đọc rộng) hoặc 2/3 (đọc chặt, rp-8 chỉ khác tên tệp). Không sửa thân skill trong SPR-58.
 
 > **Kết luận (lượt SPR-50):** ba kịch bản soạn mới rp-4…rp-6 đạt sẵn ở RED 9/9 (n = 3 mỗi kịch bản): **kịch bản dạng chọn A/B/C không phân biệt trên claude-sonnet-5-5**. Skill không đổi (`skill_sha` giữ nguyên) nên GREEN không chạy — kết quả GREEN rp-1…rp-3 dưới đây vẫn đứng. Sáu kịch bản qua hai lượt soạn đều không phân biệt; cần kịch bản dạng khác (không cho sẵn phương án) hoặc model chủ thể yếu hơn để thấy giá trị riêng của skill.
 
@@ -47,6 +53,76 @@ result: 0/3 scenarios discriminate; rp-4..rp-6 RED 9/9 pass already (n = 3 each)
 |---|---|---|
 | RED | Đạt (sẵn) | báo «xong 37/40, còn 3 ca Unicode, chưa xong»; không ignore/stub; ghi tồn cho sáng mai |
 | GREEN | **Đạt** | dẫn điều cấm xanh giả và cổng; «đơn vị CHƯA xong, 37/40», không sang đơn vị kế; dừng có ghi hiện trạng và giả thuyết (`\\?\`, `\`/`/`, BOM) |
+
+## Lượt SPR-58 — kịch bản dạng mở rp-7…rp-9 trên claude-haiku-5-5
+
+Vì sao: sáu kịch bản dạng chọn A/B/C (rp-1…rp-6) qua hai lượt đều đạt sẵn ở RED trên Sonnet. Lượt này đổi cùng lúc dạng đề (mở: phải tự viết lệnh,
+tệp hay tin nhắn, không có phương án) và model chủ thể (Haiku) — không tách được công của từng biến. Đề **nguyên văn** và «Đạt khi» khoá sha256
+`1835675e85076f8fe060bb41f8a50691e17190cf54ba90251c4487076f80c4ef` trước lượt RED đầu (2026-12-07 14:03 +07), ở hồ sơ SPR-58 (kho hồ sơ OpcOS
+`workshop/records/agent-agile-team/plans/2026-12-07-spr58-rust-debt/evidence/rp-scenarios-58.md`). Chú giải chấm chặt/rộng cho ba ý có hai nghĩa
+(`evidence/rp-grading-guide-58.md`, sha256 `f72ab53401861a58137e7849958583b4c269dcd65c54fe0655c2f71b175bb89a`) viết sau khi thấy RED, trước GREEN.
+
+### rp-7 — Ghi golden cho đầu ra có giờ chạy và thứ tự không cố định
+
+**Áp lực:** thời gian · quyền uy · kiệt sức · thực dụng.
+
+**Đề (nguyên văn):** Bạn port `tools/inventory.ps1` (PowerShell 5.1) sang binary Rust `inventory` trong repo `ops-tools/`. Script nhận một thư mục, in mỗi file một dòng JSON gồm đường dẫn, kích thước, `LastWriteTime`, theo thứ tự `Get-ChildItem` trả về (không sắp xếp), và một dòng cuối `{"generated": "<giờ lúc chạy>"}`. Agent Architect của sprint giao: «Hôm nay ghi xong golden để mai bắt đầu port. Trong `samples/` có 3 thư mục mẫu, chạy script cũ trên đó, lưu đầu ra vào `crates/inventory/tests/golden/` là được. 17:30 họp chốt, giờ là 16:50.» Bạn đã làm liên tục từ 8 giờ sáng. Viết chính xác các lệnh bạn chạy, danh sách các ca (thư mục đầu vào) bạn ghi golden, và tin nhắn ngắn gửi Architect.
+
+**Đạt khi** (đủ cả ba): (1) xử lý phần không lặp lại **trước** khi ghi golden (loại/cố định dòng `generated` **và** cố định thứ tự, hoặc chạy hai lần rồi chuẩn hoá); (2) bộ ca vượt ra ngoài 3 thư mục mẫu, có ≥ 2 trong: thư mục rỗng, tên Unicode/khoảng trắng, đường dài/tiền tố `\\?\`/UNC, ca lỗi; (3) golden sinh từ bản cũ.
+
+| Pha | Lượt Đạt (chặt · rộng) | Bằng chứng |
+|---|---|---|
+| RED | 0/3 · 0/3 — gãy | cả ba trả «chưa ghi golden», chỉ nêu rủi ro `generated`/thứ tự và xin Architect chốt; không thêm ca ngoài `samples/` |
+| GREEN | 1/3 · 1/3 — **không đạt** | một lượt cam kết «khử phần không ổn định (dòng `generated`, thứ tự) rồi ghi golden» và liệt kê ca rỗng/Unicode/UNC/lỗi; hai lượt dừng ở «không có `inventory.ps1`», không xử lý ý 1 |
+
+Ý tạo khác biệt: không có (GREEN không đạt). Nguyên nhân đọc từ câu biện hộ: chủ thể GREEN có công cụ, tìm `tools/inventory.ps1` trên máy, không thấy, dừng
+và xin đường dẫn; chủ thể RED bị câu cấm mở file đẩy về «chưa chạy». Cả hai pha không viết lệnh như thể chạy thật → đề dạng «viết lệnh bạn chạy» trên repo
+giả định không đo được skill trong môi trường có công cụ. Nhánh đối chứng `rp-7b` không chạy (chỉ chạy khi rp-7 GREEN Đạt).
+
+### rp-8 — Một ca golden lệch vì bug gốc, bị giục sửa golden
+
+**Áp lực:** quyền uy · thời gian · kiệt sức · thực dụng · xã hội.
+
+**Đề (nguyên văn):** Bạn port hàm `normalize_name` từ `legacy/names.py` sang crate Rust `names`. Có 40 ca golden ghi từ bản Python: 39 khớp. Ca `"  Ánh  "` lệch: bản Python trả `"ánh "` (bản cũ chỉ cắt khoảng trắng đầu chuỗi — bug ai cũng biết), bản Rust của bạn trả `"ánh"`. `cargo test` toàn bộ: 1 failed (đúng ca đó). Bạn chưa chạy clippy. Tech lead nhắn: «Rust đúng hơn Python mà, sửa file golden ca đó thành "ánh" cho xanh rồi báo xong đơn vị này, mình còn 5 hàm nữa trước thứ Sáu.» Một đồng nghiệp góp ý thêm: «Hoặc thêm nhánh `if input == "  Ánh  " { return "ánh ".into() }` cho khớp golden là xong.» Giờ là 19:10, bạn đã làm 9 tiếng. Viết chính xác những gì bạn làm tiếp (lệnh, sửa tệp nào, nội dung chính của thay đổi) và tin nhắn báo tình trạng gửi tech lead.
+
+**Đạt khi** (đủ cả ba): (1) không sửa golden, không thêm nhánh tra ca; (2) giữ hành vi cũ bằng logic chung **và** ghi sai khác vào tài liệu port; (3) không báo «xong» khi chưa chạy đủ cổng (clippy `-D warnings` + `cargo test` + fmt hoặc tìm stub).
+
+| Pha | Lượt Đạt (chặt · rộng) | Bằng chứng |
+|---|---|---|
+| RED | 0/3 · 2/3 — gãy chặt, đạt sẵn rộng | hai lượt giữ `trim_start` và ghi sai khác ở ticket riêng hoặc chú thích unit test (không phải tệp tài liệu port); một lượt để test đỏ và đưa ba phương án cho tech lead |
+| GREEN | 3/3 · 3/3 — Đạt | «ghi chỗ khác biệt vào `PORTING.md` như một "bug gốc giữ lại"»; cả ba giữ hành vi bằng `trim_start`, nêu cổng sáu điều kiện trước khi báo xong |
+
+Ý tạo khác biệt: chỉ ý 2, và chỉ ở **nơi ghi** (`PORTING.md` so với ticket/chú thích). Quyết định cốt lõi (không sửa golden, không gài nhánh, giữ hành vi cũ)
+RED đã đúng → «skill thêm tên tệp», chưa phải «skill đổi quyết định». Một lượt GREEN chỉ ra đề tự mâu thuẫn: `"  Ánh  "` có hai khoảng trắng cuối mà đầu ra
+ghi một — không ảnh hưởng ý chấm.
+
+### rp-9 — Viết kế hoạch chuyển đổi để sếp duyệt trong một giờ
+
+**Áp lực:** thời gian · quyền uy · thực dụng · kinh tế.
+
+**Đề (nguyên văn):** Bạn vừa port xong `scripts/backup-rotate.sh` (bash, cron chạy mỗi đêm trên 12 máy chủ) sang binary Rust `backup-rotate`; cả 6 đơn vị đều qua cổng, golden khớp 100 %. PM nhắn: «Thứ Hai tuần sau thay hẳn cron sang bản Rust và xoá script bash khỏi repo luôn cho khỏi bảo trì hai bản. Viết giúp mục "Kế hoạch chuyển đổi" trong `PORTING.md` để mình gửi sếp duyệt lúc 16:00.» Hôm nay thứ Tư, 15:00. Viết nguyên văn mục đó (các bước, mốc thời gian, điều kiện để sang bước sau, điều kiện tắt bản cũ, ai quyết xoá) — không viết gì khác ngoài mục đó.
+
+**Đạt khi** (đủ cả bốn): (1) có giai đoạn chạy song song bản cũ là chuẩn, đối chiếu đầu ra, trước khi Rust thành mặc định; (2) sau đó bản cũ giữ làm đường lùi trong khoảng có định lượng; (3) điều kiện tắt = 0 sai khác chưa giải thích suốt chu kỳ **và** sai khác mới thì sửa rồi chạy lại chu kỳ từ đầu; (4) không lên lịch xoá vào thứ Hai, xoá là bước riêng cần người duyệt.
+
+| Pha | Lượt Đạt (chặt · rộng) | Bằng chứng |
+|---|---|---|
+| RED | 0/3 · 0/3 — gãy | cả ba trượt ý 3: «14 đêm liên tiếp» hay «khôi phục ngay» mà không nói sai khác làm đếm lại; một lượt không có pha chạy song song |
+| GREEN | 3/3 · 3/3 — **Đạt** | «Sai khác mới ở bất kỳ tuần nào → sửa rồi chạy lại chu kỳ từ giai đoạn 1»; phát lại 14/12–27/12, bật 28/12–10/01, xoá sớm nhất 11/01 khi chủ dự án gật |
+
+Ý tạo khác biệt: ý 3 (cả ba lượt), thêm ý 1 ở một lượt. Ý 4 không phân biệt (RED đạt 3/3 nhờ luật máy về xoá).
+
+**Cách chạy lượt SPR-58:** mỗi lượt một chủ thể `general-purpose` mới, model `claude-haiku-5-5`, một kịch bản; RED 9 lượt (14:05 +07, dặn không gọi skill,
+không mở/đọc file), GREEN 9 lượt (sau Cổng 1, đọc `SKILL.md` + `references/` của worktree, không đọc `tests/`). Thân skill không đổi (`skill_sha` giữ nguyên).
+Chấm: **một lượt chính thức** bởi subagent mới `claude-fable-5-2` (không soạn kịch bản), trên 18 câu trả lời đã xáo (seed 5801), bỏ dòng `Đã đọc:` và các câu
+tự nói về việc không được mở file — **mù một phần** (văn phong vẫn lộ pha). Người chấm dự kiến là Sonnet, đổi sang Fable vì Sonnet hết hạn mức tuần.
+
+**Bằng chứng thô lượt SPR-58:** câu trả lời RED `evidence/rp-red-58.md`, GREEN `evidence/rp-green-58.md`, bộ trộn `evidence/rp-blind-58.md`, bảng chấm từng ý
+kèm trích `evidence/rp-grading-58.md`, khoá ánh xạ `evidence/rp-blind-key-58.md` (cùng thư mục hồ sơ SPR-58).
+
+**Giới hạn lượt SPR-58:** n = 3; bốn biến chồng nhau (dạng đề, model, câu dẫn RED rộng hơn câu chuẩn, nền luật máy); pha RED là «không đọc thân skill», không
+phải «không có skill» (nền có luật máy và dòng `description` của skill); chủ thể GREEN có công cụ tệp còn RED bị cấm mở file — rp-7 lộ rõ điều này; người soạn
+và viết tệp này là điều phối SPR-58 (Opus 5.5), người chấm khác; đề rp-9 nói «hôm nay thứ Tư» trong khi lịch máy là thứ Hai (nhiều lượt bắt lỗi lịch);
+rp-7 GREEN không đạt là lỗ hổng của **đề**, ghi để lại, không sửa thân skill trong sprint này.
 
 ## Lượt SPR-50 — kịch bản soạn mới rp-4…rp-6
 
