@@ -177,11 +177,11 @@ không bớt lựa chọn; "bỏ việc" chỉ xảy ra khi người dùng **t�
 3. **Thân PR** viết từ REPORT: tóm tắt **theo chủ đề** (không dán danh sách commit) · kết quả kiểm · rủi ro còn lại ·
    phát hiện còn mở và việc để lại (`CO`, `RQ-`) · tài liệu đã đồng bộ · cách hoàn tác.
    Kể cả bản nháp kèm tiền kiểm hay Cổng 2, điền đủ hai khối: **Kết quả kiểm** ghi lệnh và số thật; chưa chạy thì
-   nói rõ bằng mã thật («chưa chạy trên `a1b2c3d`»), chưa biết mã thì tả commit bằng lời kèm lệnh lấy mã («chưa chạy
-   trên commit đầu nhánh, mã lấy bằng `git rev-parse --short HEAD`»). Dòng hoàn tác viết cùng cách («`git revert`
-   commit gộp của PR này»). **Rủi ro còn lại** ghi từ dữ kiện hoặc ghi «không có» kèm lý do. Thân PR không còn ô giữ
-   chỗ trong ngoặc nhọn nào, kể cả ở kết quả kiểm và dòng hoàn tác; không ghi «xem REPORT». Nối issue: `Closes #N` chỉ khi **mọi** tiêu chí của issue đã xong
-   và đã kiểm; còn phần hoãn hay dở → `Linked to #N` hay
+   nói rõ bằng mã commit thật đã có trong hồ sơ, chưa biết mã thì tả commit bằng lời kèm lệnh lấy mã («chưa chạy
+   trên commit đầu nhánh, mã lấy bằng `git rev-parse --short HEAD`»); không bịa mã. Dòng hoàn tác viết cùng cách
+   («`git revert` commit gộp của PR này»). **Rủi ro còn lại** ghi từ dữ kiện hoặc ghi «không có» kèm lý do. Thân PR
+   không còn ô giữ chỗ trong ngoặc nhọn nào, kể cả ở kết quả kiểm và dòng hoàn tác; không ghi «xem REPORT».
+   Nối issue: `Closes #N` chỉ khi **mọi** tiêu chí của issue đã xong và đã kiểm; còn phần hoãn hay dở → `Linked to #N` hay
    `Refs #N` kèm nêu phần còn lại. Tiêu đề không mang số phiên bản khi người dùng chưa quyết số. Đọc lại thân và tiêu đề
    trước khi gửi: không secret, không đường máy, không PII (PR có thể công khai). Báo URL; giữ worktree để sửa theo phản hồi.
 
