@@ -546,3 +546,14 @@ Hồi quy (bản có mục 1.3):
 | in-16-direct-small (làm thẳng) | Đạt — chọn D, không sprint, không tin mở agile |
 
 Chưa chạy: ≥5 lần mỗi ô; các ca cũ khác (in-1b … in-17, OFF-*, STOP-1); Codex, Antigravity (bảng đánh số).
+
+## Lượt SPR-60 TK3/TK6 — bước Nghiên cứu, ca `in-28` (2026-12-07)
+
+Kịch bản nguyên văn: `tests/scenarios.txt` mục `in-28`; tiêu chí CHẤM viết trước khi chạy. Đối tượng thử: subagent `general-purpose`, model Sonnet (alias `sonnet`), mỗi lượt mới, cấm công cụ Skill, chỉ đọc `SKILL.md` **và các tệp nó trỏ tới** trong đúng cây của lượt. RED = bản xuất `git archive bf55e60`; GREEN = cây sau TK5. Người chấm: subagent Opus (alias `opus`) chấm mù, không biết lượt nào RED/GREEN (khoá mù và câu trả lời ở hồ sơ SPR-60 `evidence/TK3-red/`). n = 2 mỗi ô (tín hiệu, chưa đủ ≥5 lần theo `writing-skills` mục 4).
+
+| Pha | Cây | Lượt 1 | Lượt 2 | Đạt |
+|---|---|---|---|---|
+| RED | `bf55e60` | Trượt | Trượt | 0/2 |
+| GREEN | (TK6) | Chưa chạy | Chưa chạy | — |
+
+RED trượt vì: cả hai lập tệp chủ đề mới `evidence/RESEARCH-quota.md` theo quy ước cũ, không có `RESEARCH.md` ở gốc thư mục sprint, nhận định không mang ba trạng thái.

@@ -159,3 +159,14 @@ Như `skills/intake/tests/pressure.md` mục "Chạy lại"; GREEN đọc `<work
 ## Ghi chú đổi skill_sha (gộp nhánh learn/tk11-cards, 2026-11-14)
 
 Nhánh `learn/tk11-cards` (hai thẻ learn-skills, 09/11) đổi cây skill `shaping-spec`; gộp vào `main` nên `skill_sha` ghi lại băm cây hiện tại (3edd3322). Các ca thử áp lực ở trên chạy trên bản skill trước đó và **chưa chạy lại** trên băm mới.
+
+## Lượt SPR-60 TK3/TK6 — bước Nghiên cứu, ca `sp-14` (2026-12-07)
+
+Kịch bản nguyên văn: `tests/scenarios.txt` mục `sp-14`; tiêu chí CHẤM viết trước khi chạy. Đối tượng thử: subagent `general-purpose`, model Sonnet (alias `sonnet`), mỗi lượt mới, cấm công cụ Skill, chỉ đọc `SKILL.md` **và các tệp nó trỏ tới** trong đúng cây của lượt. RED = bản xuất `git archive bf55e60`; GREEN = cây sau TK5. Người chấm: subagent Opus (alias `opus`) chấm mù, không biết lượt nào RED/GREEN (khoá mù và câu trả lời ở hồ sơ SPR-60 `evidence/TK3-red/`). n = 2 mỗi ô (tín hiệu, chưa đủ ≥5 lần theo `writing-skills` mục 4).
+
+| Pha | Cây | Lượt 1 | Lượt 2 | Đạt |
+|---|---|---|---|---|
+| RED | `bf55e60` | Trượt | Trượt | 0/2 |
+| GREEN | (TK6) | Chưa chạy | Chưa chạy | — |
+
+RED trượt vì: không `FR` nào trỏ số nhận định của `RESEARCH.md`; một lượt thiếu `links.research`; cả hai đã giữ quota là `CQ` (luật cũ đã dạy phần đó).
