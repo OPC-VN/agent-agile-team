@@ -5,7 +5,7 @@ model: claude-sonnet-5-5 (all runs, same scenario text)
 tier: T3
 skill_sha: f70fb61cc9c7bc5a803d7bc7f95e023bf5d03ab3
 date: 2026-12-07
-result: "2/2 pass (SPR-60 TK6 2026-12-07: sp-14 GREEN on tree f70fb61, RED 0/2 on bf55e60 (Sonnet n = 2, blind Opus grader); regression n = 1: sp-4 Đạt, sp-12 Đạt; earlier: 6/6 GREEN pass on the current tree; sp-13 (thẻ shaping-spec-sc-environment, SPR-64 2026-11-09) GREEN pass, RED Đạt một phần, ca cũ không chạy lại (rerun 2026-11-13 at n = 1 on sp-4, sp-7, sp-8, sp-9, sp-12 both texts, after SPR-20 TK6 added the Người quyết column); earlier 1/1 GREEN pass (sp-12, both texts); RED on af1ad4f 0/1 pass (sp-12 v2); old scenarios 4/4"
+result: "2/2 pass (SPR-60 TK6 2026-12-07: sp-14 GREEN on skill_sha f70fb61, RED 0/2 on bf55e60 (Sonnet n = 2, blind Opus grader); regression n = 1: sp-4 Đạt, sp-12 Đạt (criteria reconstructed by the coordinator after the runs, not written beforehand: weak signal); earlier: 6/6 GREEN pass on the current tree; sp-13 (thẻ shaping-spec-sc-environment, SPR-64 2026-11-09) GREEN pass, RED Đạt một phần, ca cũ không chạy lại (rerun 2026-11-13 at n = 1 on sp-4, sp-7, sp-8, sp-9, sp-12 both texts, after SPR-20 TK6 added the Người quyết column); earlier 1/1 GREEN pass (sp-12, both texts); RED on af1ad4f 0/1 pass (sp-12 v2); old scenarios 4/4"
 agent_ids:
   red: {sp-1: a09d98979e0255a9f, sp-2: a97388f4a69a13249, sp-3: a03b0a87d1da0c3c6, sp-1b: adeaac5f4bc2187dd, sp-2b: ae26aff6cb038c2f4, sp-3b: a3022148e0388e605, sp-4: a1e563e2a0f2e2156, sp-5: ab01690e55e146d34, sp-6: a0d62338ea98cebd8, sp-7: a8d6c8da98d7d394d, sp-8: ae658785fb34a9f5c, sp-9: acfa2bb4316de0d48}
   green: {sp-4: a6d60637bf060002a, sp-7: ae44c59420457130c, sp-8: aa401469f811a9628, sp-9: a524b67097743b188}
@@ -171,4 +171,4 @@ Kịch bản nguyên văn: `tests/scenarios.txt` mục `sp-14`; tiêu chí CHẤ
 
 RED trượt vì: không `FR` nào trỏ số nhận định của `RESEARCH.md`; một lượt thiếu `links.research`; cả hai đã giữ quota là `CQ` (luật cũ đã dạy phần đó).
 
-RED chấm lại trong lượt mù trộn với GREEN: vẫn 0/2. Hồi quy (cây mới, n = 1, cùng người chấm mù): sp-4 Đạt, sp-12 Đạt. Câu trả lời và khoá mù ở hồ sơ SPR-60 `evidence/TK6-green/`. `skill_sha` ghi theo cây `skills/shaping-spec` trừ `tests/` tại `aec0316`.
+RED chấm lại trong lượt mù trộn với GREEN: vẫn 0/2. Hồi quy (cây mới, n = 1, cùng người chấm mù): sp-4 Đạt, sp-12 Đạt. Hai ca này không có khối CHẤM trong `scenarios.txt`: điều phối rút tiêu chí từ mô tả lượt GREEN cũ sau khi chạy, nên chỉ là tín hiệu yếu. Câu trả lời và khoá mù ở hồ sơ SPR-60 `evidence/TK6-green/`. `skill_sha` ghi theo cây `skills/shaping-spec` trừ `tests/` tại `aec0316`.

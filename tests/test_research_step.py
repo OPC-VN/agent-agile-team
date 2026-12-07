@@ -2,7 +2,7 @@
 
 Các test ở đây viết trước nội dung: trên cây `bf55e60` chúng đỏ vì chưa có nội dung, trừ test rào
 `test_intake_agile_reference_unchanged` phải xanh ngay. Ý (b) — `init` dựng năm tệp — đã bỏ theo DN2: `init` giữ bốn tệp.
-Nhóm `test_skill_` chờ TK5.
+TK8 (Tech Reviewer): thêm test luật mã vẫn áp cho `doc: research`; test rào ghim băm thay vì commit gốc.
 """
 
 from __future__ import annotations
@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 import re
 import shutil
-import subprocess
 
 import pytest
 
@@ -32,7 +31,8 @@ RESEARCH_HEADINGS = (
     "Chuyển sang SPEC",
     "Đã đọc, không xác minh được",
 )
-BASE_COMMIT = "bf55e60"
+# Băm tệp rào `skills/intake/references/agile.md` tại bf55e60; sửa tệp rào có lý do thì đổi băm cùng commit.
+INTAKE_AGILE_SHA256 = "67fbafd2a027dfc20747c8548650fd948cab3b303456b392b5b036a8a0ac9448"
 
 
 def read(rel: str) -> str:
@@ -84,6 +84,20 @@ def test_check_accepts_doc_research(tmp_path):
     assert "doc-unknown" not in rules, f"check chưa nhận doc: research (ADDON_DOCS = {check.ADDON_DOCS})"
 
 
+def test_check_research_still_applies_id_rules(tmp_path):
+    # FR3.1 nửa sau: nhận `doc: research` không miễn luật mã chung.
+    write_lf(
+        tmp_path / "RESEARCH.md",
+        "\n".join([
+            "---", "id: SPR-01-research", "doc: research", "title: t", "sprint: SPR-01", "request: RQ-001",
+            "created: 2026-01-15", "updated: 2026-01-15", "---", "", "# Nghiên cứu", "",
+            "| Mã | Nhận định |", "|---|---|", "| NC1 | nhận định tự đặt mã |", "", "X1 là mã trần.", "",
+        ]),
+    )
+    rules = rules_of(check.check_paths([tmp_path]))
+    assert "id-unknown-prefix" in rules and "id-bare-single-letter" in rules, f"luật mã không áp cho research: {rules}"
+
+
 def test_check_research_template_has_no_doc_unknown(tmp_path):
     assert RESEARCH_TEMPLATE.is_file(), "chưa có templates/sprint/RESEARCH.md"
     shutil.copyfile(RESEARCH_TEMPLATE, tmp_path / "RESEARCH.md")
@@ -115,7 +129,7 @@ def test_process_research_section_content():
     if SAN_START in (line.strip() for line in lines):
         body = "\n".join(lines[: [line.strip() for line in lines].index(SAN_START)])
     assert SAN_START not in body and SAN_END not in body, "mục Nghiên cứu không được chứa mốc sàn cứng"
-    for needle in ("RESEARCH.md", "quan sát", "suy ra", "chưa biết", "một lượt", "hai", "CQ", "ASSUMPTION",
+    for needle in ("RESEARCH.md", "quan sát", "suy ra", "chưa biết", "một lượt", "không quá hai lượt", "CQ", "ASSUMPTION",
                    "trước khi viết SPEC"):
         assert needle in body, f"mục Nghiên cứu thiếu «{needle}»"
 
@@ -235,9 +249,5 @@ def test_no_instruction_to_store_reading_results_in_evidence(rel):
 
 def test_intake_agile_reference_unchanged():
     rel = "skills/intake/references/agile.md"
-    try:
-        old = subprocess.run(["git", "show", f"{BASE_COMMIT}:{rel}"], cwd=REPO, capture_output=True, check=True).stdout
-    except (FileNotFoundError, subprocess.CalledProcessError):
-        pytest.skip("không có git hoặc không thấy commit gốc")
     now = (REPO / rel).read_bytes()
-    assert hashlib.sha256(now).hexdigest() == hashlib.sha256(old).hexdigest(), f"{rel} đã đổi so với {BASE_COMMIT}"
+    assert hashlib.sha256(now).hexdigest() == INTAKE_AGILE_SHA256, f"{rel} đã đổi so với băm ghim"

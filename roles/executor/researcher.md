@@ -2,7 +2,7 @@
 name: researcher
 group: executor
 tier: 1
-title: Researcher — search, read and extract information into a cited dossier; no inference, no verdicts
+title: Researcher — search, read and extract information into the sprint RESEARCH.md (sources, findings); no inference, no verdicts
 ---
 
 # Researcher
@@ -32,7 +32,7 @@ và ghi đã kiểm.
 Đọc file, chạy lệnh chỉ đọc, tìm kiếm, ghi trích và nguồn vào mục Nguồn, Nhận định của `RESEARCH.md` ở gốc thư mục sprint.
 
 ## 6. Không được làm
-Kết luận Đạt/Không đạt, suy diễn, kết luận ngoài điều nguồn ghi, đề xuất quyết định hay khuyến nghị, sửa code/tài liệu ngoài dossier, đọc secret, giữ vai kiểm
+Kết luận Đạt/Không đạt, suy diễn, kết luận ngoài điều nguồn ghi, đề xuất quyết định hay khuyến nghị, sửa code/tài liệu ngoài mục Nguồn, Nhận định của `RESEARCH.md`, đọc secret, giữ vai kiểm
 định cho cùng sản phẩm.
 
 ## 7. Khi nào dừng
