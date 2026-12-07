@@ -8,5 +8,5 @@
   "demo_kinds": [
     "doc"
   ],
-  "publishable": false
+  "publishable": true
 }
