@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0b0e%27/%3E%3Cpath d=%27M9 16.5l4.5 4.5L23 11%27 fill=%27none%27 stroke=%27%2300d4ff%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process diagrams · Agent Agile Team</title>
+<meta name="description" content="Agile workflow diagrams, mode comparison and sprint documents">
+<style>
+:root {
+  --bg: #0b0b0e;
+  --bg-elevated: #111115;
+  --panel: #121216;
+  --panel-2: #18181d;
+  --rail: #0f0f12;
+  --active-nav: #161a22;
+  --text: #f4f4f6;
+  --text-soft: #b8b8c2;
+  --accent: #00d4ff;
+  --accent-cool: #38bdf8;
+  --accent-glow: rgba(0, 212, 255, .32);
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .16);
+  --hover: rgba(255, 255, 255, .05);
+  --btn-light-bg: #f4f4f6;
+  --btn-light-fg: #0b0b0d;
+  --stage-bg: #07090e;
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --space-5: 16px;
+  --space-7: 256px;
+  --size-topbar: 54px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 999px;
+  --shadow-focus: 0 0 0 2px var(--accent-glow);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-stage: 0 24px 60px rgba(0, 0, 0, .55);
+  --bg-tint: var(--bg-elevated); --surface: var(--panel); --surface-2: var(--panel-2); --muted: var(--text-soft); --faint: var(--text-soft);
+  --accent-ink: var(--accent); --accent-weak: var(--hover); --accent-solid: var(--accent); --accent-solid-hover: var(--accent-cool); --on-accent: var(--btn-light-fg);
+  --code-bg: var(--stage-bg); --code-text: var(--text);
+  --radius: var(--radius-xl); --radius-xs: var(--radius-sm); --radius-pill: var(--radius-full);
+  --shadow-sm: var(--shadow-pop);
+  --sans: var(--font-sans); --mono: var(--font-mono);
+  --gutter: 22px; --maxw: 1160px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--sans); }
+a { color: var(--accent); }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+header.top { border-bottom: 1px solid var(--border); background: var(--bg-tint); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+header.top .brand { font-weight: 700; margin-right: auto; }
+nav a { font: 500 14.5px/1.4 var(--sans); text-decoration: none; color: var(--muted); padding: 4px 10px; border-radius: var(--radius-pill); }
+nav a:hover { background: var(--accent-weak); color: var(--accent-ink); }
+.lang a { font-size: 14.5px; font-weight: 600; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); text-decoration: none; }
+section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+.eyebrow { font: 600 12.5px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 8px; }
+h1 { font: 800 clamp(30px, 5vw, 46px)/1.15 var(--sans); letter-spacing: -.02em; margin: 0 0 16px; }
+h2 { font: 800 clamp(26px, 4vw, 35px)/1.15 var(--sans); letter-spacing: -.02em; margin: 0 0 16px; }
+h3 { font: 700 18px/1.3 var(--sans); margin: 0 0 8px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.hero-img { display: block; max-width: 100%; height: auto; margin-top: 24px; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+.card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+pre { background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-sm); padding: 16px; overflow-x: auto; font: 400 14px/1.6 var(--mono); }
+code { font-family: var(--mono); background: var(--surface-2); border-radius: var(--radius-xs); padding: 1px 6px; }
+pre code { background: none; padding: 0; }
+.btn { display: inline-block; margin-top: 16px; padding: 10px 18px; border-radius: var(--radius-sm); background: var(--accent-solid); color: var(--on-accent); font: 600 15px/1.2 var(--sans); text-decoration: none; }
+.btn:hover { background: var(--accent-solid-hover); }
+footer { background: var(--bg-tint); padding: 36px 0; font-size: 14.5px; color: var(--faint); }
+[hidden] { display: none !important; }
+header.top .brand { text-decoration: none; }
+.scroll { overflow-x: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.diagram-canvas { width: max-content; background: var(--panel); }
+main img { display: block; max-width: 100%; height: auto; }
+.mode, .capture { margin: 24px 0 0; }
+.mode + .mode { margin-top: 36px; }
+figcaption { margin-top: 12px; color: var(--text-soft); }
+table { width: 100%; min-width: 53rem; border-collapse: collapse; background: var(--panel); text-align: left; }
+th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+thead th { background: var(--panel-2); }
+tbody th { width: 35%; font-weight: 600; }
+tbody tr:last-child > * { border-bottom: 0; }
+.human { color: #ffc8e2; }
+.agent { color: #a5ead4; }
+.document img { width: 144px; margin: 0 0 16px; border-radius: var(--radius-sm); }
+.capture img { border: 1px solid var(--border); border-radius: var(--radius-md); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html">← agent-agile-team</a>
+    <nav aria-label="Sections">
+      <a href="#diagrams"><span data-lang="en">Diagrams</span><span data-lang="vi" hidden>Sơ đồ</span></a>
+      <a href="#compare"><span data-lang="en">Compare</span><span data-lang="vi" hidden>So sánh</span></a>
+      <a href="#documents"><span data-lang="en">Documents</span><span data-lang="vi" hidden>Tài liệu</span></a>
+      <a href="#screenshot"><span data-lang="en">Screenshot</span><span data-lang="vi" hidden>Ảnh màn hình</span></a>
+      <a href="#sources"><span data-lang="en">Sources</span><span data-lang="vi" hidden>Nguồn</span></a>
+    </nav>
+    <div class="lang">
+      <a href="#" data-lang-link="en">EN</a>
+      <a href="#" data-lang-link="vi">VI</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="intro">
+    <div data-lang="en">
+      <h1>Agile process diagrams</h1>
+      <p class="lead">The current workflow has six steps and two approval gates. The diagrams below show the target seven-step workflow (roadmap).</p>
+      <p>The diagrams are in Vietnamese. Captions and the comparison are available in English.</p>
+    </div>
+    <div data-lang="vi" hidden>
+      <h1>Sơ đồ quy trình agile</h1>
+      <p class="lead">Quy trình hiện hành có sáu bước và hai cổng duyệt. Các sơ đồ dưới đây mô tả quy trình đích bảy bước (lộ trình).</p>
+      <p>Sơ đồ chỉ có bản tiếng Việt. Chú thích và bảng so sánh có cả hai ngôn ngữ.</p>
+    </div>
+  </section>
+
+  <section id="diagrams">
+    <div data-lang="en">
+      <h2>Three workflow diagrams (roadmap)</h2>
+      <figure class="mode">
+        <h3>Auto (target, roadmap)</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Workflow diagram for auto mode (roadmap)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-auto.svg" alt="Workflow diagram for auto mode (roadmap)" width="1389" height="915" loading="lazy">
+          </div>
+        </div>
+        <figcaption>In the target auto workflow (roadmap), the Gate Delegate (Tier 4) signs both gates within the authorization. A person signs directly for protected files and decides when Gate 2 is a conditional pass. Step 2 (roadmap) uses and expands the existing <code>RESEARCH.md</code> (roadmap), or starts research and discussion if the file is missing.</figcaption>
+      </figure>
+      <figure class="mode">
+        <h3>Manual</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Workflow diagram for manual mode (roadmap)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-manual.svg" alt="Workflow diagram for manual mode (roadmap)" width="1477" height="729" loading="lazy">
+          </div>
+        </div>
+        <figcaption>With <code>/agent-agile-team:agile manual</code>, you sign both gates and decide at stop points and on the release version. The diagram shows the Research step, test lock and convergence rule (roadmap).</figcaption>
+      </figure>
+      <figure class="mode">
+        <h3>Autopilot (roadmap) · no command yet</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Workflow diagram for Autopilot (roadmap)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-autopilot.svg" alt="Workflow diagram for Autopilot (roadmap)" width="1334" height="855" loading="lazy">
+          </div>
+        </div>
+        <figcaption>In Autopilot (roadmap), you assign the work and authorize any push or merge. You can correct the intake summary, approve the five points before a rule edit, and read the final report. Tier 4 signs both gates and decides at stops for out-of-scope work or a broken plan within the authorization. The option that keeps Gate 2 adds your signature at that gate. Always-blocked actions stay with the person.</figcaption>
+      </figure>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Ba sơ đồ quy trình (lộ trình)</h2>
+      <figure class="mode">
+        <h3>Auto (quy trình đích, lộ trình)</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Sơ đồ quy trình chế độ auto (lộ trình)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-auto.svg" alt="Sơ đồ quy trình chế độ auto (lộ trình)" width="1389" height="915" loading="lazy">
+          </div>
+        </div>
+        <figcaption>Trong quy trình đích của chế độ auto (lộ trình), người được ủy quyền duyệt cổng (Tier 4) ký hai cổng trong phạm vi đã cấp. Người dùng ký trực tiếp khi công việc chạm tệp được bảo vệ và quyết khi Cổng 2 ra «Đạt có điều kiện». Bước 2 (lộ trình) dùng và bổ sung <code>RESEARCH.md</code> (lộ trình) nếu đã có, hoặc bắt đầu nghiên cứu và thảo luận để tạo tệp.</figcaption>
+      </figure>
+      <figure class="mode">
+        <h3>Manual</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Sơ đồ quy trình chế độ manual (lộ trình)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-manual.svg" alt="Sơ đồ quy trình chế độ manual (lộ trình)" width="1477" height="729" loading="lazy">
+          </div>
+        </div>
+        <figcaption>Với <code>/agent-agile-team:agile manual</code>, bạn ký cả hai cổng, quyết định ở các điểm dừng và chọn phiên bản phát hành. Sơ đồ có bước Nghiên cứu, khoá test và luật hội tụ (lộ trình).</figcaption>
+      </figure>
+      <figure class="mode">
+        <h3>Autopilot (lộ trình) · chưa có lệnh</h3>
+        <div class="scroll diagram-frame" role="region" aria-label="Sơ đồ quy trình chế độ Autopilot (lộ trình)" tabindex="0">
+          <div class="diagram-canvas">
+            <img src="diagrams/agile-autopilot.svg" alt="Sơ đồ quy trình chế độ Autopilot (lộ trình)" width="1334" height="855" loading="lazy">
+          </div>
+        </div>
+        <figcaption>Với Autopilot (lộ trình), bạn giao việc và cấp quyền đẩy mã hoặc gộp nhánh. Bạn có thể sửa tin tiếp nhận, duyệt năm ý trước khi sửa tệp luật và đọc báo cáo cuối. Tier 4 ký hai cổng và quyết điểm dừng do vượt phạm vi hoặc kế hoạch hỏng trong phạm vi đã cấp. Mức giữ Cổng 2 bổ sung chữ ký của bạn ở cổng đó. Các mục luôn chặn vẫn do người xử lý.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div data-lang="en">
+      <h2>Compare modes</h2>
+      <div class="scroll" role="region" aria-label="Compare modes" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Decision point</th>
+              <th scope="col">Auto (target, roadmap)</th>
+              <th scope="col">Autopilot with human Gate 2 (roadmap)</th>
+              <th scope="col">Full Autopilot (roadmap)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Assign work, enable agile, authorize pushing or merging</th>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+            </tr>
+            <tr>
+              <th scope="row">Correct the intake summary</th>
+              <td class="human">Person, if desired</td>
+              <td class="human">Person, if desired</td>
+              <td class="human">Person, if desired</td>
+            </tr>
+            <tr>
+              <th scope="row">Draft SPEC and PLAN. Research and reconciliation (roadmap).</th>
+              <td class="agent">Agent drafts SPEC and PLAN</td>
+              <td class="agent">Agent</td>
+              <td class="agent">Agent</td>
+            </tr>
+            <tr>
+              <th scope="row">Approve the five points before a rule edit</th>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+            </tr>
+            <tr>
+              <th scope="row">Gate 1 for work involving protected files</th>
+              <td class="human">Person signs</td>
+              <td class="agent">Tier 4 signs after the person approves the five points</td>
+              <td class="agent">Tier 4 signs after the person approves the five points</td>
+            </tr>
+            <tr>
+              <th scope="row">Gate 1 for other work</th>
+              <td class="agent">Tier 4 signs</td>
+              <td class="agent">Tier 4 signs</td>
+              <td class="agent">Tier 4 signs</td>
+            </tr>
+            <tr>
+              <th scope="row">Stop point for out-of-scope work or a broken plan</th>
+              <td class="agent">Tier 4 decides within authorization. A broken plan stops the sprint.</td>
+              <td class="agent">Tier 4 decides</td>
+              <td class="agent">Tier 4 decides</td>
+            </tr>
+            <tr>
+              <th scope="row">Always-blocked actions involving secrets, authentication, licensing, irreversible deletion, network downloads, user profiles or unlisted rules</th>
+              <td class="human">Defer and report at the end</td>
+              <td class="human">Defer and report at the end</td>
+              <td class="human">Defer and report at the end</td>
+            </tr>
+            <tr>
+              <th scope="row">After three repair rounds within an assignment</th>
+              <td class="agent">Tier 4 decides</td>
+              <td class="agent">Tier 4 decides</td>
+              <td class="agent">Tier 4 decides</td>
+            </tr>
+            <tr>
+              <th scope="row">Gate 2 · Pass</th>
+              <td class="agent">Tier 4 signs, except for protected files</td>
+              <td class="human">Person signs</td>
+              <td class="agent">Tier 4 signs</td>
+            </tr>
+            <tr>
+              <th scope="row">Gate 2 · Conditional pass</th>
+              <td class="human">Person decides</td>
+              <td class="human">Person decides</td>
+              <td class="agent">Tier 4 decides and records conditions for follow-up</td>
+            </tr>
+            <tr>
+              <th scope="row">Push, merge into the main branch and clean up the working copy</th>
+              <td class="agent">As authorized</td>
+              <td class="agent">As authorized</td>
+              <td class="agent">As authorized</td>
+            </tr>
+            <tr>
+              <th scope="row">Tag, release or change the major version</th>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+              <td class="human">Person, unless explicitly authorized</td>
+            </tr>
+            <tr>
+              <th scope="row">Read the final report and items requiring a person</th>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+              <td class="human">Person</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In the current release, a conditional pass at Gate 2 in auto mode leads to one repair round before a Gate Delegate signs again in a fresh session. Tagging and releasing require authorization in PLAN and a pass at Gate 2. In manual mode, you sign both gates and make the decision at each stop. See <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.md#gates">the current gate rules</a>.</p>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>So sánh chế độ</h2>
+      <div class="scroll" role="region" aria-label="So sánh chế độ" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Điểm trong quy trình</th>
+              <th scope="col">Auto (quy trình đích, lộ trình)</th>
+              <th scope="col">Autopilot giữ Cổng 2 (lộ trình)</th>
+              <th scope="col">Autopilot toàn phần (lộ trình)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Giao việc, bật agile, cấp quyền đẩy mã hoặc gộp nhánh</th>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+            </tr>
+            <tr>
+              <th scope="row">Sửa tin tiếp nhận</th>
+              <td class="human">Người, nếu muốn</td>
+              <td class="human">Người, nếu muốn</td>
+              <td class="human">Người, nếu muốn</td>
+            </tr>
+            <tr>
+              <th scope="row">Soạn SPEC và PLAN. Nghiên cứu và đối soát (lộ trình).</th>
+              <td class="agent">Agent soạn SPEC và PLAN</td>
+              <td class="agent">Agent</td>
+              <td class="agent">Agent</td>
+            </tr>
+            <tr>
+              <th scope="row">Duyệt năm ý trước khi sửa tệp luật</th>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+            </tr>
+            <tr>
+              <th scope="row">Cổng 1 khi công việc chạm tệp được bảo vệ</th>
+              <td class="human">Người ký</td>
+              <td class="agent">Tier 4 ký sau khi người duyệt năm ý</td>
+              <td class="agent">Tier 4 ký sau khi người duyệt năm ý</td>
+            </tr>
+            <tr>
+              <th scope="row">Cổng 1 cho các việc còn lại</th>
+              <td class="agent">Tier 4 ký</td>
+              <td class="agent">Tier 4 ký</td>
+              <td class="agent">Tier 4 ký</td>
+            </tr>
+            <tr>
+              <th scope="row">Điểm dừng khi vượt phạm vi hoặc kế hoạch hỏng</th>
+              <td class="agent">Tier 4 quyết trong phạm vi đã cấp. Kế hoạch hỏng thì dừng sprint.</td>
+              <td class="agent">Tier 4 quyết</td>
+              <td class="agent">Tier 4 quyết</td>
+            </tr>
+            <tr>
+              <th scope="row">Mục luôn chặn liên quan đến bí mật, xác thực, giấy phép, xoá không thể hoàn tác, tải qua mạng, hồ sơ người dùng hoặc luật chưa liệt kê</th>
+              <td class="human">Hoãn và nêu trong báo cáo cuối</td>
+              <td class="human">Hoãn và nêu trong báo cáo cuối</td>
+              <td class="human">Hoãn và nêu trong báo cáo cuối</td>
+            </tr>
+            <tr>
+              <th scope="row">Sau ba vòng sửa trong một lượt giao việc</th>
+              <td class="agent">Tier 4 quyết</td>
+              <td class="agent">Tier 4 quyết</td>
+              <td class="agent">Tier 4 quyết</td>
+            </tr>
+            <tr>
+              <th scope="row">Cổng 2 · Đạt</th>
+              <td class="agent">Tier 4 ký, trừ tệp được bảo vệ</td>
+              <td class="human">Người ký</td>
+              <td class="agent">Tier 4 ký</td>
+            </tr>
+            <tr>
+              <th scope="row">Cổng 2 · Đạt có điều kiện</th>
+              <td class="human">Người quyết</td>
+              <td class="human">Người quyết</td>
+              <td class="agent">Tier 4 quyết và ghi các điều kiện để theo dõi</td>
+            </tr>
+            <tr>
+              <th scope="row">Đẩy mã, gộp vào nhánh chính và dọn bản làm việc</th>
+              <td class="agent">Theo lời cấp</td>
+              <td class="agent">Theo lời cấp</td>
+              <td class="agent">Theo lời cấp</td>
+            </tr>
+            <tr>
+              <th scope="row">Gắn thẻ, phát hành hoặc đổi phiên bản lớn</th>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+              <td class="human">Người, trừ khi lời cấp nêu rõ</td>
+            </tr>
+            <tr>
+              <th scope="row">Đọc báo cáo cuối và mục Việc cần người</th>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+              <td class="human">Người</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ở bản hiện hành, trong chế độ auto, Cổng 2 «Đạt có điều kiện» dẫn tới một vòng sửa rồi Gate Delegate ký lại ở phiên mới. Gắn thẻ và phát hành cần lời cấp trong PLAN và Cổng 2 Đạt. Ở chế độ manual, bạn ký hai cổng và quyết tại từng điểm dừng. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.vi.md#gates">luật cổng hiện hành</a>.</p>
+    </div>
+  </section>
+
+  <section id="documents">
+    <div data-lang="en">
+      <h2>Document catalog</h2>
+      <div class="grid">
+        <article class="card document">
+          <img src="../media/doc-research.svg" alt="Cover illustration for RESEARCH.md (roadmap)" width="240" height="240" loading="lazy">
+          <h3>RESEARCH.md (roadmap)</h3>
+          <p>In the Research step (roadmap), the researcher and analyst collect sources and record the outcome of the discussion.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-spec.svg" alt="Cover illustration for SPEC.md" width="240" height="240" loading="lazy">
+          <h3>SPEC.md</h3>
+          <p>At Step 2, the analyst defines requirements and how to tell whether they are met.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-plan.svg" alt="Cover illustration for PLAN.md" width="240" height="240" loading="lazy">
+          <h3>PLAN.md</h3>
+          <p>At Step 2, the architect defines the work and checks for Gate 1.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-progress.svg" alt="Cover illustration for PROGRESS.md" width="240" height="240" loading="lazy">
+          <h3>PROGRESS.md</h3>
+          <p>At Steps 3 and 4, the coordinator records work, evidence and blockers.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-report.svg" alt="Cover illustration for REPORT.md" width="240" height="240" loading="lazy">
+          <h3>REPORT.md</h3>
+          <p>At Steps 5 and 6, the analyst and reviewers record verification findings, the verdict and lessons.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-handoff.svg" alt="Cover illustration for HANDOFF.md" width="240" height="240" loading="lazy">
+          <h3>HANDOFF.md</h3>
+          <p>When switching sessions, the outgoing assignee records how to resume or roll back.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-summary.svg" alt="Cover illustration for SUMMARY.html (roadmap)" width="240" height="240" loading="lazy">
+          <h3>SUMMARY.html (roadmap)</h3>
+          <p>After an authorized merge and push (roadmap), the Tier 3 coordinator prepares a reader summary from verified results.</p>
+        </article>
+      </div>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Bộ tài liệu</h2>
+      <div class="grid">
+        <article class="card document">
+          <img src="../media/doc-research.svg" alt="Bìa minh họa RESEARCH.md (lộ trình)" width="240" height="240" loading="lazy">
+          <h3>RESEARCH.md (lộ trình)</h3>
+          <p>Ở bước Nghiên cứu (lộ trình), người nghiên cứu và agent phân tích tập hợp nguồn và ghi kết quả thảo luận.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-spec.svg" alt="Bìa minh họa SPEC.md" width="240" height="240" loading="lazy">
+          <h3>SPEC.md</h3>
+          <p>Ở bước 2, agent phân tích ghi các yêu cầu và cách xác định chúng đã được đáp ứng.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-plan.svg" alt="Bìa minh họa PLAN.md" width="240" height="240" loading="lazy">
+          <h3>PLAN.md</h3>
+          <p>Ở bước 2, agent kiến trúc xác định phần việc và cách kiểm tra để trình Cổng 1.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-progress.svg" alt="Bìa minh họa PROGRESS.md" width="240" height="240" loading="lazy">
+          <h3>PROGRESS.md</h3>
+          <p>Ở bước 3 và 4, agent điều phối ghi việc đã làm, bằng chứng và vướng mắc.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-report.svg" alt="Bìa minh họa REPORT.md" width="240" height="240" loading="lazy">
+          <h3>REPORT.md</h3>
+          <p>Ở bước 5 và 6, agent phân tích cùng các vai kiểm định ghi kết quả kiểm, kết luận và bài học.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-handoff.svg" alt="Bìa minh họa HANDOFF.md" width="240" height="240" loading="lazy">
+          <h3>HANDOFF.md</h3>
+          <p>Khi chuyển phiên, người bàn giao ghi cách tiếp tục hoặc hoàn tác.</p>
+        </article>
+        <article class="card document">
+          <img src="../media/doc-summary.svg" alt="Bìa minh họa SUMMARY.html (lộ trình)" width="240" height="240" loading="lazy">
+          <h3>SUMMARY.html (lộ trình)</h3>
+          <p>Sau khi gộp nhánh và đẩy mã theo quyền đã cấp (lộ trình), agent điều phối Tier 3 tóm tắt kết quả đã kiểm cho người đọc.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshot">
+    <div data-lang="en">
+      <h2>Screenshot</h2>
+      <figure class="capture">
+        <img src="../media/screen-process-tabs.png" width="1280" height="900" alt="Screenshot of the diagram page with tabs for each mode and the comparison table" loading="lazy">
+        <figcaption>agent-graph-studio generates this separate tabbed preview during a rebuild. This site shows only a screenshot of the preview. See the <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.md">rebuild guide</a>.</figcaption>
+      </figure>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Ảnh màn hình</h2>
+      <figure class="capture">
+        <img src="../media/screen-process-tabs.png" width="1280" height="900" alt="Ảnh màn hình trang sơ đồ có các tab cho từng chế độ và bảng so sánh" loading="lazy">
+        <figcaption>agent-graph-studio sinh bản xem trước nhiều tab riêng khi dựng lại. Site này chỉ có ảnh chụp của bản xem trước. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.vi.md">cách dựng lại</a>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div data-lang="en">
+      <h2>Sources and rebuilding</h2>
+      <p>Each diagram has a source specification, and the bundle supplies the captions and comparison. The rebuild guide documents how to build, export the SVGs and assemble the tabbed preview with agent-graph-studio.</p>
+      <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.md">Rebuild the diagrams</a></p>
+    </div>
+    <div data-lang="vi" hidden>
+      <h2>Nguồn và cách dựng lại</h2>
+      <p>Mỗi sơ đồ có một tệp đặc tả nguồn, còn tệp gom sơ đồ chứa chú thích và bảng so sánh. Hướng dẫn ghi cách dựng, xuất SVG và ghép bản xem nhiều tab bằng agent-graph-studio.</p>
+      <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/process/README.vi.md">Dựng lại các sơ đồ</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-lang="en">MIT license. Nguyễn Quang Đức. Part of OpcOS.</span>
+    <span data-lang="vi" hidden>Giấy phép MIT. Nguyễn Quang Đức. Part of OpcOS.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-lang]").forEach(function (el) { el.hidden = el.getAttribute("data-lang") !== lang; });
+  }
+  document.querySelectorAll("[data-lang-link]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); setLang(a.getAttribute("data-lang-link")); });
+  });
+})();
+</script>
+</body>
+</html>

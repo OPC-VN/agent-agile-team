@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "lang": "vi",
+  "title": "Quy trình agile đích — chế độ auto, manual và Autopilot",
+  "subtitle": "agent-agile-team · quy trình bảy bước đã duyệt 07/12/2026, lộ trình (chưa có hiệu lực ở bản hiện hành; bản hiện hành là sáu bước) · Autopilot là lộ trình, chưa có lệnh",
+  "theme": {
+    "accent": "#2563eb",
+    "human": "#c2185b",
+    "agent": "#17806d"
+  },
+  "tabs": [
+    {
+      "id": "auto",
+      "label": "Chế độ auto (mặc định)",
+      "kind": "diagram",
+      "src": "agile-auto.html",
+      "note": [
+        {
+          "type": "text",
+          "text": "Chế độ "
+        },
+        {
+          "type": "bold",
+          "text": "chuẩn (auto)"
+        },
+        {
+          "type": "text",
+          "text": ": Gate Delegate (Tier 4) ký hai cổng; "
+        },
+        {
+          "type": "human",
+          "text": "người"
+        },
+        {
+          "type": "text",
+          "text": " ký trực tiếp khi sprint chạm tệp sàn cứng / tệp rào và khi Cổng 2 ra «Đạt có điều kiện». Bước 2 (lộ trình): có một tệp "
+        },
+        {
+          "type": "code",
+          "text": "RESEARCH.md"
+        },
+        {
+          "type": "text",
+          "text": " trong thư mục plan thì dùng và bổ sung, chưa có thì nghiên cứu mới + thảo luận. Rê chuột vào từng ô để đọc giải thích."
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "label": "Chế độ manual",
+      "kind": "diagram",
+      "src": "agile-manual.html",
+      "note": [
+        {
+          "type": "text",
+          "text": "Lệnh "
+        },
+        {
+          "type": "code",
+          "text": "/agent-agile-team:agile manual"
+        },
+        {
+          "type": "text",
+          "text": ": không có Gate Delegate; "
+        },
+        {
+          "type": "human",
+          "text": "người"
+        },
+        {
+          "type": "text",
+          "text": " ký Cổng 1, Cổng 2, quyết điểm dừng và version. Các bước Nghiên cứu, khoá test, luật hội tụ trong sơ đồ là quy trình đích (lộ trình)."
+        }
+      ]
+    },
+    {
+      "id": "autopilot",
+      "label": "Autopilot (lộ trình)",
+      "kind": "diagram",
+      "src": "agile-autopilot.html",
+      "note": [
+        {
+          "type": "bold",
+          "text": "Lộ trình, chưa có lệnh. "
+        },
+        {
+          "type": "text",
+          "text": "Chế độ "
+        },
+        {
+          "type": "bold",
+          "text": "Autopilot"
+        },
+        {
+          "type": "text",
+          "text": ": "
+        },
+        {
+          "type": "human",
+          "text": "người"
+        },
+        {
+          "type": "text",
+          "text": " chỉ giao việc (kèm lời cấp push/gộp), sửa tin gom nếu muốn, duyệt 5 ý khi sửa file luật, đọc báo cuối. Tier 4 ký Cổng 1, Cổng 2 và quyết điểm dừng (ngoài phạm vi, PLAN hỏng). Mức «giữ Cổng 2» thêm một chữ ký của người ở Cổng 2. Bảy mục luôn chặn không giao được cho agent ở mọi chế độ."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "label": "So sánh chỗ người phải vào",
+      "kind": "table",
+      "legend": [
+        {
+          "tone": "human",
+          "label": "Người phải vào"
+        },
+        {
+          "tone": "agent",
+          "label": "Agent tự làm (Tier 4 quyết nếu cần)"
+        }
+      ],
+      "filter": {
+        "label": "Chỉ hiện các dòng khác nhau giữa các chế độ"
+      },
+      "columns": [
+        "Điểm trong quy trình",
+        "Auto (quy trình đích, lộ trình)",
+        "Autopilot giữ Cổng 2 (lộ trình)",
+        "Autopilot toàn phần (lộ trình)"
+      ],
+      "rows": [
+        {
+          "diff": false,
+          "cells": [
+            "Giao việc, bật agile, lời cấp push/gộp",
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Sửa tin gom (không chặn việc)",
+            {
+              "text": "Người, nếu muốn",
+              "tone": "human"
+            },
+            {
+              "text": "Người, nếu muốn",
+              "tone": "human"
+            },
+            {
+              "text": "Người, nếu muốn",
+              "tone": "human"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Bước 2 Nghiên cứu, SPEC, PLAN, rà đối soát",
+            {
+              "text": "Agent",
+              "tone": "agent"
+            },
+            {
+              "text": "Agent",
+              "tone": "agent"
+            },
+            {
+              "text": "Agent",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Duyệt 5 ý trước khi sửa file luật",
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            }
+          ]
+        },
+        {
+          "diff": true,
+          "cells": [
+            "Cổng 1 khi sprint chạm tệp sàn cứng / rào",
+            {
+              "text": "Người ký",
+              "tone": "human"
+            },
+            {
+              "text": "Tier 4 ký (sau khi người đã duyệt 5 ý)",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 ký (sau khi người đã duyệt 5 ý)",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Cổng 1 các sprint khác",
+            {
+              "text": "Tier 4 ký",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 ký",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 ký",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Điểm dừng: ra ngoài phạm vi, PLAN hỏng",
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Bảy mục luôn chặn (secret, auth, giấy phép, xoá không hoàn tác, tải mạng, USER/SOUL, luật chưa liệt kê)",
+            {
+              "text": "Hoãn, báo cuối",
+              "tone": "human"
+            },
+            {
+              "text": "Hoãn, báo cuối",
+              "tone": "human"
+            },
+            {
+              "text": "Hoãn, báo cuối",
+              "tone": "human"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Hết 3 vòng sửa",
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            },
+            {
+              "text": "Tier 4 quyết",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": true,
+          "cells": [
+            "Cổng 2 «Đạt»",
+            {
+              "text": "Tier 4 ký (trừ tệp sàn)",
+              "tone": "agent"
+            },
+            {
+              "text": "Người ký",
+              "tone": "human"
+            },
+            {
+              "text": "Tier 4 ký",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": true,
+          "cells": [
+            "Cổng 2 «Đạt có điều kiện»",
+            {
+              "text": "Người quyết",
+              "tone": "human"
+            },
+            {
+              "text": "Người quyết",
+              "tone": "human"
+            },
+            {
+              "text": "Tier 4 quyết, ghi điều kiện thành RQ-",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Push, gộp main, dọn worktree",
+            {
+              "text": "Theo lời cấp",
+              "tone": "agent"
+            },
+            {
+              "text": "Theo lời cấp",
+              "tone": "agent"
+            },
+            {
+              "text": "Theo lời cấp",
+              "tone": "agent"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Tag, phát hành, đổi version lớn",
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người, trừ khi lời cấp nêu rõ",
+              "tone": "human"
+            }
+          ]
+        },
+        {
+          "diff": false,
+          "cells": [
+            "Đọc báo cuối và «Việc cần người»",
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            },
+            {
+              "text": "Người",
+              "tone": "human"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "text",
+      "text": "Dựng lại: xem docs/process/README.md. Tệp đặc tả: agile-auto.spec.json · agile-manual.spec.json · agile-autopilot.spec.json · bundle.json (agent-graph-studio, skill diagram-design, lệnh build → export → bundle)."
+    }
+  ]
+}

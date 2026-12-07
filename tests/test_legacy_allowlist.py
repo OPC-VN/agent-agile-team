@@ -43,6 +43,17 @@ ALLOWLIST: tuple[tuple[str, int, str], ...] = (
     ("tests/test_agile_state.py", 2, "legacy: thử `legacy_markers`"),
     ("tests/test_agile_goal_command.py", 1, "danh sách từ cấm trong lệnh: `autopilot.json` không được in"),
     ("tests/test_commands.py", 4, "tên file của lệnh đã gỡ, thử rằng nó không quay lại"),
+    # SPR-56 (RQ-211): chế độ tự chạy của quy trình đích (lộ trình, duyệt 07/12/2026) dùng lại tên này với nghĩa mới;
+    # tài liệu chỉ nêu nó kèm nhãn «lộ trình»/«roadmap». Đức chọn cách A (thêm mục, không đổi chữ) trong chat 07/12/2026.
+    ("README*.md", 2, "lộ trình: tên chế độ tự chạy của quy trình đích, kèm nhãn lộ trình (SPR-56)"),
+    ("docs/GLOSSARY.md", 1, "lộ trình: mục Quy trình đích, hàng chế độ tự chạy (SPR-56)"),
+    ("docs/GUIDE*.md", 2, "lộ trình: câu trỏ quy trình đích có chế độ tự chạy (SPR-56)"),
+    ("docs/OVERVIEW*.md", 4, "lộ trình: đoạn Quy trình đích và giới hạn hiện tại (SPR-56)"),
+    ("docs/PROCESS*.md", 14, "lộ trình: bảng lệnh của chế độ tự chạy (chưa có), bảng cổng theo chế độ (SPR-56)"),
+    ("docs/index.html", 2, "lộ trình: khối «Sắp có» của trang web plugin (SPR-56)"),
+    ("docs/process/index.html", 14, "lộ trình: trang sơ đồ quy trình đích, tab và bảng so sánh chế độ (SPR-56)"),
+    ("docs/process/README*.md", 8, "lộ trình: README trang sơ đồ, tên tệp sơ đồ chế độ tự chạy (SPR-56)"),
+    ("docs/process/diagrams/*", 16, "lộ trình: đặc tả, SVG và bundle của sơ đồ chế độ tự chạy, cả tên tệp (SPR-56)"),
     ("tests/test_legacy_allowlist.py", 12, "chính file này mang chữ cần tìm"),
 )
 

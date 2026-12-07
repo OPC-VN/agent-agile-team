@@ -56,6 +56,10 @@ One sprint = one goal, going through exactly six steps; you confirm one exchange
 - You can ask a verifier (Tier 3–4) for a **recommendation** on a gate decision. An authorized verifier can **approve on your behalf** under a grant with a scope and expiry.
   `check` verifies the delegation record. [Gate delegation](../method/process.md#duyệt-thay-mặc-định)
 
+**Target workflow (roadmap).** The seven-step workflow (roadmap) starts with a separate enable-and-configure step before intake.
+It adds research ahead of the specification and plan, with one `RESEARCH.md` (roadmap) in the sprint plan directory.
+Autopilot (roadmap) would add two levels of gate delegation. The [process reference](PROCESS.md) describes both workflows.
+
 ### 2.2 Work sizes — simple work takes the light path
 
 The "do directly" tier and four work sizes set how thick the documents are and how deep verification goes; risk can only **raise** the size, never lower it.
@@ -393,6 +397,7 @@ reviewer agents are for software.
 
 Honest about where it falls short:
 
+- **The seven-step workflow and Autopilot (roadmap) are pending.** The active process follows the six steps above.
 - **Public repo (MIT), no public Release yet.** `0.3.0` is the first version number without the
   `-dev` suffix (rule in `method/conventions.md` section 4.1); there is no public Release yet. Upgrading projects already using
   `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) section 4.

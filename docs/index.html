@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0b0e%27/%3E%3Cpath d=%27M9 16.5l4.5 4.5L23 11%27 fill=%27none%27 stroke=%27%2300d4ff%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="opcos-site-template" content="index/1">
 <title>Agent Agile Team</title>
@@ -99,48 +100,144 @@ footer { background: var(--bg-tint); padding: 36px 0; font-size: 14.5px; color: 
 <main class="wrap">
   <section id="intro">
     <div data-lang="en">
-      <p class="eyebrow">agent-agile-team</p>
       <h1>An agile method for teams of AI agents</h1>
-      <p class="lead">You describe the job in plain words, confirm one intake exchange and answer at exactly two gates. A team of agents does the rest and keeps the records: a spec, a plan, a progress log and a report for every sprint.</p>
+      <p class="lead">Turn a request into a planned, independently reviewed delivery with decisions and evidence you can follow.</p>
       <img class="hero-img" src="media/hero.svg" alt="Six steps from intake to lessons with two human gates" width="960" height="320">
+      <ul>
+        <li>Describe the job in plain language.</li>
+        <li>Two approval gates cover the plan and acceptance. You can sign or delegate within your authorization.</li>
+        <li>Agents who did the work hand it to other agents for verification.</li>
+      </ul>
     </div>
     <div data-lang="vi" hidden>
-      <p class="eyebrow">agent-agile-team</p>
       <h1>Phương pháp agile cho đội agent AI</h1>
-      <p class="lead">Bạn tả việc bằng lời thường, xác nhận một tin trao đổi lúc tiếp nhận và chỉ trả lời ở đúng hai cổng. Đội agent làm phần còn lại và ghi sổ: mỗi sprint có SPEC, PLAN, PROGRESS và REPORT.</p>
+      <p class="lead">Từ một yêu cầu, đội agent lập kế hoạch, thực hiện và kiểm định độc lập, để bạn theo dõi được các quyết định và bằng chứng.</p>
       <img class="hero-img" src="media/hero.svg" alt="Sáu bước từ tiếp nhận đến bài học với hai cổng người" width="960" height="320">
+      <ul>
+        <li>Giao việc bằng lời thường.</li>
+        <li>Hai cổng để duyệt kế hoạch và nghiệm thu. Bạn có thể ký trực tiếp hoặc ủy quyền trong phạm vi đã cấp.</li>
+        <li>Agent thực hiện bàn giao kết quả cho agent khác kiểm định.</li>
+      </ul>
     </div>
   </section>
 
   <section id="install">
     <div data-lang="en">
       <h2>Install</h2>
-      <p>Install it in Claude Code from a clone of the repository (Codex and Antigravity are covered in the install guide), then add the core rules to your user instructions so every session loads them.</p>
-      <pre><code>git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+      <h3>Claude Code</h3>
+      <p>Clone the repository, add it as a marketplace, then install the plugin. Run the group for your shell.</p>
+      <pre><code># macOS (bash)
+git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
 claude plugin marketplace add ~/agent-agile-team
+claude plugin install agent-agile-team@agent-agile-team
+
+# Windows PowerShell
+git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"
+claude plugin marketplace add "$HOME\agent-agile-team"
 claude plugin install agent-agile-team@agent-agile-team</code></pre>
+      <h3>Codex</h3>
+      <p>Clone the repository with the command above. Open the folder directly or use the plugin manifest at <code>.codex-plugin/plugin.json</code> and follow the local CLI help.</p>
+      <pre><code>codex plugin --help</code></pre>
+      <h3>Antigravity</h3>
+      <p>Clone the repository, or reuse the clone above. Under <code>~/.gemini/antigravity/skills/</code>, create one link to each <code>skills/&lt;name&gt;/</code> directory in the clone. Keep any existing folder with the same name.</p>
+      <pre><code># macOS (bash)
+git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+
+# Windows PowerShell
+git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</code></pre>
+      <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.md">Full installation guide</a> for loading the core rules and checking the setup.</p>
+      <p>Platform setup guides for <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/codex/README.md">Codex</a> and <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/antigravity/README.md">Antigravity</a>.</p>
     </div>
     <div data-lang="vi" hidden>
       <h2>Cài đặt</h2>
-      <p>Cài vào Claude Code từ bản clone của repo (Codex và Antigravity có trong hướng dẫn cài), rồi thêm luật lõi vào chỉ dẫn người dùng để phiên nào cũng nạp.</p>
-      <pre><code>git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+      <h3>Claude Code</h3>
+      <p>Sao chép kho mã, thêm kho đó vào danh mục plugin rồi cài plugin. Chạy nhóm lệnh dành cho trình dòng lệnh của bạn.</p>
+      <pre><code># macOS (bash)
+git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
 claude plugin marketplace add ~/agent-agile-team
+claude plugin install agent-agile-team@agent-agile-team
+
+# Windows PowerShell
+git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"
+claude plugin marketplace add "$HOME\agent-agile-team"
 claude plugin install agent-agile-team@agent-agile-team</code></pre>
+      <h3>Codex</h3>
+      <p>Sao chép kho mã bằng lệnh ở trên. Mở thẳng thư mục hoặc dùng bản khai plugin <code>.codex-plugin/plugin.json</code> và làm theo trợ giúp dòng lệnh trên máy.</p>
+      <pre><code>codex plugin --help</code></pre>
+      <h3>Antigravity</h3>
+      <p>Sao chép kho mã hoặc dùng lại bản đã có ở trên. Trong <code>~/.gemini/antigravity/skills/</code>, tạo một liên kết tới mỗi thư mục <code>skills/&lt;tên&gt;/</code> của bản sao. Giữ nguyên thư mục trùng tên nếu đã có.</p>
+      <pre><code># macOS (bash)
+git clone https://github.com/OPC-VN/agent-agile-team ~/agent-agile-team
+
+# Windows PowerShell
+git clone https://github.com/OPC-VN/agent-agile-team "$HOME\agent-agile-team"</code></pre>
+      <p>Xem cách nạp luật lõi và kiểm tra bản cài trong <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.vi.md">hướng dẫn cài đặt đầy đủ</a>.</p>
+      <p>Hướng dẫn cài đặt theo nền tảng cho <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/codex/README.md">Codex</a> và <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/hosts/antigravity/README.md">Antigravity</a>.</p>
     </div>
   </section>
 
   <section id="usage">
     <div data-lang="en">
       <h2>Usage</h2>
-      <p>Check the install, then switch the process on when you want sprints. Without the switch, work goes on as normal with no sprint, gate or ledger.</p>
-      <pre><code>python scripts/check.py --self
-/agent-agile-team:agile</code></pre>
+      <p>In Claude Code, type the agile command to enable the workflow, then describe what you want done. Agile is off by default.</p>
+      <p>In the current release, the chat command cannot enable agile on Codex or Antigravity. The fallback, untested on both platforms, is to run <code>python scripts/agile_state.py always --project &lt;project dir&gt;</code> and paste the <code>agile: ON …</code> line printed by <code>status</code> into chat. See <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.md#commands">commands and platform support</a>.</p>
+      <h3>Six steps in a sprint</h3>
+      <ol>
+        <li><strong>Intake.</strong> The analyst restates the goal and proposes a work size.</li>
+        <li><strong>Specification and plan · Gate 1.</strong> Approve the plan before work starts.</li>
+        <li><strong>Execution.</strong> The implementer follows the plan and records evidence.</li>
+        <li><strong>Verification.</strong> Other agents check the result and send required fixes back to execution.</li>
+        <li><strong>Report · Gate 2.</strong> Review the evidence and decide whether to accept the result.</li>
+        <li><strong>Lessons.</strong> The analyst records what to reuse and which improvements to propose.</li>
+      </ol>
+      <h3>Claude Code commands</h3>
+      <div style="overflow-x:auto" role="region" aria-label="Claude Code commands" tabindex="0">
+        <table style="min-width:32rem;border-spacing:8px;text-align:left">
+          <thead><tr><th scope="col">Command</th><th scope="col">Effect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Enable agile for this session in auto mode. A Gate Delegate agent signs both gates within your authorization.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile always</code></th><td>Enable agile for sessions in this repository.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile manual</code></th><td>Enable manual mode and sign both gates yourself.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile stop</code></th><td>Turn off agile and the current session’s secure mode, and clear the repository’s always setting.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile status</code></th><td>Show the current settings.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile secure</code></th><td>Turn on the safety guard for this session independently of agile. Add <code>off</code> to turn it off.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Coming next (roadmap)</h3>
+      <p>The seven-step workflow (roadmap) adds a Research step with one <code>RESEARCH.md</code> (roadmap). Autopilot (roadmap) adds two levels of delegation.</p>
+      <a class="btn" href="process/index.html">View the process diagrams</a>
     </div>
     <div data-lang="vi" hidden>
       <h2>Cách dùng</h2>
-      <p>Kiểm lại bản cài, rồi bật quy trình khi bạn muốn có sprint. Chưa bật thì việc vẫn làm như bình thường, không sprint, không cổng, không sổ.</p>
-      <pre><code>python scripts/check.py --self
-/agent-agile-team:agile</code></pre>
+      <p>Trong Claude Code, gõ lệnh agile để bật quy trình, rồi mô tả việc bạn muốn làm. Agile mặc định tắt.</p>
+      <p>Ở bản hiện hành, Codex và Antigravity chưa bật được agile bằng lệnh chat. Cách dự phòng, chưa kiểm trên cả hai nền tảng, là chạy <code>python scripts/agile_state.py always --project &lt;thư mục dự án&gt;</code> rồi dán dòng <code>agile: ON …</code> do <code>status</code> in ra vào chat. Xem <a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.vi.md#commands">lệnh và hỗ trợ theo nền tảng</a>.</p>
+      <h3>Sáu bước trong một sprint</h3>
+      <ol>
+        <li><strong>Tiếp nhận.</strong> Agent phân tích nhắc lại mục tiêu và đề xuất cỡ việc.</li>
+        <li><strong>Đặc tả và kế hoạch · Cổng 1.</strong> Duyệt kế hoạch trước khi thực hiện.</li>
+        <li><strong>Thực thi.</strong> Agent thực hiện làm theo kế hoạch và ghi bằng chứng.</li>
+        <li><strong>Kiểm định.</strong> Agent khác kiểm tra kết quả và chuyển các lỗi phải sửa về bước thực thi.</li>
+        <li><strong>Báo cáo · Cổng 2.</strong> Xem bằng chứng và quyết định nghiệm thu.</li>
+        <li><strong>Bài học.</strong> Agent phân tích ghi lại điều có thể dùng lại và đề xuất cải tiến.</li>
+      </ol>
+      <h3>Lệnh trong Claude Code</h3>
+      <div style="overflow-x:auto" role="region" aria-label="Lệnh trong Claude Code" tabindex="0">
+        <table style="min-width:32rem;border-spacing:8px;text-align:left">
+          <thead><tr><th scope="col">Lệnh</th><th scope="col">Tác dụng</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>/agent-agile-team:agile</code></th><td>Bật agile cho phiên này ở chế độ auto. Agent Gate Delegate ký hai cổng trong phạm vi bạn cấp.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile always</code></th><td>Bật agile cho các phiên trong kho mã này.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile manual</code></th><td>Bật chế độ manual để bạn ký cả hai cổng.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile stop</code></th><td>Tắt agile và chế độ bảo vệ của phiên này, đồng thời bỏ thiết lập always của kho mã.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile status</code></th><td>Xem thiết lập hiện tại.</td></tr>
+            <tr><th scope="row"><code>/agent-agile-team:agile secure</code></th><td>Bật lớp bảo vệ cho phiên này, độc lập với agile. Thêm <code>off</code> để tắt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Sắp có (lộ trình)</h3>
+      <p>Quy trình bảy bước (lộ trình) thêm bước Nghiên cứu với một tệp <code>RESEARCH.md</code> (lộ trình). Autopilot (lộ trình) bổ sung hai mức ủy quyền.</p>
+      <a class="btn" href="process/index.html">Xem sơ đồ quy trình</a>
     </div>
   </section>
 
@@ -148,31 +245,131 @@ claude plugin install agent-agile-team@agent-agile-team</code></pre>
     <div data-lang="en">
       <h2>Features</h2>
       <div class="grid">
-        <div class="card"><h3>Six steps, two gates</h3><p>Intake, spec and plan, execute and verify, report, lessons. You answer only at Gate 1 and Gate 2.</p></div>
-        <div class="card"><h3>Roles by tier</h3><p>Nine roles on three tiers. Whoever does the work never grades it.</p></div>
-        <div class="card"><h3>Cheap to search records</h3><p>Four sprint documents, three registries and two-letter item codes that an agent can find fast.</p></div>
+        <div class="card"><h3>Six steps, two gates</h3><p>Gate 1 approves the plan before execution. Gate 2 uses independent verification to decide acceptance.</p></div>
+        <div class="card"><h3>Roles and tiers</h3><p>Reviewers are separate from implementers. Tiers match work to the capability it needs, with Tier 5 reserved for people.</p></div>
+        <div class="card"><h3>Sprint documents</h3><p>SPEC defines the result, PLAN lays out the work, PROGRESS records evidence and REPORT supports acceptance. Use HANDOFF when passing work to another session.</p></div>
+        <div class="card"><h3>Work size</h3><p>Do straightforward work directly and verify the result. Small jobs use shorter records, and a full sprint has separate documents.</p></div>
+        <div class="card"><h3>Stop conditions</h3><p>Pause at irreversible actions, security and secrets, work outside scope, or a broken plan. Always-blocked actions require human handling.</p></div>
+        <div class="card"><h3>Auto and manual</h3><p>In auto, a designated agent signs within your authorization. In manual, you sign both gates.</p></div>
       </div>
+      <h3>Document illustrations</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));overflow-wrap:anywhere">
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-research.svg" alt="Cover illustration for RESEARCH.md (roadmap)" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>RESEARCH.md</code> (roadmap)</figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-spec.svg" alt="Cover illustration for SPEC.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>SPEC.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-plan.svg" alt="Cover illustration for PLAN.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>PLAN.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-progress.svg" alt="Cover illustration for PROGRESS.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>PROGRESS.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-report.svg" alt="Cover illustration for REPORT.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>REPORT.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-handoff.svg" alt="Cover illustration for HANDOFF.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>HANDOFF.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-summary.svg" alt="Cover illustration for SUMMARY.html (roadmap)" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>SUMMARY.html</code> (roadmap)</figcaption>
+        </figure>
+      </div>
+      <h3 style="margin-top:24px">Skill groups</h3>
+      <ul>
+        <li><strong>Process</strong> · <code>intake</code>, <code>writing-plan</code>, <code>running-sprint</code></li>
+        <li><strong>Technical</strong> · <code>tdd</code>, <code>debugging</code>, <code>frontend</code></li>
+        <li><strong>Verification</strong> · <code>plan-review</code>, <code>code-review</code>, <code>web-qa</code></li>
+        <li><strong>Communication and efficiency</strong> · <code>response-style</code>, <code>explain</code>, <code>progress-report</code></li>
+        <li><strong>Meta</strong> · <code>writing-skills</code>, <code>eval-harness</code></li>
+      </ul>
+      <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/skills/README.md">Skill directory</a></p>
     </div>
     <div data-lang="vi" hidden>
       <h2>Tính năng</h2>
       <div class="grid">
-        <div class="card"><h3>Sáu bước, hai cổng</h3><p>Tiếp nhận, SPEC và PLAN, thực thi và kiểm định, báo cáo, bài học. Bạn chỉ trả lời ở Cổng 1 và Cổng 2.</p></div>
-        <div class="card"><h3>Vai theo tier</h3><p>Chín vai trên ba tier. Người làm không tự chấm.</p></div>
-        <div class="card"><h3>Hồ sơ tra rẻ</h3><p>Bốn tài liệu sprint, ba sổ gốc và mã mục hai chữ cái để agent tìm nhanh.</p></div>
+        <div class="card"><h3>Sáu bước, hai cổng</h3><p>Cổng 1 duyệt kế hoạch trước khi thực thi. Cổng 2 dựa vào kiểm định độc lập để quyết định nghiệm thu.</p></div>
+        <div class="card"><h3>Vai và tier</h3><p>Vai kiểm định tách khỏi vai thực hiện. Tier là bậc năng lực để giao việc phù hợp, Tier 5 dành cho người.</p></div>
+        <div class="card"><h3>Tài liệu sprint</h3><p>SPEC mô tả kết quả, PLAN định việc, PROGRESS ghi bằng chứng và REPORT phục vụ nghiệm thu. Dùng HANDOFF khi chuyển việc sang phiên khác.</p></div>
+        <div class="card"><h3>Cỡ việc</h3><p>Việc đơn giản có thể làm thẳng và vẫn kiểm kết quả. Việc nhỏ dùng hồ sơ gọn, sprint đầy đủ dùng các tài liệu riêng.</p></div>
+        <div class="card"><h3>Điều kiện dừng</h3><p>Dừng khi gặp việc không thể hoàn tác, bảo mật hoặc bí mật, việc ngoài phạm vi hay kế hoạch bị hỏng. Các mục luôn chặn cần người xử lý.</p></div>
+        <div class="card"><h3>Auto và manual</h3><p>Ở auto, agent được chỉ định ký trong phạm vi bạn đã cấp. Ở manual, bạn ký cả hai cổng.</p></div>
       </div>
+      <h3>Minh họa bộ tài liệu</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));overflow-wrap:anywhere">
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-research.svg" alt="Bìa minh họa RESEARCH.md (lộ trình)" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>RESEARCH.md</code> (lộ trình)</figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-spec.svg" alt="Bìa minh họa SPEC.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>SPEC.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-plan.svg" alt="Bìa minh họa PLAN.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>PLAN.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-progress.svg" alt="Bìa minh họa PROGRESS.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>PROGRESS.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-report.svg" alt="Bìa minh họa REPORT.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>REPORT.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-handoff.svg" alt="Bìa minh họa HANDOFF.md" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>HANDOFF.md</code></figcaption>
+        </figure>
+        <figure class="card" style="margin:0;padding:12px">
+          <img src="media/doc-summary.svg" alt="Bìa minh họa SUMMARY.html (lộ trình)" width="240" height="240" loading="lazy" style="display:block;max-width:100%;height:auto">
+          <figcaption><code>SUMMARY.html</code> (lộ trình)</figcaption>
+        </figure>
+      </div>
+      <h3 style="margin-top:24px">Nhóm skill</h3>
+      <ul>
+        <li><strong>Quy trình</strong> · <code>intake</code>, <code>writing-plan</code>, <code>running-sprint</code></li>
+        <li><strong>Kỹ thuật</strong> · <code>tdd</code>, <code>debugging</code>, <code>frontend</code></li>
+        <li><strong>Kiểm định</strong> · <code>plan-review</code>, <code>code-review</code>, <code>web-qa</code></li>
+        <li><strong>Giao tiếp và tối ưu</strong> · <code>response-style</code>, <code>explain</code>, <code>progress-report</code></li>
+        <li><strong>Quản lý skill</strong> · <code>writing-skills</code>, <code>eval-harness</code></li>
+      </ul>
+      <p><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/skills/README.md">Danh mục skill</a></p>
     </div>
   </section>
 
   <section id="docs">
     <div data-lang="en">
       <h2>Documentation</h2>
-      <p>The guide walks a newcomer through one sprint, step by step; the overview, install guide and troubleshooting notes sit next to it in the docs folder.</p>
-      <a class="btn" href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.md">Guide</a>
+      <a class="btn" href="process/index.html">View the process diagrams</a>
+      <ul>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.md">Process reference</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.md">First sprint guide</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.md">Installation</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/OVERVIEW.md">Overview</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GLOSSARY.md">Glossary</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/troubleshooting.md">Troubleshooting</a></li>
+      </ul>
     </div>
     <div data-lang="vi" hidden>
       <h2>Tài liệu</h2>
-      <p>Hướng dẫn dẫn người mới đi một sprint từng bước; tổng quan, hướng dẫn cài và xử lý sự cố nằm cạnh trong thư mục docs.</p>
-      <a class="btn" href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.vi.md">Hướng dẫn</a>
+      <a class="btn" href="process/index.html">Xem sơ đồ quy trình</a>
+      <ul>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/PROCESS.vi.md">Tra cứu quy trình</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GUIDE.vi.md">Hướng dẫn sprint đầu tiên</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/INSTALL.vi.md">Cài đặt</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/OVERVIEW.vi.md">Tổng quan</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/GLOSSARY.md">Thuật ngữ</a></li>
+        <li><a href="https://github.com/OPC-VN/agent-agile-team/blob/main/docs/troubleshooting.vi.md">Xử lý sự cố</a></li>
+      </ul>
     </div>
   </section>
 

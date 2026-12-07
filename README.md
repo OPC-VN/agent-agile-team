@@ -115,6 +115,10 @@ Use a short name with the code, as in `TK4 (the screen)`. Use the approved prefi
 | 5. REPORT → **Gate 2** | Analyst writes the report and the user or an authorized agent signs | `REPORT.md` |
 | 6. Lessons | Analyst | `LN` and `RQ-` rows for carry-overs |
 
+The seven-step workflow (roadmap) adds a research step with one `RESEARCH.md` (roadmap) in the sprint plan directory.
+Autopilot (roadmap) and the 13-skill structure (roadmap) are planned changes.
+See the [process reference](docs/PROCESS.md) and [process diagrams](docs/process/index.html).
+
 Agile is off by default. The user controls it with `/agent-agile-team:agile` on Claude Code.
 
 **By platform.** Claude Code enables agile through the command above. On Codex and Antigravity, enabling agile requires the script path. An agent there receives work in the give part of `HANDOFF.md` and writes its result in the return part.

@@ -101,6 +101,10 @@ Ghi mã kèm tên ngắn, chẳng hạn `TK4 (giao diện)`. Dùng tiền tố �
 | 5. REPORT → **Cổng 2** | Analyst viết báo cáo, người dùng hoặc agent được cấp quyền ký | `REPORT.md` |
 | 6. Bài học | Analyst | `LN` và các dòng `RQ-` cho việc để lại |
 
+Quy trình bảy bước (lộ trình) thêm bước Nghiên cứu với một tệp `RESEARCH.md` (lộ trình) trong thư mục plan của sprint.
+Autopilot (lộ trình) và cấu trúc 13 skill (lộ trình) là các thay đổi đã lên kế hoạch.
+Xem [tài liệu quy trình](docs/PROCESS.vi.md) và [trang sơ đồ quy trình](docs/process/index.html).
+
 Agile mặc định tắt. Người dùng điều khiển bằng `/agent-agile-team:agile` trên Claude Code.
 
 **Theo nền tảng.** Claude Code bật agile bằng lệnh trên. Trên Codex và Antigravity, bật agile cần dùng lối script. Agent ở đó nhận việc qua phần Giao của `HANDOFF.md` và ghi kết quả ở phần Trả.

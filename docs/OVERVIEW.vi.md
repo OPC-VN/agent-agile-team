@@ -56,6 +56,10 @@ Một sprint = một mục tiêu, đi đúng sáu bước; bạn xác nhận m�
 - Bạn có thể xin vai kiểm định (Tier 3–4) **khuyến nghị** về quyết định ở cổng. Vai kiểm định được ủy quyền có thể **duyệt thay** theo lời cấp có phạm vi và hạn.
   `check` kiểm tra hồ sơ cấp quyền. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
 
+**Quy trình đích (lộ trình).** Quy trình bảy bước (lộ trình) có bước bật và chọn chế độ trước khi tiếp nhận.
+Quy trình thêm bước Nghiên cứu trước đặc tả và kế hoạch, với một tệp `RESEARCH.md` (lộ trình) trong thư mục plan của sprint.
+Autopilot (lộ trình) dự kiến có hai mức uỷ quyền ký cổng. [Tài liệu quy trình](PROCESS.vi.md) mô tả cả hai quy trình.
+
 ### 2.2 Bậc việc — việc đơn giản đi đường nhẹ
 
 Bậc "làm thẳng" và bốn cỡ việc quyết độ dày tài liệu và độ sâu kiểm định; rủi ro chỉ được **nâng** cỡ, không hạ.
@@ -393,6 +397,7 @@ reviewer là cho phần mềm.
 
 Trung thực về chỗ chưa tới:
 
+- **Quy trình bảy bước và Autopilot (lộ trình) đang chờ triển khai.** Quy trình hiện hành gồm sáu bước ở trên.
 - **Repo công khai (MIT), chưa có Release công khai.** `0.3.0` là bản đầu tiên mang số không có
   hậu tố `-dev` (quy tắc ở `method/conventions.md` mục 4.1); chưa có Release công khai. Nâng cấp dự án đang dùng
   bản `0.1`/`0.2`: [`docs/MIGRATION.md`](MIGRATION.md) mục 4.
