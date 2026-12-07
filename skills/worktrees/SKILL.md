@@ -40,7 +40,10 @@ git branch --show-current                        # rỗng = HEAD tách rời
 mục, tạo nhánh và dọn dẹp; gọi `git worktree add` khi đã có công cụ native tạo ra trạng thái ma mà harness
 không thấy, không quản lý được.
 
-**1b. `git worktree` (chỉ khi không có 1a).** Chọn thư mục theo thứ tự:
+**1b. `git worktree` (chỉ khi không có 1a).** Nếu có lõi làn của host (ví dụ `git-lane-cli.mjs lane …` trên OpcOS), dùng
+`lane open` hoặc `lane adopt` thay `git worktree add`; các bước dưới đây dành cho host không có lõi.
+
+Chọn thư mục theo thứ tự:
 1. Thư mục người dùng/dự án đã chỉ định (lời giao, `.agile.json`, file luật dự án).
 2. Thư mục có sẵn trong dự án: `.worktrees/` (ưu tiên) rồi `worktrees/`.
 3. Không có gì → `.worktrees/` ở gốc dự án.
@@ -94,7 +97,8 @@ Không có file nào → bỏ qua bước cài.
 git bỏ qua (`node_modules`, `.venv`, bản build) và file cấu hình cục bộ (`.env.local`) **không** có ở đó — nên "thiếu
 dependency" hay "thiếu cấu hình" ngay sau khi tạo là bình thường, không phải lỗi.
 
-- Phụ thuộc: dựng lại bằng lệnh ở bảng trên (`npm ci`, `uv sync`…), không chép `node_modules` từ chỗ khác.
+- Phụ thuộc: dựng lại trong worktree bằng lệnh ở bảng trên (`npm ci`, `uv sync`…), không chép `node_modules`
+  từ chỗ khác và không tạo junction hay symlink tới `node_modules` hoặc `.venv` của checkout khác.
 - `.env.local` và tương tự: chép từ `.env.example` (file mẫu có trong repo) rồi điền giá trị **thử**; **không** chép,
   in hay đọc giá trị secret thật từ checkout khác. Cần giá trị thật mà không có → hỏi người dùng, ghi `BR` nếu chặn `TK`.
 - Cần đúng cấu hình cục bộ giống checkout gốc cho test chạy được → ghi vào PROGRESS file nào đã tạo và vì sao.
@@ -117,6 +121,8 @@ mình hay có sẵn.
   `closing-sprint`.
 
 ## 6. Dọn khi xong
+
+Host có lõi làn thì dọn bằng `lane finish` (lõi giữ làn còn việc dở). Phần dọn tay dưới đây dành cho host không có lõi.
 
 Dọn **theo nguồn gốc**: worktree do công cụ harness tạo → dọn bằng công cụ đó; do mình tạo bằng
 `git worktree add` → `git worktree remove <đường dẫn>` rồi `git worktree prune`, sau khi nhánh đã gộp hoặc
