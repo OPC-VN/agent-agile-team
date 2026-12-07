@@ -13,7 +13,7 @@
 
 - **Chữ ký hàm rẻ nhất ở đầu vào:** nhận `&str` thay vì `&String`, `&[T]` thay vì `&Vec<T>`, `Option<&T>` thay vì `&Option<T>`, `impl AsRef<Path>` cho đường dẫn chỉ đọc.
 - **Nhận theo giá trị khi cần sở hữu:** nếu hàm lưu trữ hoặc đẩy dữ liệu sang thread khác, nhận `String` hoặc `T` để caller tự quyết định move hay clone.
-- **Tách mượn theo trường (Borrow splitting):** thay vì gọi nhiều method `&mut self` chồng chéo, destructure struct một lần (`let Self { items, log, .. } = self;`) hoặc dùng `slice::split_at_mut`. Method `&mut self` mượn **cả** struct, kể cả trường đang lặp, nên tách trường xong mà vẫn gọi method thì vẫn lỗi `E0502`; chuyển thân method thành hàm tự do (hoặc hàm liên kết không nhận `self`) nhận đúng trường cần:
+- **Tách mượn theo trường (Borrow splitting):** thay vì gọi nhiều method `&mut self` chồng chéo, destructure struct một lần (`let Self { items, log, .. } = self;`) hoặc dùng `slice::split_at_mut`. Method `&mut self` mượn **cả** struct, kể cả trường đang lặp, nên tách trường xong mà vẫn gọi method thì vẫn lỗi (`E0502` khi lặp `self.items.iter()`, `E0499` khi đã `let Self { items, .. } = self;`); chuyển thân method thành hàm tự do (hoặc hàm liên kết không nhận `self`) nhận đúng trường cần:
 
 ```rust
 pub struct Worker {
@@ -155,7 +155,7 @@ Huỷ trong Tokio là **hợp tác**: drop một future hoặc `abort()` một t
 **Huỷ việc đọc file.** Chọn theo cách đọc:
 
 - **Đọc async theo khối:** `tokio::fs::File` + `AsyncReadExt::read` trong `select!` có nhánh huỷ (mẫu dưới). `read` an toàn huỷ: thua trong `select!` thì không byte nào bị đọc mất. Hàm trả về ngay khi nhánh huỷ thắng; khối đang đọc dở vẫn chạy nốt trên pool blocking ở nền (mỗi lần đọc của `tokio::fs::File` chạy ở đó), không cần cờ.
-- **Đọc theo khối trong `spawn_blocking`:** kiểm cờ giữa hai khối như đoạn trên. File rất lớn (nhiều GB) thường hợp cách này hơn: đọc async theo khối đi qua pool blocking một lượt cho mỗi khối, và `File::open` hay khối đang dở vẫn chạy nốt khi đã huỷ (ổ mạng hay placeholder đang kéo về thì thread đó vẫn kẹt).
+- **Đọc theo khối trong `spawn_blocking`:** kiểm cờ giữa hai khối như đoạn trên. File rất lớn (nhiều GB) thường hợp cách này hơn vì đọc async theo khối đi qua pool blocking một lượt cho mỗi khối (tài liệu `tokio::fs`). Ở cả hai cách, `File::open` hay khối đang dở đều chạy nốt sau khi huỷ; ổ mạng hay placeholder đang kéo về thì thread đó vẫn kẹt.
 - **Đọc trọn một lần** (`tokio::fs::read`, `std::fs::read`, `read_to_end` trong `spawn_blocking`) **không dừng được giữa chừng**: drop future hay `timeout` chỉ bỏ chờ, lệnh đọc vẫn chạy hết trên thread blocking. File lớn cần huỷ được thì đọc theo khối.
 
 Minh hoạ (đã `cargo fmt --check` và `cargo clippy -- -D warnings` không cảnh báo với `tokio 1.54`, feature `fs`, `io-util`, `macros`, `rt`; người gọi truyền bất kỳ future báo huỷ nào, ví dụ `token.cancelled()` của `tokio-util` — chưa biên dịch với `tokio-util`):
