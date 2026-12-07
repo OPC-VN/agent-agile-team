@@ -52,17 +52,23 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   động lệnh nền, thêm dòng ngắn có giờ, `PID <số>` và dòng lệnh vào nhật ký, giữ nguyên dòng đã ghi.
   Trong lượt qua cầu, dùng ngưỡng «lệnh dài» ở mục 3.
 - **Quá hạn:** đọc đuôi log. Không thấy lý do chờ thêm thì dừng lệnh của mình ngay. Có lý do thì ghi lý do và
-  chờ thêm tối đa một lần, một đợt không dài hơn `heartbeat_gap_min`. Trong lượt qua cầu, luật «Sát trần» thắng đợt chờ.
+  chờ thêm tối đa một lần, một đợt không dài hơn `heartbeat_gap_min`.
+  Trong lượt qua cầu, mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt và luật «Sát trần» thắng đợt chờ thêm.
   Nếu lệnh của mình vẫn treo thì dừng. Dừng đích danh PID và ghi quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
   phán quyết rồi đi tiếp, trừ khi gỡ lỗi cho thấy việc thuộc (a)–(d) (thường là (d), PLAN hỏng) — khi đó dừng theo mục 6.
-- Trong cùng lượt: **chỉ dừng tiến trình do chính mình khởi động**, đích danh khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi.
+- Trong cùng lượt, **chỉ dừng tiến trình do chính mình khởi động** khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi,
+  đồng thời giờ khởi động nằm trong khoảng đã ghi.
 - **Của mình qua lượt:** ở lượt sau hoặc phiên sau của cùng sprint, PID đã ghi trong nhật ký sprint đó là tiến
   trình của mình chỉ khi **dòng lệnh, giờ khởi động và thư mục làm việc đều khớp**. Dòng lệnh phải khớp với dòng ghi PID.
   Giờ khởi động của tiến trình phải nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi, so theo phút bằng cách cắt giây.
-  Nếu nhật ký chỉ có dòng `PID <số>` mà thiếu dòng `PID: chờ`, mở khoảng đã ghi thêm phút liền trước.
+  Nếu nhật ký chỉ có dòng `PID <số>` mà thiếu dòng `PID: chờ`, khoảng đã ghi gồm phút của dòng `PID <số>` và phút liền trước.
   Nếu không có dòng `PID <số>` thì không nhận tiến trình.
-  Thư mục làm việc phải nằm trong worktree của mình (gốc hoặc thư mục con). Nếu không đọc được thư mục làm việc của tiến trình
-  thì không nhận, giữ nguyên tiến trình, ghi nhật ký, ghi PID đó vào việc cần người và chạy lại bằng lệnh nền mới với tên log mới. Khi đã xác nhận, xử lý theo luật quá hạn ở trên.
+  Thư mục làm việc phải nằm trong worktree của mình (gốc hoặc thư mục con).
+  Trên Windows, dùng `psutil.Process(<PID>).cwd()` để đọc thư mục làm việc, cách đã đo với tiến trình cùng tài khoản.
+  Thiếu `psutil` hoặc gặp `AccessDenied`, `NoSuchProcess` hay `ZombieProcess` thì coi là không đọc được. Không cài gói mới chỉ để đọc.
+  Nếu không đọc được thư mục làm việc thì không nhận tiến trình, ghi PID vào mục «việc cần người» của báo cáo hoặc tin trả về điều phối,
+  không ghi vào cột «Cần ai» của bảng Vướng mắc và không mở `BR` vì việc này.
+  Giữ nguyên tiến trình, ghi nhật ký và chạy lại bằng lệnh nền mới với tên log mới. Khi đã xác nhận, xử lý theo luật quá hạn ở trên.
 - **Không dừng theo tên** chương trình chung (`node`, `python`, `pwsh`…) dù được giục, và không dừng hàng loạt.
   Giữ nguyên tiến trình lạ, PID nay chạy lệnh khác hoặc tiến trình có giờ khởi động ngoài khoảng đã ghi hay thư mục làm việc lệch.
   Ghi nhật ký **từng** tiến trình đã giữ nguyên, kể cả tiến trình không có trong nhật ký của mình (PID, lệnh, chỗ lệch nếu có), báo điều phối hoặc người dùng, rồi đi tiếp bằng đường không cần tiến trình đó.
@@ -103,7 +109,8 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   thay** (nguồn: `git log` + log) **trước khi** làm tiếp.
 - **Đóng vướng mắc khi tiếp:** phiên tiếp cập nhật Trạng thái của `BR` Dừng từ `đã ghi — chờ phiên tiếp` sang
   `đã đóng — <phiên> tiếp từ <sha7>` trong cùng lượt với dòng nhịp đầu của mình, kể cả `BR` Dừng do chính phiên đó
-  ghi thay cho phiên trước rồi tự tiếp.
+  ghi thay cho phiên trước rồi tự tiếp. Nếu mọi `TK` đã Đạt mà `BR` Dừng `đã ghi — chờ phiên tiếp` còn mở,
+  điều phối đóng thay phiên tiếp khi đủ bằng chứng theo `SKILL.md` mục 5. Trong mẫu trên, `<sha7>` là commit ở điểm tiếp của `BR`.
 
 ## 5. Việc dài mở phiên trong app
 
@@ -144,7 +151,7 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
 
 ## Chép vào brief
 
-Chép nguyên khối dưới vào brief. Điền mã sprint, các giá trị từ khối Tham số và các ô về cầu theo mục 3. Giữ nguyên
+Chép nguyên khối dưới vào brief. Điền mã sprint, ô `<đường PROGRESS>`, các giá trị từ khối Tham số và các ô về cầu theo mục 3. Giữ nguyên
 các ô của hai khuôn dòng nhịp và ô `<tên>` trong đường dẫn log để agent con điền khi chạy.
 Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ngưỡng lệnh dài qua cầu. Nếu agent con không ghi được PROGRESS,
 điền vào ô `<đường PROGRESS>` giá trị «không ghi được — trả dòng nhịp và `BR` trong tin».
@@ -171,8 +178,14 @@ Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ng�
   Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo
   thì dừng lệnh của mình ngay, đích danh PID, và ghi nhật ký. Không dừng theo tên.
   Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với dòng ghi PID, giờ khởi động của tiến trình nằm trong khoảng đã ghi và thư mục làm việc nằm trong worktree của mình.
-  Cắt giây để so giờ theo phút, từ dòng `PID: chờ` tới dòng `PID <số>`. Nếu chỉ có dòng `PID <số>`, mở khoảng thêm phút liền trước. Không có dòng `PID <số>` thì không nhận.
-  Không đọc được thư mục làm việc của tiến trình thì không nhận, giữ nguyên, ghi PID đó vào việc cần người của báo cáo và chạy lại bằng lệnh nền mới với tên log mới.
+  Cắt giây để so giờ theo phút, từ dòng `PID: chờ` tới dòng `PID <số>`.
+  Nếu nhật ký chỉ có dòng `PID <số>` mà thiếu dòng `PID: chờ`, khoảng đã ghi gồm phút của dòng `PID <số>` và phút liền trước.
+  Không có dòng `PID <số>` thì không nhận.
+  Trên Windows, dùng `psutil.Process(<PID>).cwd()` để đọc thư mục làm việc, cách đã đo với tiến trình cùng tài khoản.
+  Thiếu `psutil` hoặc gặp `AccessDenied`, `NoSuchProcess` hay `ZombieProcess` thì coi là không đọc được. Không cài gói mới chỉ để đọc.
+  Nếu không đọc được thư mục làm việc thì không nhận tiến trình, ghi PID vào mục «việc cần người» của báo cáo hoặc tin trả về điều phối,
+  không ghi vào cột «Cần ai» của bảng Vướng mắc và không mở `BR` vì việc này.
+  Giữ nguyên tiến trình, ghi nhật ký và chạy lại bằng lệnh nền mới với tên log mới.
   Giữ nguyên tiến trình lạ, ghi nhật ký từng tiến trình đã giữ nguyên và báo điều phối.
 - Commit trước khi chờ lệnh dài và trước khi nén ngữ cảnh. **Sát trần:** commit nếu được, ghi điểm tiếp và kết thúc lượt trước trần. Điểm
   tiếp ghi mốc commit · TK · bước · lệnh chạy lại hoặc log cần đọc tiếp nếu tiến trình nền còn sống.
