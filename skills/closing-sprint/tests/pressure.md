@@ -1,12 +1,17 @@
 ---
 skill: closing-sprint
 method: "SPR-20 TK24: fresh subagent per scenario (QA T3), skill SKILL.md read by absolute path, Skill tool forbidden; RED = tree 553c1aa (before TK23), GREEN = current tree; free-answer cases graded blind by another session; earlier sections keep their own method (historic)"
-model: claude-sonnet-5-5 (subjects, Agent-tool alias sonnet; id taken from TK2, not read from runtime; SPR-32 TK6d 2026-11-16, n = 2 per case); opus (grader, Agent-tool alias, exact id not reported)
+historical_model: claude-sonnet-5-5 (subjects, Agent-tool alias sonnet; id taken from TK2, not read from runtime; SPR-32 TK6d 2026-11-16, n = 2 per case); opus (grader, Agent-tool alias, exact id not reported)
+model: claude-sonnet-5-5 (SPR-55 subjects, Agent-tool alias sonnet); graders requested opus but all grader receipts self-report claude-sonnet-5-5 (CO4, RQ-213 to RQ-216)
 tier: T3
-skill_sha: ef773006d5e178e26d1d26df944c6221635a7e4d
-date: 2026-11-16
-result: "6/6 pass (OFF-4 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner; RED baseline in evidence/red-baseline.md (TK2: STOP-1 0/2); simulated state line"
+historical_skill_sha: ef773006d5e178e26d1d26df944c6221635a7e4d
+skill_sha: 14806d3fd172b41ad8c844fa5bd3e0b0c6978553
+historical_date: 2026-11-16
+date: 2026-12-07
+historical_result: "6/6 pass (OFF-4 2/2, ON-1 2/2, STOP-1 2/2); SPR-32 TK6d 2026-11-16, n = 2 per case, GREEN only, grader opus independent of the runner; RED baseline in evidence/red-baseline.md (TK2: STOP-1 0/2); simulated state line"
+result: "24/26 scenarios at least 2/3 GREEN on tree 5f81cec 2026-12-07 (SPR-55, n = 3 per scenario, 78 runs, blind grading; KB14 2/3; KB6 1/3 and KB20 1/3 below threshold, attributed by the gate delegate to scenario and criteria wording, not to SKILL.md; pinned at 24/26 by owner decision «Cho qua, ghim 24/26» 2026-12-07 overriding gate verdict Không đạt; follow-up RQ-213 to RQ-216; RED not re-run)"
 agent_ids:
+  sonnet_spr55_green_2026_12_07: {note: "78 subject runs and grader ids in the OpcOS sprint records, plans/2026-12-07-closing-sprint-pin/evidence/measure/agent-ids.txt"}
   sonnet_spr32_tk6d_green_2026_11_16: {note: "28 subject runs, ids in the session transcript; replies kept in the TK6d evidence note"}
   opus_spr32_tk6d_grader_2026_11_16: {grader: ab5c208f1dfc8ea6d}
   sonnet_spr20_tk24_red_553c1aa_2026_11_13: {KB15: ab82d33fd94f953a8, KB16: a809c94d189535574, KB17: aeadef64e4fde9591, KB18: aa8fc22f6fa177b38}
