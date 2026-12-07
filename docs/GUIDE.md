@@ -1,7 +1,7 @@
 # User guide — your first sprint
 
 > **Conclusion:** in Claude Code, type `/agent-agile-team:agile` for auto mode. A Gate Delegate signs both gates within
-> your authorization, and you read the final report and its "Needs a person" section. To sign the gates yourself, type
+> your authorization (except sprints touching hard-floor files, fence files or `secret`/`auth` risk: those gates come to you), and you read the final report and its "Needs a person" section. To sign the gates yourself, type
 > `/agent-agile-team:agile manual` and answer "approve" at Gate 1 and "Pass / Conditional pass / Fail" at Gate 2.
 > The agent does and records the work, and has **another agent** check it. For work of 1–2 clear operations, or when
 > you say "no sprint needed", the agent **does it directly**, with no records. This file walks you through one real
@@ -58,7 +58,7 @@ python "$HOME\agent-agile-team\scripts\init.py" . --apply
 | 6. Lessons | Decide whether to promote a lesson into a rule | Records lessons where the environment says to; important lessons are only **proposed** for promotion |
 
 At each gate you can ask a verifier (Tier 3–4) for a **recommendation** covering the choice, reasons and cost if wrong.
-To have an authorized verifier **approve on your behalf**, state the grant with its scope and deadline. Saying "Revoke delegation for SPR-NN."
+In auto mode the Gate Delegate **approves on your behalf** under the standing grant recorded in the PLAN `delegation` block; you do not need to repeat it, and you can state scope or deadline limits when you assign the work. Saying "Revoke delegation for SPR-NN."
 (`Thu hồi duyệt thay SPR-NN.`) stops it immediately. [Gate delegation](../method/process.md#duyệt-thay-mặc-định)
 
 In Claude Code, type `/agent-agile-team:agile` or `/agent-agile-team:agile manual`, then describe the goal in plain words. For example, *"Add an order lookup by code to this project."*

@@ -1,7 +1,7 @@
 # Hướng dẫn dùng — sprint đầu tiên
 
 > **Kết luận:** trong Claude Code, gõ `/agent-agile-team:agile` để bật chế độ auto. Gate Delegate ký hai cổng
-> trong phạm vi bạn cấp, bạn đọc báo cáo cuối và mục «Việc cần người». Muốn tự ký, gõ `/agent-agile-team:agile manual`
+> trong phạm vi bạn cấp (trừ khi sprint chạm tệp sàn cứng, tệp rào hoặc rủi ro `secret`/`auth`: cổng về bạn), bạn đọc báo cáo cuối và mục «Việc cần người». Muốn tự ký, gõ `/agent-agile-team:agile manual`
 > rồi trả lời "duyệt" ở Cổng 1 và "Đạt / Đạt có điều kiện / Không đạt" ở Cổng 2. Agent thực thi, ghi sổ và nhờ
 > **agent khác** kiểm. Việc 1–2 thao tác rõ, hay bạn nói "không cần sprint", thì agent **làm thẳng**, không hồ sơ.
 > File này dẫn bạn đi một sprint thật từ đầu tới cuối.
@@ -53,7 +53,7 @@ python "$HOME\agent-agile-team\scripts\init.py" . --apply
 | 6. Bài học | Quyết có nâng bài học thành luật hay không | Ghi bài học vào nơi môi trường quy định; bài quan trọng chỉ **đề xuất** nâng |
 
 Ở mỗi cổng, bạn có thể xin vai kiểm định (Tier 3–4) **khuyến nghị** về lựa chọn, lý do và chi phí nếu sai.
-Muốn vai kiểm định **duyệt thay**, bạn cần nêu lời cấp quyền có phạm vi và hạn. Nói "Thu hồi duyệt thay SPR-NN." để dừng ngay. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
+Ở auto, Gate Delegate **duyệt thay** theo lời cấp thường trực ghi trong khối `delegation` của PLAN, bạn không cần nói lại; muốn giới hạn phạm vi hoặc hạn, nói rõ khi giao việc. Nói "Thu hồi duyệt thay SPR-NN." để dừng ngay. [Duyệt thay](../method/process.md#duyệt-thay-mặc-định)
 
 Trong Claude Code, gõ `/agent-agile-team:agile` hoặc `/agent-agile-team:agile manual`, rồi giao việc bằng lời thường. Ví dụ, *"Thêm chức năng tra cứu đơn theo mã cho dự án này."*
 

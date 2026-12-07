@@ -35,7 +35,7 @@ updated: 2026-12-07
 |---|---|
 | Sáu bước từ tiếp nhận đến bài học, hai cổng duyệt | Quy trình bảy bước (lộ trình), có Bước 0 để bật và Bước 2 để nghiên cứu |
 | Công tắc theo phiên hoặc theo repo, chế độ auto và manual | Autopilot (lộ trình) có hai mức uỷ quyền |
-| Bốn tài liệu SPEC, PLAN, PROGRESS, REPORT từ cỡ vừa và HANDOFF khi cần | `RESEARCH.md` và `SUMMARY.html` (lộ trình), tương thích với bộ tên tài liệu của môi trường gọi (lộ trình) |
+| Bốn tài liệu SPEC, PLAN, PROGRESS, REPORT từ cỡ vừa và HANDOFF khi cần | `RESEARCH.md` và `SUMMARY.html` (lộ trình), tương thích với bộ tên tài liệu của hệ thống đang dùng plugin (lộ trình) |
 | Rà SPEC/PLAN, bảng truy vết và kiểm định độc lập | Checklist SPEC, đối soát hai chiều, khoá test bằng biên nhận, luật hội tụ (lộ trình) |
 | Skill `worktrees` hướng dẫn dùng cây làm việc tách riêng | Tuỳ chọn cách ly `isolation` (lộ trình) |
 | Skill riêng theo nhóm công việc | Một skill gốc và 12 nhánh (lộ trình) |
@@ -313,7 +313,7 @@ Sổ gốc cấp mã **request** (RQ), **sprint** (SPR) và xếp các lát tron
 
 Xem [khuôn tài liệu](../templates/README.md) và [ghi sổ tại cổng](../method/process.md#11-ghi-sổ-tại-cổng).
 
-Dự kiến tương thích với bộ tên tài liệu của môi trường gọi (lộ trình).
+Dự kiến tương thích với bộ tên tài liệu của hệ thống đang dùng plugin (lộ trình).
 
 <a name="skills"></a>
 

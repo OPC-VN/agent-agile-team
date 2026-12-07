@@ -35,7 +35,7 @@ updated: 2026-12-07
 |---|---|
 | Six steps from intake through lessons, with two approval gates | Seven-step workflow (roadmap), with Step 0 to enable agile and Step 2 for research |
 | Session or repository switch, auto and manual modes | Two levels of delegation with Autopilot (roadmap) |
-| Four documents from medium size upward: SPEC, PLAN, PROGRESS, REPORT, plus HANDOFF as needed | `RESEARCH.md` and `SUMMARY.html` (roadmap), with compatibility for the calling environment's document names (roadmap) |
+| Four documents from medium size upward: SPEC, PLAN, PROGRESS, REPORT, plus HANDOFF as needed | `RESEARCH.md` and `SUMMARY.html` (roadmap), with compatibility for the document names of the system that uses the plugin (roadmap) |
 | SPEC and PLAN review, a traceability table, and independent verification | SPEC checklist, two-way reconciliation, test lock receipts, and the convergence rule (roadmap) |
 | The `worktrees` skill covers separated working trees | Sprint `isolation` option (roadmap) |
 | Individual skills grouped by work type | One root skill and 12 branches (roadmap) |
@@ -313,7 +313,7 @@ The root registers allocate **request** (RQ) and **sprint** (SPR) identifiers an
 
 See the [record templates](../templates/README.md) and [register updates at each gate](../method/process.md#11-ghi-sổ-tại-cổng).
 
-Compatibility with the calling environment's document names is planned (roadmap).
+Compatibility with the document names of the system that uses the plugin is planned (roadmap).
 
 <a name="skills"></a>
 
