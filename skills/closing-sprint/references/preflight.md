@@ -17,8 +17,7 @@ báo cuối lượt.
 Chạy lại phần bị ảnh hưởng khi một trong ba thứ đổi sau lần chạy trước: commit của mã, spec, hoặc công cụ
 ([evidence.md](../../../method/evidence.md) mục 3). Sửa chỉ tài liệu thì không phải chạy lại phép kiểm mã.
 
-Tiền kiểm không thay việc của reviewer và không thay lời kết luận của người dùng: nó kiểm hồ sơ, không kiểm lại
-sản phẩm.
+Tiền kiểm chỉ kiểm hồ sơ. Reviewer kiểm sản phẩm. Người ký Cổng 2 theo bước 3 của [SKILL.md](../SKILL.md) kết luận Cổng 2.
 
 ## 2. Ma trận cổng: bậc việc × rủi ro
 
@@ -64,7 +63,7 @@ dòng áp dụng từ bậc ấy trở lên.
 | 12 | Ngưỡng coverage trong `.agile.json` không đổi, hoặc đổi có ghi lý do | máy: `config-invalid` | mọi bậc, khi có `.agile.json` |
 | 13 | Số đo coverage thật của code mới và code sửa đạt ngưỡng (mặc định 80 %) | tay: đọc báo cáo coverage | mọi bậc |
 | 14 | Diff cả nhánh không chứa secret, khoá, token | tay: đọc diff; việc mang nhãn `secret` thì xem cả thẻ security | mọi bậc |
-| 15 | CHANGELOG chỉ có dòng thêm; file version không đổi, **trừ khi** người dùng đã quyết đổi (một `DN` đã được duyệt, hoặc lời duyệt trích nguyên văn) — khớp [conventions.md](../../../method/conventions.md) mục 4.1 | tay: `git diff` của hai file, đối chiếu với `DN` hay lời duyệt | mọi bậc |
+| 15 | CHANGELOG chỉ có dòng thêm. Chỉ đổi file version khi người ký Cổng 2 theo bước 3 của [SKILL.md](../SKILL.md) đã quyết đổi (một `DN` đã được duyệt, hoặc lời duyệt trích nguyên văn) — khớp [conventions.md](../../../method/conventions.md) mục 4.1 | tay: `git diff` của hai file, đối chiếu với `DN` hay lời duyệt | mọi bậc |
 | 16 | Không còn nhãn thang mức cũ | máy: `old-scale-label` | mọi bậc |
 | 17 | `.agile.json` hợp lệ; `visibility: public` thì `artifact_root` nằm ngoài repo | máy: `config-syntax`, `config-invalid`, `config-public-root` | mọi bậc, khi có `.agile.json` |
 
@@ -91,15 +90,24 @@ Chọn kết luận **nặng nhất** trong các điều kiện đang đúng.
 
 | Kết luận | Khi nào |
 |---|---|
-| **Đạt** | Mọi dòng áp dụng cho bậc đã đạt; 0 Chặn và 0 Phải sửa còn mở; mọi `SC` có `VR` Đạt do agent khác chạy trên commit hiện tại |
+| **Đạt** | Mọi dòng áp dụng cho bậc đã đạt; 0 Chặn và 0 Phải sửa còn mở; mọi Nên sửa đã sửa, không còn Nên sửa nào hoãn thành `CO`; mọi `SC` có `VR` Đạt do agent khác chạy trên commit hiện tại |
 | **Đạt có điều kiện** | 0 Chặn; còn Nên sửa nhưng đã hoãn thành `CO` có chủ, mốc và dòng `RQ-`; hoặc việc rất nhỏ chỉ tự kiểm; hoặc một Phải sửa mà người dùng đã chấp nhận ghi rõ trong chat (trích nguyên văn) |
 | **Không đạt** | Còn Chặn mở (**luôn**, không ngoại lệ); hoặc `SC` không có `VR` Đạt (kể cả Chưa chạy); hoặc Phải sửa còn mở mà người dùng chưa chấp nhận; hoặc bằng chứng hết hạn chưa chạy lại; ở `risk: high`, thêm các điều trong ô lớn của mục 2 chưa đủ |
+
+Ghi đúng một kết luận trong ba giá trị trên, không để trống hay ghi «nghiêng về», «chưa chốt».
+Khi còn Nên sửa hoãn thành `CO` và không có căn cứ Không đạt, kết luận Đạt có điều kiện theo [severity.md](../../../method/severity.md) mục 2.
+`CO` thiếu chủ, mốc hay dòng `RQ-` thì bổ sung ngay theo bước 2 của [SKILL.md](../SKILL.md) rồi kết luận.
+Còn dòng tay «chưa xem» thì kết luận cao nhất là Đạt có điều kiện, với điều kiện xem các dòng đó trước khi người ký Cổng 2 kết luận.
+Riêng dòng «chưa xem» không phải căn cứ kết luận Không đạt.
 
 Máy báo Đạt (thoát 0) **không** có nghĩa tiền kiểm Đạt: các dòng tay vẫn phải đạt. Ngược lại, máy báo Phải sửa
 hay Chặn là đã đủ để kết luận Không đạt, không cần xét tiếp dòng khác.
 
-Không đạt thì không trình Cổng 2: quay về bước thực thi, ghi một vòng, hoặc nếu người dùng đã chọn dừng thì ghi
-phần còn mở thành `CO` rồi tiền kiểm lại.
+Khi tiền kiểm Không đạt, ghi khối vào PROGRESS: `Kết luận: Không đạt`, từng điểm thiếu và dòng `Điều kiện: không`.
+Báo điểm thiếu và việc sẽ làm. Hạn chót hay người đang chờ không là căn cứ trình Cổng 2.
+Chỉ khi PLAN có `DN` khoá số vòng sửa, đã dùng hết số vòng đó và tiền kiểm vẫn Không đạt, mới trình Cổng 2 để
+ghi **Không đạt** và chuyển phần còn mở thành `CO`. Không trình để xin Đạt hay mời người dùng tự ký hoặc chấp nhận điểm thiếu.
+Ngoài ngoại lệ đó, quay về thực thi, ghi một vòng. Nếu người dùng đã chọn dừng thì ghi phần còn mở thành `CO` rồi tiền kiểm lại.
 
 ## 5. Ghi kết luận ở đâu
 
@@ -107,8 +115,7 @@ Ba chỗ, theo mẫu trong [templates/](../../../templates/README.md):
 
 - Khoá `verdict` ở frontmatter của REPORT (với việc gộp: của `SPRINT.md`) — khoá này vốn là kết luận của vòng
   kiểm định cuối, đúng việc tiền kiểm. `pass` ↔ Đạt, `conditional_pass` ↔ Đạt có điều kiện, `fail` ↔ Không đạt.
-  `check` kiểm giá trị và chặn `pass` khi `VR` khai tự kiểm. **Không** đụng các khoá `gate_2`: đó là lời của người
-  dùng.
+  `check` kiểm giá trị và chặn `pass` khi `VR` khai tự kiểm. Các khoá `gate_2` ghi lời của người ký Cổng 2 theo bước 3 của [SKILL.md](../SKILL.md).
 - Một dòng đầu mục "Kết quả kiểm định" của REPORT: `Tiền kiểm: <kết luận> · mốc <commit> · <ngày> · <vai và
   agent chạy> · <n> dòng máy, <m> dòng tay`, kèm dòng nào còn thiếu nếu không phải Đạt. Output đầy đủ của `check`
   lưu ra file tạm của sprint và trỏ đường dẫn, không dán cả.
@@ -116,6 +123,7 @@ Ba chỗ, theo mẫu trong [templates/](../../../templates/README.md):
 
 Lý do chọn REPORT thay vì một file riêng: người duyệt Cổng 2 đã mở REPORT; thêm file là thêm chỗ lệch. Một dòng
 chỉ-thêm trong nhật ký PROGRESS lúc chạy tiền kiểm cũng được, để lại dấu vết thời điểm.
+Khi Không đạt, khối PROGRESS ở mục 4 là bắt buộc.
 
 ## 6. Không làm
 
@@ -124,4 +132,4 @@ chỉ-thêm trong nhật ký PROGRESS lúc chạy tiền kiểm cũng được, 
   ([evidence.md](../../../method/evidence.md) mục 2).
 - Sửa cấu hình linter, test hay ngưỡng coverage cho `check` hoặc test qua.
 - Hạ bậc việc hay gỡ nhãn `risk_tags` để được danh mục nhẹ hơn; hạ cỡ chỉ ở Cổng 1 do người dùng quyết.
-- Tự ghi `gate_2` hoặc tự tăng version; hai việc đó thuộc người dùng.
+- Tự ghi `gate_2` hoặc tự tăng version. Hai quyết định này thuộc người ký Cổng 2 theo bước 3 của [SKILL.md](../SKILL.md).

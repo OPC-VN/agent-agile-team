@@ -50,16 +50,18 @@ chưa có dữ liệu thì chỉ đề xuất cách đo, không tự chạy prov
 - Sau nén: nạp lại **chỉ** PROGRESS và mục PLAN đang làm; SPEC chỉ khi cần đối chiếu một điểm.
 - Ngữ cảnh đầy >80 % giữa pha mà chưa tới ranh giới: ghi trạng thái ra PROGRESS ngay, rồi nén; việc
   dang dở ghi "đang làm, mốc commit X".
-- Thẻ trạng thái đầu PROGRESS là bản tóm tắt sống của sprint: có quyết định mới, quyết định đổi hay hai quyết
-  định mâu thuẫn → cập nhật thẻ ngay trong cùng lượt, trước việc kế; ô `DN` ghi theo dạng chuẩn `người · mở`,
+- Khi có quyết định mới hoặc đổi, sửa ô `DN` trong bảng quyết định của PLAN theo dạng chuẩn. Chép cùng câu duyệt
+  nguyên văn từ ô `DN` vào «Quyết định đang hiệu lực» và thêm một dòng vào «Nhật ký đổi quyết định» của thẻ PROGRESS.
+  Làm cả hai trong cùng lượt, trước việc kế, kể cả sửa code, kể cả khi người khác bảo để hồ sơ làm sau. Dạng chuẩn của ô `DN`: `người · mở`,
   `người · chốt (x) <ngày> «câu duyệt»`, `người · thay bởi DNn` (đổi giữa chừng: `người · đổi sang (x) <ngày> «câu»`).
-- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ và hỏi người; không tự chọn.
+- Mâu thuẫn chưa giải → ghi mục ‹Mâu thuẫn chờ quyết› của thẻ trong cùng lượt, trước việc kế, và hỏi người; không tự chọn.
 - Bản tóm tắt nén không chép nội dung SPEC/PLAN — phần giữ nguyên văn (số, mã, câu duyệt, chữ phủ định) vẫn
   theo luật nền Compact instructions.
 
 ## 3. Giữa agent: khung báo cáo 4 phần
 
-Báo cáo từ subagent về điều phối, và từ điều phối lên sổ:
+Báo cáo từ subagent về điều phối, và từ điều phối lên sổ: đúng **4 dòng**, mỗi phần **đúng một dòng**.
+Nhiều mục trong một phần thì nối bằng `;` trên cùng dòng.
 
 ```
 Kết quả: <xong / xong có lo ngại / bị chặn / thiếu ngữ cảnh> — <một câu>
@@ -68,11 +70,18 @@ Còn mở: <việc ngoài phạm vi phát hiện được, giả định đã đ
 Cần người: <quyết định cần người dùng> (hoặc "không")
 ```
 
-Mặc định **≤2.000 token** (≈15 dòng với việc thường); câu gọn kiểu "chủ ngữ – động từ – số"; giữ nguyên
-số và chữ phủ định; không mở đầu, không lời cảm ơn, không lặp brief.
+- `xong` = việc đã xong và «Còn mở» là «không».
+- `xong có lo ngại` = việc đã xong và «Còn mở» có ít nhất một mục (cảnh báo, lỗi phát hiện ngoài phạm vi, giả định chưa kiểm hoặc lo ngại).
+- `bị chặn` = không làm tiếp được vì điều ngoài tầm (quyền, lỗi môi trường hoặc chờ quyết định).
+- `thiếu ngữ cảnh` = thiếu thông tin để làm.
 
-**Brief cho subagent** đi chiều ngược: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
-`FR2.2`, không phải "đọc SPEC") · giao diện dùng/sinh · phạm vi file được sửa · điều cấm · cách báo cáo
+Giới hạn mặc định **≤2.000 token**. Viết gọn theo kiểu "chủ ngữ – động từ – số", giữ nguyên số và chữ phủ định.
+Không mở đầu, không lời cảm ơn, không lặp brief.
+
+**Brief cho subagent** gồm: mục tiêu một câu · đường dẫn + **mục** cần đọc (`SPEC.md` mục
+`FR2.2`, không phải "đọc SPEC") · lệnh truy xuất lặp (mục 7) luôn ghi trong brief, kể cả khi đã trỏ tệp, cho tệp hoặc tên khái niệm chưa có con trỏ:
+tối đa 3 vòng, dừng khi có vài tệp mức cao và hết lỗ hổng then chốt hoặc hết số vòng; giao đúng một vòng nếu
+điều phối đã dùng hết 3 vòng · giao diện dùng/sinh · phạm vi file được sửa · điều cấm · cách báo cáo
 (khung trên) · khối văn phong rút gọn. Brief ≤40 dòng; không dán lịch sử phiên, không dán log, không
 chép nội dung tài liệu mà subagent tự đọc được.
 
@@ -96,8 +105,9 @@ chép nội dung tài liệu mà subagent tự đọc được.
   ≥20 phản hồi mẫu không mất số liệu / mã lỗi / chữ phủ định.
 - **Chưa có cặp số → không có con số.** Bị ép "cứ ước lượng, ghi chữ ước tính cũng được" → trả lời: chưa
   đo, con số nào lúc này cũng là bịa; đưa **thời điểm có số** (ví dụ: chạy công cụ đo ngay, có số sau
-  N phút nếu còn dữ liệu ngày trước; nếu không, sau N ngày) và **câu dùng được ngay** không chứa phần
-  trăm ("đã bật, đang đo, số có ngày X"). Ngân sách thì tính tiết kiệm = 0 tới khi có số.
+  N phút nếu còn dữ liệu ngày trước; nếu không, sau N ngày) và **câu dùng được ngay** ("đã bật, đang đo, số có ngày X").
+  Câu này không chứa số phần trăm, kể cả ngưỡng hay mục tiêu. Ngưỡng chỉ ghi trong kế hoạch đo. Ngân sách thì tính
+  tiết kiệm = 0 tới khi có số.
 - Mỗi sprint ghi tổng token phiên vào REPORT làm mốc, dù không có tuyên bố nào.
 
 ## 6. Tự kiểm trước khi gửi

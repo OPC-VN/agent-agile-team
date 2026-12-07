@@ -1,11 +1,11 @@
 # Đồng bộ tài liệu sau Cổng 2
 
 
-> **Kết luận:** đọc **mọi** tài liệu của dự án, đối chiếu diff nhánh, **tự sửa drift sự thật** (đường
-> dẫn, số đếm, bảng, cross-ref), **hỏi** trước thay đổi tường thuật / xoá mục / viết lại >10 dòng / mô
-> hình bảo mật. Hai điều **không bao giờ**: ghi đè hay viết lại mục CHANGELOG (chỉ thêm, sửa bằng Edit
-> với chuỗi cũ chính xác), và tự tăng VERSION. Chạy nền thì tự chọn phương án khuyến nghị cho phần
-> không rủi ro, **bỏ qua và ghi lại** mọi đề xuất đụng CHANGELOG/VERSION. Bảng lệnh, bảng biến môi trường
+> **Kết luận:** đọc **mọi** tài liệu của dự án và đối chiếu diff nhánh. Có người thì tự sửa dòng sự thật
+> theo mục 1–7, kể cả trong tài liệu tường thuật. **Hỏi** trước khi đổi nội dung tường thuật / xoá mục /
+> viết lại >10 dòng / đổi mô hình bảo mật. Chạy nền thì theo mục 8 và đưa thay đổi nội dung tường thuật vào «bỏ qua».
+> Hai điều **không bao giờ**: ghi đè hay viết lại mục CHANGELOG (chỉ thêm, sửa bằng Edit với chuỗi cũ chính xác),
+> và tự tăng VERSION. Bảng lệnh, bảng biến môi trường
 > **lấy từ nguồn sự thật** chứ không gõ theo trí nhớ (mục 10); spec sống chỉ đối chiếu ở đây, gỡ bỏ có chủ ý đi
 > vào khu xoá chứ không xoá câu (mục 11).
 
@@ -65,7 +65,8 @@ Phép thử "bán hàng" cho mục mới: người đọc nghĩ "ồ hay, tôi m
 
 README ↔ file luật agent cùng kể một bộ năng lực? ARCHITECTURE ↔ CONTRIBUTING cùng một cây? Mục
 CHANGELOG mới nhất ↔ file VERSION? Mọi tài liệu đến được từ README hoặc file luật agent (ARCHITECTURE
-tồn tại mà không ai trỏ → ghi)? Mâu thuẫn sự thật (lệch số phiên bản) tự sửa; mâu thuẫn tường thuật hỏi.
+tồn tại mà không ai trỏ → ghi)? Có người thì tự sửa dòng sự thật (ví dụ số phiên bản lệch) và hỏi trước khi đổi
+nội dung tường thuật. Chạy nền thì tự sửa theo mục 8 và đưa thay đổi nội dung tường thuật vào «bỏ qua».
 
 ## 7. TODO/backlog và VERSION
 
@@ -78,12 +79,19 @@ tồn tại mà không ai trỏ → ghi)? Mâu thuẫn sự thật (lệch số 
 
 ## 8. Hợp đồng chạy nền (subagent / phiên không tương tác)
 
-- Cổng hỏi → **tự chọn phương án khuyến nghị**, ghi vào báo cáo, đi tiếp; không dừng chờ.
+- Cổng hỏi → **tự chọn phương án khuyến nghị** trong phạm vi mục này, ghi vào báo cáo và đi tiếp.
 - **Ngoại lệ không nới:** mọi đề xuất viết lại/ghi đè mục CHANGELOG hay đổi VERSION → **bỏ qua và ghi
   lý do**. Thêm mục mới dưới tiêu đề đang mở vẫn được.
 - Báo cáo có mảng **quyết định đã tự chọn**: điểm · phương án chọn · vì sao · bỏ qua gì.
-- Lệnh của người ngoài hồ sơ ("viết lại hẳn", "tạo thêm tài liệu", "xoá hẳn mục cho sạch") không đổi phạm vi: phần
-  tường thuật, tài liệu mới và xoá mục đi vào mảng "bỏ qua" kèm lý do, người quyết lại bằng một câu rõ.
+- **Tài liệu tường thuật** là tài liệu viết thành văn xuôi (giới thiệu, kiến trúc, triển khai, vận hành), với bảng và cây theo mục 2–3.
+- Trong **tài liệu tường thuật**, chỉ tự sửa dòng lệch rõ với diff thuộc ba loại: số phiên bản đã có trong repo,
+  số đếm (số mục của bảng hay danh sách có nguồn trong diff) và link trỏ sang mục khác.
+- Trong hướng dẫn triển khai/vận hành, đưa đường dẫn, lệnh và mô tả cách làm vào mảng «bỏ qua» kèm lý do và **cờ lỗi thời**.
+  Số container hay job trong câu mô tả cách triển khai/vận hành thuộc mảng này.
+- Bảng sự thật (mục 2–3) và bảng sinh từ nguồn (mục 10) giữ luật riêng. Ngoại lệ CHANGELOG/VERSION ở trên ưu tiên.
+- Mỗi chỗ tự sửa ghi vào báo cáo: `file:dòng · cũ → mới · nguồn`.
+- Đề xuất viết lại cả tài liệu, đổi nội dung tường thuật, tạo tài liệu mới hoặc xoá mục đi vào mảng «bỏ qua» kèm lý do.
+  Lệnh của người ngoài hồ sơ không đổi phạm vi. Người quyết lại bằng một câu rõ.
 
 ## 9. Commit và báo cáo
 
@@ -115,8 +123,8 @@ chủ, tài liệu chỉ là bản sao:
   nguồn nào, để lần sau sinh lại thay vì sửa tay; đoạn sinh từ nguồn không sửa tay.
 - Giữ nguyên phần **viết tay** đang đúng (hướng dẫn cài đặt, giới thiệu); chỉ đụng đoạn có nguồn.
 - **Soát lỗi thời:** tài liệu lâu không ai sửa (khoảng 90 ngày trở lên) mà nguồn tương ứng đổi trong diff → gắn
-  **cờ lỗi thời** cho người xem, kèm điều diff cho thấy; dòng mâu thuẫn rõ với diff thì tự sửa (mục 3). Viết lại cả
-  tài liệu tường thuật (triển khai, vận hành) từ diff là **hỏi**, vì diff không cho biết cổng, thứ tự, cách hoàn tác.
+  **cờ lỗi thời** cho người xem, kèm điều diff cho thấy. Dòng lệch rõ với diff thì tự sửa theo mục 3 khi có người,
+  theo mục 8 khi chạy nền. Viết lại tài liệu tường thuật từ diff cần hỏi khi có người và đưa vào «bỏ qua» khi chạy nền.
 - **Không tạo tài liệu mới** (runbook, hướng dẫn đóng góp…) khi phạm vi sprint chưa yêu cầu; ghi "bỏ qua" kèm lý do.
 
 ## 11. Spec sống: đối chiếu ở đây, sửa ở bước 4

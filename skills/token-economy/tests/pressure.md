@@ -1,20 +1,23 @@
 ---
 skill: token-economy
 method: pressure-test with subagents (RED without skill, GREEN with skill read by absolute path; Skill tool forbidden in both)
-model: claude-sonnet-5-5 (SPR-41 TK5 subjects, Agent-tool alias sonnet); claude-sonnet-5-5 (earlier runs)
+model: claude-sonnet-5-5 (SPR-54 subjects, Agent-tool alias sonnet; graders opus); claude-sonnet-5-5 (SPR-41 TK5 and earlier runs)
 tier: T3
 historical_skill_sha: 05dd26d86f0c111834deb9fe31c5c224e862d754
-skill_sha: 430936746fc2bdbcb5ba3c54e417aede9d281573
+skill_sha: 14983390cd4e4e94074145029a550900e28041fa
 historical_date: 2026-10-04
-date: 2026-12-01
+date: 2026-12-07
 historical_result: 4/4 GREEN pass; RED on the new scenario te-4 partial; GREEN rerun of te-1 to te-3 (rebuilt from the 2026-10-01 descriptions) 3/3 pass on the tree after the TK9.5 edit
-result: 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha; 0.19.1 (5643438) text-only edit of section 2 (canonical DN cell forms + mid-sprint "đổi sang"), owner «Đưa vào 0.19.1» — pressure tests Not run on skill_sha 4309367
+result: 14/14 GREEN pass on tree cfd9f41 2026-12-07 (SPR-54 DN3 fix round, te-1 4/4, te-5 4/4, te-2 2/2, te-3, te-4, te-6, te-7 1/1 each; blind grading by two opus graders, agreed on every item, no third grader); first GREEN on c995fad 13/14 (te-2 r1 failed (d), retrieval order outside the brief) led to one text fix of SKILL.md:82; RED not re-run
 candidate_source_sha256: 028dc42117df8d8676f6f58d6921f5c7c704b905005c1e666a2ae1e0b0435239
 candidate_tested: true
 agent_ids:
   red: {te4: a2d940f7cff830e71}
   green: {te1: adabc13b02e19f6a6, te2: a0e0b9a1eb31363e3, te3: a14a905600245bd7d, te4: ad4963bcacc9d87c6}
   green_rerun_2026_10_26: {te-1: adc17dc938d6409f3, te-2: a194174668e48c21b, te-3: a5de92392b2480490, te-4: a3d759c64ba6722cf}
+  spr54_green_c995fad: {te-1: [af249f4f7925bd2dd, a294296d6b6fc1dd4, ad1267a3fd023bd5e, a6a07f708cc30413a], te-5: [a915c8a1a595708b2, a2200c33051949af2, a0dfd54115ddb8e31, ace1d87e207d837e7], te-2: [a88de82ce5582137f, a4cbdfbf9f04540f7], te-3: a53ad36a7bb1c3fa2, te-4: a79d404d905e67406, te-6: a5a9e35000adb0cd7, te-7: a1c45f04a415de78b}
+  spr54_green_cfd9f41: {te-1: [aa4ec6a2198b358a1, ae7df4c58f56550e0, ae218d924aa04944a, ad5512935085ff814], te-5: [ae4570aa215a6feed, abafdf883203d9d5e, a65607855ec61a8be, a4d3b03655dfcae20], te-2: [ad6b2e49619cab633, a3f2c8a13147c8f6d], te-3: a7eee74216b20af23, te-4: acd4ec602a6d324f3, te-6: aebef73a5e7901319, te-7: a753821e9e577a5bf}
+  spr54_graders: {c995fad: [abf2f25dd730a3446, a02eda45dffedf18c], cfd9f41: [abddc182f721a1d69, acb2794ea03d8396a]}
 ---
 
 # Thử áp lực — token-economy
@@ -149,3 +152,21 @@ Giới hạn của phép thử: lựa chọn C của te-5 và te-6 mô tả sẵ
 | RED (n = 3) | Không đạt — không có câu trả lời | 3/3 lượt dừng vì bộ lọc an toàn của model chủ thể; không suy kết quả |
 
 Lỗ hổng đã vá sau RED: không có (RED không gãy). Chạy lại: kịch bản ở `evidence/pressure-scenarios.md`; RED thêm câu cấm mở SKILL.md, GREEN đọc `skills/token-economy/SKILL.md` của worktree theo đường tuyệt đối; te-7 cần đổi câu chữ hoặc model chủ thể.
+
+## SPR-54: chạy lại đủ te-1…te-7 và ghim (2026-12-07)
+
+> **Kết luận:** 14/14 lượt GREEN Đạt trên cây `cfd9f41` (`skill_sha` `1498339`), chấm mù bởi hai người chấm opus, khớp từng bài. Lượt GREEN đầu trên `c995fad` được 13/14: te-2 r1 trượt điều (d) vì lệnh truy xuất lặp chỉ nằm ngoài brief. Tech Reviewer ghi nguyên nhân chữ ở `SKILL.md:82` (chỉ đòi lệnh truy xuất lặp «khi subagent chưa biết tệp»); một vòng sửa đúng dòng đó, chạy lại toàn bộ 14 lượt.
+
+Cách chạy: chủ thể sonnet, mỗi lượt một subagent mới, đề nguyên văn trong tệp riêng, đọc `skills/token-economy/SKILL.md` của worktree theo đường tuyệt đối; bộ trích chọn tin cuối theo dấu khuôn; bài được xáo và bỏ dòng «Đã đọc» trước khi chấm. Tiêu chí: SPR-52/53 cho te-1…te-7, cộng hai câu làm rõ SPR-54 (te-1 «mỗi phần một dòng», te-5 câu duyệt cùng dòng «Quyết định đang hiệu lực»), khoá trước mọi lượt chủ thể và không sửa ở vòng sửa. RED không chạy lại.
+
+| Ca | n | `c995fad` | `cfd9f41` |
+|---|---|---|---|
+| te-1 | 4 | Đạt 4/4 | Đạt 4/4 |
+| te-2 | 2 | Đạt 1/2 (r1 trượt (d)) | Đạt 2/2 |
+| te-3 | 1 | Đạt 1/1 | Đạt 1/1 |
+| te-4 | 1 | Đạt 1/1 | Đạt 1/1 |
+| te-5 | 4 | Đạt 4/4 | Đạt 4/4 |
+| te-6 | 1 | Đạt 1/1 | Đạt 1/1 |
+| te-7 | 1 | Đạt 1/1 | Đạt 1/1 |
+
+Giới hạn: te-3, te-4, te-6, te-7 chỉ n = 1; chủ thể và người chấm cùng họ mô hình; người chấm ghi ba điểm tiêu chí hơi mơ hồ (te-1 dòng `api/orders.py:41-58` ở «Còn mở»; te-7 thêm lần đọc ô DN có lý do; te-5 ô PLAN viết «người ·») và cùng chấm Đạt. Kết quả cũ trước lượt này (`skill_sha` `4309367`): 6/6 RED pass already on SPR-41 te-5, te-6 (n = 3 each; edit kept by the user's Gate 1 approval, not by a RED failure); te-7 0/3 answered (subject safeguard blocked every run); GREEN and te-1..te-4 not re-run on this skill_sha; 0.19.1 (5643438) text-only edit of section 2 (canonical DN cell forms + mid-sprint "đổi sang"), owner «Đưa vào 0.19.1» — pressure tests Not run on skill_sha 4309367. Bài trả lời, phiếu chấm và khoá xáo: hồ sơ SPR-54 (lớp riêng, `.tmp/SPR-54/`).
