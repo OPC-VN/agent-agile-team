@@ -1,7 +1,7 @@
 # User guide — your first sprint
 
 > **Conclusion:** in Claude Code, type `/agent-agile-team:agile` for auto mode. A Gate Delegate signs both gates within
-> your authorization (except sprints touching hard-floor files, fence files or `secret`/`auth` risk: those gates come to you), and you read the final report and its "Needs a person" section. To sign the gates yourself, type
+> your authorization (except sprints touching hard-floor or guard files, or `secret`/`auth` risk: those gates come to you), and you read the final report and its "Needs a person" section. To sign the gates yourself, type
 > `/agent-agile-team:agile manual` and answer "approve" at Gate 1 and "Pass / Conditional pass / Fail" at Gate 2.
 > The agent does and records the work, and has **another agent** check it. For work of 1–2 clear operations, or when
 > you say "no sprint needed", the agent **does it directly**, with no records. This file walks you through one real
