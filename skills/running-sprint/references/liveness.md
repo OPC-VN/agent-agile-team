@@ -57,7 +57,7 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
   Nếu lệnh của mình vẫn treo thì dừng. Dừng đích danh PID và ghi quyết định vào nhật ký. Lệnh treo hay quá hạn thì **gỡ lỗi** (skill `debugging`) hoặc
   phán quyết rồi đi tiếp, trừ khi gỡ lỗi cho thấy việc thuộc (a)–(d) (thường là (d), PLAN hỏng) — khi đó dừng theo mục 6.
 - Trong cùng lượt, **chỉ dừng tiến trình do chính mình khởi động** khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi,
-  đồng thời giờ khởi động nằm trong khoảng đã ghi.
+  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở mục dưới).
 - **Của mình qua lượt:** ở lượt sau hoặc phiên sau của cùng sprint, PID đã ghi trong nhật ký sprint đó là tiến
   trình của mình chỉ khi **dòng lệnh, giờ khởi động và thư mục làm việc đều khớp**. Dòng lệnh phải khớp với dòng ghi PID.
   Giờ khởi động của tiến trình phải nằm trong khoảng từ giờ dòng `PID: chờ` tới giờ dòng `PID <số>` đã ghi, so theo phút bằng cách cắt giây.
@@ -103,14 +103,16 @@ Khuôn dòng nhịp đầy đủ và dòng ngắn (mã commit là của repo ch�
 - **Commit thay:** agent con qua cầu không commit được thì báo danh sách file đổi, `git diff --stat` và điểm tiếp
   «chưa commit, chờ điều phối». Điều phối nhận lượt thì đối chiếu `git status --porcelain` với danh sách, `git add`
   đích danh từng file (không `git add -A`), rà secret trong diff, commit ngay và ghi SHA vào dòng nhịp của mình.
-- **Tiếp từ commit:** phiên mới nhận việc dở đọc điểm tiếp, **đối chiếu `git log`** (thẻ lệch commit mới hơn thì lấy
-  commit mới nhất), tiếp từ bước kế, không làm lại `TK` đã Đạt, không tin dòng «đang chạy» cũ khi không có log sống —
+- **Tiếp từ commit:** phiên mới nhận việc dở đọc điểm tiếp, **đối chiếu `git log`** (thẻ lệch commit mới hơn thì làm tiếp từ
+  commit mới nhất, còn ô `<sha7>` khi đóng `BR` vẫn là commit ở điểm tiếp của `BR`), tiếp từ bước kế, không làm lại `TK`
+  đã Đạt, không tin dòng «đang chạy» cũ khi không có log sống —
   chạy lại lệnh kiểm. PROGRESS còn «đang làm» mà không có dòng Xong hay `BR` Dừng cho phiên trước thì **ghi `BR` Dừng
   thay** (nguồn: `git log` + log) **trước khi** làm tiếp.
 - **Đóng vướng mắc khi tiếp:** phiên tiếp cập nhật Trạng thái của `BR` Dừng từ `đã ghi — chờ phiên tiếp` sang
   `đã đóng — <phiên> tiếp từ <sha7>` trong cùng lượt với dòng nhịp đầu của mình, kể cả `BR` Dừng do chính phiên đó
-  ghi thay cho phiên trước rồi tự tiếp. Nếu mọi `TK` đã Đạt mà `BR` Dừng `đã ghi — chờ phiên tiếp` còn mở,
-  điều phối đóng thay phiên tiếp khi đủ bằng chứng theo `SKILL.md` mục 5. Trong mẫu trên, `<sha7>` là commit ở điểm tiếp của `BR`.
+  ghi thay cho phiên trước rồi tự tiếp. Trong mẫu trên, `<sha7>` là commit ở điểm tiếp của `BR`.
+  Nếu mọi `TK` đã Đạt mà `BR` Dừng `đã ghi — chờ phiên tiếp` còn mở,
+  điều phối đóng thay phiên tiếp khi đủ bằng chứng theo `SKILL.md` mục 5.
 
 ## 5. Việc dài mở phiên trong app
 
@@ -174,7 +176,8 @@ Việc không qua cầu thì bỏ dòng «Lượt qua cầu», gồm cả ô ng�
   Kiểm tra lệnh nền bằng lệnh ngắn và ghi nhịp đúng hạn. Quá hạn thì đọc đuôi log. Có lý do thì ghi lý do và
   chờ thêm tối đa một lần, một đợt không dài hơn <heartbeat_gap_min>.
   Trong lượt qua cầu, mỗi lần chờ không dài hơn ngưỡng lệnh dài của lượt và luật «Sát trần» thắng đợt chờ thêm.
-  Trước khi dừng, kiểm PID còn chạy đúng dòng lệnh đã ghi và giờ khởi động nằm trong khoảng đã ghi. Nếu lệch thì giữ nguyên, ghi nhật ký và báo điều phối.
+  Trong cùng lượt, **chỉ dừng tiến trình do chính mình khởi động** khi PID đã ghi trong nhật ký và còn khớp dòng lệnh đã ghi,
+  đồng thời giờ khởi động nằm trong khoảng đã ghi (định nghĩa ở mục dưới). Nếu lệch thì giữ nguyên, ghi nhật ký và báo điều phối.
   Không có lý do chờ thêm hoặc đã chờ thêm mà vẫn treo
   thì dừng lệnh của mình ngay, đích danh PID, và ghi nhật ký. Không dừng theo tên.
   Qua lượt sau cùng sprint, chỉ coi là PID của mình khi dòng lệnh khớp với dòng ghi PID, giờ khởi động của tiến trình nằm trong khoảng đã ghi và thư mục làm việc nằm trong worktree của mình.

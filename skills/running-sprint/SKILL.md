@@ -180,13 +180,14 @@ Chặn/Phải sửa chưa sửa hay chưa gác lại có phán quyết.
 Khi mọi `TK` đã Đạt mà còn `BR` Dừng `đã ghi — chờ phiên tiếp`, điều phối đóng thay phiên tiếp bằng cách
 đối chiếu `git log` và log với điểm tiếp của `BR`, xác nhận đủ bằng chứng rồi đổi Trạng thái sang
 `đã đóng — <phiên đã tiếp> tiếp từ <sha7>` và ghi một dòng nhật ký.
-Bằng chứng là một dòng `TK` Đạt có lệnh kiểm và kết quả mới chạy sau giờ ghi `BR`, trên commit bằng hoặc sau commit ở điểm tiếp.
+Bằng chứng là dòng Đạt của `TK` ghi ở điểm tiếp của `BR`, có lệnh kiểm ở điểm tiếp (hoặc lệnh kiểm của `TK` đó)
+và kết quả mới chạy sau giờ ghi `BR`, trên commit bằng hoặc sau commit ở điểm tiếp.
 Trong mẫu này, `<sha7>` là commit ở điểm tiếp của `BR`. Không mở phiên hay subagent mới chỉ để đóng `BR`.
 
 Nếu thiếu bằng chứng, không đóng `BR` bằng lời khai, giữ dòng Đạt và giao QA chạy lại lệnh kiểm ở điểm tiếp của `BR`.
-QA đạt thì dùng lượt QA làm `<phiên đã tiếp>` và đóng như trên. QA trượt thì mở lại `TK` đó, ghi dòng `Phán quyết:`
+QA đạt thì dùng lượt QA làm `<phiên đã tiếp>` và đóng như trên. QA trượt thì mở lại `TK` ghi ở điểm tiếp, ghi dòng `Phán quyết:`
 và giao phần tiếp theo mục 4 của `liveness.md`. Lời giục của người dùng không thay bằng chứng.
-`BR` `chờ người` hay `BR` loại (a)–(d) không đóng theo đường này. Không giao Tech Reviewer khi `BR` Dừng còn mở.
+`BR` `chờ người` hay `BR` loại (a)–(d) không đóng theo đường này. Không giao Tech Reviewer khi còn `BR` Dừng `đã ghi — chờ phiên tiếp`.
 Khi vào Bước 4, không còn `BR` Dừng ở trạng thái `đã ghi — chờ phiên tiếp`.
 
 1. Gói diff **cả nhánh**: `MERGE_BASE=$(git merge-base <nhánh chính> HEAD)` → gói như 4.3. Giao
