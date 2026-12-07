@@ -51,6 +51,7 @@ updated: 2026-01-20
 ## 1. SPEC
 
 <!-- Bối cảnh một dòng · một FR có kịch bản · một SC đo được · ngoài phạm vi · CQ (thường "Không có."). -->
+<!-- Việc nhẹ không lập RESEARCH.md: nguồn đã đọc (file:dòng hoặc URL) ghi ngắn ngay trong phần này. -->
 
 - **Bối cảnh:** RQ-002 (tra đơn thất bại khi dán mã có khoảng trắng), tính năng FS-001 (tra cứu đơn hàng).
 - **FR1.1 (bỏ khoảng trắng thừa):** KHI mã đơn có khoảng trắng đầu hoặc cuối THÌ tra cứu cắt chúng rồi tìm đơn.

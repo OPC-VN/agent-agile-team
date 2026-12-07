@@ -2,7 +2,7 @@
 title: Feature expansion for projects with product codes - two code spaces, hyphenated product codes, layer order
 type: method
 status: active
-updated: 2026-11-07
+updated: 2026-12-07
 ---
 
 # Mở rộng tính năng cho dự án có mã sản phẩm
@@ -149,8 +149,8 @@ Tiêu đề phiên làm việc trên công cụ AI (Claude Code, Codex, Antigrav
 Khi một quyết định cần đọc nhiều nguồn (tài liệu BA, repo khác, tài liệu web), đi bốn bước; bước soát tuỳ chọn:
 
 1. **Đọc** — Researcher · Tier 1 theo hợp đồng [roles/executor/researcher.md](../roles/executor/researcher.md): tìm,
-   đọc, trích ≤2 dòng kèm nguồn; không thấy thì ghi "không tìm thấy"; không kết luận. Kết quả là một file trích
-   trong `evidence/` của sprint.
+   đọc, trích ≤2 dòng kèm nguồn; không thấy thì ghi "không tìm thấy"; không kết luận. Trích và nguồn ghi vào mục
+   Nguồn, Nhận định của `RESEARCH.md` ở gốc thư mục sprint ([process.md](process.md) mục 2b), không lập tệp riêng.
 2. **Tổng hợp** — vai Tier 3 (Analyst hoặc Architect): gom các trích, phân tích, **nêu mâu thuẫn** giữa nguồn; mỗi
    nhận định trỏ dòng trích. Trước khi dùng, mở nguồn kiểm lại vài dòng trích và mọi số liệu.
 3. **Soát** (tuỳ chọn) — agent khác người tổng hợp đối chiếu bản tổng hợp với hồ sơ tính cách của dự án nếu có:

@@ -19,6 +19,7 @@ khoá frontmatter, giá trị cho phép, tiêu đề bắt buộc, khuôn sổ g
 | `sprint/HANDOFF.md` | không dựng — `init` không chép; người hoặc agent tự thêm ở gốc thư mục sprint khi giao ra ngoài phiên | Hai phần: **Giao** (≤40 dòng, bảy ô đánh số, khối kiểm cố định ≤10 dòng) và **Trả** (bốn ô). `doc: handoff`: `check` nhận tên, không áp luật hình (chỉ luật chung về mã) |
 | `sprint/ANALYSIS.md` | không dựng — tự thêm vào `evidence/` khi dùng hay nâng một nguồn ngoài, hoặc phương án dài hơn một đoạn | Sáu mục: kết luận · bảng nguồn · kiểm an toàn nguồn · đánh giá từng thay đổi · điều kiện tiên quyết · phương án và khuyến nghị |
 | `sprint/CLAIMS.md` | không dựng — tự thêm vào `evidence/` khi PLAN từ cỡ vừa khẳng định điều gì về mã, bản cài hay thứ đang chạy | Bảng ba cột Số · Khẳng định · Bằng chứng, và bảng "Chưa kiểm" |
+| `sprint/RESEARCH.md` | không dựng — `init` không chép; người mở sprint cỡ vừa hay lớn chép vào gốc thư mục sprint trước khi viết SPEC | Bước 1b ([method/process.md](../method/process.md) mục 2b). Bảy mục: kết luận · câu hỏi nghiên cứu · nguồn · nhận định (số trơn · trạng thái quan sát / suy ra / chưa biết · nhận định · nguồn) · thảo luận · chuyển sang SPEC · đã đọc, không xác minh được. `doc: research`: `check` nhận tên, không áp luật hình (chỉ luật chung về mã) |
 | `registry/ROADMAP.md` | không dựng — tự thêm ở gốc thư mục hồ sơ chương trình khi một mục tiêu cần từ hai sprint | Bảy mục: mục tiêu · bảng lát · hợp đồng dùng chung · quyết định còn hiệu lực · bài học · điểm vào cho phiên mới · rủi ro. `doc: roadmap`: `check` nhận tên, không áp luật hình (chỉ luật chung về mã) |
 | `registry/REQUESTS.md` | `paths.requests` | Sổ yêu cầu theo timeline |
 | `registry/SPECS.md` | `paths.specs` | Mục lục tính năng |
@@ -40,6 +41,8 @@ khoá frontmatter, giá trị cho phép, tiêu đề bắt buộc, khuôn sổ g
 | `claims` | `CLAIMS.md` | `claims.md` | `evidence/` |
 | (ngoài `EVIDENCE_NAMES`) | `HANDOFF.md` | Không có | gốc thư mục sprint |
 | (ngoài `EVIDENCE_NAMES`) | `ROADMAP.md` | Không có | gốc thư mục hồ sơ chương trình |
+
+`RESEARCH-<chủ-đề>.md` trong `evidence/` là tên hồ sơ cũ: sprint mới dùng một `RESEARCH.md` ở gốc thư mục sprint (mẫu `sprint/RESEARCH.md`); tệp cũ vẫn đọc được, dùng làm nguồn, không xoá.
 
 **Ánh xạ với luật nền `core.md`** (mục *Workflow*: bốn artifact PLAN · CHANGESET · VERIFICATION · HANDOFF):
 

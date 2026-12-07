@@ -2,7 +2,7 @@
 title: Sizing — direct action and four sizes, risk only raises
 type: method
 status: active
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Cỡ việc: làm thẳng và bốn mức, rủi ro chỉ nâng
@@ -18,10 +18,10 @@ updated: 2026-12-06
 | Cỡ | Dấu hiệu đo được | Tài liệu | Kiểm định | Cổng |
 |---|---|---|---|---|
 | **Làm thẳng** (không sprint) | việc chỉ gồm **1–2 thao tác** có kết quả rõ (đổi một giá trị cấu hình, chạy một lệnh, trả lời một câu tra cứu, sửa một chữ người dùng đã chỉ đích danh); **hoặc** người dùng nói rõ "không cần sprint" | **không có** hồ sơ: không `RQ-`, không `TASK.md`/`SPRINT.md`, không dòng sổ | agent tự kiểm bằng lệnh + kết quả **mới chạy** và báo ngay trong lời trả lời (kết quả, bằng chứng, cách hoàn tác nếu có) | không cổng hồ sơ; vẫn giữ nguyên **Git và điều cấm** (`AGENTS.md`) và mọi cổng xin phép khác |
-| **Rất nhỏ** | đổi chữ hoặc một chỗ; không đổi hành vi hay quyền; lời giao đã nêu rõ kết quả; không cần người quyết gì | **một** `TASK.md` hai phần: "Kế hoạch" (mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`) rồi "Kết quả" (nhật ký ngắn, `VR` cho mỗi `SC`) — "có kế hoạch rồi làm cho hoàn thiện", không SPEC / PLAN riêng (`SPRINT.md` cỡ `tiny` của hồ sơ cũ vẫn hợp lệ) | tự kiểm ghi "chưa độc lập" (kết luận tối đa Đạt có điều kiện), hoặc agent khác chạy kiểm nhanh | Cổng 1 "đạt theo lời giao" + trích lời giao; Cổng 2 gộp vào lời báo cuối ([process.md](process.md) mục 9); duyệt thay ở bậc rất nhỏ do Tech Reviewer ký, không có vai Gate Delegate riêng |
-| **Nhỏ** | sửa cục bộ một luồng có sẵn; một `FR`; không đổi hợp đồng / giao diện / schema; không có quyết định kiến trúc | **một** `SPRINT.md` đủ bốn phần SPEC · PLAN · PROGRESS · REPORT, mỗi phần ngắn | **một** reviewer (agent khác người làm) kiểm cả nghiệp vụ lẫn kỹ thuật | Cổng 1 thật (trình ngắn), Cổng 2 thật |
-| **Vừa** | tính năng, hành vi hay luồng mới; hoặc nhiều hơn một `FR` | 4 file đầy đủ; Tech Reviewer hoặc Advisor review PLAN trước Cổng 1 ([process.md](process.md) mục 3) | cả Business Reviewer **và** Tech Reviewer | đủ 2 cổng |
-| **Lớn** | nhiều phần, đổi hợp đồng / giao diện / schema, hoặc **rủi ro cao** (mục 2) | 4 file + mục "Đổi hợp đồng / giao diện" trong SPEC + ADR cho quyết định kiến trúc + kế hoạch hoàn tác | cả hai reviewer + thẻ chuyên đề theo rủi ro; diễn tập migration nếu có dữ liệu | đủ 2 cổng; Cổng 2 có kiểm kế hoạch hoàn tác |
+| **Rất nhỏ** | đổi chữ hoặc một chỗ; không đổi hành vi hay quyền; lời giao đã nêu rõ kết quả; không cần người quyết gì | **một** `TASK.md` hai phần: "Kế hoạch" (mục tiêu, tiêu chí xong `SC`, việc `TK` trỏ `SC`; nguồn đã đọc ghi ngắn ở đây, không lập `RESEARCH.md`) rồi "Kết quả" (nhật ký ngắn, `VR` cho mỗi `SC`) — "có kế hoạch rồi làm cho hoàn thiện", không SPEC / PLAN riêng (`SPRINT.md` cỡ `tiny` của hồ sơ cũ vẫn hợp lệ) | tự kiểm ghi "chưa độc lập" (kết luận tối đa Đạt có điều kiện), hoặc agent khác chạy kiểm nhanh | Cổng 1 "đạt theo lời giao" + trích lời giao; Cổng 2 gộp vào lời báo cuối ([process.md](process.md) mục 9); duyệt thay ở bậc rất nhỏ do Tech Reviewer ký, không có vai Gate Delegate riêng |
+| **Nhỏ** | sửa cục bộ một luồng có sẵn; một `FR`; không đổi hợp đồng / giao diện / schema; không có quyết định kiến trúc | **một** `SPRINT.md` đủ bốn phần SPEC · PLAN · PROGRESS · REPORT, mỗi phần ngắn; nguồn đã đọc ghi ngắn trong phần SPEC, không lập `RESEARCH.md` | **một** reviewer (agent khác người làm) kiểm cả nghiệp vụ lẫn kỹ thuật | Cổng 1 thật (trình ngắn), Cổng 2 thật |
+| **Vừa** | tính năng, hành vi hay luồng mới; hoặc nhiều hơn một `FR` | `RESEARCH.md` (Bước 1b, [process.md](process.md) mục 2b) + 4 file đầy đủ; Tech Reviewer hoặc Advisor review PLAN trước Cổng 1 ([process.md](process.md) mục 3) | cả Business Reviewer **và** Tech Reviewer | đủ 2 cổng |
+| **Lớn** | nhiều phần, đổi hợp đồng / giao diện / schema, hoặc **rủi ro cao** (mục 2) | `RESEARCH.md` + 4 file + mục "Đổi hợp đồng / giao diện" trong SPEC + ADR cho quyết định kiến trúc + kế hoạch hoàn tác | cả hai reviewer + thẻ chuyên đề theo rủi ro; diễn tập migration nếu có dữ liệu | đủ 2 cổng; Cổng 2 có kiểm kế hoạch hoàn tác |
 
 **Làm thẳng — điều kiện loại trừ.** KHÔNG được làm thẳng, dù chỉ 1–2 thao tác, khi việc chạm **vùng rủi ro**
 (mục 2, bất kỳ nhãn `risk_tags`), **file luật** của dự án hay môi trường, **secret**, hoặc **hành động không đảo

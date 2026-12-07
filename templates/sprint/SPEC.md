@@ -20,6 +20,7 @@ roles:
 created: 2026-01-15
 updated: 2026-01-15
 links:
+  research: RESEARCH.md
   plan: PLAN.md
   progress: PROGRESS.md
   report: REPORT.md
