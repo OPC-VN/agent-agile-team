@@ -2,9 +2,9 @@
   "high": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
     "docs/plans/2026-03-02-order-lookup/PLAN.md": "6c18557b26c32e13e8fa151e47b70fefe2717bc7ea89c5e3b021f723209d4a1d",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "4e5a3d8a26b641b83dc9e4b8133317d1a5043c636c8f0925812cab018787a3e0",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "dac9f061b483ed698b71f234b031e84cfe2e4ccbb123cc5ef3e783b5d91d45a0",
     "docs/plans/2026-03-02-order-lookup/REPORT.md": "d3ec29a010d4d323da708421a4521d6c7f86f214a58574ae89cd6c784f235fd6",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "9a9cfb0e0c49c3d71fdbc3721cfdc06d24356c0c978ee85d647b0e2d27fbc0e2",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "6cf4815778a859374def2a0a593ceb04c472fab40f5dccab67943d47064b3bd0",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
@@ -12,9 +12,9 @@
   "large": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
     "docs/plans/2026-03-02-order-lookup/PLAN.md": "6bc9cdd3c838c4d4da02777d40374a66868e563d99951db1abe33b1aa2d05f8c",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "28dc432762a6e1e9fa69342d8ebd8f33400e3f438c743cc5ab94713f5375f13b",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "d3c66120a8f4efcb3856e0f8fb91205c3c63e081690cb49ed309de18e62a99ab",
     "docs/plans/2026-03-02-order-lookup/REPORT.md": "bb1b54e49469a3621d2e469b20cd7b5866c2283add9d043e1eb598cd139b8e86",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "934f5ab17229861dac2dc9ef9134b742d185412b5a07ce03d12e41cbf07b318a",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "f58fda27e1e5285d466897a8fc461409c953871fd9ff088010e8f07cfe0760ff",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
@@ -28,9 +28,9 @@
   "medium": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
     "docs/plans/2026-03-02-order-lookup/PLAN.md": "dd603f5d9a8e402a32b4d87522ab03e0ebbc1609a594d677384994be427976d0",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "109f1f48d158a735cb81aba2a0e837c1cba499b10006544156f2ed37ab919008",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "66490d4680ba4b0414f7c77143e884ed749041bbaf4d7e22f7a6ae35e076cab0",
     "docs/plans/2026-03-02-order-lookup/REPORT.md": "0a7b2d231e99a0c1e5bbb6d5b5f40bfc173c233d8bbfbf51cf4795beda68e91a",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "210172f44f525740f33b40b062948ca827f1688cda294970ca42df09265a718a",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "45b9c164bd650baa9306dc7644c42c562aa22bbbbb545eb6842bbe7e17a029f7",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"
@@ -38,9 +38,9 @@
   "reqfeat": {
     ".agile.json": "60707140acb59cfecebe8488d019981e9e54a26598530eed37117b06ca5e2622",
     "docs/plans/2026-03-02-order-lookup/PLAN.md": "bda6c1cfe98067f8446d1b670c474431b96e127da8b4c7d6a55e742185609227",
-    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "b7be911aa61fdc7764f8e775cbf595d862c36de1739868938e561c1372e3793c",
+    "docs/plans/2026-03-02-order-lookup/PROGRESS.md": "7342ff091aa888a279964a3a972b254176e894bb7e4909f8b1bfe702b99b966d",
     "docs/plans/2026-03-02-order-lookup/REPORT.md": "7a9a98fb2385c5212638c47c91bef61007868782451006bc5619bfa2d0f7b26c",
-    "docs/plans/2026-03-02-order-lookup/SPEC.md": "f53d1c86614e689dc15390ae9239eee506b49b477014e845d6a6d023fe6d9970",
+    "docs/plans/2026-03-02-order-lookup/SPEC.md": "a9b26c16f75781cff42d7a86e88345d3bb33cc63ed84313f2618dde5f404f7a5",
     "docs/plans/REQUESTS.md": "32a4ea617e398bc47b26de3366fc6ecd50043a47bce20dd15875a88ccd199700",
     "docs/plans/SPRINTS.md": "354ec872c45a368433689f5d1c6d9be8a760c4c456b3edcf1b099fa3b0957daa",
     "docs/specs/SPECS.md": "ada5479d830b131f0eb00512d6efbb3edcf9a52e4f6e032bac506ac53633d6be"

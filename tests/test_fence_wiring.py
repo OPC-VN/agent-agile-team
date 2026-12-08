@@ -245,7 +245,7 @@ PINNED_ZONE_HASHES = {
         "5d18f5eaed17becce2a26b0381cb1a0576ec05b6d3d5948bcef94a80abe411bf"),
     ("method/process.md", 0): (
         "d1fb121a476e5193ee13af3ddbd791cebf810469e7ed65fea1d1294167b4c1d8",  # SPR-48 TK10: nhãn tier theo vai (Tier 1–5), bỏ "bậc model", thêm dòng `tier_scale: 2` ở ví dụ duyệt thay (nhóm 4 đã gật)  # SPR-32 B5: bullet "Agile:" đổi từ "mặc định bật cho mọi sprint / Dừng agile." sang công tắc người dùng gõ + /agile stop; SPR-20 TK8: Khuyến nghị có sẵn khi agile bật + câu mẫu `Mở SPR-NN` (vùng sàn đã duyệt ở PLAN); TK27b: lời cấp thật trích nguyên văn từ chat, câu mẫu chỉ là ví dụ (QA lệch 1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
-        "0265b99629983df11be411e83d31d14ae478ec05adbc79f432aaffc26bda766e"),  # SPR-60 TK4 (Đức gật 5 ý, chat 2026-12-07 17:28): chèn mục 2b trước vùng 0, chữ trong vùng không đổi
+        "b2cdd987b31a6b0c364c0814877134cfffc869e737bb4d530d34ff96aba8dad8"),  # SPR-63: dòng sau vùng là tiêu đề mục 3b
     ("method/process.md", 1): (
         "a8c65a14369925f813cdee80e3eac0307449c5a38f55634caebc8f8a5d8988e4",  # TK27b: điều kiện dừng (a), (b) vào "Việc cần người" (Sec RF1)  # SPR-32 B1: re-pin, chỉ đổi tên cũ sang agile trong vùng
         "2a61b772d7d11e70c57623ef3447b2dc001d4218b8c2aaa09c181ac31d436c5f"),

@@ -93,6 +93,15 @@ PROGRESS có 1 **blocker** (BR):
 |---|---|---|---|---|---|
 | BR1 (cần quyền hệ thống ngoài) | Kiểm `SC2` cần tài khoản đọc trên hệ thống thanh toán của bên thứ ba, ngoài phạm vi dự án; agent không được tự xin | (c) ngoài phạm vi | Chờ chủ sản phẩm cấp tài khoản chỉ-đọc; `VR` của `SC2` ghi Chưa chạy | Chủ sản phẩm | mở |
 
+## Biên nhận khoá test
+
+<!-- Người soát ghi sau RED, một dòng cho mỗi tệp test và mỗi tệp hỗ trợ.
+     Tính băm bằng `git show <commit>:<tệp> | sha256sum`. Người soát ghi băm lúc GREEN.
+     Ô Mở khoá trỏ dòng `Phán quyết:`. Sprint không có test thì ghi «Không áp dụng: <lý do>». -->
+
+| Việc | Tệp test | Commit RED | Lệnh RED | Lỗi RED | sha256 lúc RED | Người soát | sha256 lúc GREEN | Mở khoá |
+|---|---|---|---|---|---|---|---|---|
+
 ## 4. Vòng kiểm định hiện tại
 
 <!-- Vòng = một lần reviewer kiểm và trả kết quả. Khuyến nghị 3 vòng, không phải trần cứng; hết vòng 3 mà còn
