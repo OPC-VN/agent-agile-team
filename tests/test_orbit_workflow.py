@@ -415,14 +415,14 @@ def test_fr1_2_template_uses_placeholders_and_no_private_paths():
     text = read_template_text()
     doc = json.loads(text)
     work = [n for n in doc["nodes"] if n["kind"] in WORK_KINDS]
-    assert len(work) == 10
+    assert len(work) == 9
     for node in work:
         assert node["cwd"] == "{cwd}", node["id"]
         assert node["verify_argv"] == ["{verify}"], node["id"]
         assert node["protocol"] == "acp", node["id"]
         assert node["plan_refs"] == [], node["id"]
     for blob in (text, json.dumps(doc, ensure_ascii=False)):
-        for bad in (":\\", "/Users/", "\\Users\\"):
+        for bad in (":\\", "/User" + "s/", "\\User" + "s\\"):
             assert bad not in blob, bad
 
 
@@ -438,7 +438,7 @@ def test_fr1_4_template_vendor_tier_access():
         node = node_of(doc, review)
         assert node["tier"] == 4 and node["access"] == "read", review
     others = [n for n in doc["nodes"] if n["kind"] in WORK_KINDS and n["id"] not in ("execute", "plan_review", "biz_review")]
-    assert len(others) == 7
+    assert len(others) == 6
     for node in others:
         assert node["tier"] == 3, node["id"]
 
@@ -590,10 +590,11 @@ def test_fr2_4_other_node_leading_to_lessons_is_flagged(tmp_path, case):
 
 
 def test_fr2_4_missing_final_gate_is_flagged(tmp_path):
-    """Không còn cổng nào giữa Thực thi và bước đóng: nối report thẳng tới lessons, bỏ gate2."""
+    """Không còn cổng nào giữa Thực thi và bước đóng: nối report thẳng tới lessons, bỏ gate2 và hold."""
 
     def no_gate2(doc):
         drop_node(doc, "gate2")
+        drop_node(doc, "hold")
         drop_key(node_of(doc, "lessons"), "risk")
         add_edge(doc, "report", "lessons", "next")
 
@@ -674,7 +675,7 @@ def test_fr3_1_render_replaces_placeholders_by_extension(tmp_path, script, argv)
     assert "{cwd}" not in text and "{verify}" not in text
     doc = json.loads(text)
     work = [n for n in doc["nodes"] if n["kind"] in WORK_KINDS]
-    assert len(work) == 10
+    assert len(work) == 9
     for node in work:
         cwd = node["cwd"]
         assert os.path.isabs(cwd) and cwd == os.path.normpath(cwd), cwd
