@@ -83,7 +83,7 @@ def _is_int(value):
 
 def _ulen(value):
     """Độ dài tính theo đơn vị UTF-16, như `.length` của JavaScript."""
-    return len(value.encode("utf-16-le")) // 2
+    return len(value.encode("utf-16-le", "surrogatepass")) // 2
 
 
 def _known_keys(value, keys):
@@ -430,7 +430,7 @@ _SCHEMA_TEXT = "Orbit sẽ từ chối tài liệu này (lược đồ Workflow)
 
 
 def _emit(stream, text):
-    stream.buffer.write(text.encode("utf-8"))
+    stream.buffer.write(text.encode("utf-8", "backslashreplace"))
     stream.buffer.flush()
 
 
@@ -446,7 +446,7 @@ def _read_doc(path):
         raise ValueError(f"không đọc được {path}: {error.__class__.__name__}") from None
     try:
         return json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         raise ValueError(f"{path} không phải JSON") from None
 
 
@@ -464,7 +464,10 @@ def cmd_check(args):
         doc = _read_doc(args.file)
     except ValueError as error:
         return _fail(str(error))
-    lines = _lines(doc, not args.no_agile)
+    try:
+        lines = _lines(doc, not args.no_agile)
+    except RecursionError:
+        return _fail(f"{args.file} lồng quá sâu")
     if lines:
         _emit(sys.stdout, "\n".join(lines) + "\n")
         return 1

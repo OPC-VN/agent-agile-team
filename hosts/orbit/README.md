@@ -5,7 +5,8 @@
 > kiểm được, nhưng Cổng 1, Cổng 2 và các nhánh Không đạt / Hết vòng chưa được máy giữ thật.
 
 **Chưa bấm «Biên dịch Workflow này» tới khi engine chạy cổng.** Lý do: Orbit chưa dừng ở cổng, nên bản dịch sẽ chạy thẳng
-qua Cổng 1 và Cổng 2 như thể đã được duyệt, trong khi người xem tưởng có người giữ. Màn Workflow của Orbit chưa có nút nhập JSON; lưu mẫu qua
+qua Cổng 1 và Cổng 2 như thể đã được duyệt: bước Thi công (sửa mã) và bước Đóng sprint (gộp nhánh) sẽ tự chạy mà không ai
+ký, trong khi người xem tưởng có người giữ. Màn Workflow của Orbit chưa có nút nhập JSON; lưu mẫu qua
 `POST /api/workflows` của máy chủ Orbit (xem mục 4). Nếu cần thử, chỉ lưu bản nháp và đừng biên dịch.
 
 ## 1. Phần Orbit chưa chạy
@@ -41,7 +42,9 @@ Nguồn phán quyết của cổng (ai ký, ký ở đâu) để repo Orbit ch�
 | Đóng sprint (gộp, bài học) | `lessons` | research | Claude, sửa được, `risk` | 3 | `next` → `end` |
 | Kết thúc | `end` | end | — | — | — |
 
-Cạnh vào `execute` và `lessons` (có `risk`) chỉ được đến từ một cổng; Orbit đã ép luật này ở lược đồ.
+Cạnh vào `execute` và `lessons` (có `risk`) chỉ được đến từ một cổng; Orbit ép luật này ở hình vẽ lúc lưu, **chưa** ép lúc
+chạy (mục 1). Công cụ coi mọi nút `governor` là cổng, vì không biết nút nào là Cổng 1: thêm một nút `governor` khác trước
+`execute` thì công cụ không báo.
 
 ## 3. Sprint là Mission, TK là Task
 
@@ -52,17 +55,29 @@ Cạnh vào `execute` và `lessons` (có `risk`) chỉ được đến từ mộ
 
 ## 4. Cách dựng và dán
 
+Các lệnh dưới đây chạy từ thư mục gốc của plugin; cho `--out` trỏ ra ngoài plugin để không để tệp dựng lẫn vào repo.
+
 1. Dựng tài liệu từ mẫu, trỏ tới thư mục làm việc và một script kiểm của dự án (đường tương đối so với thư mục đó):
 
    ```text
-   python scripts/orbit_workflow.py render --cwd <thư-mục-làm-việc> --verify <script-kiểm> --out sprint-agile.json
+   python scripts/orbit_workflow.py render --cwd <thư-mục-làm-việc> --verify <script-kiểm> --out <thư-mục-ngoài-plugin>/sprint-agile.json
    ```
 
    Thêm `--name` để đặt tên và `--project-id p-<16 ký tự 0-9a-f>` để gắn dự án Orbit. Script kiểm có đuôi `.py`, `.js`,
    `.cjs`, `.mjs` hoặc `.ps1` và phải có thật.
-2. Kiểm lại một tài liệu đã sửa tay: `python scripts/orbit_workflow.py check sprint-agile.json` (thêm `--no-agile` để chỉ
-   kiểm lược đồ). Mỗi phát hiện một dòng `<mã>: <nút hoặc -> <lời>`.
-3. Lưu qua `POST /api/workflows` của máy chủ Orbit. Công cụ **không** thay Orbit: Orbit còn kiểm thêm lúc biên dịch (đường thư
+2. Kiểm lại một tài liệu đã sửa tay: `python scripts/orbit_workflow.py check <thư-mục-ngoài-plugin>/sprint-agile.json`
+   (thêm `--no-agile` để chỉ kiểm lược đồ). Mỗi phát hiện một dòng `<mã>: <nút hoặc -> <lời>`. Kiểm bản đã dựng, không
+   kiểm mẫu thô: mẫu thô còn khuôn `{cwd}` nên luôn báo `workflow_node_field`.
+3. Lưu qua `POST /api/workflows` của máy chủ Orbit (mặc định `localhost:7788`). Orbit chỉ nhận lệnh ghi từ người đã đăng
+   nhập và đúng trang Orbit, nên `curl` từ cửa sổ lệnh sẽ bị từ chối. Cách đang có: mở trang Orbit, mở công cụ nhà phát triển của
+   trình duyệt, thẻ Console, dán nội dung tệp đã dựng vào chỗ `<JSON>` rồi chạy:
+
+   ```text
+   fetch("/api/workflows", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(<JSON>)}).then(r => r.json()).then(console.log)
+   ```
+
+   Lệnh này chưa được thử thật trên Orbit trong sprint tạo mẫu; lỗi `forbidden` nghĩa là phiên chưa đăng nhập hoặc không có
+   quyền ghi. Lưu xong chỉ để nháp, đừng biên dịch (đầu trang). Công cụ **không** thay Orbit: Orbit còn kiểm thêm lúc biên dịch (đường thư
    mục cấm như `.git` hay `.claude`, liên kết, cỡ tệp kiểm chứng) và từ chối chuỗi trông như bí mật; công cụ này không kiểm các
    việc đó. Phần lược đồ chép từ mã Orbit ở commit OpcOS `08b495650`, `schema_version` hỗ trợ là 1; Orbit đổi lược đồ thì bản
    chép có thể trôi, nên test của repo đối chiếu với Orbit thật khi có.
