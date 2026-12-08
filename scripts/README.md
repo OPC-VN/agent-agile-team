@@ -116,7 +116,7 @@ về mã (`id-bare-single-letter`, `id-unknown-prefix`, `old-scale-label`) áp c
 trong code span, khối code, comment HTML và đích của liên kết không bị xét. Truyền thẳng `.agile.json` thì chỉ
 chạy các luật `config-*` cho file đó.
 
-Bảy luật điểm soát SDD chỉ áp cho tài liệu có `created` đúng định dạng `YYYY-MM-DD` từ `SDD_CHECKS_EFFECTIVE` (đang đặt tạm `2099-12-31`).
+Bảy luật điểm soát SDD chỉ áp cho tài liệu có `created` đúng định dạng `YYYY-MM-DD` từ `SDD_CHECKS_EFFECTIVE` (`2026-12-09`).
 
 **Routing pilot:** hồ sơ có marker HTML `routing-evidence:v1` phải đặt ngay trước một khối JSON fenced. Mỗi
 khối là một record schema 1 theo `evals/task-routing/run.schema.json`; checker kiểm shape, unknown có lý do,

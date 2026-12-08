@@ -191,8 +191,8 @@ _PLAIN_SUMMARY_HEADING = re.compile(r"^##\s+(?:[0-9]+(?:\.[0-9]+)*\.?\s+)?" + la
 
 # SPR-47, RQ-138: hồ sơ có `created` từ ngày này báo Phải sửa, hồ sơ cũ giữ Nên sửa (đo 06/12: 4 hồ sơ cũ, 0 hồ sơ mới).
 VR_RESULT_EFFECTIVE = "2026-12-06"
-# SPR-63: ngày tạm; TK5 chốt ngày gộp + 1 (DN2 c)
-SDD_CHECKS_EFFECTIVE = "2099-12-31"
+# SPR-63: ngày gộp dự kiến 2026-12-08 + 1 (DN2 c); hồ sơ `created` từ ngày này mới bị bảy luật SDD soát
+SDD_CHECKS_EFFECTIVE = "2026-12-09"
 
 REQUIRED_HEADINGS = {
     "spec": ("Bối cảnh", "Câu chuyện người dùng", "Yêu cầu chức năng", "Tiêu chí thành công", "Ngoài phạm vi", "Câu hỏi cần làm rõ"),
