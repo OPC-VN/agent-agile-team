@@ -9,9 +9,9 @@ khoá frontmatter, giá trị cho phép, tiêu đề bắt buộc, khuôn sổ g
 
 | Mẫu | Ra file nào trong dự án | Dùng khi |
 |---|---|---|
-| `sprint/SPEC.md` | `<thư mục sprint>/SPEC.md` | Sprint cỡ vừa và lớn — làm cái gì |
+| `sprint/SPEC.md` | `<thư mục sprint>/SPEC.md` | Sprint cỡ vừa và lớn — làm cái gì. Mục «Checklist soát SPEC» dùng trước khi trình Cổng 1. |
 | `sprint/PLAN.md` | `<thư mục sprint>/PLAN.md` | Như trên — làm thế nào |
-| `sprint/PROGRESS.md` | `<thư mục sprint>/PROGRESS.md` | Như trên — đang ở đâu, vướng gì |
+| `sprint/PROGRESS.md` | `<thư mục sprint>/PROGRESS.md` | Như trên — đang ở đâu, vướng gì. Mục «Biên nhận khoá test» ghi băm khi test đỏ, khi test xanh và phán quyết mở khoá nếu có. |
 | `sprint/REPORT.md` | `<thư mục sprint>/REPORT.md` | Như trên — kết quả, bàn giao |
 | `sprint/SPRINT.md` | `<thư mục sprint>/SPRINT.md` | Cỡ nhỏ: bốn phần SPEC · PLAN · PROGRESS · REPORT gộp một file (`size: small`) |
 | `sprint/TASK.md` | `<thư mục sprint>/TASK.md` | Cỡ rất nhỏ: hai phần "Kế hoạch" / "Kết quả" (`size: tiny`, `doc: task`); thay `SPRINT.md` hai phần của hồ sơ cũ |

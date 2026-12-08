@@ -2,7 +2,7 @@
 title: Process — six steps, two gates signed by an independent Gate Delegate
 type: method
 status: active
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Quy trình: sáu bước, hai cổng
@@ -212,6 +212,23 @@ delegation:
   chi tiết ở [scripts/README.md](../scripts/README.md).
 <!-- san-cung:end -->
 
+## 3b. Điểm soát trước Cổng 1 — Checklist SPEC và đối soát
+
+Mục đích: người ký Cổng 1 nhận một SPEC đã được soát đủ và rõ, và một PLAN không bỏ sót yêu cầu nào. Hai điểm soát dưới
+đây là việc của agent, có biên nhận trong hồ sơ; chúng không thêm cổng người.
+
+- KHI Analyst viết xong SPEC cỡ **vừa** hay **lớn** THÌ trước khi trình Cổng 1, mục **Checklist soát SPEC** (tám dòng
+  của mẫu `templates/sprint/SPEC.md`) đã đánh `[x]` từng dòng, hoặc dòng đó ghi «Không áp dụng: <lý do>». Đánh `[x]` là
+  khẳng định đã soát, không phải đã viết.
+- KHI người rà PLAN (Tech Reviewer hoặc Advisor, mục 3) làm **đối soát** THÌ soát đủ hai chiều: mỗi `US` có `FR`, mỗi
+  `FR` có `TK`, mỗi `TK` trỏ `FR`/`SC`, mỗi `SC` có cách đo chạy được và được `VR` dự kiến đo; mỗi nhận định «quan sát»
+  của `RESEARCH.md` vào SPEC hoặc có lý do bỏ; đối chiếu Checklist với SPEC thật. Thiếu một chiều là một phát hiện.
+- Phần máy của đối soát: `check` báo `spec-checklist-missing`, `spec-us-without-fr`, `spec-sc-without-measure`,
+  `plan-fr-without-tk` (cùng `task-without-trace` đã có) cho hồ sơ tạo từ ngày hiệu lực ghi ở `scripts/README.md`.
+  Máy đỏ thì sửa SPEC/PLAN trước khi trình; không hạ luật, không sửa hồ sơ cũ cho khớp.
+- KHI việc là **rất nhỏ** hay **nhỏ** THÌ không có Checklist riêng; người làm tự soát và ghi một dòng trong
+  `TASK.md` / `SPRINT.md`.
+
 ## 4. Bước 3 — Thực thi và cổng điều chỉnh nội bộ
 
 - Mỗi `TK` do đúng vai và tier ghi trong PLAN làm (skill `running-sprint`). Khi giao cho subagent:
@@ -222,6 +239,21 @@ delegation:
   làm) kèm **bằng chứng** theo [evidence.md](evidence.md). Hai dòng tối thiểu cho mỗi `TK`: lúc bắt đầu
   (brief + mốc commit gốc) và lúc xong (lệnh kiểm + kết quả thật).
 - Nhật ký PROGRESS **chỉ thêm, không sửa** dòng cũ.
+
+**Khoá test bằng biên nhận.** Test viết trước (skill `tdd`) chỉ có giá trị khi không bị sửa lại cho xanh.
+
+- KHI test của một `TK` chạy đỏ và người soát (khác Implementer) xác nhận lỗi đúng lý do THÌ người soát ghi vào mục
+  **Biên nhận khoá test** của PROGRESS một dòng cho mỗi tệp test và mỗi tệp hỗ trợ test dùng tới (fixture,
+  `conftest.py`): việc, tệp, commit RED, lệnh RED, lỗi RED, sha256 lúc RED, người soát. Băm tính trên nội dung đã commit
+  (`git show <commit>:<tệp> | sha256sum`) để không lệch vì kiểu xuống dòng.
+- Từ lúc đó các tệp ấy **khoá**: Implementer không sửa chúng để làm xanh. Lúc GREEN, người soát (không phải
+  Implementer) tính lại băm, ghi ô sha256 lúc GREEN; hai băm phải trùng.
+- KHI test khoá sai kỹ thuật (sai cú pháp, sai đường, kiểm sai chỗ mà kỳ vọng giữ nguyên) THÌ Tech Reviewer mở khoá: ghi
+  một dòng `Phán quyết:` vào nhật ký PROGRESS và ô Mở khoá trỏ dòng đó. KHI cần **đổi kỳ vọng** của test THÌ đó không
+  phải mở khoá mà là điều kiện dừng (d) ở mục 5 — tiêu chí thành công đã đổi.
+- `check` báo `test-lock-missing` (PROGRESS cỡ vừa/lớn thiếu mục, hoặc tới `awaiting_gate_2`/`done` mà bảng rỗng không lý
+  do) và `test-lock-mismatch` (băm sai hình, hai băm lệch mà không có Phán quyết, hoặc tới `awaiting_gate_2`/`done` mà
+  thiếu băm GREEN). Máy chỉ so chữ trong biên nhận, không đọc lại tệp thật: Tech Reviewer tính lại băm ở bước 4.
 
 **Cổng điều chỉnh nội bộ.** Mâu thuẫn giữa SPEC và PLAN, chỗ PLAN mơ hồ, chi tiết PLAN chưa lường,
 giới hạn nhỏ cần vượt — **Analyst tự quyết, không hỏi người dùng**, miễn còn trong phạm vi đã duyệt ở
@@ -279,6 +311,11 @@ Duyệt thay không miễn bốn điều kiện này: gặp điều kiện nào 
 
 **Vòng.** Còn Chặn hoặc Phải sửa → quay lại bước 3; mỗi lần quay lại là **một vòng**, ghi
 `review_round` trong PROGRESS. Nên sửa được **hoãn** và ghi thành `CO`; Ghi chú không chặn.
+
+**Luật hội tụ.** KHI kiểm định xong một vòng mà còn `FR` (không `bỏ`, không NOT_APPLICABLE) chưa có VR Đạt THÌ FR đó
+được coi như một phát hiện Phải sửa: quay lại bước 3 theo đúng đoạn «Vòng» ở trên và «Ba vòng sửa có kiểm chứng» dưới
+đây, không thêm trần hay lối ra nào khác. Không trình Cổng 2 Đạt khi còn FR như vậy; «Đạt có điều kiện» không dùng để
+vượt. `check` báo `report-fr-not-converged` khi REPORT ghi pass mà một FR chỉ có `VR` không Đạt.
 
 **Ba vòng sửa có kiểm chứng.** Baseline lỗi đầu tiên không tiêu vòng sửa. Mỗi vòng có hypothesis,
 thay đổi thực tế, cùng oracle và outcome; tối đa ba vòng cho assignment. Ghi repair_cycle_index riêng

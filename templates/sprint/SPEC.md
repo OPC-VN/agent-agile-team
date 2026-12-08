@@ -102,6 +102,20 @@ SPEC có 1 **success criterion** (SC):
 |---|---|---|---|---|---|
 | SC1 (tra nhanh) | 100% kịch bản FR1 chạy đúng | `pytest tests/test_orders.py -q` | 0 test hỏng, 0 bỏ qua | máy phát triển, Python 3.12, dữ liệu mẫu | Ghi "Chưa chạy" kèm RK; người có dữ liệu thật đo sau |
 
+## Checklist soát SPEC
+
+<!-- Analyst đánh [x] trước Cổng 1. Dòng không áp dụng ghi «Không áp dụng: <lý do>».
+     Việc cỡ nhỏ hoặc rất nhỏ bỏ mục này. -->
+
+- [ ] Mỗi US có ít nhất một FR trỏ tới.
+- [ ] Mỗi FR có ít nhất một kịch bản KHI … THÌ ….
+- [ ] Mỗi SC có cách đo chạy được, ngưỡng và môi trường đo.
+- [ ] Mỗi FR có SC hoặc VR dự kiến đo.
+- [ ] Nhận định «chưa biết» của RESEARCH đã thành CQ hoặc ASSUMPTION, và mỗi FR ghi số nhận định.
+- [ ] Mỗi CQ có người quyết.
+- [ ] Ngoài phạm vi đã ghi.
+- [ ] FR không tả cách làm.
+
 ## 5. Ngoài phạm vi
 
 <!-- Những gì KHÔNG làm trong sprint này, để reviewer không đòi thêm. Không có thì ghi "Không có." -->

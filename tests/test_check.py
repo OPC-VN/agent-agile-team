@@ -22,6 +22,8 @@ SPECIAL_CASES = {
     "locale-invalid", "locale-differs", "locale-label-mixed",  # tests/test_check_locale_rules.py (need the `locale` key)
     "card-missing", "card-over-budget", "card-stale-decision", "card-decision-format",  # tests/test_card.py (need `created` from the card date)
     "vr-result-not-pass-strict",  # tests/test_check_result_cell.py (cần created từ VR_RESULT_EFFECTIVE)
+    "spec-checklist-missing", "spec-us-without-fr", "spec-sc-without-measure", "plan-fr-without-tk",
+    "test-lock-missing", "test-lock-mismatch", "report-fr-not-converged",  # tests/test_sdd_checks.py (cần created từ SDD_CHECKS_EFFECTIVE, SPR-63)
     "evidence-name",  # tests/test_evidence_names.py (needs NAMING_EFFECTIVE_DATE patched: the branch constant is the 9999-12-31 placeholder)
     "tier-label-legacy",  # tests/test_tier_scale_default.py (needs NAMING_EFFECTIVE_DATE patched and a `tier_scale: 2` document)
 }
