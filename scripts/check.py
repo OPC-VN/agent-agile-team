@@ -66,12 +66,19 @@ RULES: dict[str, tuple[str, str]] = {
     "xref-missing": (PHAI, "nhắc tới mã không được định nghĩa ở tài liệu sở hữu"),
     "xref-unresolved": (GHI, "không tìm được tài liệu sở hữu qua `links` để đối chiếu mã"),
     "task-without-trace": (PHAI, "việc `TK` không trỏ `FR`/`SC` nào (việc con kế thừa việc cha)"),
+    "plan-fr-without-tk": (PHAI, "`FR` cấp một còn áp dụng của SPEC liên kết không có `TK` nào trỏ tới nó hoặc kịch bản con"),
     "task-order": (PHAI, "`Đầu vào:` của `TK` trỏ `TK` số ≥ chính nó — số `TK` phải là thứ tự làm"),
     "task-gap": (GHI, "số `TK` cấp một không liền 1…N theo thứ tự xuất hiện"),
     "plain-summary": (NEN, "SPEC/PLAN tạo từ ngày hiệu lực thiếu mục `## Tóm tắt cho người không chuyên`, hoặc mục còn rỗng / còn nguyên chú thích mẫu"),
     "plan-goal-block": (GHI, "mục Mục tiêu của PLAN thiếu một trong ba dòng nhãn (mẫu PLAN)"),
+    "spec-checklist-missing": (PHAI, "SPEC cỡ vừa/lớn thiếu mục Checklist soát SPEC hoặc còn dòng chưa đánh dấu, thiếu lý do khi rời nháp"),
+    "spec-us-without-fr": (PHAI, "`US` trong phạm vi không được nhắc cùng `FR` ở dòng định nghĩa yêu cầu hoặc bảng Truy vết"),
+    "spec-sc-without-measure": (PHAI, "dòng `SC` có ô Cách đo rỗng hoặc chỉ có dấu gạch"),
+    "test-lock-missing": (PHAI, "PROGRESS cỡ vừa/lớn thiếu mục Biên nhận khoá test hoặc thiếu dữ liệu và lý do khi chờ Cổng 2 hoặc đã xong"),
+    "test-lock-mismatch": (PHAI, "băm biên nhận sai hình, lệch mà thiếu phán quyết mở khoá, hoặc thiếu băm GREEN từ lúc chờ Cổng 2"),
     "report-sc-without-vr": (PHAI, "`SC` của SPEC không có `VR` nào trong REPORT"),
     "report-fr-without-vr": (PHAI, "`FR` của SPEC không có `VR` nào trỏ tới nó hoặc kịch bản con (trừ `bỏ`/NOT_APPLICABLE)"),
+    "report-fr-not-converged": (PHAI, "REPORT trình Đạt nhưng `FR` còn áp dụng có `VR` trỏ tới mà chưa có `VR` Đạt"),
     "self-review": (CHAN, "một nhãn agent vừa giữ vai thực thi vừa giữ vai kiểm định"),
     "qa-not-independent": (PHAI, "QA trùng nhãn với implementer/architect mà không khai tự kiểm, hoặc khai tự kiểm mà verdict là pass"),
     "vr-result-not-pass": (NEN, "dòng `VR` ghi 'Chưa chạy' (hoặc 'Không áp dụng' không kèm lý do) ở cột Kết quả trong khi `verdict` hoặc `gate_2` là pass (tài liệu có `created` trước `VR_RESULT_EFFECTIVE` hoặc không đọc được `created`)"),
@@ -184,6 +191,8 @@ _PLAIN_SUMMARY_HEADING = re.compile(r"^##\s+(?:[0-9]+(?:\.[0-9]+)*\.?\s+)?" + la
 
 # SPR-47, RQ-138: hồ sơ có `created` từ ngày này báo Phải sửa, hồ sơ cũ giữ Nên sửa (đo 06/12: 4 hồ sơ cũ, 0 hồ sơ mới).
 VR_RESULT_EFFECTIVE = "2026-12-06"
+# SPR-63: ngày tạm; TK5 chốt ngày gộp + 1 (DN2 c)
+SDD_CHECKS_EFFECTIVE = "2099-12-31"
 
 REQUIRED_HEADINGS = {
     "spec": ("Bối cảnh", "Câu chuyện người dùng", "Yêu cầu chức năng", "Tiêu chí thành công", "Ngoài phạm vi", "Câu hỏi cần làm rõ"),
@@ -242,6 +251,23 @@ def _raw_cells(doc: Doc, idx: int) -> list[str] | None:
     pipes = [m.start() for m in re.finditer(r"(?<!\\)\|", masked)]
     ends = pipes[1:] + ([] if masked.rstrip().endswith("|") else [len(masked)])
     return [raw[a + 1:b].strip() for a, b in zip(pipes, ends)]
+
+
+def _table_header(doc: Doc, idx: int) -> list[str]:
+    """Lấy đầu cột của bảng chứa dòng `idx`."""
+    top = idx
+    while top > 0 and _raw_cells(doc, top - 1) is not None:
+        top -= 1
+    while top < idx and c.is_separator_row(_raw_cells(doc, top) or []):
+        top += 1
+    return _raw_cells(doc, top) or []
+
+
+def _vr_result_column(doc: Doc, idx: int) -> int | None:
+    """Vị trí đầu cột bắt đầu bằng nhãn Kết quả trong bảng của dòng `VR`."""
+    words = [_norm_cell(word) for word in _alts("heading.result")]
+    return next((i for i, cell in enumerate(_table_header(doc, idx))
+                 if any(_starts_with_word(_norm_cell(cell), word) for word in words)), None)
 
 
 def _eq(text: str, key: str) -> bool:
@@ -367,6 +393,10 @@ SELF_CHECK = "tự kiểm, chưa độc lập"
 NOT_APPLICABLE = "NOT_APPLICABLE"
 # NOT_APPLICABLE chỉ miễn khi có lý do theo sau (một chữ sau dấu nối tuỳ chọn).
 NA_WITH_REASON = re.compile(r"NOT_APPLICABLE[ ]*[—–:(-]?[ ]*[*_'\"`]*[A-Za-zÀ-ỹ0-9]")
+NA_REASON_ANY = re.compile(
+    rf"(?<!\w)(?:{_phrase('status.not_applicable')}|{NOT_APPLICABLE})[ \t*_`]*[:—][^\r\n]*[^\W\d_]",
+    re.IGNORECASE,
+)
 DROPPED = re.compile(r"[(—–:-]\s*" + _phrase("phrase.dropped") + r"\s*(?:\)|$)")  # trạng thái `bỏ` của mục: "(bỏ)" hoặc "— bỏ" cuối dòng
 AGENTS_MAX_LINES = 120
 AGENTS_MAX_BYTES = 10 * 1024
@@ -1167,6 +1197,56 @@ def prefix(code: str) -> str:
     return code[:2]
 
 
+def _sdd_new(doc: Doc) -> bool:
+    """Bảy luật điểm soát chỉ áp khi `created` đúng định dạng và từ ngày hiệu lực."""
+    created = doc.data.get("created")
+    return isinstance(created, str) and DATE.fullmatch(created) is not None and created >= SDD_CHECKS_EFFECTIVE
+
+
+def _sdd_section(doc: Doc, key: str) -> tuple[int, int] | None:
+    """Tìm tiêu đề cấp 2 theo nhãn, trả chỉ số tiêu đề và cuối mục (không gồm)."""
+    start = None
+    for idx, line in enumerate(doc.masked):
+        heading = HEADING.match(line)
+        if heading is None or len(heading[1]) > 2:
+            continue
+        if start is not None:
+            return start, idx
+        if heading[1] == "##" and _has_heading(NUMBERING.sub("", line[heading.end():].strip()).casefold(), key):
+            start = idx
+    return (start, len(doc.masked)) if start is not None else None
+
+
+def _table_data_rows(doc: Doc, begin: int, end: int) -> list[tuple[int, list[str], list[str]]]:
+    """Lấy dòng dữ liệu không rỗng và đầu cột của từng bảng trong đoạn."""
+    rows = []
+    header = None
+    separated = False
+    for idx in range(begin, end):
+        cells = _raw_cells(doc, idx)
+        if cells is None:
+            header, separated = None, False
+        elif header is None:
+            header = cells
+        elif c.is_separator_row(cells):
+            separated = True
+        elif separated and any(cells):
+            rows.append((idx, header, cells))
+    return rows
+
+
+def _active_top_frs(spec: Doc) -> set[str]:
+    """Lấy mã `FR` cấp một, miễn mục `bỏ` hoặc NOT_APPLICABLE có lý do."""
+    return {d.code for d in spec.defs if prefix(d.code) == "FR" and "." not in d.code
+            and not DROPPED.search(spec.raw[d.line - spec.start])
+            and not NA_WITH_REASON.search(spec.raw[d.line - spec.start])}
+
+
+def _top_fr_refs(line: str) -> set[str]:
+    """Quy các mã `FR` trên dòng đã che, kể cả khoảng và mã kịch bản, về cấp một."""
+    return {code.split(".", 1)[0] for code in codes_on(line) if prefix(code) == "FR"}
+
+
 def _tk_key(code: str) -> tuple:
     """`TK3.1` → `(3, 1)`: so theo bộ số nên việc con lớn hơn việc cha."""
     return tuple(int(x) for x in code[2:].split("."))
@@ -1340,6 +1420,17 @@ class Engine:
             self.stop_message_rules(doc)
         if doc.kind in ("progress", "sprint"):
             self.card_rules(doc)
+        if _sdd_new(doc):
+            if doc.kind == "spec":
+                self.spec_checklist_rule(doc)
+                self.spec_us_coverage_rule(doc)
+                self.spec_sc_measure_rule(doc)
+            elif doc.kind == "plan":
+                self.plan_fr_coverage_rule(doc)
+            elif doc.kind == "progress":
+                self.test_lock_rules(doc)
+            elif doc.kind == "report":
+                self.report_fr_convergence_rule(doc)
 
     def card_rules(self, doc: Doc) -> None:
         """Thẻ trạng thái (SPR-41 FR3): chỉ sprint có `created` từ ngày hiệu lực; hồ sơ cũ không đổi kết quả (FR3.4)."""
@@ -2505,7 +2596,6 @@ class Engine:
             return
         created = str(doc.data.get("created", ""))
         key = "vr-result-not-pass-strict" if DATE.fullmatch(created) and created >= VR_RESULT_EFFECTIVE else "vr-result-not-pass"
-        result_words = [_norm_cell(w) for w in _alts("heading.result")]
         not_run = [(w, _norm_cell(w)) for w in _alts("status.not_run")]
         not_applicable = [(w, _norm_cell(w)) for w in (*_alts("status.not_applicable"), NOT_APPLICABLE)]
         for d in vr_rows:
@@ -2513,13 +2603,7 @@ class Engine:
             cells = _raw_cells(doc, idx)
             if cells is None:
                 continue
-            top = idx
-            while top > 0 and (_raw_cells(doc, top - 1) is not None):
-                top -= 1
-            while top < idx and c.is_separator_row(_raw_cells(doc, top) or []):
-                top += 1
-            header = _raw_cells(doc, top) or []
-            column = next((i for i, h in enumerate(header) if any(_starts_with_word(_norm_cell(h), w) for w in result_words)), None)
+            column = _vr_result_column(doc, idx)
             if column is None or column >= len(cells):
                 continue
             cell = _norm_cell(cells[column])
@@ -2559,6 +2643,145 @@ class Engine:
                 self.add(doc.path, line, "report-fr-without-vr",
                          f"{code} của SPEC chưa có VR nào trỏ tới nó hoặc kịch bản {code}.x "
                          "(bỏ → ghi 'bỏ' ở SPEC; không áp dụng → NOT_APPLICABLE + lý do)")
+
+    # -- điểm soát SDD --
+
+    def spec_checklist_rule(self, doc: Doc) -> None:
+        """Đòi mục Checklist ở cỡ vừa/lớn và kiểm dòng chưa đánh dấu khi rời nháp."""
+        if doc.data.get("size") not in ("medium", "large"):
+            return
+        key = "spec-checklist-missing"
+        section = _sdd_section(doc, "spec_checklist")
+        if section is None:
+            self.add(doc.path, doc.start, key, "thiếu mục '## Checklist soát SPEC'")
+            return
+        if doc.data.get("status") == "draft" and doc.data.get("gate_1") == "pending":
+            return
+        start, end = section
+        for idx in range(start + 1, end):
+            if re.match(r"^[ \t]*-[ \t]+\[ \](?:[ \t]|$)", doc.masked[idx]) and not NA_REASON_ANY.search(doc.raw[idx]):
+                self.add(doc.path, doc.line_no(idx), key,
+                         "dòng Checklist chưa đánh dấu và thiếu lý do không áp dụng")
+
+    def spec_us_coverage_rule(self, doc: Doc) -> None:
+        """Mỗi US trong bảng có FR trỏ tới ở dòng định nghĩa hoặc bảng Truy vết."""
+        stories = [d for d in doc.defs if prefix(d.code) == "US" and d.position == "table"]
+        if not stories:
+            return
+        covered = {code for d in doc.defs if prefix(d.code) == "FR" and d.position in ("heading", "item")
+                   for code in codes_on(doc.masked[d.line - doc.start]) if prefix(code) == "US"}
+        section = _sdd_section(doc, "traceability")
+        if section is not None:
+            start, end = section
+            for idx, _, _ in _table_data_rows(doc, start + 1, end):
+                refs = codes_on(doc.masked[idx])
+                if any(prefix(code) == "FR" for code in refs):
+                    covered.update(code for code in refs if prefix(code) == "US")
+        for d in stories:
+            idx = d.line - doc.start
+            cells = _raw_cells(doc, idx) or []
+            if (d.code not in covered and "không làm đợt này" not in doc.raw[idx].casefold()
+                    and not any(DROPPED.search(cell) for cell in cells)):
+                self.add(doc.path, d.line, "spec-us-without-fr", f"{d.code} chưa có FR trỏ tới")
+
+    def spec_sc_measure_rule(self, doc: Doc) -> None:
+        """Kiểm ô Cách đo của dòng SC khi bảng có cột này, giữ nguyên chữ trong dấu code."""
+        for d in doc.defs:
+            if prefix(d.code) != "SC" or d.position != "table":
+                continue
+            idx = d.line - doc.start
+            column = next((i for i, cell in enumerate(_table_header(doc, idx))
+                           if _eq(_norm_cell(cell), "column.how_measured")), None)
+            if column is not None:
+                cells = _raw_cells(doc, idx) or []
+                if column >= len(cells) or cells[column] in ("", "—", "-"):
+                    self.add(doc.path, d.line, "spec-sc-without-measure", f"{d.code} chưa có cách đo")
+
+    def plan_fr_coverage_rule(self, doc: Doc) -> None:
+        """Mỗi FR cấp một của SPEC liên kết có TK trỏ tới nó hoặc kịch bản con."""
+        spec = self.target(doc, "spec")
+        if spec is None:
+            return
+        covered = {code for d in doc.defs if prefix(d.code) == "TK"
+                   for code in _top_fr_refs(doc.masked[d.line - doc.start])}
+        for code in sorted(_active_top_frs(spec) - covered, key=lambda x: int(x[2:])):
+            self.add(doc.path, doc.key_line("links.spec"), "plan-fr-without-tk",
+                     f"{code} của SPEC chưa có TK trỏ tới nó hoặc kịch bản con")
+
+    def test_lock_rules(self, doc: Doc) -> None:
+        """Kiểm mục biên nhận, rồi kiểm riêng băm và phán quyết trên các dòng dữ liệu."""
+        required = doc.data.get("size") in ("medium", "large")
+        at_gate = doc.data.get("status") in ("awaiting_gate_2", "done")
+        section = _sdd_section(doc, "test_lock")
+        if section is None:
+            if required:
+                self.add(doc.path, doc.start, "test-lock-missing", "thiếu mục '## Biên nhận khoá test'")
+            return
+        start, end = section
+        rows = _table_data_rows(doc, start + 1, end)
+        if required and at_gate and not rows and not any(
+            doc.masked[idx].strip() and NA_REASON_ANY.search(doc.raw[idx]) for idx in range(start + 1, end)
+        ):
+            self.add(doc.path, doc.line_no(start), "test-lock-missing",
+                     "mục Biên nhận khoá test chưa có dòng dữ liệu hoặc lý do không áp dụng")
+        for idx, header, cells in rows:
+            self.test_lock_mismatch_rule(doc, idx, header, cells, at_gate)
+
+    def test_lock_mismatch_rule(self, doc: Doc, idx: int, header: list[str], cells: list[str], at_gate: bool) -> None:
+        """Kiểm băm có đúng 64 ký tự hex, có GREEN khi đến cổng và có phán quyết nếu lệch."""
+        names = [_norm_cell(cell) for cell in header]
+        hashes: dict[str, str] = {}
+        problems = []
+        for stage in ("RED", "GREEN"):
+            column = next((i for i, name in enumerate(names)
+                           if "sha256" in name and re.search(rf"\b{stage.lower()}\b", name)), None)
+            if column is None:
+                continue
+            value = cells[column].strip("`").strip() if column < len(cells) else ""
+            if re.fullmatch(r"[0-9a-fA-F]{64}", value):
+                hashes[stage] = value.lower()
+            elif value:
+                problems.append(f"băm {stage} phải có 64 ký tự hex")
+            elif stage == "GREEN" and at_gate:
+                problems.append("ô băm GREEN còn trống khi chờ Cổng 2 hoặc đã xong")
+        if len(hashes) == 2 and hashes["RED"] != hashes["GREEN"]:
+            unlock = next((cell for name, cell in zip(names, cells) if _eq(name, "column.unlock")), "")
+            if not _phrase_in(unlock, "phrase.ruling"):
+                problems.append("băm RED và GREEN khác nhau mà ô Mở khoá thiếu Phán quyết")
+        if problems:
+            self.add(doc.path, doc.line_no(idx), "test-lock-mismatch", ". ".join(problems))
+
+    def report_fr_convergence_rule(self, doc: Doc) -> None:
+        """Khi trình Đạt, mỗi FR có VR trỏ tới phải có ít nhất một VR ghi Đạt ở cột Kết quả."""
+        if "pass" not in (doc.data.get("gate_2"), doc.data.get("verdict")):
+            return
+        spec = self.target(doc, "spec")
+        if spec is None:
+            return
+        active = _active_top_frs(spec)
+        pass_words = [_norm_cell(word) for word in _alts("status.pass")]
+        conditional_words = [_norm_cell(word) for word in _alts("status.conditional_pass")]
+        referenced: dict[str, int] = {}
+        passed: set[str] = set()
+        for d in doc.defs:
+            if prefix(d.code) != "VR" or d.position != "table":
+                continue
+            idx = d.line - doc.start
+            refs = _top_fr_refs(doc.masked[idx]) & active
+            if not refs:
+                continue
+            for code in refs:
+                referenced.setdefault(code, d.line)
+            column = _vr_result_column(doc, idx)
+            cells = _raw_cells(doc, idx) or []
+            if column is None or column >= len(cells):
+                continue
+            result = _norm_cell(cells[column])
+            if (any(_starts_with_word(result, word) for word in pass_words)
+                    and not any(_starts_with_word(result, word) for word in conditional_words)):
+                passed.update(refs)
+        for code in sorted(referenced.keys() - passed, key=lambda x: int(x[2:])):
+            self.add(doc.path, referenced[code], "report-fr-not-converged", f"{code} chưa có VR ghi Đạt ở cột Kết quả")
 
     # -- cấu hình --
 

@@ -10,6 +10,7 @@
   "heading.user_stories": "Câu chuyện người dùng",
   "heading.functional_requirements": "Yêu cầu chức năng",
   "heading.success_criteria": "Tiêu chí thành công",
+  "heading.spec_checklist": "Checklist soát SPEC",
   "heading.out_of_scope": "Ngoài phạm vi",
   "heading.clarification_questions": "Câu hỏi cần làm rõ",
   "heading.contract_changes": "Đổi hợp đồng / giao diện",
@@ -27,6 +28,7 @@
   "heading.status_table": "Bảng trạng thái việc",
   "heading.log": "Nhật ký",
   "heading.blockers": "Vướng mắc",
+  "heading.test_lock": "Biên nhận khoá test",
   "heading.current_review_round": "Vòng kiểm định hiện tại",
   "heading.routing_evidence": "Bằng chứng routing (khi thuộc pilot)",
   "heading.sub_session_ledger": "Sổ phiên con (tuỳ chọn, khi bật agile)",
@@ -129,6 +131,7 @@
   "column.priority": "Ưu tiên",
   "column.criterion": "Tiêu chí",
   "column.how_measured": "Cách đo",
+  "column.unlock": "Mở khoá",
   "column.question": "Câu hỏi",
   "column.proposal": "Đề xuất",
   "column.owner": [
@@ -268,6 +271,7 @@
   "phrase.parallel_with": "chạy cùng được với",
   "phrase.self_check": "tự kiểm, chưa độc lập",
   "phrase.dropped": "bỏ",
+  "phrase.ruling": "Phán quyết",
   "phrase.raise_cap": "nâng trần",
   "phrase.example_row_comment": "<!-- Ví dụ một dòng",
   "phrase.empty_requests": "Không có yêu cầu nào đang mở.",
@@ -282,6 +286,8 @@
   "status.verifying": "đang kiểm định",
   "status.blocked": "vướng",
   "status.awaiting_gate_2": "chờ Cổng 2",
+  "status.pass": "Đạt",
+  "status.conditional_pass": "Đạt có điều kiện",
   "status.not_run": "Chưa chạy",
   "status.not_applicable": "Không áp dụng"
 }

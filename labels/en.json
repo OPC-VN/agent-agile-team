@@ -10,6 +10,7 @@
   "heading.user_stories": "User stories",
   "heading.functional_requirements": "Functional requirements",
   "heading.success_criteria": "Success criteria",
+  "heading.spec_checklist": "SPEC checklist",
   "heading.out_of_scope": "Out of scope",
   "heading.clarification_questions": "Clarification questions",
   "heading.contract_changes": "Contract / interface changes",
@@ -27,6 +28,7 @@
   "heading.status_table": "Task status table",
   "heading.log": "Log",
   "heading.blockers": "Blockers",
+  "heading.test_lock": "Test lock receipts",
   "heading.current_review_round": "Current verification round",
   "heading.routing_evidence": "Routing evidence (when part of a pilot)",
   "heading.sub_session_ledger": "Sub-session ledger (optional, when agile is on)",
@@ -129,6 +131,7 @@
   "column.priority": "Priority",
   "column.criterion": "Criterion",
   "column.how_measured": "How measured",
+  "column.unlock": "Unlock",
   "column.question": "Question",
   "column.proposal": "Proposal",
   "column.owner": [
@@ -268,6 +271,7 @@
   "phrase.parallel_with": "can run alongside",
   "phrase.self_check": "self-checked, not independent",
   "phrase.dropped": "dropped",
+  "phrase.ruling": "Ruling",
   "phrase.raise_cap": "raise cap",
   "phrase.example_row_comment": "<!-- Example row",
   "phrase.empty_requests": "No requests are open.",
@@ -282,6 +286,8 @@
   "status.verifying": "verifying",
   "status.blocked": "blocked",
   "status.awaiting_gate_2": "awaiting Gate 2",
+  "status.pass": "Pass",
+  "status.conditional_pass": "Conditional pass",
   "status.not_run": "Not run",
   "status.not_applicable": "Not applicable"
 }
