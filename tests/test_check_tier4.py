@@ -264,7 +264,7 @@ def test_tier4_signer_is_dynamic_executor(dossier, tmp_path, monkeypatch):
     assert_invalid(plan, "sample-specialist")
 
 
-@pytest.mark.parametrize("granted_model", [f"{MODEL}-preview", f"{MODEL}[1m]"])
+@pytest.mark.parametrize("granted_model", [f"{MODEL}-preview", f"{MODEL}.preview"])
 def test_tier4_grant_model_suffix_does_not_hide_advisor(dossier, granted_model):
     sprint, plan, ledger = dossier
     write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
@@ -273,12 +273,20 @@ def test_tier4_grant_model_suffix_does_not_hide_advisor(dossier, granted_model):
     assert_invalid(plan, "advisor")
 
 
-@pytest.mark.parametrize("granted_model", ["123", "claude-preview", "claude[1M]-200k"])
+@pytest.mark.parametrize("granted_model", ["123", "claude-preview", "claude-200k"])
 def test_tier4_grant_model_needs_distinctive_word(dossier, granted_model):
     sprint, plan, ledger = dossier
     write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
     append_row(sprint, ledger, model=granted_model)
     assert_invalid(plan, "từ đặc trưng")
+
+
+@pytest.mark.parametrize("granted_model", [f"{MODEL}[1m]", "claude[1M]-200k"])
+def test_tier4_rejects_brackets_in_granted_model(dossier, granted_model):
+    sprint, plan, ledger = dossier
+    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
+    append_row(sprint, ledger, model=granted_model)
+    assert_invalid(plan, "bad_value")
 
 
 def test_tier4_allows_different_execution_model(dossier):
@@ -289,23 +297,19 @@ def test_tier4_allows_different_execution_model(dossier):
 
 
 @pytest.mark.parametrize("context_size", ["1m", "200K"])
-def test_tier4_allows_different_execution_model_with_same_context_size(dossier, context_size):
+def test_tier4_allows_different_execution_model_with_context_size(dossier, context_size):
     sprint, plan, ledger = dossier
-    granted_model = f"{MODEL}[{context_size}]"
-    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
     write_lf(sprint / "NOTES.md", (
-        f'---\nroles:\n  implementer: [T2, "claude-opus-5-5[{context_size.lower()}]"]\n---\n'
+        f'---\nroles:\n  implementer: [T2, "claude-opus-5-5[{context_size}]"]\n---\n'
     ))
-    append_row(sprint, ledger, model=granted_model)
+    append_row(sprint, ledger)
     assert not (hits := findings(plan)), [f.render() for f in hits]
 
 
 def test_tier4_rejects_same_advisor_model_with_context_size(dossier):
     sprint, plan, ledger = dossier
-    granted_model = f"{MODEL}[1m]"
-    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
-    write_lf(sprint / "NOTES.md", f'---\nroles:\n  advisor: [T1, "{granted_model}"]\n---\n')
-    append_row(sprint, ledger, model=granted_model)
+    write_lf(sprint / "NOTES.md", f'---\nroles:\n  advisor: [T1, "{MODEL}[1m]"]\n---\n')
+    append_row(sprint, ledger)
     assert_invalid(plan, "advisor")
 
 

@@ -353,6 +353,13 @@ def test_ledger_lint_reports_bad_row(tmp_path: Path) -> None:
     assert result.stderr.partition(":")[0] == "missing"
 
 
+def test_ledger_lint_exits_2_for_stray_stop_marker(tmp_path: Path) -> None:
+    ledger = TIER4 / "stop-outside-section.md"
+    result = cli(tmp_path, "ledger-lint", "--ledger", str(ledger))
+    assert result.returncode == 2
+    assert result.stdout.splitlines() == [str(ledger), "Số cảnh báo: 2", *load(ledger).warnings]
+
+
 def test_ledger_lint_resolves_default_path(tmp_path: Path, monkeypatch) -> None:
     ledger = tmp_path / "docs/plans/TIER4-APPROVALS.md"
     ledger.parent.mkdir(parents=True)
@@ -370,7 +377,7 @@ def test_cli_help_documents_exit_codes_and_subcommand_arguments(tmp_path: Path) 
     descriptions = {
         "hash": ("Thư mục chứa hồ sơ", "Số thứ tự cổng", "In băm và đường dẫn"),
         "verify": ("Thư mục chứa hồ sơ", "Số thứ tự cổng", "Đường dẫn sổ duyệt"),
-        "ledger-lint": ("Đường dẫn sổ duyệt",),
+        "ledger-lint": ("Đường dẫn sổ duyệt", "Thoát 2 nếu có dấu thu hồi hoặc tạm ngừng ngoài mục dấu máy"),
         "ledger-row": (
             "Thời điểm ký", "Tên việc được duyệt", "Số thứ tự việc", "Kết luận của người ký",
             "Đường dẫn file phán quyết", "Băm SHA-256 của thứ được duyệt",

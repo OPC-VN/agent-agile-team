@@ -532,24 +532,18 @@
   {
     "ledger": "revoke-outside-hidden-prefix.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Ký tự U+200B thuộc nhóm Cf khiến cả tệp bị từ chối."
   },
   {
     "ledger": "suspend-outside-nfkc-prefix.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Chữ cái FULLWIDTH không có tên Unicode bắt đầu bằng LATIN."
   },
   {
     "ledger": "suspend-outside-without-fields.md",
@@ -590,32 +584,18 @@
   {
     "ledger": "revoke-inline-code-all-placeholders.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": true,
-      "reason_code": "ok",
-      "items": [
-        3,
-        4,
-        5
-      ]
-    },
-    "warnings": 0
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Dòng ví dụ trong mục dấu máy không khớp dòng hướng dẫn nguyên văn."
   },
   {
     "ledger": "revoke-inline-code-no-fields.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": true,
-      "reason_code": "ok",
-      "items": [
-        3,
-        4,
-        5
-      ]
-    },
-    "warnings": 0
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Dòng ví dụ trong mục dấu máy không khớp dòng hướng dẫn nguyên văn."
   },
   {
     "ledger": "revoke-inline-code-mixed-fields.md",
@@ -627,17 +607,10 @@
   {
     "ledger": "revoke-fenced-code-all-placeholders.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": true,
-      "reason_code": "ok",
-      "items": [
-        3,
-        4,
-        5
-      ]
-    },
-    "warnings": 0
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Hàng rào mã không thuộc danh sách dòng cho phép trong mục dấu máy."
   },
   {
     "ledger": "revoke-fenced-code-mixed-fields.md",

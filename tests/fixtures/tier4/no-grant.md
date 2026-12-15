@@ -29,5 +29,5 @@ Chỉ thêm dòng. Mỗi dòng do chính Người duyệt Tier 4 ghi (E2 mục 3
 
 ## Câu cấp mới / xác nhận lại / thu hồi / tạm ngừng
 
-Chỉ thêm, bốn loại dòng (câu cấp mới · lời xác nhận lại sau tạm ngừng · lời thu hồi — chép nguyên văn kèm ngày giờ và mã phiên · dòng tạm ngừng kèm lý do, bằng chứng).
+Chỉ thêm, năm loại dòng (câu cấp mới · lời xác nhận lại sau tạm ngừng · lời thu hồi · dòng hiệu lực — chép nguyên văn kèm ngày giờ và mã phiên · dòng tạm ngừng kèm lý do, bằng chứng). Mỗi dòng là một dòng danh sách kết thúc bằng dấu máy: `<!-- tier4:grant id=G<n> model=<model> granted=<ISO> expires=<ISO> items=<danh sách> -->` · `<!-- tier4:resume at=<ISO> -->` · `<!-- tier4:revoke grant=G<n> at=<ISO> -->` · `<!-- tier4:effective items=<danh sách> at=<ISO> -->` · `<!-- tier4:suspend at=<ISO> -->`.
 

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import write_lf
 from _tier4_ledger import (
     LedgerError,
     Row,
@@ -23,6 +24,21 @@ FIXTURES = Path(__file__).parent / "fixtures" / "tier4"
 MATRIX = json.loads((FIXTURES / "expected.json").read_text(encoding="utf-8"))
 VERDICT_PATH = r"D:\work\repo\docs\plans\s\evidence\GATE-1-VERDICT.md"
 VERDICT_TAIL = "docs/plans/s/evidence/GATE-1-VERDICT.md"
+MACHINE_HEADING = "## Câu cấp mới / xác nhận lại / thu hồi / tạm ngừng"
+STOP_AT = "2026-12-16T00:00:00Z"
+
+
+def write_ledger_with(tmp_path: Path, text: str, location: str = "inside") -> Path:
+    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    if location == "frontmatter":
+        note = "note: |\n" + "".join(f"  {line}\n" for line in text.split("\n"))
+        original = original.replace("status: active\n", "status: active\n" + note, 1)
+    else:
+        heading = "\n## Ghi chú\n" if location == "outside" else ""
+        original += f"\n{heading}{text}\n"
+    path = tmp_path / "ledger.md"
+    write_lf(path, original)
+    return path
 
 
 @pytest.mark.parametrize(
@@ -140,6 +156,9 @@ def test_latest_grant_exposes_id_and_model() -> None:
     [
         (" items=1,2,3,4,5", "", "missing_key"),
         (" items=1,2,3,4,5", " items=0,6", "bad_value"),
+        (" items=1,2,3,4,5", " items=1,2,3,4,5 items=3", "bad_value"),
+        (" items=1,2,3,4,5", " items=3 extra=4", "bad_value"),
+        ("claude-fable-5-2", "claude-fable-5-2!", "bad_value"),
         (" id=G1 ", " id=X1 ", "bad_value"),
         ("2026-12-15T00:00:00+07:00", "2026-02-30T00:00:00+07:00", "bad_value"),
         ("2026-12-15T00:00:00+07:00", "2026-12-15T00:00:00", "bad_value"),
@@ -169,12 +188,9 @@ def test_malformed_ledger_fails_closed(
         "Mẫu ``<!-- tier4:suspend at=<ISO> -->`` ở trong đoạn văn.",
     ],
 )
-def test_inline_examples_do_not_become_markers(tmp_path: Path, example_line: str) -> None:
-    path = tmp_path / "inline.md"
-    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
-    with path.open("w", encoding="utf-8", newline="\n") as stream:
-        stream.write(original + f"\n{example_line}\n")
-    assert load(path).state_at(date(2026, 12, 17)).valid
+def test_inline_stop_examples_fail_closed(tmp_path: Path, example_line: str) -> None:
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, example_line))
 
 
 @pytest.mark.parametrize("name", ["revoke-code-span.md", "suspend-code-fence.md"])
@@ -195,15 +211,124 @@ def test_stop_markers_outside_machine_section_warn_and_invalidate_grant() -> Non
 @pytest.mark.parametrize(
     "example_line", ["> `<!-- tier4:suspend at=<ISO>`", "| `<!-- tier4:suspend at=<ISO>` |"]
 )
-def test_ignored_examples_cannot_hide_revocation(tmp_path: Path, example_line: str) -> None:
-    path = tmp_path / "visible-revoke.md"
+def test_disallowed_line_with_following_revocation_fails_closed(
+    tmp_path: Path, example_line: str
+) -> None:
+    path = write_ledger_with(
+        tmp_path, f"{example_line}\n\n- Thu hồi. <!-- tier4:revoke grant=G1 at={STOP_AT} -->"
+    )
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"- x <!-- tier 4:revoke grant=G1 at={STOP_AT} -->",
+        f"- x <!-- t\u0456er4:revoke grant=G1 at={STOP_AT} -->",
+        f"- x `<!-- tier4:revoke grant=G1<x> at=<{STOP_AT}> -->`",
+        f"- Mở `\n- Thu hồi <!-- tier4:revoke grant=G1<x> at=<{STOP_AT}> -->`",
+        f"- x <!-- tier4:revoke grant=G1<x> at={STOP_AT} -->",
+        f"- Mở \\` <!-- tier4:revoke grant=G1 at=<{STOP_AT}> -->`",
+        f"- T I E R ４ ： ghi chú <!-- tier4:suspend at={STOP_AT} -->",
+        f"- Có <thẻ> <!-- tier4:suspend at={STOP_AT} -->",
+        f"-   <!-- tier4:suspend at={STOP_AT} -->",
+    ],
+    ids=[
+        "spaced-prefix", "cyrillic-i", "grant-suffix", "cross-list-backtick",
+        "raw-grant-suffix", "escaped-backtick", "prefix-in-prose", "angle-brackets-in-prose",
+        "empty-prose",
+    ],
+)
+def test_disguised_stop_markers_fail_closed(tmp_path: Path, line: str) -> None:
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("location", ["inside", "outside", "frontmatter"])
+@pytest.mark.parametrize("kind", ["revoke", "suspend"])
+@pytest.mark.parametrize("at", [STOP_AT, "2026-12-17T12:30:00+07:00"])
+@pytest.mark.parametrize("prefix", ["tier4:", "TIER 4 ： ", "ghi chu: "])
+@pytest.mark.parametrize(
+    "wrapper",
+    [
+        "`{marker}`", "``{marker}``", "```md\n{marker}\n```", "> {marker}",
+        "| {marker} |", "Đoạn văn {marker}", "* {marker}", "+ {marker}",
+        "1. {marker}", "\t{marker}",
+    ],
+    ids=["backtick", "double-backtick", "fence", "quote", "table", "paragraph",
+         "asterisk", "plus", "numbered", "tab"],
+)
+def test_wrapped_stops_never_authorize(
+    tmp_path: Path, location: str, kind: str, at: str, prefix: str, wrapper: str
+) -> None:
+    grant = "grant=G1 " if kind == "revoke" else ""
+    marker = f"<!-- {prefix}{kind} {grant}at={at} -->"
+    path = write_ledger_with(tmp_path, wrapper.format(marker=marker), location)
+    if location == "inside":
+        with pytest.raises(LedgerError, match="^bad_value$"):
+            load(path)
+    else:
+        ledger = load(path)
+        assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
+        assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
+
+
+@pytest.mark.parametrize("location", ["inside", "outside", "frontmatter"])
+@pytest.mark.parametrize("char", list("\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029\u200b\u0456"))
+def test_forbidden_character_anywhere(tmp_path: Path, location: str, char: str) -> None:
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, f"x{char}y", location))
+
+
+def test_leading_format_control_is_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "ledger.md"
     original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
-    with path.open("w", encoding="utf-8", newline="\n") as stream:
-        stream.write(
-            original + f"\n{example_line}\n\n"
-            "- Thu hồi. <!-- tier4:revoke grant=G1 at=2026-12-18T09:00:00Z -->\n"
-        )
-    assert load(path).state_at(date(2026, 12, 19)).reason_code == "revoked"
+    write_lf(path, "\ufeff" + original)
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+def test_crlf_uses_same_line_numbers_in_frontmatter_and_body(tmp_path: Path) -> None:
+    path = write_ledger_with(tmp_path, "`tier 4 : suspend`", "frontmatter")
+    data = path.read_bytes()
+    path.write_bytes(data.replace(b"\n", b"\r\n"))
+    ledger = load(path)
+    assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
+    assert len(ledger.warnings) == 1 and ledger.warnings[0].startswith("Dòng 6:")
+
+
+@pytest.mark.parametrize("heading", ["", " " + MACHINE_HEADING, MACHINE_HEADING + " ",
+                                    f"{MACHINE_HEADING}\n\n{MACHINE_HEADING}"])
+def test_exactly_one_literal_machine_heading(tmp_path: Path, heading: str) -> None:
+    path = tmp_path / "ledger.md"
+    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    write_lf(path, original.replace(MACHINE_HEADING, heading))
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+def test_repeated_guide_line_fails_closed(tmp_path: Path) -> None:
+    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    guide = next(line for line in original.split("\n") if line.startswith("Chỉ thêm, "))
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, guide))
+
+
+@pytest.mark.parametrize("heading", ["# Ghi chú", "## Ghi chú"])
+def test_only_non_stop_markers_after_section_are_ignored(tmp_path: Path, heading: str) -> None:
+    ledger = load(write_ledger_with(
+        tmp_path,
+        f"{heading}\n"
+        f"- Bật. <!-- tier4:effective items=2 at={STOP_AT} -->\n"
+        "- Cấp lại. <!-- tier4:grant id=G2 model=test granted=2026-12-16T00:00:00Z "
+        "expires=2027-01-01T00:00:00Z items=2 -->\n"
+        f"- Xác nhận lại. <!-- tier4:resume at={STOP_AT} -->",
+    ))
+    assert not ledger.warnings
+    assert ledger.state_at(date(2026, 12, 21)) == State(
+        True, "ok", "G1", "claude-fable-5-2", frozenset({3, 4, 5})
+    )
 
 
 @pytest.mark.parametrize(

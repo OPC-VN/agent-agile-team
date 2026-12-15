@@ -29,7 +29,7 @@ Chỉ thêm dòng. Mỗi dòng do chính Người duyệt Tier 4 ghi (E2 mục 3
 
 ## Câu cấp mới / xác nhận lại / thu hồi / tạm ngừng
 
-Chỉ thêm, bốn loại dòng (câu cấp mới · lời xác nhận lại sau tạm ngừng · lời thu hồi — chép nguyên văn kèm ngày giờ và mã phiên · dòng tạm ngừng kèm lý do, bằng chứng).
+Chỉ thêm, năm loại dòng (câu cấp mới · lời xác nhận lại sau tạm ngừng · lời thu hồi · dòng hiệu lực — chép nguyên văn kèm ngày giờ và mã phiên · dòng tạm ngừng kèm lý do, bằng chứng). Mỗi dòng là một dòng danh sách kết thúc bằng dấu máy: `<!-- tier4:grant id=G<n> model=<model> granted=<ISO> expires=<ISO> items=<danh sách> -->` · `<!-- tier4:resume at=<ISO> -->` · `<!-- tier4:revoke grant=G<n> at=<ISO> -->` · `<!-- tier4:effective items=<danh sách> at=<ISO> -->` · `<!-- tier4:suspend at=<ISO> -->`.
 
 - 2026-12-15 — dấu máy cho lời cấp ở mục «Lời cấp» (không phải câu cấp mới; giờ cấp không ghi nên lấy đầu ngày, hạn tính sớm nhất; việc (1) chưa mở — theo `core.md` mục `S8`, dù dòng «Hiệu lực» của khối đó nêu). <!-- tier4:grant id=G1 model=claude-fable-5-2 granted=2026-12-15T00:00:00+07:00 expires=2027-01-14T00:00:00+07:00 items=1,2,3,4,5 -->
 - Mở hiệu lực việc 2. <!-- tier4:effective items=2 at=2026-12-19T23:00:00Z -->

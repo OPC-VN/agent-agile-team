@@ -272,7 +272,7 @@ def _ledger_lint(args: argparse.Namespace) -> int:
     print(f"Số cảnh báo: {len(ledger.warnings)}")
     for warning in ledger.warnings:
         print(warning)
-    return 0
+    return 2 if ledger.has_stray_stop_marker else 0
 
 
 def _read_verdict_sha(path: Path) -> str:
@@ -325,7 +325,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     verify_parser.add_argument("--ledger", type=Path, help=ledger_help)
     verify_parser.set_defaults(handler=_verify)
 
-    lint_parser = commands.add_parser("ledger-lint", help="Kiểm cú pháp sổ và in cảnh báo.", epilog=_EXIT_HELP)
+    lint_parser = commands.add_parser(
+        "ledger-lint",
+        help="Kiểm cú pháp sổ và in cảnh báo.",
+        description="Thoát 2 nếu có dấu thu hồi hoặc tạm ngừng ngoài mục dấu máy.",
+        epilog=_EXIT_HELP,
+    )
     lint_parser.add_argument("--ledger", type=Path, help=ledger_help)
     lint_parser.set_defaults(handler=_ledger_lint)
 
