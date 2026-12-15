@@ -822,11 +822,18 @@ def test_r14_ledger_row_rejects_stroke_d_stop_in_task(sprint, tmp_path):
 
 @pytest.mark.parametrize("marker", [
     f"suspenđ at={STOP_AT}",
+    f"suspend— at={STOP_AT}",
+], ids=["vietnamese-kind", "em-dash"])
+def test_r14_load_rejects_non_ascii_in_machine_marker(tmp_path, marker):
+    assert_bad_value(write_ledger_with(tmp_path, f"- Tạm ngừng. <!-- tier4:{marker} -->"))
+
+
+@pytest.mark.parametrize("marker", [
     f"suspend at={STOP_AT} id=G1 note=đ",
     f"suspend at={STOP_AT}\u00a0",
-    f"suspend— at={STOP_AT}",
-], ids=["vietnamese-kind", "vietnamese-value", "nbsp", "em-dash"])
-def test_r14_load_rejects_non_ascii_in_machine_marker(tmp_path, marker):
+], ids=["vietnamese-value", "nbsp"])
+def test_r14_guard_load_rejects_non_ascii_value_in_machine_marker(tmp_path, marker):
+    """PASS ở 5bbe830 và 929b49c (đã bị luật giá trị chặn từ trước) — giữ làm lưới chặn."""
     assert_bad_value(write_ledger_with(tmp_path, f"- Tạm ngừng. <!-- tier4:{marker} -->"))
 
 
@@ -836,7 +843,8 @@ def test_r14_ledger_lint_rejects_non_ascii_in_machine_marker(tmp_path):
     assert reasons(result) == (2, "bad_value")
 
 
-def test_r14_grant_with_unicode_prose_and_ascii_marker_is_ok():
+def test_r14_guard_grant_with_unicode_prose_and_ascii_marker_is_ok():
+    """ca đối chứng — PASS ở mốc trước sửa theo thiết kế."""
     path = FIXTURES / "tier4" / "ok.md"
     state = load(path, now=SIGNING).state_at(SIGNING)
     assert (state.valid, state.reason_code, state.grant_id) == (True, "ok", "G1")
