@@ -49,7 +49,7 @@ nội dung nguồn còn thiếu khi cần cho phần việc được giao.
 **Người dùng cần làm gì:** giao yêu cầu bằng lời thường ở Bước 1, đọc tin mở agile và báo cuối. Muốn can
 thiệp thì gõ `/agent-agile-team:agile stop`, hoặc tự ký một cổng bằng **"duyệt"** / **"điều chỉnh: <gì>"** (lời đó thắng,
 ghi `gate_N_mode: human`). Bốn điều kiện dừng (mục 5), sau vòng 3 (mục 6) và cạn hạn mức tier: Gate Delegate quyết
-hoặc dừng, ghi vào báo cuối — trừ (a), (b) và bảy mục luôn chặn: Gate Delegate không quyết thay, việc vào "Việc cần người" của báo cuối.
+hoặc dừng, ghi vào báo cuối — trừ (a), (b) và bảy mục luôn chặn: Gate Delegate không quyết thay, việc vào "Việc cần người" của báo cuối. Ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực (`<OPCOS_ROOT>/system/governance/references/tier4-approval.md`).
 
 ## 2. Bước 1 — Tiếp nhận (một lượt trao đổi gom)
 
@@ -273,7 +273,7 @@ duyệt **không** phải phán quyết — đó là điều kiện dừng (d) �
 
 Ngoài hai cổng, bốn điều kiện này, mốc sau vòng 3 và cạn hạn mức tier, **không dừng**. KHI gặp một trong
 bốn trường hợp sau THÌ dừng đúng bước đó, ghi `BR` vào bảng Vướng mắc của PROGRESS (vướng gì, loại (a)–(d), đã làm
-gì, cần ai, trạng thái). Gặp (a), (b) hay một trong bảy mục luôn chặn ([agile.md](agile.md) mục 5), Gate Delegate **không quyết thay**:
+gì, cần ai, trạng thái). Gặp (a), (b) hay một trong bảy mục luôn chặn ([agile.md](agile.md) mục 5), Gate Delegate **không quyết thay** (ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực):
 chỉ được chọn hoãn, bỏ hay đổi cách làm; bước đó dừng, vào mục "Việc cần người" của báo cuối, phần độc lập chạy tiếp. Gặp (c), (d) và câu hỏi
 nghiệp vụ/cổng thì Gate Delegate quyết, hoặc dừng và ghi vào báo cuối — không hỏi người giữa chừng:
 
@@ -288,7 +288,7 @@ Ngoài bốn điều này, dừng chờ người là **lỗi quy trình** (đế
 bằng 0). Tương tự, cạn hạn mức model của một tier → dừng phần việc của tier đó, ghi `BR` vào báo cuối; **không tự hạ
 tier** ([tiers/README.md](../tiers/README.md)).
 
-Duyệt thay không miễn bốn điều kiện này: gặp điều kiện nào vẫn dừng, ghi `BR`; (a), (b) và bảy mục luôn chặn vào "Việc cần người" của báo cuối (Gate Delegate không quyết thay), còn (c), (d) Gate Delegate quyết hoặc dừng và ghi vào báo cuối.
+Duyệt thay không miễn bốn điều kiện này: gặp điều kiện nào vẫn dừng, ghi `BR`; (a), (b) và bảy mục luôn chặn vào "Việc cần người" của báo cuối (Gate Delegate không quyết thay), còn (c), (d) Gate Delegate quyết hoặc dừng và ghi vào báo cuối. Ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực.
 <!-- san-cung:end -->
 
 ## 6. Bước 4 — Kiểm định bởi agent khác, vòng lặp
@@ -476,7 +476,7 @@ Việc nâng cỡ giữa chừng (lộ rủi ro mới) thì chuyển sang bốn 
 |---|---|
 | Tin mở agile — **một** tin gom, không chờ trả lời (mục 2) | Hỏi lẻ nhiều lượt ở tiếp nhận; hỏi điều repo trả lời được |
 | Cổng 1, Cổng 2 — Gate Delegate quyết, người dùng đọc báo cuối | Chi tiết triển khai PLAN chưa nói |
-| Bốn điều kiện dừng (mục 5) — (c), (d) Gate Delegate quyết; (a), (b) và bảy mục luôn chặn vào "Việc cần người" của báo cuối | Mâu thuẫn nhỏ SPEC ↔ PLAN còn trong phạm vi |
+| Bốn điều kiện dừng (mục 5) — (c), (d) Gate Delegate quyết; (a), (b) và bảy mục luôn chặn vào "Việc cần người" của báo cuối (ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực) | Mâu thuẫn nhỏ SPEC ↔ PLAN còn trong phạm vi |
 | Sau vòng 3 còn Chặn/Phải sửa (mục 6) — Gate Delegate quyết | Chọn thư viện/cách làm tương đương trong ràng buộc đã duyệt |
 | Cạn hạn mức tier (không tự hạ tier; ghi báo cuối) | Thứ tự làm `TK`, tách `TK` con |
 | `CQ` gom ở Cổng 1 (Gate Delegate quyết một lần) | Hỏi lẻ từng câu giữa chừng |

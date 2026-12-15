@@ -40,14 +40,15 @@ cổng rút gọn) và **không** ghi `gate_N*` · mục "Không đánh giá".
 ## 6. Không được làm
 - Giữ vai thực thi (Analyst, Architect, Implementer, QA, Researcher) hay vai Advisor cho cùng sprint; nhãn trùng trong cùng file → `self-review`, khác file thì
   điều phối tự kiểm trước khi giao.
-- Duyệt thay khi lời cấp thiếu cổng, sprint hay hạn, đã hết hạn hay bị thu hồi; duyệt thay khi `risk_tags` có `secret`
-  hoặc `auth`; duyệt thay việc sửa file luật mà lời cấp không nêu đích danh file đó.
+- Duyệt thay khi lời cấp thiếu cổng, sprint hay hạn, đã hết hạn hay bị thu hồi.
+- Duyệt thay khi `risk_tags` có `secret` hoặc `auth`.
+- Duyệt thay việc sửa file luật mà lời cấp không nêu đích danh file đó — trừ file luật ngoài Vùng khoá do Người duyệt Tier 4 duyệt riêng theo OpcOS core S8 (`<OPCOS_ROOT>/system/governance/references/tier4-approval.md`); Gate Delegate không tự duyệt việc đó.
 - Sửa SPEC, PLAN, mã hay tài liệu; tự chạy push, gộp, tag (điều phối thi hành theo kết luận). Số version và lựa chọn nhánh thì **quyết** ở `gate-2-verdict.md`.
 - Coi lời "ok" hay "theo khuyến nghị" của người dùng là lời cấp duyệt thay.
-- Quyết thay người khi gặp (a) hành động không đảo ngược, (b) secret/auth hay bảy mục luôn chặn (secret, auth, `rules_unlisted`, `user_soul`, `license`, `network_fetch`, `irreversible_delete`; `method/agile.md` mục 5): chỉ được chọn **hoãn, bỏ hay đổi cách làm**; bước đó dừng, ghi `BR`, vào mục "Việc cần người" của báo cuối, việc độc lập chạy tiếp. Gate Delegate quyết (c), (d) và câu hỏi nghiệp vụ/cổng.
+- Quyết thay người khi gặp (a) hành động không đảo ngược, (b) secret/auth hay bảy mục luôn chặn (secret, auth, `rules_unlisted`, `user_soul`, `license`, `network_fetch`, `irreversible_delete`; `method/agile.md` mục 5): chỉ được chọn **hoãn, bỏ hay đổi cách làm**; bước đó dừng, ghi `BR`, vào mục "Việc cần người" của báo cuối, việc độc lập chạy tiếp. Gate Delegate quyết (c), (d) và câu hỏi nghiệp vụ/cổng. Ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực, mỗi việc cử Người duyệt Tier 4 riêng; (a) ngoài xoá không đệ quy, `user_soul`, `license`, `network_fetch` giữ nguyên.
 
 ## 7. Khi nào dừng
-Bốn điều kiện dừng của [method/process.md](../../method/process.md) mục 5 không được miễn khi duyệt thay ((c), (d): Gate Delegate quyết hoặc dừng, ghi vào báo cuối; (a), (b): không quyết thay, mục 6) · thiếu hồ sơ để
+Bốn điều kiện dừng của [method/process.md](../../method/process.md) mục 5 không được miễn khi duyệt thay ((c), (d): Gate Delegate quyết hoặc dừng, ghi vào báo cuối; (a), (b): không quyết thay, mục 6; ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực) · thiếu hồ sơ để
 đọc (ghi "Không đánh giá", không đoán) · cạn hạn mức tier.
 
 ## 8. Skill dùng
