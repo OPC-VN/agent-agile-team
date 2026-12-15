@@ -26,6 +26,7 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 | `_common.py` | Thư viện chung: đọc frontmatter tập con YAML, che mã trong Markdown, đọc `.agile.json`; không chạy trực tiếp |
 
 Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Viết phần văn xuôi trước dấu máy bằng tiếng Việt, vì từ dừng tiếng Anh cách chuỗi tám chữ số tối đa 40 ký tự chữ-số có thể làm cả sổ bị từ chối. Sau khi chuẩn hoá để dò, phần văn xuôi bị từ chối với `bad_value` nếu chứa `tier4` liền với một trong năm loại dấu, khớp mẫu dừng bên dưới, hoặc chứa từ dừng khác loại dấu máy trên dòng đó. Chẳng hạn, chữ `suspension` trước dấu `revoke` bị từ chối. Văn xuôi «tạm ngừng» trước dấu `suspend` hợp lệ.
+Một ký tự ngoài dải ASCII in được (`0x20`–`0x7E`) trong đoạn từ `<!-- tier4:` đến `-->` khiến `load` và `ledger-lint` trả về `bad_value`.
 
 Ngoài mục dấu máy, các ký tự `<`, `[` và `]` làm sổ bị từ chối với `bad_value`. Trình kiểm ghép và chuẩn hoá toàn bộ phần văn bản thô ngoài mục, kể cả khối thông tin đầu tệp. Với mỗi dấu `=`, trình kiểm bỏ qua mọi ký tự không phải chữ hoặc số Unicode ngay trước dấu và lấy trọn cụm chữ-số liền trước. Sổ bị từ chối với `bad_value` nếu cụm đó là `grant`, `at`, `items`, `id`, `model`, `expires` hoặc `granted`. Các cụm `dat` trong `Đạt =` và `format` trong `format=x` vẫn hợp lệ.
 

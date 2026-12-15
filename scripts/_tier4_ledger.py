@@ -479,6 +479,8 @@ def normalize_quote(text: str) -> str:
 
 
 def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
+    if not all(" " <= char <= "~" for char in body):
+        raise LedgerError("bad_value")
     kind, *pairs = body.split()
     if kind not in _REQUIRED_KEYS:
         raise LedgerError("unknown_kind")

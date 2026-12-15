@@ -818,3 +818,27 @@ def test_r14_ledger_row_rejects_stroke_d_stop_in_filename(sprint, tmp_path):
 def test_r14_ledger_row_rejects_stroke_d_stop_in_task(sprint, tmp_path):
     result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", "suspenđ")
     assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+@pytest.mark.parametrize("marker", [
+    f"suspenđ at={STOP_AT}",
+    f"suspend at={STOP_AT} id=G1 note=đ",
+    f"suspend at={STOP_AT}\u00a0",
+    f"suspend— at={STOP_AT}",
+], ids=["vietnamese-kind", "vietnamese-value", "nbsp", "em-dash"])
+def test_r14_load_rejects_non_ascii_in_machine_marker(tmp_path, marker):
+    assert_bad_value(write_ledger_with(tmp_path, f"- Tạm ngừng. <!-- tier4:{marker} -->"))
+
+
+def test_r14_ledger_lint_rejects_non_ascii_in_machine_marker(tmp_path):
+    path = write_ledger_with(tmp_path, f"- Tạm ngừng. <!-- tier4:suspenđ at={STOP_AT} -->")
+    result = run_script("tier4_bundle.py", "ledger-lint", "--ledger", str(path))
+    assert reasons(result) == (2, "bad_value")
+
+
+def test_r14_grant_with_unicode_prose_and_ascii_marker_is_ok():
+    path = FIXTURES / "tier4" / "ok.md"
+    state = load(path, now=SIGNING).state_at(SIGNING)
+    assert (state.valid, state.reason_code, state.grant_id) == (True, "ok", "G1")
+    result = run_script("tier4_bundle.py", "ledger-lint", "--ledger", str(path))
+    assert result.returncode == 0, result.stderr
