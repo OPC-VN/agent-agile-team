@@ -275,16 +275,32 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize(
-    ("marker", "check_at", "expected"),
+    ("markers", "check_at", "expected"),
     [
-        ("revoke grant=G1 at=2026-12-22T09:00:00Z", "2026-12-23T00:00:00+00:00", "revoked"),
-        ("suspend at=2026-12-22T09:00:00Z", "2026-12-23T00:00:00+00:00", "suspended"),
-        ("", "2027-01-15T00:00:00+00:00", "Đạt"),
+        (("revoke grant=G1 at=2026-12-22T09:00:00Z",), "2027-02-01T00:00:00+00:00", "revoked"),
+        (
+            (
+                "grant id=G2 model=claude-fable-5-2 granted=2026-12-21T00:00:00Z "
+                "expires=2027-01-20T00:00:00Z items=1,2,3,4,5",
+                "revoke grant=G1 at=2026-12-22T09:00:00Z",
+            ),
+            "2026-12-22T09:00:00+00:00",
+            "revoked",
+        ),
+        (
+            ("suspend at=2026-12-22T09:00:00Z", "resume at=2026-12-23T00:00:00Z"),
+            "2026-12-24T00:00:00+00:00",
+            "suspended",
+        ),
+        (("suspend at=2026-12-22T09:00:00Z",), "2026-12-23T00:00:00+00:00", "suspended"),
+        ((), "2027-01-15T00:00:00+00:00", "Đạt"),
     ],
-    ids=["revoked-since-signing", "suspended-since-signing", "expired-since-signing"],
+    ids=["revoked-then-expired", "revoked-replaced-grant", "suspended-then-resumed",
+         "still-suspended", "expired-without-stop"],
 )
 def test_verify_checks_stop_state_at_use(
-    sprint: Path, tmp_path: Path, monkeypatch, capsys, marker: str, check_at: str, expected: str
+    sprint: Path, tmp_path: Path, monkeypatch, capsys,
+    markers: tuple[str, ...], check_at: str, expected: str,
 ) -> None:
     class FixedDatetime(datetime):
         @classmethod
@@ -298,13 +314,14 @@ def test_verify_checks_stop_state_at_use(
     assert row.returncode == 0, row.stderr
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
-    if marker:
-        write_lf(ledger, ledger.read_text(encoding="utf-8") + f"- Dừng. <!-- tier4:{marker} -->\n")
+    if markers:
+        history = "".join(f"- Ghi sổ. <!-- tier4:{marker} -->\n" for marker in markers)
+        write_lf(ledger, ledger.read_text(encoding="utf-8") + history)
 
     monkeypatch.setattr(tier4_bundle, "datetime", FixedDatetime, raising=False)
     status = tier4_bundle.main(["verify", str(sprint), "--gate", "1", "--ledger", str(ledger)])
     captured = capsys.readouterr()
-    if marker:
+    if expected != "Đạt":
         assert (status, captured.err.partition(":")[0]) == (2, expected)
     else:
         assert status == 0, captured.err
@@ -462,6 +479,44 @@ def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     assert entry.verdict_sha == digest
     assert entry.subject_sha == subject_sha
     assert entry.security_sha == security_sha
+
+
+def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monkeypatch, capsys) -> None:
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    contents = (TIER4 / "effective-2.md").read_text(encoding="utf-8").replace(
+        "\n## Câu cấp mới", "\n## Ghi chú\n\n| Cột khác |\n|---|\n\n## Câu cấp mới", 1
+    )
+    ledger_path = tmp_path / "ledger.md"
+    write_lf(ledger_path, contents)
+    candidates = []
+    original_load_text = tier4_bundle.load_text
+
+    def record_candidate(text: str):
+        ledger = original_load_text(text)
+        candidates.append(ledger.rows_for(2, VERDICT.as_posix()))
+        return ledger
+
+    monkeypatch.setattr(tier4_bundle, "load_text", record_candidate)
+    status = tier4_bundle.main([
+        "ledger-row", "--at", "2026-12-20T03:00:01Z", "--task", "Cổng 1",
+        "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
+        "--subject-sha", "a" * 64, "--session", "fixture-session",
+        "--model", "claude-fable-5-2", "--ledger", str(ledger_path),
+    ])
+    assert status == 0, capsys.readouterr().err
+    assert [len(rows) for rows in candidates] == [0, 1, 2]
+    assert ledger_path.read_text(encoding="utf-8") == contents
+
+
+def test_ledger_row_requires_approval_table(sprint: Path, tmp_path: Path) -> None:
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    contents = (TIER4 / "effective-2.md").read_text(encoding="utf-8")
+    ledger_path = tmp_path / "ledger.md"
+    write_lf(ledger_path, contents.replace("## Bảng duyệt", "## Ghi chú", 1))
+    result = ledger_row(tmp_path, verdict, "a" * 64, "--ledger", str(ledger_path))
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
 
 
 def test_ledger_lint_reports_bad_row(tmp_path: Path) -> None:

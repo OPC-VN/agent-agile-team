@@ -30,8 +30,13 @@ _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
 _STOP_PATTERNS = {
-    "revoke": re.compile(r"tier4revoke|revoke[a-z0-9]{0,40}(grantg[0-9]|at[0-9]{8})"),
-    "suspend": re.compile(r"tier4suspend|suspend[a-z0-9]{0,40}at[0-9]{8}"),
+    "revoke": re.compile(
+        r"tier4revoke|revoke[a-z0-9]{0,40}(grantg[0-9]|at[0-9]{8})"
+        r"|grantg[0-9][a-z0-9]{0,40}revoke"
+    ),
+    "suspend": re.compile(
+        r"tier4suspend|suspend[a-z0-9]{0,40}at[0-9]{8}|at[0-9]{8}[a-z0-9]{0,40}suspend"
+    ),
 }
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
@@ -112,7 +117,7 @@ class _Grant:
 class Ledger:
     warnings: list[str] = field(default_factory=list)
     has_stray_stop_marker: bool = False
-    last_outside_table_line: Optional[int] = field(default=None, init=False)
+    last_approval_table_line: Optional[int] = field(default=None, init=False)
     _grants: dict[str, _Grant] = field(default_factory=dict)
     _effective: list[tuple[datetime, FrozenSet[int]]] = field(default_factory=list)
     _revocations: list[tuple[datetime, str]] = field(default_factory=list)
@@ -137,13 +142,13 @@ class Ledger:
         )
         if grant is None:
             return State(False, "not_yet", None, None, frozenset())
-        if _arrived(grant.expires, moment, enabling=False):
-            return State(False, "expired", grant.grant_id, grant.model, frozenset())
         if any(
             grant_id == grant.grant_id and _arrived(at, moment, enabling=False)
             for at, grant_id in self._revocations
         ):
             return State(False, "revoked", grant.grant_id, grant.model, frozenset())
+        if _arrived(grant.expires, moment, enabling=False):
+            return State(False, "expired", grant.grant_id, grant.model, frozenset())
 
         suspended = False
         for at, kind in sorted(self._interruptions, key=lambda event: event[0]):
@@ -157,6 +162,17 @@ class Ledger:
             if _arrived(at, moment, enabling=True):
                 effective.update(items)
         return State(True, "ok", grant.grant_id, grant.model, grant.items & effective)
+
+    def stops_between(self, grant_id: str, start: datetime, end: datetime) -> Optional[str]:
+        """Find a revocation of the signing grant or any suspension in (start, end]."""
+        if any(
+            revoked_grant == grant_id and start < at <= end
+            for at, revoked_grant in self._revocations
+        ):
+            return "revoked"
+        if any(kind == "suspend" and start < at <= end for at, kind in self._interruptions):
+            return "suspended"
+        return None
 
     def rows_for(self, item: int, rel_tail: str) -> list[Row]:
         """Return valid rows matching the S8 item and verdict path suffix."""
@@ -269,15 +285,15 @@ def load_text(contents: str) -> Ledger:
             if marker is None or not marker["prose"].strip():
                 raise LedgerError("bad_value")
             prose = _squeeze(marker["prose"])
-            if any(f"tier4{kind}" in prose for kind in _REQUIRED_KEYS):
+            if any(f"tier4{kind}" in prose for kind in _REQUIRED_KEYS) or any(
+                pattern.search(prose) for pattern in _STOP_PATTERNS.values()
+            ):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"])
             continue
 
         if line != _MARKER_HEADING:
             outside_lines.append((number, line))
-            if line.startswith("|"):
-                ledger.last_outside_table_line = number
         if index < body_start:
             continue
         in_marker_section = line == _MARKER_HEADING
@@ -291,6 +307,7 @@ def load_text(contents: str) -> Ledger:
             model = _MODEL_VALUE.match(line)
             declared_models.append(model[1] if model else "")
         elif section == "Bảng duyệt" and line.lstrip().startswith("|"):
+            ledger.last_approval_table_line = number
             cells = table_cells(line)
             if approval_header_pending:
                 if cells != _ROW_HEADER:

@@ -152,6 +152,12 @@ def test_latest_grant_exposes_id_and_model() -> None:
     )
 
 
+def test_revocation_remains_visible_after_expiry() -> None:
+    ledger = load(FIXTURES / "revoked.md")
+    state = ledger.state_at(datetime.fromisoformat("2027-02-01T00:00:00+00:00"))
+    assert (state.valid, state.reason_code, state.grant_id) == (False, "revoked", "G1")
+
+
 @pytest.mark.parametrize(
     ("old", "new", "reason"),
     [
@@ -348,6 +354,8 @@ def test_disallowed_stop_characters_outside_machine_section(
         (f"tier\n4:\nrevoke grant=G1 at={STOP_AT}", "revoke"),
         (f"revoke grant=G1 at={STOP_AT}", "revoke"),
         (f"suspend at={STOP_AT}", "suspend"),
+        (f"grant=G1 at={STOP_AT} revoke", "revoke"),
+        (f"at={STOP_AT} suspend", "suspend"),
         ("tier4:suspend", "suspend"),
     ],
 )
@@ -389,6 +397,7 @@ def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
     "text",
     [
         "cách thu hồi: thêm dòng revoke hoặc suspend",
+        "Cách thu hồi: thêm dòng revoke.",
         "Cách thu hồi: thêm dòng revoke vào mục dấu máy.",
         "Ghi chú suspend at 2026",
         f"revoke {'x' * 41} grant=G1",
@@ -405,6 +414,22 @@ def test_squeezed_marker_kind_in_machine_prose_fails_closed(tmp_path: Path, kind
     line = f"- tier 4 : {kind} <!-- tier4:effective items=2 at={STOP_AT} -->"
     with pytest.raises(LedgerError, match="^bad_value$"):
         load(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize(
+    ("prose", "marker"),
+    [
+        (f"REVOKE grant = G1 at = {STOP_AT}", "effective items=3 at=2026-12-15T00:00:00Z"),
+        (f"ＲＥＶＯＫＥ grant = G1 at = {STOP_AT}", "effective items=3 at=2026-12-15T00:00:00Z"),
+        (f"ghi suspend at={STOP_AT}", "resume at=2026-12-15T01:00:00Z"),
+        ("revoke grant=G1", f"revoke grant=G1 at={STOP_AT}"),
+        (f"at={STOP_AT} suspend", f"suspend at={STOP_AT}"),
+    ],
+    ids=["revoke", "fullwidth-revoke", "suspend", "revoke-with-revoke", "suspend-with-suspend"],
+)
+def test_stop_values_in_machine_prose_fail_closed(tmp_path: Path, prose: str, marker: str) -> None:
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, f"- {prose} <!-- tier4:{marker} -->"))
 
 
 @pytest.mark.parametrize("field", ["grant = G1", "grant:G1"])

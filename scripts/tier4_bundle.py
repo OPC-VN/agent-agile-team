@@ -272,15 +272,19 @@ def _verify(args: argparse.Namespace) -> int:
     for row in reversed(rows):
         if row.verdict_sha.lower() != verdict_sha:
             continue
-        state = ledger.state_at(row.at)
-        if state.valid and row.model == state.model:
-            if 2 in state.items:
+        row_state = ledger.state_at(row.at)
+        if row_state.valid and row_state.grant_id is not None and row.model == row_state.model:
+            if 2 in row_state.items:
                 break
             item_not_effective = True
     else:
         raise LedgerError("item2_not_effective" if item_not_effective else "no_row")
 
-    current_state = ledger.state_at(datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    stop = ledger.stops_between(row_state.grant_id, row.at, now)
+    if stop is not None:
+        raise LedgerError(stop)
+    current_state = ledger.state_at(now)
     if current_state.reason_code in {"revoked", "suspended"}:
         raise LedgerError(current_state.reason_code)
 
@@ -353,10 +357,12 @@ def _ledger_row(args: argparse.Namespace) -> int:
 
 def _check_row_in_ledger(contents: str, row_text: str) -> None:
     ledger = load_text(contents)
+    insert_after = ledger.last_approval_table_line
+    if insert_after is None:
+        raise BundleError("bad_value")
     now = datetime.now(timezone.utc)
     state = ledger.state_at(now)
     lines = contents.splitlines(keepends=True)
-    insert_after = ledger.last_outside_table_line or len(lines)
     before = "".join(lines[:insert_after])
     after = "".join(lines[insert_after:])
     if before and not before.endswith("\n"):
