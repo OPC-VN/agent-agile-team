@@ -88,7 +88,7 @@ RULES: dict[str, tuple[str, str]] = {
     "roles-invalid": (PHAI, "`roles` sai hình: vai lạ, tier ngoài thang (T1–T3 khi không có `tier_scale`; 1–5 khi `tier_scale: 2`, tier 5 chỉ người), thiếu nhãn agent"),
     "gate-invalid": (PHAI, "cổng đã kết luận mà thiếu thời điểm/câu nguyên văn, hoặc trạng thái vượt cổng"),
     "gate-delegation-invalid": (PHAI, "duyệt thay thiếu lời cấp/phạm vi/hạn/bản ghi, quá hạn, đã thu hồi, người duyệt không phải T1, hoặc vào vùng cấm"),
-    "gate-tier4-invalid": (PHAI, "cổng tier4 thiếu hay lệch phán quyết Tier 4: nhãn rủi ro, quote, file phán quyết, dòng sổ S8, người ký, hạn lời cấp hay việc (2) chưa hiệu lực"),
+    "gate-tier4-invalid": (PHAI, "cổng tier4 thiếu hay lệch phán quyết Tier 4: nhãn rủi ro, quote, file phán quyết, dòng sổ S8, người ký, hạn lời cấp, việc (2) chưa hiệu lực hay bản ghi duyệt thay ngoài khuôn"),
     "old-scale-label": (PHAI, "nhãn thang mức cũ (kiểu nguồn trong câu, hoặc tiếng Việt kiểu cũ) ngoài bảng quy đổi `method/severity.md`"),
     "config-syntax": (CHAN, "`.agile.json` không phải JSON hợp lệ (lỗi đầu vào → thoát 2)"),
     "config-invalid": (PHAI, "`.agile.json` sai hình hoặc đổi ngưỡng coverage không ghi lý do"),
@@ -2216,6 +2216,13 @@ class Engine:
         def bad(message: str) -> None:
             self.add(doc.path, doc.key_line(mode_key), "gate-tier4-invalid", f"{mode_key}: tier4 — {message}")
 
+        if doc.kind in ("plan", "report", "sprint"):
+            try:
+                tier4_bundle.normalize_doc("\n".join(doc.raw), int(gate[-1]))
+            except tier4_bundle.BundleError:
+                return bad("mục Bản ghi duyệt thay có nội dung ngoài khuôn. Chỉ dùng bốn nhãn trong mẫu, "
+                           "dòng tiếp thụt lề dưới nhãn và dòng trống")
+
         documents = []
         tags = set()
         try:
@@ -2274,6 +2281,8 @@ class Engine:
             ledger = tier4_ledger.load(ledger_path)
         except tier4_ledger.LedgerError as exc:
             return bad(f"không đọc được sổ S8 ({exc.reason_code})")
+        if ledger.has_stray_stop_marker:
+            return bad("lời cấp Tier 4 không hợp lệ (stray_stop_marker)")
         rel_tail = _tier4_verdict_tail(verdict)
         digest = tier4_ledger.verdict_sha256(verdict_bytes)
         row = next((row for row in reversed(ledger.rows_for(2, rel_tail))

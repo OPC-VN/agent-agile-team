@@ -350,16 +350,8 @@
   {
     "ledger": "marker-outside-list.md",
     "at": "2026-12-21",
-    "error": null,
-    "state": {
-      "valid": true,
-      "reason_code": "ok",
-      "items": [
-        3,
-        4,
-        5
-      ]
-    },
+    "error": "bad_value",
+    "state": null,
     "warnings": 0
   },
   {

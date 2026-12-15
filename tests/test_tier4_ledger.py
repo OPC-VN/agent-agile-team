@@ -70,10 +70,12 @@ def test_path_tail_matches(cell: str, rel_tail: str, matches: bool) -> None:
     assert path_tail_matches(cell, rel_tail) is matches
 
 
-def test_marker_outside_list_ignored() -> None:
-    ledger = load(FIXTURES / "marker-outside-list.md")
-    assert ledger.state_at(date(2026, 12, 21)).items == frozenset({3, 4, 5})
-    assert not ledger.warnings
+@pytest.mark.parametrize(
+    "name", ["star", "plus", "numbered", "tab", "quote", "table", "paragraph", "mixed"]
+)
+def test_wrong_line_forms_in_machine_section_fail_closed(name: str) -> None:
+    with pytest.raises(LedgerError, match="bad_value"):
+        load(FIXTURES / f"marker-code-{name}.md")
 
 
 def test_bad_row_skipped_with_warning() -> None:
@@ -163,8 +165,8 @@ def test_malformed_ledger_fails_closed(
 @pytest.mark.parametrize(
     "example_line",
     [
-        "Mẫu `<!-- tier4:example -->` ở trong đoạn văn.",
-        "Mẫu ``<!-- tier4:example -->`` ở trong đoạn văn.",
+        "Mẫu `<!-- tier4:revoke grant=G<n> at=<ISO> -->` ở trong đoạn văn.",
+        "Mẫu ``<!-- tier4:suspend at=<ISO> -->`` ở trong đoạn văn.",
     ],
 )
 def test_inline_examples_do_not_become_markers(tmp_path: Path, example_line: str) -> None:
@@ -181,15 +183,16 @@ def test_hidden_list_marker_fails_closed(name: str) -> None:
         load(FIXTURES / name)
 
 
-def test_stop_markers_outside_machine_section_warn() -> None:
+def test_stop_markers_outside_machine_section_warn_and_invalidate_grant() -> None:
     ledger = load(FIXTURES / "stop-outside-section.md")
-    assert ledger.state_at(date(2026, 12, 21)).valid
+    state = ledger.state_at(date(2026, 12, 21))
+    assert (state.valid, state.reason_code, state.items) == (False, "stray_stop_marker", frozenset())
     assert len(ledger.warnings) == 2
     assert "tier4:revoke" in ledger.warnings[0]
     assert "tier4:suspend" in ledger.warnings[1]
 
 
-@pytest.mark.parametrize("example_line", ["> <!-- tier4:example", "| <!-- tier4:example |"])
+@pytest.mark.parametrize("example_line", ["> <!-- tier4:suspend at=<ISO>", "| <!-- tier4:suspend at=<ISO> |"])
 def test_ignored_examples_cannot_hide_revocation(tmp_path: Path, example_line: str) -> None:
     path = tmp_path / "visible-revoke.md"
     original = (FIXTURES / "ok.md").read_text(encoding="utf-8")

@@ -197,7 +197,7 @@ Mục không có nội dung vẫn giữ tiêu đề và ghi "Không có." — kh
 
 PLAN: mục `Mục tiêu` có ba dòng nhãn của mẫu (luật `plan-goal-block`, Ghi chú khi thiếu); số `TK` = thứ tự làm (luật `task-order`, `task-gap`).
 
-**Cổng `delegated` hoặc `tier4`** ghi mục `## Bản ghi duyệt thay` trong PLAN (Cổng 1), REPORT (Cổng 2) hoặc `SPRINT.md`. Ghi ba dòng `- **Phương án chọn:**` · `- **Phương án bị loại:**` (mỗi phương án một lý do) · `- **Nếu sai thì tốn gì:**`, kèm đường tới lời cấp ở dòng `- **Lời cấp:**`. Bản ghi của Cổng 1 nằm ở PLAN khi hồ sơ có SPEC riêng. `check` kiểm bằng `gate-delegation-invalid` hoặc `gate-tier4-invalid` theo chế độ. Với `tier4`, mục này chỉ chứa dòng có nhãn hoặc dòng trống để công cụ băm hồ sơ xác định được phần ghi thêm sau khi ký.
+**Cổng `delegated` hoặc `tier4`** ghi mục `## Bản ghi duyệt thay` trong PLAN (Cổng 1), REPORT (Cổng 2) hoặc `SPRINT.md`. Ghi ba dòng `- **Phương án chọn:**` · `- **Phương án bị loại:**` (mỗi phương án một lý do) · `- **Nếu sai thì tốn gì:**`, kèm đường tới lời cấp ở dòng `- **Lời cấp:**`. Bản ghi của Cổng 1 nằm ở PLAN khi hồ sơ có SPEC riêng. `check` kiểm bằng `gate-delegation-invalid` hoặc `gate-tier4-invalid` theo chế độ. Với `tier4`, mục này chỉ nhận bốn nhãn trên, dòng tiếp thụt lề dưới một nhãn (kể cả gạch con) và dòng trống. Công cụ băm bỏ qua phần ghi hợp lệ. `check` báo nội dung ngoài khuôn bằng `gate-tier4-invalid`, kể cả khi cổng còn mở.
 
 **Hợp đồng `size × doc`** (luật bậc việc: [method/sizing.md](../method/sizing.md) mục 1). `size` ở frontmatter quyết
 hình tài liệu; `check` đối chiếu hai thứ:

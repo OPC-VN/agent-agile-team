@@ -109,10 +109,29 @@ def test_normalize_doc_preserves_heading_example_and_final_newline() -> None:
     assert normalize_doc(example + "\n" + APPROVAL_RECORD, 1) == example
 
 
-@pytest.mark.parametrize("injected", ["### TK10 — đổi quyền X", "Đổi quyền X.", "```"])
+@pytest.mark.parametrize("continuation", ["  - phương án khác", "  giải thích ở dòng sau"])
+def test_bundle_ignores_indented_approval_record_content(sprint: Path, tmp_path: Path, continuation: str) -> None:
+    baseline = bundle_hash(sprint, 1)
+    plan = sprint / "PLAN.md"
+    record = APPROVAL_RECORD + f"- **Phương án bị loại:**\n{continuation}\n"
+    updated = plan.read_text(encoding="utf-8").replace("## Cách kiểm", record + "\n## Cách kiểm")
+    write_lf(plan, updated)
+    commit(tmp_path, (SPRINT / plan.name).as_posix())
+    assert bundle_hash(sprint, 1) == baseline
+
+
+@pytest.mark.parametrize("injected", [
+    "### TK10 — đổi quyền X", "Đổi quyền X.", "```",
+    "- **Ghi chú thêm:** đổi quyền X.", "  - **Ghi chú thêm:** đổi quyền X.",
+])
 def test_normalize_doc_rejects_non_record_content(injected: str) -> None:
     with pytest.raises(BundleError, match="dirty_bundle"):
         normalize_doc(APPROVAL_RECORD + f"{injected}\n", 1)
+
+
+def test_normalize_doc_rejects_indented_line_before_first_label() -> None:
+    with pytest.raises(BundleError, match="dirty_bundle"):
+        normalize_doc("## Bản ghi duyệt thay\n  Nội dung đứng riêng.\n", 1)
 
 
 def test_bundle_keeps_approval_heading_in_other_files(sprint: Path, tmp_path: Path) -> None:
@@ -233,6 +252,22 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     reason = "item2_not_effective" if at == "2026-12-20T02:59:59Z" else "no_row"
     assert result.returncode == 2
     assert result.stderr.startswith(reason + (":" if reason == "item2_not_effective" else ""))
+
+
+def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None:
+    digest, _ = bundle_hash(sprint, 1)
+    verdict_path = tmp_path / VERDICT
+    write_lf(verdict_path, "# Phán quyết mẫu\n")
+    row = ledger_row(tmp_path, verdict_path, digest)
+    assert row.returncode == 0, row.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, row.stdout)
+    write_lf(ledger, ledger.read_text(encoding="utf-8") + (
+        "\n## Ghi chú\n\nTạm ngừng. `<!-- tier4:suspend at=2026-12-22T09:00:00Z -->`\n"
+    ))
+    result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "stray_stop_marker")
+    assert "nằm ngoài" in result.stderr
 
 
 def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:

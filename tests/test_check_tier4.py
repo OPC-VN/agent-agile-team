@@ -22,6 +22,7 @@ TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/sprint-auth")
 VERDICT = "evidence/GATE-{}-VERDICT.md"
 MODEL = "claude-fable-5-2"
+TIER4_RECORD = DELEGATION_RECORD.replace("- Lời cấp:", "- **Lời cấp:**")
 GATE_AT = "2026-12-21 10:00 +07:00"
 ROW_AT = "2026-12-21T09:30:00+07:00"
 EFFECTIVE_AT = "2026-12-20T10:00:00+07:00"
@@ -58,7 +59,7 @@ def configure_gate(sprint, gate=1, *, value="approved", verdict=None, label="duy
     write_lf(file, text[:start] + (
         f"{verdict_line}{prefix}: {value}\n{prefix}_mode: tier4\n"
         f"{prefix}_at: {GATE_AT}\n{prefix}_quote: \"{quote}\"\n"
-    ).rstrip("\n") + text[end:] + DELEGATION_RECORD)
+    ).rstrip("\n") + text[end:] + TIER4_RECORD)
     write_lf(sprint / relative, quote + "\n\nPhán quyết thử.\n")
     return file
 
@@ -361,6 +362,17 @@ def test_tier4_floor_file_routes_to_human(dossier):
     assert not findings(plan)
 
 
+def test_tier4_gate2_routes_to_human_if_plan_declarations_unreadable(dossier):
+    sprint, plan, _ = dossier
+    report = configure_gate(sprint, 2, value="pass", verdict="pass")
+    replace(report, "gate_2: pass", "gate_2: pending")
+    plan.write_bytes(b"\xff")
+    (hit,) = findings(report, "gate-route-floor")
+    assert hit.line == check.load_doc(report).key_line("gate_2_mode")
+    assert "không đọc được khai báo file trong PLAN.md" in hit.message
+    assert "chuyển cổng người" in hit.message
+
+
 @pytest.mark.parametrize("source", ["PLAN.md", "SPRINT.md"])
 def test_tier4_gate2_floor_in_plan_routes_to_human(dossier, source):
     sprint, _, ledger = dossier
@@ -393,8 +405,6 @@ def test_tier4_committed_lf_verdict_also_accepts_crlf_checkout(dossier):
     git(repo, "config", "--local", "user.email", "tier4@example.invalid")
     git(repo, "config", "--local", "commit.gpgsign", "false")
     git(repo, "config", "--local", "core.autocrlf", "false")
-    # The approval record in the bundle uses labeled list entries.
-    replace(plan, "- Lời cấp:", "- **Lời cấp:**")
     commit(repo, SPRINT.as_posix())
     subject, _ = bundle_hash(sprint, 1)
     append_row(sprint, ledger, subject=subject)
@@ -491,8 +501,24 @@ def test_tier4_row_verdict_must_match_gate(dossier):
 def test_tier4_requires_record(dossier):
     sprint, plan, ledger = dossier
     append_row(sprint, ledger)
-    replace(plan, DELEGATION_RECORD, "")
+    replace(plan, TIER4_RECORD, "")
     assert_invalid(plan, "Bản ghi duyệt thay")
+
+
+def test_tier4_checks_record_format_while_gate_is_pending(dossier):
+    _, plan, _ = dossier
+    replace(plan, "gate_1: approved", "gate_1: pending")
+    replace(plan, TIER4_RECORD, TIER4_RECORD + "- **Ghi chú thêm:** nội dung ngoài khuôn.\n")
+    assert_invalid(plan, "Bản ghi duyệt thay có nội dung ngoài khuôn")
+
+
+def test_tier4_rejects_stray_stop_marker_in_ledger(dossier):
+    sprint, plan, ledger = dossier
+    append_row(sprint, ledger)
+    write_lf(ledger, ledger.read_text(encoding="utf-8") + (
+        "\n## Ghi chú\n\n> Thu hồi. `<!-- tier4:revoke grant=G1 at=2026-12-22T09:00:00Z -->`\n"
+    ))
+    assert_invalid(plan, "stray_stop_marker")
 
 
 def test_tier4_row_day_uses_gate_timezone(dossier):

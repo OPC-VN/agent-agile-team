@@ -18,7 +18,8 @@ _VERDICT_FILE = re.compile(r"(?:GATE-\d+-VERDICT|gate-\d+-verdict)\.md")
 _HEADING_2 = re.compile(r"^ {0,3}##(?:[ \t]+(.*?))?[ \t]*$")
 _APPROVAL_HEADING = "Bản ghi duyệt thay"
 _APPROVAL_DOCS = {"PLAN.md", "REPORT.md", "SPRINT.md"}
-_APPROVAL_LABEL = re.compile(r"^ {0,3}- [ \t]*\*\*[^*:\s][^*:]*:\*\*")
+_APPROVAL_LABEL = re.compile(r"^(?P<bullet>(?:[-+*]|\d+[.)]) +)?\*\*(?P<label>[^*:]+):\*\*")
+_APPROVAL_LABELS = {"Phương án chọn", "Phương án bị loại", "Nếu sai thì tốn gì", "Lời cấp"}
 _DASH = "—"
 _ERROR_MESSAGES = {
     "bad_path": "Đường dẫn file phán quyết phải nằm trong một kho Git.",
@@ -37,12 +38,13 @@ _ERROR_MESSAGES = {
     "no_grant": "Sổ thiếu dấu máy của lời cấp.",
     "no_row": "Sổ thiếu dòng việc (2) hợp lệ khớp đường dẫn và băm phán quyết.",
     "not_git": "Không tìm được kho Git chứa hồ sơ.",
+    "stray_stop_marker": "Dấu thu hồi hoặc tạm ngừng nằm ngoài mục dấu máy của sổ.",
     "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
 }
 _EXIT_HELP = (
     "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
     "3 đường dẫn file phán quyết của ledger-row không hợp lệ. "
-    "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài dòng nhãn hoặc dòng trống."
+    "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
 )
 
 
@@ -148,6 +150,7 @@ def normalize_doc(text: str, gate: int, *, approval_record: bool = True) -> str:
         return "\n".join(output + lines[end:])
 
     skipping = False
+    continuation_indent = None
     record_tail: list[str] = []
     for line, visible in zip(lines[end:], mask_markdown(lines[end:])):
         heading = _HEADING_2.fullmatch(visible)
@@ -158,6 +161,7 @@ def normalize_doc(text: str, gate: int, *, approval_record: bool = True) -> str:
                     output.pop()
                 record_tail.clear()
                 skipping = True
+                continuation_indent = None
                 continue
             if skipping:
                 if output:
@@ -166,10 +170,19 @@ def normalize_doc(text: str, gate: int, *, approval_record: bool = True) -> str:
         if skipping:
             if not line.strip():
                 record_tail.append(line)
-            elif _APPROVAL_LABEL.match(line):
-                record_tail.clear()
-            else:
+                continue
+            expanded = line.expandtabs(4)
+            content = expanded.lstrip(" ")
+            indent = len(expanded) - len(content)
+            label = _APPROVAL_LABEL.match(content)
+            if label and label["label"] not in _APPROVAL_LABELS:
                 raise BundleError("dirty_bundle")
+            bullet = label["bullet"] if label else None
+            if bullet and bullet.startswith("- ") and indent <= 3:
+                continuation_indent = indent + len(bullet)
+            elif continuation_indent is None or indent < continuation_indent:
+                raise BundleError("dirty_bundle")
+            record_tail.clear()
         else:
             output.append(line)
 
@@ -227,6 +240,8 @@ def _used_ledger(path: Optional[Path]) -> Path:
 
 def _verify(args: argparse.Namespace) -> int:
     ledger = load(_used_ledger(args.ledger))
+    if ledger.has_stray_stop_marker:
+        raise LedgerError("stray_stop_marker")
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = _read_verdict_sha(root / verdict)

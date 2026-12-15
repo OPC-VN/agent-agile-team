@@ -18,8 +18,12 @@ _HEADING = re.compile(r"^ {0,3}(#{1,2})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
 _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _COMMENT_OPEN = re.compile(r"<!--")
-_MARKER = re.compile(r"(?<!\\)<!--\s*tier4:(?P<body>(?:(?!<!--|-->).)*)-->\s*")
-_MISPLACED_STOP = re.compile(r"\btier4:(?:revoke|suspend)\b", re.IGNORECASE)
+_MARKER = re.compile(r"(?<!\\)<!--\s*(?P<prefix>tier4:)(?P<body>(?:(?!<!--|-->).)*)-->\s*")
+_MARKER_PREFIX = re.compile(r"tier4:", re.IGNORECASE)
+_REFERENCE_END = re.compile(r"<!--|-->|[`|]")
+_STOP_KIND = re.compile(r"(?:revoke|suspend)(?=\s|$)", re.IGNORECASE)
+_FIELD_VALUE = re.compile(r"(?<!\S)[a-z][a-z0-9_]*=\S+", re.IGNORECASE)
+_PLACEHOLDER_VALUE = re.compile(r"(?<!\S)[a-z][a-z0-9_]*=[^<>\s]*<[^<>]+>[^<>\s]*(?=\s|$)", re.IGNORECASE)
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -97,6 +101,7 @@ class _Grant:
 @dataclass
 class Ledger:
     warnings: list[str] = field(default_factory=list)
+    has_stray_stop_marker: bool = False
     _grants: dict[str, _Grant] = field(default_factory=dict)
     _effective: list[tuple[datetime, FrozenSet[int]]] = field(default_factory=list)
     _revocations: list[tuple[datetime, str]] = field(default_factory=list)
@@ -107,6 +112,8 @@ class Ledger:
         """Resolve the current grant and effective items at the supplied time."""
         if isinstance(moment, datetime) and moment.utcoffset() is None:
             raise LedgerError("bad_value")
+        if self.has_stray_stop_marker:
+            return State(False, "stray_stop_marker", None, None, frozenset())
         # Later ledger entries win ties between simultaneous grants.
         grant = max(
             (
@@ -184,6 +191,15 @@ class Ledger:
             if row is not None:
                 self._rows.append(row)
 
+    def _warn_misplaced_stops(self, line: str, number: int) -> None:
+        for _, body in _marker_references(line):
+            kind = _STOP_KIND.match(body)
+            if kind is None or _PLACEHOLDER_VALUE.search(body):
+                continue
+            self.warnings.append(f"Dòng {number}: tier4:{kind[0].lower()} nằm ngoài mục «{_MARKER_SECTION}».")
+            if _FIELD_VALUE.search(body, kind.end()):
+                self.has_stray_stop_marker = True
+
 
 def ledger_path(env: Mapping[str, str] = os.environ) -> Optional[Path]:
     """Return the configured ledger path, if an OpcOS root is set."""
@@ -204,7 +220,7 @@ def load(path: Path) -> Ledger:
     document = "\n".join(lines)
     ledger = Ledger()
     for number, line in enumerate(contents.splitlines()[: first_line - 1], start=1):
-        ledger.warnings.extend(_misplaced_stop_warnings(line, number))
+        ledger._warn_misplaced_stops(line, number)
     section = ""
     approval_header_pending = False
     declared_models: list[str] = []
@@ -218,7 +234,7 @@ def load(path: Path) -> Ledger:
                 raise LedgerError("bad_value")
             section = heading[2] if heading[1] == "##" else ""
             approval_header_pending = section == "Bảng duyệt"
-        elif section == _MARKER_SECTION:
+        if section == _MARKER_SECTION:
             for marker_body in _marker_bodies(document, offset, line, visible, openers):
                 ledger._add_marker(marker_body)
         elif section == "Lời cấp" and re.match(_MODEL_LABEL, visible):
@@ -233,7 +249,7 @@ def load(path: Path) -> Ledger:
             elif cells is not None:
                 ledger._add_row(cells, number)
         if section != _MARKER_SECTION:
-            ledger.warnings.extend(_misplaced_stop_warnings(line, number))
+            ledger._warn_misplaced_stops(line, number)
         offset += len(line) + 1
 
     if approval_header_pending or any(
@@ -262,9 +278,13 @@ def verdict_sha256(data: bytes) -> str:
     return sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
-def _misplaced_stop_warnings(line: str, number: int) -> Iterator[str]:
-    for marker in _MISPLACED_STOP.finditer(line):
-        yield f"Dòng {number}: {marker[0].lower()} nằm ngoài mục «{_MARKER_SECTION}»."
+def _marker_references(line: str) -> Iterator[tuple[int, str]]:
+    # Bound each occurrence so an example cannot excuse another marker on the line.
+    prefixes = list(_MARKER_PREFIX.finditer(line))
+    for index, prefix in enumerate(prefixes):
+        end = prefixes[index + 1].start() if index + 1 < len(prefixes) else len(line)
+        body = _REFERENCE_END.split(line[prefix.end():end], maxsplit=1)[0]
+        yield prefix.start(), body
 
 
 def normalize_quote(text: str) -> str:
@@ -301,7 +321,7 @@ def _visible_markdown(lines: list[str]) -> Iterator[tuple[str, list[int]]]:
 def _marker_bodies(
     document: str, offset: int, line: str, visible: str, openers: list[int]
 ) -> Iterator[str]:
-    found = False
+    unread = {column for column, body in _marker_references(line) if not _PLACEHOLDER_VALUE.search(body)}
     for opener in openers:
         start = offset + opener + len("<!--")
         end = document.find("-->", start)
@@ -309,11 +329,13 @@ def _marker_bodies(
         if "tier4" not in comment.casefold():
             continue
         marker = _MARKER.fullmatch(line, opener)
-        if not visible.startswith("- ") or marker is None:
+        if marker is not None and visible.startswith("- ") and marker.start("prefix") in unread:
+            unread.remove(marker.start("prefix"))
+            yield marker["body"]
+        elif not _MARKER_PREFIX.search(comment):
+            # Also catch malformed open comments that omit the colon entirely.
             raise LedgerError("bad_value")
-        found = True
-        yield marker["body"]
-    if not found and line.lstrip().startswith("- ") and "tier4:" in line.casefold():
+    if unread:
         raise LedgerError("bad_value")
 
 
