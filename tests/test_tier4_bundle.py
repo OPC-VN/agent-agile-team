@@ -12,7 +12,7 @@ import pytest
 
 from _tier4_ledger import load
 from conftest import FIXTURES, run_script, write_lf
-from tier4_bundle import bundle_files, bundle_hash, normalize_doc
+from tier4_bundle import _git, bundle_files, bundle_hash, normalize_doc
 
 TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/s")
@@ -60,18 +60,24 @@ def cli(repo: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def ledger_row(
-    repo: Path, verdict_file: Path, subject_sha: str, *extra: str
+    repo: Path,
+    verdict_file: Path,
+    subject_sha: str,
+    *extra: str,
+    at: str = "2026-12-20T03:00:01Z",
+    model: str = "claude-fable-5-2",
+    verdict: str = "Đạt",
 ) -> subprocess.CompletedProcess:
     return cli(
-        repo, "ledger-row", "--at", "2026-12-20T03:00:01Z", "--task", "Cổng 1",
-        "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict_file),
+        repo, "ledger-row", "--at", at, "--task", "Cổng 1",
+        "--item", "2", "--verdict", verdict, "--verdict-file", str(verdict_file),
         "--subject-sha", subject_sha, "--session", "fixture-session",
-        "--model", "claude-fable-5-2", *extra,
+        "--model", model, *extra,
     )
 
 
 def ledger_with_row(destination: Path, row: str) -> None:
-    original = (TIER4 / "ok.md").read_text(encoding="utf-8")
+    original = (TIER4 / "effective-2.md").read_text(encoding="utf-8")
     marker = "\n## Câu cấp mới"
     write_lf(destination, original.replace(marker, row + "\n" + marker, 1))
 
@@ -141,7 +147,17 @@ def test_bundle_binary_file(sprint: Path) -> None:
     assert digest == sha256(combined.encode("utf-8")).hexdigest()
 
 
-def test_verify_exit_codes(sprint: Path, tmp_path: Path) -> None:
+def test_bundle_hashes_non_utf8_markdown_as_raw_bytes(sprint: Path, tmp_path: Path) -> None:
+    evidence = SPRINT / "evidence/raw.md"
+    data = b"\xff\x00\r\n## B\xe1\xba\xa3n ghi duy\xe1\xbb\x87t thay\r\n"
+    (tmp_path / evidence).write_bytes(data)
+    commit(tmp_path, evidence.as_posix())
+    _, manifest = bundle_hash(sprint, 1)
+    assert dict(manifest)[evidence.as_posix()] == sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize("scenario", ["match", "mismatch", "changed-verdict"])
+def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
     write_lf(verdict_path, "# Phán quyết mẫu\n")
@@ -150,19 +166,70 @@ def test_verify_exit_codes(sprint: Path, tmp_path: Path) -> None:
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     args = ("verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
-    result = cli(tmp_path, *args)
+    if scenario == "match":
+        result = cli(tmp_path, *args)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.splitlines() == [str(ledger), "Đạt"]
+    elif scenario == "mismatch":
+        write_lf(sprint / "evidence/new.txt", "Bằng chứng mới.\n")
+        commit(tmp_path, (SPRINT / "evidence/new.txt").as_posix())
+        actual, _ = bundle_hash(sprint, 1)
+        result = cli(tmp_path, *args)
+        assert result.returncode == 1
+        assert result.stdout.splitlines() == [str(ledger), f"expected={digest} actual={actual}"]
+    else:
+        write_lf(verdict_path, "# Phán quyết đã đổi\n")
+        result = cli(tmp_path, *args)
+        assert (result.returncode, result.stderr.strip()) == (2, "no_row")
+
+
+@pytest.mark.parametrize(
+    ("at", "model"),
+    [
+        ("2026-12-20T03:00:01Z", "nomodel"),
+        ("2026-12-20T02:59:59Z", "claude-fable-5-2"),
+        ("2027-01-15T03:00:01Z", "claude-fable-5-2"),
+    ],
+    ids=["wrong-model", "item-not-effective", "expired-grant"],
+)
+def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, model: str) -> None:
+    digest, _ = bundle_hash(sprint, 1)
+    verdict_path = tmp_path / VERDICT
+    write_lf(verdict_path, "# Phán quyết mẫu\n")
+    row = ledger_row(tmp_path, verdict_path, digest, at=at, model=model)
+    assert row.returncode == 0, row.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, row.stdout)
+    result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
+    assert (result.returncode, result.stderr.strip()) == (2, "no_row")
+
+
+def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:
+    digest, _ = bundle_hash(sprint, 1)
+    verdict_file = VERDICT.relative_to(SPRINT)
+    write_lf(sprint / verdict_file, "# Phán quyết mẫu\n")
+    generated = ledger_row(sprint, verdict_file, digest, verdict="Không đạt")
+    assert generated.returncode == 0, generated.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, generated.stdout)
+    (entry,) = load(ledger).rows_for(2, VERDICT.as_posix())
+    assert entry.verdict_file == VERDICT.as_posix()
+    result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
     assert result.returncode == 0, result.stderr
-    assert str(ledger) in result.stdout
-
-    write_lf(sprint / "evidence/new.txt", "Bằng chứng mới.\n")
-    commit(tmp_path, (SPRINT / "evidence/new.txt").as_posix())
-    assert cli(tmp_path, *args).returncode == 1
-
-    write_lf(verdict_path, "# Phán quyết đã đổi\n")
-    assert cli(tmp_path, *args).returncode == 2
+    assert result.stdout.splitlines() == [str(ledger), "Không đạt"]
 
 
-def test_ledger_row_has_12_cells_and_hash(tmp_path: Path) -> None:
+def test_ledger_row_rejects_verdict_outside_repo(sprint: Path, tmp_path: Path) -> None:
+    caller = tmp_path / "other-repo"
+    caller.mkdir()
+    git(caller, "init", "-q")
+    write_lf(tmp_path / VERDICT, "# Phán quyết ngoài repo hiện tại\n")
+    result = ledger_row(caller, tmp_path / VERDICT, "a" * 64)
+    assert (result.returncode, result.stderr.strip()) == (3, "bad_path")
+    assert not result.stdout
+
+
+def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     verdict = tmp_path / VERDICT.name
     data = "# Phán quyết mẫu\r\n".encode("utf-8")
     verdict.write_bytes(data)
@@ -242,10 +309,38 @@ def test_bundle_dirty_tracked(sprint: Path, tmp_path: Path, change: str) -> None
 
 def test_bundle_excludes_old_verdict_name(sprint: Path, tmp_path: Path) -> None:
     baseline = bundle_hash(sprint, 1)
-    legacy = sprint / "evidence/gate-1-verdict.md"
+    legacy = sprint / "evidence/gate-3-verdict.md"
     receipts = sprint / "tier-receipts.jsonl"
     write_lf(legacy, "# Phán quyết cũ\n")
     write_lf(receipts, "{}\n")
     commit(tmp_path, SPRINT.as_posix())
     write_lf(legacy, "# Phán quyết cũ đã sửa\n")
     assert bundle_hash(sprint, 1) == baseline
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "evidence/GATE-1-extra-VERDICT.md",
+        "evidence/sub/GATE-1-VERDICT.md",
+        "evidence/Gate-3-VERDICT.md",
+        "evidence/tier-receipts.jsonl",
+    ],
+)
+def test_bundle_includes_files_similar_to_exclusions(
+    sprint: Path, tmp_path: Path, filename: str
+) -> None:
+    baseline, _ = bundle_hash(sprint, 1)
+    evidence = sprint / filename
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    write_lf(evidence, "Bằng chứng nằm trong bộ hồ sơ.\n")
+    rel = (SPRINT / filename).as_posix()
+    commit(tmp_path, rel)
+    digest, manifest = bundle_hash(sprint, 1)
+    assert digest != baseline
+    assert rel in dict(manifest)
+
+
+def test_bundle_git_disables_repository_fsmonitor(sprint: Path, tmp_path: Path) -> None:
+    git(tmp_path, "config", "--local", "core.fsmonitor", "true")
+    assert _git(sprint, "config", "--get", "core.fsmonitor").strip() == b"false"

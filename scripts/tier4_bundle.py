@@ -6,7 +6,6 @@ import argparse
 import re
 import subprocess
 import sys
-from fnmatch import fnmatchcase
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from typing import Optional
@@ -15,6 +14,7 @@ from _common import mask_markdown
 from _tier4_ledger import LedgerError, Row, _parse_row, ledger_path, load
 
 _GATE_DOCS = {1: "PLAN.md", 2: "REPORT.md"}
+_VERDICT_FILE = re.compile(r"(?:GATE-\d+-VERDICT|gate-\d+-verdict)\.md")
 _HEADING_2 = re.compile(r"^ {0,3}##(?:[ \t]+(.*?))?[ \t]*$")
 _APPROVAL_HEADING = "Bản ghi duyệt thay"
 _DASH = "—"
@@ -31,7 +31,10 @@ class BundleError(Exception):
 def _git(directory: Path, *args: str, reason: str = "dirty_bundle") -> bytes:
     try:
         return subprocess.run(
-            ["git", "--no-optional-locks", "--literal-pathspecs", "-C", str(directory), *args],
+            [
+                "git", "-c", "core.fsmonitor=false", "--no-optional-locks",
+                "--literal-pathspecs", "-C", str(directory), *args,
+            ],
             check=True,
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -41,22 +44,25 @@ def _git(directory: Path, *args: str, reason: str = "dirty_bundle") -> bytes:
         raise BundleError(reason) from error
 
 
+def _repo_root(directory: Path) -> Path:
+    result = _git(directory, "rev-parse", "--show-toplevel", reason="not_git")
+    return Path(result.decode("utf-8").rstrip("\r\n")).resolve()
+
+
 def _repo_sprint(sprint_dir: Path) -> tuple[Path, PurePosixPath]:
     sprint = sprint_dir.resolve()
     start = next((path for path in (sprint, *sprint.parents) if path.is_dir()), sprint)
-    result = _git(start, "rev-parse", "--show-toplevel", reason="not_git")
-    root = Path(result.decode("utf-8").rstrip("\r\n")).resolve()
+    root = _repo_root(start)
     try:
         return root, PurePosixPath(sprint.relative_to(root).as_posix())
     except ValueError as error:
         raise BundleError("not_git") from error
 
 
-def _excluded(path: str) -> bool:
+def _excluded(path: str, sprint: PurePosixPath) -> bool:
     rel = PurePosixPath(path)
-    return rel.name == "tier-receipts.jsonl" or (
-        rel.parent.name.casefold() == "evidence"
-        and fnmatchcase(rel.name.casefold(), "gate-*-verdict.md")
+    return rel == sprint / "tier-receipts.jsonl" or (
+        rel.parent == sprint / "evidence" and _VERDICT_FILE.fullmatch(rel.name) is not None
     )
 
 
@@ -70,7 +76,7 @@ def _paths(output: bytes) -> list[str]:
 def _bundle_files(root: Path, sprint: PurePosixPath, gate: int) -> list[str]:
     scope = sprint.as_posix()
     paths = _paths(_git(root, "ls-files", "-z", "--", scope))
-    files = sorted({path for path in paths if not _excluded(path)})
+    files = sorted({path for path in paths if not _excluded(path, sprint)})
     required = {(sprint / name).as_posix() for name in (_GATE_DOCS[gate], "SPRINT.md")}
     if required.isdisjoint(files):
         raise BundleError("empty_bundle")
@@ -81,7 +87,7 @@ def _bundle_files(root: Path, sprint: PurePosixPath, gate: int) -> list[str]:
         root, "status", "--porcelain=v1", "-z", "--untracked-files=no", "--no-renames",
         "--ignore-submodules=none", "--", scope,
     )
-    if any(not _excluded(record[3:]) for record in _paths(status)):
+    if any(not _excluded(record[3:], sprint) for record in _paths(status)):
         raise BundleError("dirty_bundle")
     return files
 
@@ -124,16 +130,15 @@ def normalize_doc(text: str, gate: int) -> str:
 
 
 def _file_hash(path: str, data: bytes, gate: int) -> str:
-    markdown = PurePosixPath(path).suffix.lower() == ".md"
     try:
         text = data.decode("utf-8")
-    except UnicodeDecodeError as error:
-        if markdown:
-            raise BundleError("dirty_bundle") from error
+    except UnicodeDecodeError:
+        return sha256(data).hexdigest()
+    if PurePosixPath(path).suffix.lower() == ".md":
+        text = normalize_doc(text, gate)
     else:
-        text = normalize_doc(text, gate) if markdown else text.replace("\r\n", "\n")
-        data = text.encode("utf-8")
-    return sha256(data).hexdigest()
+        text = text.replace("\r\n", "\n")
+    return sha256(text.encode("utf-8")).hexdigest()
 
 
 def bundle_hash(sprint_dir: Path, gate: int) -> tuple[str, list[tuple[str, str]]]:
@@ -176,18 +181,22 @@ def _verify(args: argparse.Namespace) -> int:
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = sha256((root / verdict).read_bytes()).hexdigest()
-    row: Optional[Row] = next(
-        (
-            row for row in reversed(ledger.rows_for(2, verdict.as_posix()))
-            if row.verdict_sha.lower() == verdict_sha
-        ),
-        None,
-    )
-    if row is None:
-        print("no_matching_row", file=sys.stderr)
-        return 2
+    rows: list[Row] = ledger.rows_for(2, verdict.as_posix())
+    for row in reversed(rows):
+        if row.verdict_sha.lower() != verdict_sha:
+            continue
+        state = ledger.state_at(row.at)
+        if state.valid and 2 in state.items and row.model == state.model:
+            break
+    else:
+        raise LedgerError("no_row")
+
     digest, _ = bundle_hash(args.directory, args.gate)
-    return int(row.subject_sha.lower() != digest)
+    if row.subject_sha.lower() != digest:
+        print(f"expected={row.subject_sha} actual={digest}")
+        return 1
+    print(row.verdict)
+    return 0
 
 
 def _ledger_lint(args: argparse.Namespace) -> int:
@@ -198,9 +207,17 @@ def _ledger_lint(args: argparse.Namespace) -> int:
 
 
 def _ledger_row(args: argparse.Namespace) -> int:
-    verdict_sha = sha256(args.verdict_file.read_bytes()).hexdigest()
+    try:
+        root = _repo_root(Path.cwd())
+        verdict = args.verdict_file.resolve()
+        rel = verdict.relative_to(root).as_posix()
+    except (BundleError, OSError, RuntimeError, ValueError):
+        print("bad_path", file=sys.stderr)
+        return 3
+
+    verdict_sha = sha256(verdict.read_bytes()).hexdigest()
     cells = [
-        args.at, args.task, str(args.item), args.verdict, str(args.verdict_file),
+        args.at, args.task, str(args.item), args.verdict, rel,
         verdict_sha, args.subject_sha,
         _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
         args.session, args.model,
