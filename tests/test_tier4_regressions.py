@@ -1,0 +1,598 @@
+"""Bộ hồi quy cố định cho Duyệt Tier 4 (SPR-206 TK8, review vòng 1–11).
+
+Mỗi phát hiện review là một ca tên `test_r<vòng>_<mô tả>`. Dòng tổng theo vòng đếm bằng tiền tố tên.
+Không xoá hay đổi kỳ vọng ca nào; cần đổi thì hỏi Fable trước (quyết của điều phối, 2026-12-16).
+
+Phát hiện không viết thành ca (một dòng mỗi phát hiện):
+- r1: SC6 đo mốc, hồ sơ `evidence/review-*.md`, PLAN `TK9`, số coverage, ghim `skill_sha` — bỏ, vì là việc hồ sơ/đo, không phải hành vi của mã.
+- r1: `subject_sha` không gắn cổng — bỏ, vì Fable quyết ngoài phạm vi (ghi `CO`), mã không đổi.
+- r1: FR1.4 «không tính» lệch mã đóng cả sổ — bỏ, vì là lệch chữ SPEC chờ lời gật Cổng 2; hành vi đóng an toàn có ca ở r2–r4.
+- r1: `lane merge --gate2` không đọc `gate_2_mode`/sổ — bỏ, vì nằm ngoài plugin này.
+- r2: `check.py`/`verify` không đọc `ledger.warnings` — bỏ ca riêng, vì thiết kế đã đổi: dấu dừng lạc làm chính `state_at` hỏng (`stray_stop_marker`), kiểm ở ca r2.
+- r3: bộ che mã `_can_continue`/`_closes_later` — bỏ ca đọc hàm, vì hàm đã xoá ở vòng 4; chỉ giữ ca hành vi (code span nối qua mục → `bad_value`).
+- r3: `ledger-lint` lỗi `io_error` trên console cp1252 không đặt `PYTHONIOENCODING` — bỏ, vì chưa sửa ở HEAD (giới hạn đã biết, Ghi chú), viết ca sẽ là ca giả.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from datetime import date, datetime
+from pathlib import Path
+
+import pytest
+
+from _tier4_ledger import STOP_WORDS, LedgerError, load
+from conftest import FIXTURES, SCRIPTS, run_script, write_lf
+from test_check_tier4 import (  # noqa: F401  (dossier là fixture)
+    FLOOR_TABLE,
+    GATE_AT,
+    MODEL,
+    TIER4_RECORD,
+    append_row,
+    assert_invalid,
+    assert_mode_valid,
+    configure_gate,
+    dossier,
+    findings,
+    replace,
+)
+from test_tier4_bundle import (  # noqa: F401  (sprint, clean_git_env là fixture)
+    APPROVAL_RECORD,
+    SPRINT,
+    VERDICT,
+    bundle_hash,
+    clean_git_env,
+    cli,
+    commit,
+    git,
+    ledger_row,
+    ledger_with_row,
+    sprint,
+    timed_cli,
+)
+from test_tier4_ledger import STOP_AT, write_ledger_with
+from tier4_bundle import BundleError, normalize_doc
+
+NOW = "2026-12-21T12:00:00+07:00"
+SIGNING = date(2026, 12, 21)
+CHECK_VERDICT = "evidence/GATE-1-VERDICT.md"
+
+
+def reasons(result: subprocess.CompletedProcess) -> tuple:
+    return result.returncode, result.stderr.partition(":")[0]
+
+
+def assert_never_authorizes(path: Path) -> None:
+    """Sổ hoặc bị đóng (`bad_value`) hoặc báo dấu dừng lạc; không bao giờ `ok`."""
+    try:
+        ledger = load(path)
+    except LedgerError as error:
+        assert error.reason_code == "bad_value"
+        return
+    state = ledger.state_at(SIGNING)
+    assert (state.valid, state.reason_code) == (False, "stray_stop_marker")
+
+
+def assert_bad_value(path: Path) -> None:
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+def stop_text(template: str, word: str = "revoke") -> str:
+    return template.format(word=word, at=STOP_AT, g="G1", day="20261216")
+
+
+def prepare_tier4_comparison(dossier, row_time, markers, *, expire_g1=False):
+    """Ký dòng sổ lúc `row_time` (ngày 21/12), thêm các dấu máy, cổng ghi 12:00 cùng ngày."""
+    sprint_dir, plan, ledger = dossier
+    repo = sprint_dir.parents[2]
+    replace(plan, GATE_AT, "2026-12-21 12:00 +07:00")
+    for key, value in [("user.name", "Tier 4 Fixture"), ("user.email", "tier4@example.invalid"),
+                       ("commit.gpgsign", "false"), ("core.autocrlf", "false")]:
+        git(repo, "config", "--local", key, value)
+    commit(repo, "docs/plans/sprint-auth")
+    subject, _ = bundle_hash(sprint_dir, 1)
+    append_row(sprint_dir, ledger, at=f"2026-12-21T{row_time}:00+07:00", subject=subject)
+    if expire_g1:
+        replace(ledger, "expires=2027-01-14T00:00:00+07:00", "expires=2026-12-21T11:00:00+07:00")
+    for marker in markers:
+        fields = " ".join(
+            field.partition("=")[0] + f"=2026-12-21T{field.partition('=')[2]}:00+07:00"
+            if field.startswith(("at=", "granted=", "expires=")) else field
+            for field in marker.split()
+        )
+        with ledger.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"- Ghi sổ. <!-- tier4:{fields} -->\n")
+
+
+def verify_both(dossier, row_time, markers, *, expire_g1=False, now=NOW):
+    """Chạy `verify` (giờ `now`) và để `check.py` đối chiếu tại giờ cổng; trả (plan, kết quả verify)."""
+    prepare_tier4_comparison(dossier, row_time, markers, expire_g1=expire_g1)
+    sprint_dir, plan, _ = dossier
+    return plan, timed_cli(sprint_dir.parents[2], "verify", str(sprint_dir), "--gate", "1", now=now)
+
+
+def signed_ledger(sprint_dir: Path, tmp_path: Path, markers: tuple = ()) -> Path:
+    digest, _ = bundle_hash(sprint_dir, 1)
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    row = ledger_row(tmp_path, verdict, digest)
+    assert row.returncode == 0, row.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, row.stdout)
+    if markers:
+        write_lf(ledger, ledger.read_text(encoding="utf-8") + "".join(
+            f"- Ghi sổ. <!-- tier4:{marker} -->\n" for marker in markers
+        ))
+    return ledger
+
+
+# ---------------------------------------------------------------- vòng 1
+
+def test_r1_crlf_checkout_of_verdict_still_verifies(dossier):
+    sprint_dir, plan, ledger = dossier
+    repo = sprint_dir.parents[2]
+    for key, value in [("user.name", "Tier 4 Fixture"), ("user.email", "tier4@example.invalid"),
+                       ("commit.gpgsign", "false"), ("core.autocrlf", "false")]:
+        git(repo, "config", "--local", key, value)
+    commit(repo, "docs/plans/sprint-auth")
+    subject, _ = bundle_hash(sprint_dir, 1)
+    append_row(sprint_dir, ledger, subject=subject)
+    verdict = sprint_dir / CHECK_VERDICT
+    verdict.write_bytes(verdict.read_bytes().replace(b"\n", b"\r\n"))
+    result = timed_cli(repo, "verify", str(sprint_dir), "--gate", "1", now=NOW)
+    assert (findings(plan), result.returncode) == ([], 0), result.stderr
+
+
+def test_r1_approval_record_appended_after_blank_line_keeps_hash():
+    base = "# Kế hoạch\n\nNội dung.\n"
+    assert normalize_doc(base + "\n" + APPROVAL_RECORD + "\n", 1) == normalize_doc(base, 1)
+
+
+def test_r1_subheading_under_approval_record_is_dirty():
+    with pytest.raises(BundleError, match="dirty_bundle"):
+        normalize_doc(APPROVAL_RECORD + "\n### TK10 — đổi quyền X\n", 1)
+
+
+@pytest.mark.parametrize("marker", [
+    "`<!-- tier4:revoke grant=G1 at=2026-12-16T00:00:00Z -->`",
+    "``<!-- tier4:suspend at=2026-12-16T00:00:00Z -->``",
+])
+def test_r1_stop_marker_in_code_span_never_silently_ignored(tmp_path, marker):
+    assert_bad_value(write_ledger_with(tmp_path, f"Mẫu {marker} trong đoạn văn."))
+
+
+def test_r1_gate2_floor_declared_in_plan_routes_to_human(dossier):
+    sprint_dir, _, ledger = dossier
+    plan = sprint_dir / "PLAN.md"
+    write_lf(plan, plan.read_text(encoding="utf-8") + FLOOR_TABLE)
+    report = configure_gate(sprint_dir, 2, value="pass", verdict="pass")
+    append_row(sprint_dir, ledger, gate=2)
+    assert not findings(report)
+    (hit,) = findings(report, "gate-route-floor")
+    assert "method/agile.md" in hit.message
+
+
+def test_r1_help_documents_exit_codes_and_dirty_bundle(tmp_path):
+    result = run_script("tier4_bundle.py", "--help", cwd=tmp_path)
+    text = " ".join(result.stdout.split())
+    assert result.returncode == 0
+    assert all(f"{code} " in text for code in (0, 1, 2, 3))
+    assert "dirty_bundle" in text and "Bản ghi duyệt thay" in text
+
+
+def test_r1_ledger_row_uses_verdict_repo_not_cwd(sprint, tmp_path):
+    caller = tmp_path / "other-repo"
+    caller.mkdir()
+    git(caller, "init", "-q")
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết ngoài repo hiện tại\n")
+    digest, _ = bundle_hash(sprint, 1)
+    generated = ledger_row(caller, verdict, digest)
+    assert generated.returncode == 0, generated.stderr
+    assert generated.stdout.split("|")[5].strip() == VERDICT.as_posix()
+
+
+@pytest.mark.parametrize("path", ["templates/README.md", "scripts/README.md"])
+def test_r1_readmes_describe_tier4(path):
+    text = (Path(SCRIPTS).parent / path).read_text(encoding="utf-8")
+    assert "tier4" in text
+
+
+# ---------------------------------------------------------------- vòng 2
+
+@pytest.mark.parametrize("wrapper", [
+    "* `{m}`", "+ `{m}`", "1. `{m}`", "-\t`{m}`", "> `{m}`", "| `{m}` |", "Đoạn văn `{m}`",
+], ids=["asterisk", "plus", "numbered", "dash-tab", "quote", "table", "paragraph"])
+def test_r2_backticked_stop_in_machine_section_fails_closed(tmp_path, wrapper):
+    marker = f"<!-- tier4:revoke grant=G1 at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, wrapper.format(m=marker)))
+
+
+@pytest.mark.parametrize("fields", [
+    "grant=G1 at={at} note=<x>", "grant=G<n> at={at}", "grant=G1 at=<ISO>", "grant=G1 x=<y> at={at}",
+])
+def test_r2_placeholder_field_in_real_revoke_is_not_exempt(tmp_path, fields):
+    line = f"- Thu hồi. <!-- tier4:revoke {fields.format(at=STOP_AT)} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("text", [
+    f"tier4: revoke grant=G1 at={STOP_AT}", "tier4: revoke", "tier4 :suspend", "tier4:\nrevoke",
+])
+def test_r2_spaced_stop_kind_outside_section_never_authorizes(tmp_path, text):
+    assert_never_authorizes(write_ledger_with(tmp_path, text, "outside"))
+
+
+def test_r2_stray_marker_stops_both_verify_and_check(dossier):
+    sprint_dir, plan, ledger = dossier
+    append_row(sprint_dir, ledger)
+    write_lf(ledger, ledger.read_text(encoding="utf-8") + "\n## Ghi chú\n\n> Thu hồi. `tier4:revoke G1 2026-12-22T09:00:00Z`\n")
+    assert_invalid(plan, "stray_stop_marker")
+    result = timed_cli(sprint_dir.parents[2], "verify", str(sprint_dir), "--gate", "1", now=NOW)
+    assert reasons(result) == (2, "stray_stop_marker")
+
+
+def test_r2_approval_record_rejects_label_and_text_outside_template(dossier):
+    _, plan, _ = dossier
+    replace(plan, TIER4_RECORD, TIER4_RECORD + "- **Ghi chú thêm:** nội dung ngoài khuôn.\n")
+    assert_invalid(plan, "Bản ghi duyệt thay có nội dung ngoài khuôn")
+
+
+def test_r2_gate2_floor_unreadable_plan_declarations_route_to_human(dossier):
+    sprint_dir, plan, _ = dossier
+    report = configure_gate(sprint_dir, 2, value="pass", verdict="pass")
+    replace(report, "gate_2: pass", "gate_2: pending")
+    plan.write_bytes(b"\xff")
+    (hit,) = findings(report, "gate-route-floor")
+    assert "không đọc được khai báo file trong PLAN.md" in hit.message
+
+
+# ---------------------------------------------------------------- vòng 3
+
+@pytest.mark.parametrize("line", [
+    f"- x <!-- tier 4:revoke grant=G1 at={STOP_AT} -->",
+    f"- x <!-- tier:revoke grant=G1 at={STOP_AT} -->",
+    f"- x <!-- tіer4:revoke grant=G1 at={STOP_AT} -->",
+], ids=["spaced-tier-4", "tier-without-4", "cyrillic-i"])
+def test_r3_misspelled_prefix_in_machine_section_fails_closed(tmp_path, line):
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("line", [
+    "- x <!-- tier4:revoke grant=G1<x> at={at} -->",
+    "- x `<!-- tier4:revoke grant=G1<x> at=<{at}> -->`",
+    "- Mở `\n- Thu hồi <!-- tier4:revoke grant=G1<x> at=<{at}> -->`",
+    "- Mở \\` <!-- tier4:revoke grant=G1 at=<{at}> -->`",
+], ids=["grant-suffix", "inline-code", "cross-list-backtick", "escaped-backtick"])
+def test_r3_placeholder_lookalike_values_do_not_exempt_a_real_stop(tmp_path, line):
+    assert_bad_value(write_ledger_with(tmp_path, line.format(at=STOP_AT)))
+
+
+@pytest.mark.parametrize("field", ["grant = G1", "grant:G1"])
+def test_r3_body_without_key_value_fields_is_not_accepted(tmp_path, field):
+    assert_bad_value(write_ledger_with(tmp_path, f"- Thu hồi. <!-- tier4:revoke {field} at={STOP_AT} -->"))
+
+
+@pytest.mark.parametrize("separator", [" ", "\x0c"])
+def test_r3_odd_line_break_in_frontmatter_cannot_hide_stop(tmp_path, separator):
+    text = f"tier4:{separator}revoke grant=G1 at={STOP_AT}"
+    assert_bad_value(write_ledger_with(tmp_path, text, "frontmatter"))
+
+
+def test_r3_ledger_lint_exits_2_on_stray_stop_marker(tmp_path):
+    result = cli(tmp_path, "ledger-lint", "--ledger", str(FIXTURES / "tier4" / "stop-outside-section.md"))
+    assert result.returncode == 2
+    assert "Số cảnh báo: 2" in result.stdout
+
+
+# ---------------------------------------------------------------- vòng 4
+
+R4_STOPS = [
+    "<!--\ntier4:revoke grant=G1 at={at}\n-->",
+    "<!-- ghi chú\ntier4:revoke grant=G1\n at={at} -->",
+    "tier4:révoke grant=G1 at={at}",
+    "tier4:révoke",
+    "tier4:r⃝evoke grant=G1 at={at}",
+    "tier4&#58;revoke grant=G1 at={at}",
+    "tier4&amp;colon;revoke grant=G1 at={at}",
+    "tier4&#58;revoke",
+    "tier4:reᴠoke grant=G1 at={at}",
+    "tier4:reᴠoke",
+]
+
+
+@pytest.mark.parametrize("template", R4_STOPS, ids=[f"r4-{i}" for i in range(len(R4_STOPS))])
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_r4_hidden_stop_spellings_never_authorize(tmp_path, template, location):
+    path = write_ledger_with(tmp_path, template.format(at=STOP_AT), location)
+    assert_never_authorizes(path)
+
+
+def test_r4_multiline_html_comment_inside_section_fails_closed(tmp_path):
+    line = f"- Dừng. <!--\n tier4:revoke grant=G1 at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+# ---------------------------------------------------------------- vòng 5
+
+R5_STOPS = [
+    "tier4&amp;#58;revoke grant=G1 at={at}",
+    "tier4&amp;amp;colon;revoke grant=G1 at={at}",
+    "t¡er4:revoke grant=G1 at={at}",
+    "tier4:re∨oke grant=G1 at={at}",
+    "tier4:s∪spend at={at}",
+    "tier4<!--x-->:revoke grant=G1 at={at}",
+    "tier4:re<!--x-->voke grant=G1 at={at}",
+    "tier4<x>:revoke grant=G1 at={at}",
+    "tier4:<b></b>revoke",
+]
+
+
+@pytest.mark.parametrize("template", R5_STOPS, ids=[f"r5-{i}" for i in range(len(R5_STOPS))])
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_r5_nested_entity_lookalike_and_hidden_syntax_never_authorize(tmp_path, template, location):
+    assert_never_authorizes(write_ledger_with(tmp_path, template.format(at=STOP_AT), location))
+
+
+# ---------------------------------------------------------------- vòng 6
+
+@pytest.mark.parametrize("info", [
+    "```tier4:revoke\n```",
+    "```tier4:revoke grant=G1 at={at}\n```",
+    "~~~tier4:suspend\n~~~",
+    "```md tier4:suspend at={at}\n```",
+], ids=["info-bare", "info-fields", "tilde-bare", "info-with-lang"])
+def test_r6_fence_info_string_stop_never_authorizes(tmp_path, info):
+    assert_never_authorizes(write_ledger_with(tmp_path, info.format(at=STOP_AT), "outside"))
+
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+def test_r6_at_before_grant_order_never_authorizes(tmp_path, word):
+    text = f"at={STOP_AT} grant=G1 {word}"
+    assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
+
+
+def test_r6_two_table_rows_joined_into_suspend_pattern_never_authorize(tmp_path):
+    assert_never_authorizes(write_ledger_with(tmp_path, "| suspend |\n| at 20261216 |", "outside"))
+
+
+@pytest.mark.parametrize("model", ["claude-fable-5-2[1m]", "claude-fable-5-2[", "x]"])
+def test_r6_ledger_row_rejects_bracketed_model_with_exit_3(sprint, tmp_path, model):
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, model=model)
+    assert result.returncode == 3 and not result.stdout
+    assert result.stderr.startswith("bad_value:") and "mã model trần" in result.stderr
+
+
+@pytest.mark.parametrize("task", ["a|b", "Cổng | 1", "a|"])
+def test_r6_pipe_in_argument_exits_3_not_abnormal_2(sprint, tmp_path, task):
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
+    assert reasons(result) == (3, "bad_value")
+    assert not result.stdout
+
+
+@pytest.mark.parametrize(("markers", "now", "reason"), [
+    (("revoke grant=G1 at=2026-12-22T09:00:00Z",), "2027-02-01T00:00:00+00:00", "revoked"),
+    (("suspend at=2026-12-22T09:00:00Z",), "2026-12-23T00:00:00+00:00", "suspended"),
+    ((), "2027-01-15T00:00:00+00:00", "expired"),
+], ids=["revoked", "suspended", "expired"])
+def test_r6_verify_checks_state_at_use(sprint, tmp_path, markers, now, reason):
+    ledger = signed_ledger(sprint, tmp_path, markers)
+    result = timed_cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger), now=now)
+    assert reasons(result) == (2, reason)
+
+
+# ---------------------------------------------------------------- vòng 7
+
+@pytest.mark.parametrize("prose", [
+    "Ghi tier4:revoke ngay",
+    "revoke G1 20261216",
+    "Thu hồi suspend at 20261216",
+    "20261216 revoke",
+])
+def test_r7_prose_with_stop_pattern_in_machine_section_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:effective items=2 at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+def test_r7_verify_catches_revoke_after_signing_when_grant_expired(dossier):
+    plan, result = verify_both(dossier, "09:00", ("revoke grant=G1 at=12:00",), expire_g1=True)
+    assert reasons(result) == (2, "revoked")
+    assert_invalid(plan, "(revoked)")
+
+
+def test_r7_verify_catches_revoke_after_signing_when_replacement_grant_exists(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G1 at=10:30")
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "revoked")
+    assert_invalid(plan, "(revoked)")
+
+
+# ---------------------------------------------------------------- vòng 8
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+@pytest.mark.parametrize("template", [
+    "at={at} {word}", "grant=G1 at={at} {word}", "{word} at={at} grant=G1",
+])
+def test_r8_reversed_key_value_order_is_bad_value(tmp_path, word, template):
+    assert_bad_value(write_ledger_with(tmp_path, stop_text(template, word), "outside"))
+
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+@pytest.mark.parametrize("template", ["{word} G1 {at}", "{word} {at} G1", "{at} G1 {word}"])
+def test_r8_bare_value_stop_without_keys_never_authorizes(tmp_path, word, template):
+    assert_never_authorizes(write_ledger_with(tmp_path, stop_text(template, word), "outside"))
+
+
+def test_r8_future_signing_time_rejected_by_verify_and_check(dossier):
+    plan, result = verify_both(dossier, "12:01", ())
+    assert reasons(result) == (2, "bad_value")
+    assert_invalid(plan, "(bad_value)")
+
+
+@pytest.mark.parametrize("prose", ["suspend", "tier4:suspend", "thu hồi revoke"])
+def test_r8_stop_word_in_prose_of_other_kind_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:resume at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize(("marker", "at", "expected"), [
+    ("revoke grant=G1 at=2026-12-21T09:00:00Z", "start", "revoked"),
+    ("revoke grant=G1 at=2026-12-21T10:00:00Z", "end", "revoked"),
+    ("suspend at=2026-12-21T09:00:00Z", "start", "suspended"),
+    ("suspend at=2026-12-21T10:00:00Z", "end", "suspended"),
+    ("revoke grant=G1 at=2026-12-21T08:59:59Z", "before", None),
+    ("revoke grant=G1 at=2026-12-21T10:00:01Z", "after", None),
+])
+def test_r8_stops_between_includes_both_ends(tmp_path, marker, at, expected):
+    ledger = load(write_ledger_with(tmp_path, f"- Ghi sổ. <!-- tier4:{marker} -->"))
+    start = datetime.fromisoformat("2026-12-21T09:00:00+00:00")
+    end = datetime.fromisoformat("2026-12-21T10:00:00+00:00")
+    assert ledger.stops_between(start, end) == expected
+
+
+def test_r8_revocation_wins_over_suspension_in_same_range(tmp_path):
+    text = "- Dừng. <!-- tier4:suspend at=2026-12-21T09:30:00Z -->\n- Thu hồi. <!-- tier4:revoke grant=G1 at=2026-12-21T09:40:00Z -->"
+    ledger = load(write_ledger_with(tmp_path, text))
+    start = datetime.fromisoformat("2026-12-21T09:00:00+00:00")
+    assert ledger.stops_between(start, start.replace(hour=10)) == "revoked"
+
+
+# ---------------------------------------------------------------- vòng 9
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+@pytest.mark.parametrize("template", [
+    "tier4:{word}", "{word} grant=G1 at={at}", "{word} {g}", "{g} {word}", "{word} {day}", "{day} {word}",
+    "{word}ghichu {day}", "{day}ghichu{word}", "{word} G1 {at}", "{at} {word}",
+])
+def test_r9_every_stop_word_pattern_in_both_directions(tmp_path, word, template):
+    assert_never_authorizes(write_ledger_with(tmp_path, stop_text(template, word), "outside"))
+
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+def test_r9_verdict_file_named_after_stop_word_is_rejected(sprint, tmp_path, word):
+    verdict = sprint / f"{word}.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+@pytest.mark.parametrize("task", ["revoke", "suspend", "tier4:revoke", "Thu hồi suspend 20261216"])
+def test_r9_task_named_after_stop_word_is_rejected(sprint, tmp_path, task):
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+def test_r9_vietnamese_verdict_file_name_is_accepted(sprint, tmp_path):
+    verdict = sprint / "thu-hoi.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert result.returncode == 0, result.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, result.stdout)
+    assert load(ledger).rows_for(2, verdict.name)
+
+
+@pytest.mark.parametrize("text", [
+    "Cách thu hồi: thêm dòng revoke vào mục dấu máy.", "Ghi chú suspend at 2026", "Ghi chú: thu hồi xong.",
+])
+def test_r9_plain_notes_with_bare_stop_words_keep_ledger_open(tmp_path, text):
+    ledger = load(write_ledger_with(tmp_path, text, "outside"))
+    assert not ledger.warnings
+    assert ledger.state_at(SIGNING).reason_code == "ok"
+
+
+# ---------------------------------------------------------------- vòng 10
+
+LONG_GAP = "x" * 41
+
+
+@pytest.mark.parametrize("text", [
+    "- suspend ngay: máy chạy vòng lặp gọi API dồn dập, Đức yêu cầu dừng at=2026-12-16T09:00+07:00",
+    f"revoke {LONG_GAP} grant=G1 at={STOP_AT}",
+    f"suspend {LONG_GAP} at={STOP_AT}",
+    "| grant=G1 | Ghi chú |",
+    "ＧＲＡＮＴ＝Ｇ１",
+], ids=["suspend-sentence", "revoke-long-gap", "suspend-long-gap", "table-key", "fullwidth-key"])
+def test_r10_key_value_outside_section_is_bad_value_whatever_the_gap(tmp_path, text):
+    assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
+
+
+@pytest.mark.parametrize("key", ["grant", "at", "items", "id", "model", "expires", "granted"])
+def test_r10_keys_split_across_lines_are_still_detected(tmp_path, key):
+    assert_bad_value(write_ledger_with(tmp_path, f"{key}\n =x", "frontmatter"))
+
+
+def test_r10_suspend_resume_between_signing_and_gate_blocks_verify_and_check(dossier):
+    plan, result = verify_both(dossier, "09:00", ("suspend at=10:00", "resume at=11:00"))
+    assert reasons(result) == (2, "suspended")
+    assert_invalid(plan, "(suspended)")
+
+
+def test_r10_revoke_newer_grant_after_signing_blocks_verify(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G2 at=11:00")
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "revoked")
+    assert_invalid(plan, "(revoked)")
+
+
+def test_r10_narrowing_regrant_without_revoke_blocks_both(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=3",)
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "item2_not_effective")
+    assert_invalid(plan, "(item2_not_effective)")
+
+
+def test_r10_ledger_state_matches_between_usable_at_callers(dossier):
+    plan, result = verify_both(dossier, "09:00", ())
+    assert result.returncode == 0, result.stderr
+    assert not findings(plan)
+    assert_mode_valid(plan)
+
+
+# ---------------------------------------------------------------- vòng 11
+
+def test_r11_revoked_replacement_grant_blocks_verify_and_check(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G2 at=11:00")
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "revoked")
+    assert_invalid(plan, "(revoked)")
+
+
+def test_r11_replacement_grant_with_other_model_blocks_both(dossier):
+    markers = ("grant id=G2 model=claude-opus-4-8 granted=10:00 expires=15:00 items=2",)
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "grant_model_mismatch")
+    assert_invalid(plan, "(grant_model_mismatch)")
+
+
+def test_r11_replacement_grant_without_item_2_blocks_both(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=3",)
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert reasons(result) == (2, "item2_not_effective")
+    assert_invalid(plan, "(item2_not_effective)")
+
+
+def test_r11_grant_expired_before_check_time_blocks_both(dossier):
+    plan, result = verify_both(dossier, "09:00", (), expire_g1=True)
+    assert reasons(result) == (2, "expired")
+    assert_invalid(plan, "(expired)")
+
+
+def test_r11_revoke_after_gate_time_is_seen_by_verify_only(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G2 at=13:00")
+    plan, result = verify_both(dossier, "09:00", markers, now="2026-12-21T14:00:00+07:00")
+    assert not findings(plan)
+    assert reasons(result) == (2, "revoked")
+
+
+def test_r11_revoke_of_signing_grant_after_gate_time_is_seen_by_verify_only(dossier):
+    plan, result = verify_both(dossier, "09:00", ("revoke grant=G1 at=13:00",), now="2026-12-21T14:00:00+07:00")
+    assert not findings(plan)
+    assert reasons(result) == (2, "revoked")
+
+
+def test_r11_clean_signing_passes_both(dossier):
+    plan, result = verify_both(dossier, "09:00", ())
+    assert result.returncode == 0, result.stderr
+    assert not findings(plan)
