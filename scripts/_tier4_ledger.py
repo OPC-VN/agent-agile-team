@@ -29,14 +29,13 @@ _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
+STOP_WORDS = ("revoke", "suspend")
+STOP_VALUES = (r"g[0-9]", r"[0-9]{8}")
+_STOP_VALUE = rf"(?:{'|'.join(STOP_VALUES)})"
+_STOP_GAP = r"[a-z0-9]{0,40}"
 _STOP_PATTERNS = {
-    "revoke": re.compile(
-        r"tier4revoke|revoke[a-z0-9]{0,40}(grantg[0-9]|at[0-9]{8})"
-        r"|grantg[0-9][a-z0-9]{0,40}revoke"
-    ),
-    "suspend": re.compile(
-        r"tier4suspend|suspend[a-z0-9]{0,40}at[0-9]{8}|at[0-9]{8}[a-z0-9]{0,40}suspend"
-    ),
+    word: re.compile(f"tier4{word}|{word}{_STOP_GAP}{_STOP_VALUE}|{_STOP_VALUE}{_STOP_GAP}{word}")
+    for word in STOP_WORDS
 }
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
@@ -164,13 +163,13 @@ class Ledger:
         return State(True, "ok", grant.grant_id, grant.model, grant.items & effective)
 
     def stops_between(self, grant_id: str, start: datetime, end: datetime) -> Optional[str]:
-        """Find a revocation of the signing grant or any suspension in (start, end]."""
+        """Find a revocation of the signing grant or any suspension in [start, end]."""
         if any(
-            revoked_grant == grant_id and start < at <= end
+            revoked_grant == grant_id and start <= at <= end
             for at, revoked_grant in self._revocations
         ):
             return "revoked"
-        if any(kind == "suspend" and start < at <= end for at, kind in self._interruptions):
+        if any(kind == "suspend" and start <= at <= end for at, kind in self._interruptions):
             return "suspended"
         return None
 
@@ -285,8 +284,11 @@ def load_text(contents: str) -> Ledger:
             if marker is None or not marker["prose"].strip():
                 raise LedgerError("bad_value")
             prose = _squeeze(marker["prose"])
-            if any(f"tier4{kind}" in prose for kind in _REQUIRED_KEYS) or any(
-                pattern.search(prose) for pattern in _STOP_PATTERNS.values()
+            kind = marker["body"].split(maxsplit=1)[0]
+            if (
+                any(f"tier4{marker_kind}" in prose for marker_kind in _REQUIRED_KEYS)
+                or any(pattern.search(prose) for pattern in _STOP_PATTERNS.values())
+                or any(word != kind and word in prose for word in STOP_WORDS)
             ):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"])

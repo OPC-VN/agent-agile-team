@@ -5,14 +5,16 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime
 from hashlib import sha256
+from io import StringIO
 from pathlib import Path
 
 import pytest
 
 import tier4_bundle
-from _tier4_ledger import load
+from _tier4_ledger import STOP_WORDS, load
 from conftest import FIXTURES, run_script, write_lf
 from tier4_bundle import BundleError, _git, bundle_files, bundle_hash, normalize_doc
 
@@ -20,6 +22,8 @@ TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/s")
 VERDICT = SPRINT / "evidence/GATE-1-VERDICT.md"
 APPROVAL_RECORD = "## Bản ghi duyệt thay\n\n- **Phương án chọn:** giữ phương án đã duyệt.\n"
+ROW_AT = "2026-12-20T03:00:01Z"
+FIXTURE_NOW = "2027-01-16T00:00:00+00:00"
 
 
 @pytest.fixture(autouse=True)
@@ -61,7 +65,24 @@ def sprint(tmp_path: Path, monkeypatch) -> Path:
 
 
 def cli(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    if args[0] in {"ledger-row", "verify"} and "--help" not in args:
+        return timed_cli(repo, *args)
     return run_script("tier4_bundle.py", *args, cwd=repo)
+
+
+def timed_cli(repo: Path, *args: str, now: str = FIXTURE_NOW) -> subprocess.CompletedProcess:
+    """Run the CLI entry point against a fixed UTC clock for the dated fixtures."""
+    class FixtureDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(now).astimezone(tz)
+
+    stdout, stderr = StringIO(), StringIO()
+    with pytest.MonkeyPatch.context() as patch, redirect_stdout(stdout), redirect_stderr(stderr):
+        patch.chdir(repo)
+        patch.setattr(tier4_bundle, "datetime", FixtureDatetime)
+        status = tier4_bundle.main(list(args))
+    return subprocess.CompletedProcess(args, status, stdout.getvalue(), stderr.getvalue())
 
 
 def ledger_row(
@@ -69,7 +90,7 @@ def ledger_row(
     verdict_file: Path,
     subject_sha: str,
     *extra: str,
-    at: str = "2026-12-20T03:00:01Z",
+    at: str = ROW_AT,
     model: str = "claude-fable-5-2",
     verdict: str = "Đạt",
 ) -> subprocess.CompletedProcess:
@@ -258,6 +279,26 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     assert result.stderr.startswith(reason + (":" if reason == "item2_not_effective" else ""))
 
 
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [("2026-12-20T03:00:00+00:00", (2, "bad_value")), ("2026-12-20T03:00:01+00:00", (0, ""))],
+    ids=["future-signing-time", "equal-to-check-time"],
+)
+def test_verify_signing_time_against_utc_clock(
+    sprint: Path, tmp_path: Path, now: str, expected: tuple[int, str]
+) -> None:
+    digest, _ = bundle_hash(sprint, 1)
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    ledger = tmp_path / "ledger.md"
+    row = ledger_row(tmp_path, verdict, digest)
+    assert row.returncode == 0, row.stderr
+    ledger_with_row(ledger, row.stdout)
+
+    result = timed_cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger), now=now)
+    assert (result.returncode, result.stderr.partition(":")[0]) == expected
+
+
 def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None:
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
@@ -293,20 +334,19 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
             "suspended",
         ),
         (("suspend at=2026-12-22T09:00:00Z",), "2026-12-23T00:00:00+00:00", "suspended"),
+        ((f"revoke grant=G1 at={ROW_AT}",), "2026-12-23T00:00:00+00:00", "revoked"),
+        ((f"suspend at={ROW_AT}",), "2026-12-23T00:00:00+00:00", "suspended"),
+        ((f"suspend at={ROW_AT}", f"resume at={ROW_AT}"), "2026-12-23T00:00:00+00:00", "suspended"),
         ((), "2027-01-15T00:00:00+00:00", "Đạt"),
     ],
     ids=["revoked-then-expired", "revoked-replaced-grant", "suspended-then-resumed",
-         "still-suspended", "expired-without-stop"],
+         "still-suspended", "revoked-at-signing", "suspended-at-signing", "suspended-and-resumed-at-signing",
+         "expired-without-stop"],
 )
 def test_verify_checks_stop_state_at_use(
-    sprint: Path, tmp_path: Path, monkeypatch, capsys,
+    sprint: Path, tmp_path: Path,
     markers: tuple[str, ...], check_at: str, expected: str,
 ) -> None:
-    class FixedDatetime(datetime):
-        @classmethod
-        def now(cls, tz=None):
-            return datetime.fromisoformat(check_at).astimezone(tz)
-
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
     write_lf(verdict_path, "# Phán quyết mẫu\n")
@@ -318,14 +358,12 @@ def test_verify_checks_stop_state_at_use(
         history = "".join(f"- Ghi sổ. <!-- tier4:{marker} -->\n" for marker in markers)
         write_lf(ledger, ledger.read_text(encoding="utf-8") + history)
 
-    monkeypatch.setattr(tier4_bundle, "datetime", FixedDatetime, raising=False)
-    status = tier4_bundle.main(["verify", str(sprint), "--gate", "1", "--ledger", str(ledger)])
-    captured = capsys.readouterr()
+    result = timed_cli(tmp_path, "verify", str(sprint), "--gate", "1", "--ledger", str(ledger), now=check_at)
     if expected != "Đạt":
-        assert (status, captured.err.partition(":")[0]) == (2, expected)
+        assert (result.returncode, result.stderr.partition(":")[0]) == (2, expected)
     else:
-        assert status == 0, captured.err
-        assert captured.out.splitlines() == [str(ledger), expected]
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.splitlines() == [str(ledger), expected]
 
 
 def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:
@@ -380,6 +418,7 @@ def test_ledger_row_rejects_verdict_outside_any_repo(tmp_path: Path, monkeypatch
         "Cổng [1", "Cổng 1]", "Tên <ẩn>", "Cổng & 1", "Cổng 😀", "Cổng ©",
         "Co\u0302\u0309ng 1", "tier4:revoke", "tier 4 : suspend",
         "revoke grant=G1 at=2026-12-16T00:00:00Z", "suspend at=2026-12-16T00:00:00Z",
+        "revoke", "suspend",
         r"tier4$\vphantom{x}$:revoke at=2026-12-16T00:00:00Z grant=G1",
         "a|b", "", "a\nb", "a\rb",
     ],
@@ -447,14 +486,30 @@ def test_ledger_row_rejects_brackets_in_verdict_filename(sprint: Path, tmp_path:
     assert not result.stdout
 
 
-def test_ledger_row_accepts_bare_revoke_in_verdict_filename(sprint: Path, tmp_path: Path) -> None:
-    verdict = sprint / "revoke.md"
+@pytest.mark.parametrize("word", STOP_WORDS)
+def test_ledger_row_rejects_stop_word_in_verdict_filename(sprint: Path, tmp_path: Path, word: str) -> None:
+    # The filename and the adjacent verdict hash can form a stop pattern together.
+    verdict = sprint / f"{word}.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not result.stdout
+
+
+def test_ledger_row_accepts_vietnamese_verdict_filename(sprint: Path, tmp_path: Path) -> None:
+    verdict = sprint / "thu-hoi.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     result = ledger_row(tmp_path, verdict, "a" * 64)
     assert result.returncode == 0, result.stderr
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, result.stdout)
-    assert load(ledger).rows_for(2, "revoke.md")
+    assert load(ledger).rows_for(2, verdict.name)
+
+
+def test_ledger_row_rejects_future_signing_time(sprint: Path, tmp_path: Path) -> None:
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, at="2099-01-01T00:00:00Z")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not result.stdout
 
 
 def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
@@ -481,7 +536,7 @@ def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     assert entry.security_sha == security_sha
 
 
-def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monkeypatch, capsys) -> None:
+def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monkeypatch) -> None:
     verdict = tmp_path / VERDICT
     write_lf(verdict, "# Phán quyết mẫu\n")
     contents = (TIER4 / "effective-2.md").read_text(encoding="utf-8").replace(
@@ -498,13 +553,13 @@ def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monk
         return ledger
 
     monkeypatch.setattr(tier4_bundle, "load_text", record_candidate)
-    status = tier4_bundle.main([
-        "ledger-row", "--at", "2026-12-20T03:00:01Z", "--task", "Cổng 1",
+    result = timed_cli(
+        tmp_path, "ledger-row", "--at", ROW_AT, "--task", "Cổng 1",
         "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
         "--subject-sha", "a" * 64, "--session", "fixture-session",
         "--model", "claude-fable-5-2", "--ledger", str(ledger_path),
-    ])
-    assert status == 0, capsys.readouterr().err
+    )
+    assert result.returncode == 0, result.stderr
     assert [len(rows) for rows in candidates] == [0, 1, 2]
     assert ledger_path.read_text(encoding="utf-8") == contents
 

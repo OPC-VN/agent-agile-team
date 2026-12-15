@@ -13,9 +13,9 @@ from pathlib import Path
 import pytest
 
 import check
-from conftest import FIXTURES, run_script, write_lf
+from conftest import FIXTURES, write_lf
 from test_check import DELEGATION_RECORD, delegate_plan, delegate_report, make_sprint
-from test_tier4_bundle import commit, git
+from test_tier4_bundle import commit, git, timed_cli
 from tier4_bundle import bundle_hash
 
 TIER4 = FIXTURES / "tier4"
@@ -68,11 +68,10 @@ def append_row(sprint, ledger, *, gate=1, at=ROW_AT, model=MODEL, verdict="Đạ
                path=None, subject=None, omit_subject=False):
     relative = SPRINT / VERDICT.format(gate)
     subject = subject or sha256((sprint / "SPEC.md").read_bytes()).hexdigest()
-    result = run_script(
-        "tier4_bundle.py", "ledger-row", "--at", at, "--task", f"Cổng {gate}",
+    result = timed_cli(
+        sprint.parents[2], "ledger-row", "--at", at, "--task", f"Cổng {gate}",
         "--item", "2", "--verdict", verdict, "--verdict-file", str(relative),
         "--subject-sha", subject, "--session", "fixture-session", "--model", model,
-        cwd=sprint.parents[2],
     )
     assert result.returncode == 0, result.stderr
     row = result.stdout.strip()
@@ -286,12 +285,11 @@ def test_tier4_rejects_brackets_in_granted_model(dossier, granted_model):
     sprint, plan, ledger = dossier
     write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
     relative = SPRINT / VERDICT.format(1)
-    result = run_script(
-        "tier4_bundle.py", "ledger-row", "--at", ROW_AT, "--task", "Cổng 1",
+    result = timed_cli(
+        sprint.parents[2], "ledger-row", "--at", ROW_AT, "--task", "Cổng 1",
         "--item", "2", "--verdict", "Đạt", "--verdict-file", str(relative),
         "--subject-sha", sha256((sprint / "SPEC.md").read_bytes()).hexdigest(),
         "--session", "fixture-session", "--model", granted_model,
-        cwd=sprint.parents[2],
     )
     assert result.returncode == 3
     assert result.stderr.startswith("bad_value")
@@ -425,7 +423,7 @@ def test_tier4_committed_lf_verdict_also_accepts_crlf_checkout(dossier):
     verdict = sprint / VERDICT.format(1)
     verdict.write_bytes(verdict.read_bytes().replace(b"\n", b"\r\n"))
 
-    result = run_script("tier4_bundle.py", "verify", str(sprint), "--gate", "1", cwd=repo)
+    result = timed_cli(repo, "verify", str(sprint), "--gate", "1")
     assert (findings(plan), result.returncode) == ([], 0), result.stderr
 
 

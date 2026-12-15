@@ -12,6 +12,7 @@ import pytest
 
 from conftest import write_lf
 from _tier4_ledger import (
+    STOP_WORDS,
     LedgerError,
     Row,
     State,
@@ -253,7 +254,7 @@ def test_disguised_stop_markers_fail_closed(tmp_path: Path, line: str) -> None:
 
 
 @pytest.mark.parametrize("location", ["inside", "outside", "frontmatter"])
-@pytest.mark.parametrize("kind", ["revoke", "suspend"])
+@pytest.mark.parametrize("kind", STOP_WORDS)
 @pytest.mark.parametrize("at", [STOP_AT, "2026-12-17T12:30:00+07:00"])
 @pytest.mark.parametrize("prefix", ["tier4:", "TIER 4 ： ", "ghi chu: "])
 @pytest.mark.parametrize(
@@ -313,7 +314,7 @@ def test_allowed_unicode_characters_preserve_grant(tmp_path: Path) -> None:
     assert load(path).state_at(date(2026, 12, 21)).reason_code == "ok"
 
 
-@pytest.mark.parametrize("kind", ["revoke", "suspend"])
+@pytest.mark.parametrize("kind", STOP_WORDS)
 @pytest.mark.parametrize("location", ["outside", "frontmatter"])
 @pytest.mark.parametrize("line_count", [2, 3, 4])
 def test_multiline_stop_outside_machine_section(
@@ -347,25 +348,30 @@ def test_disallowed_stop_characters_outside_machine_section(
         load(path)
 
 
+@pytest.mark.parametrize("word", STOP_WORDS)
 @pytest.mark.parametrize(
-    ("text", "kind"),
+    "pattern",
     [
-        (f"tier4\\:revoke grant=G1 at={STOP_AT}", "revoke"),
-        (f"tier\n4:\nrevoke grant=G1 at={STOP_AT}", "revoke"),
-        (f"revoke grant=G1 at={STOP_AT}", "revoke"),
-        (f"suspend at={STOP_AT}", "suspend"),
-        (f"grant=G1 at={STOP_AT} revoke", "revoke"),
-        (f"at={STOP_AT} suspend", "suspend"),
-        ("tier4:suspend", "suspend"),
+        "tier4:{word}", "tier4\\:{word}", "tier\n4:\n{word}",
+        "{word} grant=G1 at={at}", "{word} at={at}",
+        "at={at} {word}", "grant=G1 at={at} {word}",
+        "{word} G1 {at}", "{at} {word}",
     ],
 )
-@pytest.mark.parametrize("location", ["outside", "frontmatter"])
-def test_stray_stop_outside_machine_section(
-    tmp_path: Path, text: str, kind: str, location: str
+@pytest.mark.parametrize("location", ["outside", "frontmatter", "inside"])
+def test_stop_patterns_fail_closed(
+    tmp_path: Path, word: str, pattern: str, location: str
 ) -> None:
+    text = pattern.format(word=word, at=STOP_AT)
+    if location == "inside":
+        # Put every spelling in the prose of a marker of a different kind.
+        line = f"- {text} <!-- tier4:effective items=2 at={STOP_AT} -->"
+        with pytest.raises(LedgerError, match="^bad_value$"):
+            load(write_ledger_with(tmp_path, line))
+        return
     ledger = load(write_ledger_with(tmp_path, text, location))
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
-    assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
+    assert len(ledger.warnings) == 1 and f"tier4:{word}" in ledger.warnings[0]
 
 
 @pytest.mark.parametrize(
@@ -378,7 +384,8 @@ def test_stray_stop_outside_machine_section(
         (rf"tier4$\vphantom{{x}}$:suspend$\vphantom{{x}}$ at={STOP_AT}", "suspend"),
         ("revoke:one: grant=G1", "revoke"),
         (f"revoke at={STOP_AT} grant=G1", "revoke"),
-        (f"revoke {'x' * 40} grant=G1", "revoke"),
+        # The five letters of the key count towards the 40-character gap.
+        (f"revoke {'x' * 35} grant=G1", "revoke"),
     ],
 )
 def test_stop_within_window_outside_machine_section(tmp_path: Path, text: str, kind: str) -> None:
@@ -397,16 +404,35 @@ def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
     "text",
     [
         "cách thu hồi: thêm dòng revoke hoặc suspend",
-        "Cách thu hồi: thêm dòng revoke.",
         "Cách thu hồi: thêm dòng revoke vào mục dấu máy.",
         "Ghi chú suspend at 2026",
-        f"revoke {'x' * 41} grant=G1",
+        f"revoke {'x' * 36} grant=G1",
     ],
 )
 def test_bare_stop_words_in_notes_preserve_grant(tmp_path: Path, text: str) -> None:
     ledger = load(write_ledger_with(tmp_path, text, "outside"))
     assert not ledger.warnings
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "ok"
+
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+def test_bare_stop_word_outside_machine_section_is_allowed(tmp_path: Path, word: str) -> None:
+    path = write_ledger_with(tmp_path, f"Cách thu hồi: thêm dòng {word}.", "outside")
+    assert load(path).state_at(date(2026, 12, 21)).reason_code == "ok"
+
+
+@pytest.mark.parametrize("word", STOP_WORDS)
+def test_bare_stop_word_in_different_marker_prose_is_bad_value(tmp_path: Path, word: str) -> None:
+    marker = f"resume at={STOP_AT}" if word == "suspend" else f"effective items=2 at={STOP_AT}"
+    line = f"- {word} <!-- tier4:{marker} -->"
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("prose", ["tạm ngừng", "suspend"])
+def test_suspend_prose_with_suspend_marker_is_allowed(tmp_path: Path, prose: str) -> None:
+    line = f"- {prose} <!-- tier4:suspend at={STOP_AT} -->"
+    assert load(write_ledger_with(tmp_path, line)).state_at(date(2026, 12, 21)).reason_code == "suspended"
 
 
 @pytest.mark.parametrize("kind", ["grant", "effective", "revoke", "suspend", "resume"])

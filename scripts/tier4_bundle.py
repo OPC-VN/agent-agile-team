@@ -268,19 +268,28 @@ def _verify(args: argparse.Namespace) -> int:
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = _read_verdict_sha(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
+    now = datetime.now(timezone.utc)
     item_not_effective = False
     for row in reversed(rows):
         if row.verdict_sha.lower() != verdict_sha:
             continue
+        if row.at > now:
+            raise LedgerError("bad_value")
         row_state = ledger.state_at(row.at)
-        if row_state.valid and row_state.grant_id is not None and row.model == row_state.model:
+        if row_state.grant_id is None or row.model != row_state.model:
+            continue
+        if row_state.valid:
             if 2 in row_state.items:
                 break
             item_not_effective = True
+        elif row_state.reason_code in {"revoked", "suspended"} and ledger.stops_between(
+            row_state.grant_id, row.at, row.at
+        ):
+            # The range check below reports the stop even if it invalidated the signing state.
+            break
     else:
         raise LedgerError("item2_not_effective" if item_not_effective else "no_row")
 
-    now = datetime.now(timezone.utc)
     stop = ledger.stops_between(row_state.grant_id, row.at, now)
     if stop is not None:
         raise LedgerError(stop)
@@ -342,9 +351,11 @@ def _ledger_row(args: argparse.Namespace) -> int:
         raise BundleError("bad_value")
     try:
         cells[2] = str(int(args.item))
-        _parse_row([cell.strip() for cell in cells])
+        row = _parse_row([cell.strip() for cell in cells])
     except ValueError as error:
         raise BundleError("bad_value") from error
+    if row is None or row.at > datetime.now(timezone.utc):
+        raise BundleError("bad_value")
     row_text = "| " + " | ".join(cells) + " |"
     if not valid_ledger_text(row_text) or has_reserved_markup(row_text):
         raise BundleError("bad_value")
