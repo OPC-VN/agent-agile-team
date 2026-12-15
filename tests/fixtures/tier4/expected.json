@@ -464,5 +464,186 @@
       "items": []
     },
     "warnings": 0
+  },
+  {
+    "ledger": "revoke-unknown-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-unknown-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-grant.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-time-suffix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-bracketed-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-outside-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "revoke-outside-spaced-kind.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "revoke-outside-hidden-prefix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "suspend-outside-nfkc-prefix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "suspend-outside-without-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "revoke-outside-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "revoke-hidden-prefix-placeholder-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-comment-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-inline-code-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-inline-code-no-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-inline-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-fenced-code-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-fenced-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
   }
 ]

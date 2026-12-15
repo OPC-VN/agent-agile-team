@@ -192,7 +192,9 @@ def test_stop_markers_outside_machine_section_warn_and_invalidate_grant() -> Non
     assert "tier4:suspend" in ledger.warnings[1]
 
 
-@pytest.mark.parametrize("example_line", ["> <!-- tier4:suspend at=<ISO>", "| <!-- tier4:suspend at=<ISO> |"])
+@pytest.mark.parametrize(
+    "example_line", ["> `<!-- tier4:suspend at=<ISO>`", "| `<!-- tier4:suspend at=<ISO>` |"]
+)
 def test_ignored_examples_cannot_hide_revocation(tmp_path: Path, example_line: str) -> None:
     path = tmp_path / "visible-revoke.md"
     original = (FIXTURES / "ok.md").read_text(encoding="utf-8")

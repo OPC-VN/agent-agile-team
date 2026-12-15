@@ -18,12 +18,13 @@ _HEADING = re.compile(r"^ {0,3}(#{1,2})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
 _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _COMMENT_OPEN = re.compile(r"<!--")
-_MARKER = re.compile(r"(?<!\\)<!--\s*(?P<prefix>tier4:)(?P<body>(?:(?!<!--|-->).)*)-->\s*")
+_MARKER = re.compile(r"(?<!\\)<!--\s*tier4:(?P<body>(?:(?!<!--|-->).)*)-->\s*")
 _MARKER_PREFIX = re.compile(r"tier4:", re.IGNORECASE)
-_REFERENCE_END = re.compile(r"<!--|-->|[`|]")
-_STOP_KIND = re.compile(r"(?:revoke|suspend)(?=\s|$)", re.IGNORECASE)
-_FIELD_VALUE = re.compile(r"(?<!\S)[a-z][a-z0-9_]*=\S+", re.IGNORECASE)
-_PLACEHOLDER_VALUE = re.compile(r"(?<!\S)[a-z][a-z0-9_]*=[^<>\s]*<[^<>]+>[^<>\s]*(?=\s|$)", re.IGNORECASE)
+_COMMENT_BOUNDARY = re.compile(r"<!--|-->")
+_REFERENCE_END = re.compile(r"[`|]")
+_STOP_KIND = re.compile(r"\s*(revoke|suspend)(?=\s|$)", re.IGNORECASE)
+_FIELD_VALUE = re.compile(r"(?<!\S)[a-z][a-z0-9_]*=(?P<value>(?:<[^<>]+>|\S)*)", re.IGNORECASE)
+_PLACEHOLDER_VALUE = re.compile(r"<[^<>]+>")
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -191,14 +192,27 @@ class Ledger:
             if row is not None:
                 self._rows.append(row)
 
-    def _warn_misplaced_stops(self, line: str, number: int) -> None:
-        for _, body in _marker_references(line):
+    def _warn_stop_bodies(
+        self, bodies: Iterator[str], number: int, *, in_comment: bool
+    ) -> None:
+        for body in bodies:
             kind = _STOP_KIND.match(body)
-            if kind is None or _PLACEHOLDER_VALUE.search(body):
+            if kind is None:
                 continue
-            self.warnings.append(f"Dòng {number}: tier4:{kind[0].lower()} nằm ngoài mục «{_MARKER_SECTION}».")
-            if _FIELD_VALUE.search(body, kind.end()):
+            self.warnings.append(f"Dòng {number}: tier4:{kind[1].lower()} nằm ngoài mục «{_MARKER_SECTION}».")
+            if in_comment or _FIELD_VALUE.search(body, kind.end()):
                 self.has_stray_stop_marker = True
+
+    def _warn_misplaced_stops(
+        self, text: str, visible: str, comments: list[tuple[int, str]], number: int
+    ) -> None:
+        self._warn_stop_bodies(_non_example_bodies(text, visible), number, in_comment=False)
+        for _, comment in comments:
+            self._warn_stop_bodies(
+                (body for _, body in _marker_references(_normalize_unicode(comment))),
+                number,
+                in_comment=True,
+            )
 
 
 def ledger_path(env: Mapping[str, str] = os.environ) -> Optional[Path]:
@@ -217,15 +231,14 @@ def load(path: Path) -> Ledger:
         raise LedgerError("bad_value") from error
 
     first_line, lines = body_lines(contents)
-    document = "\n".join(lines)
     ledger = Ledger()
-    for number, line in enumerate(contents.splitlines()[: first_line - 1], start=1):
-        ledger._warn_misplaced_stops(line, number)
+    frontmatter = contents.splitlines()[: first_line - 1]
+    for number, (visible, text, comments) in enumerate(_visible_markdown(frontmatter), start=1):
+        ledger._warn_misplaced_stops(text, visible, comments, number)
     section = ""
     approval_header_pending = False
     declared_models: list[str] = []
-    offset = 0
-    for number, (line, (visible, openers)) in enumerate(
+    for number, (line, (visible, text, comments)) in enumerate(
         zip(lines, _visible_markdown(lines)), start=first_line
     ):
         heading = _HEADING.fullmatch(visible)
@@ -235,8 +248,15 @@ def load(path: Path) -> Ledger:
             section = heading[2] if heading[1] == "##" else ""
             approval_header_pending = section == "Bảng duyệt"
         if section == _MARKER_SECTION:
-            for marker_body in _marker_bodies(document, offset, line, visible, openers):
-                ledger._add_marker(marker_body)
+            for opener, comment in comments:
+                if "tier4" not in _normalize_unicode(comment).casefold():
+                    continue
+                marker = _MARKER.fullmatch(line, opener)
+                if marker is None or not visible.startswith("- "):
+                    raise LedgerError("bad_value")
+                ledger._add_marker(marker["body"])
+            if next(_non_example_bodies(text, visible), None) is not None:
+                raise LedgerError("bad_value")
         elif section == "Lời cấp" and re.match(_MODEL_LABEL, visible):
             model = _MODEL_VALUE.match(line)
             declared_models.append(model[1] if model else "")
@@ -249,8 +269,7 @@ def load(path: Path) -> Ledger:
             elif cells is not None:
                 ledger._add_row(cells, number)
         if section != _MARKER_SECTION:
-            ledger._warn_misplaced_stops(line, number)
-        offset += len(line) + 1
+            ledger._warn_misplaced_stops(text, visible, comments, number)
 
     if approval_header_pending or any(
         grant_id not in ledger._grants for _, grant_id in ledger._revocations
@@ -283,60 +302,94 @@ def _marker_references(line: str) -> Iterator[tuple[int, str]]:
     prefixes = list(_MARKER_PREFIX.finditer(line))
     for index, prefix in enumerate(prefixes):
         end = prefixes[index + 1].start() if index + 1 < len(prefixes) else len(line)
-        body = _REFERENCE_END.split(line[prefix.end():end], maxsplit=1)[0]
+        body = line[prefix.end():end]
+        boundary = _COMMENT_BOUNDARY.search(body)
+        if boundary is not None and boundary[0] == "-->":
+            body = body[:boundary.start()]
+        else:
+            if boundary is not None:
+                body = body[:boundary.start()]
+            body = _REFERENCE_END.split(body, maxsplit=1)[0]
         yield prefix.start(), body
+
+
+def _normalize_unicode(text: str) -> str:
+    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
+    return unicodedata.normalize("NFKC", text)
 
 
 def normalize_quote(text: str) -> str:
     """Normalize Unicode, whitespace and case for comparison of grant quotes."""
-    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
-    words = unicodedata.normalize("NFKC", text).split()
+    words = _normalize_unicode(text).split()
     return " ".join(words).replace(" :", ":").casefold()
 
 
-def _visible_markdown(lines: list[str]) -> Iterator[tuple[str, list[int]]]:
-    # A sentinel before each opener survives masking only outside code and comments.
-    marked_lines = []
-    columns_by_line = []
-    for line in lines:
-        if line.lstrip().startswith((">", "|")):
-            # Quoted and table examples must not open a comment or code span
-            # that masks subsequent ledger entries.
-            marked_lines.append(line.replace("<!--", "    ").replace("`", " "))
-            columns_by_line.append([])
+def _comment_openers(line: str, masked: str) -> tuple[str, list[int]]:
+    # The sentinel before each opener survives only outside code and comments.
+    columns = [match.start() for match in _COMMENT_OPEN.finditer(line)]
+    visible = list(masked)
+    openers = []
+    for index, column in reversed(list(enumerate(columns))):
+        if visible.pop(column + index) == "!":
+            openers.append(column)
+    return "".join(visible), openers[::-1]
+
+
+def _visible_markdown(lines: list[str]) -> Iterator[tuple[str, str, list[tuple[int, str]]]]:
+    document = "\n".join(lines)
+    isolated_lines = [line.lstrip().startswith((">", "|")) for line in lines]
+    marked_lines = [
+        line.replace("<!--", "    ").replace("`", " ") if isolated else _COMMENT_OPEN.sub("!<!--", line)
+        for line, isolated in zip(lines, isolated_lines)
+    ]
+    offset = comment_end = 0
+    for line, masked, isolated in zip(lines, mask_markdown(marked_lines), isolated_lines):
+        line_end = offset + len(line)
+        if isolated and masked.lstrip().startswith((">", "|")):
+            # Scan quotes and tables locally so they cannot mask later ledger lines.
+            masked = mask_markdown([_COMMENT_OPEN.sub("!<!--", line)])[0]
+            visible, openers = _comment_openers(line, masked)
+        elif isolated:
+            visible, openers = masked, []
         else:
-            marked_lines.append(_COMMENT_OPEN.sub("!<!--", line))
-            columns_by_line.append([match.start() for match in _COMMENT_OPEN.finditer(line)])
+            visible, openers = _comment_openers(line, masked)
 
-    for columns, marked in zip(columns_by_line, mask_markdown(marked_lines)):
-        visible = list(marked)
-        openers = []
-        for index in reversed(range(len(columns))):
-            column = columns[index]
-            if visible.pop(column + index) == "!":
-                openers.append(column)
-        yield "".join(visible), openers[::-1]
+        without_comments = list(line)
+        carried = min(len(line), max(0, comment_end - offset))
+        without_comments[:carried] = " " * carried
+        comments = []
+        limit = line_end if isolated else len(document)
+        for opener in openers:
+            body_start = offset + opener + len("<!--")
+            close = document.find("-->", body_start, limit)
+            body_end = close if close >= 0 else limit
+            comment_end = close + len("-->") if close >= 0 else limit
+            stop = min(len(line), comment_end - offset)
+            without_comments[opener:stop] = " " * (stop - opener)
+            comments.append((opener, document[body_start:body_end]))
+        yield visible, "".join(without_comments), comments
+        offset = line_end + 1
 
 
-def _marker_bodies(
-    document: str, offset: int, line: str, visible: str, openers: list[int]
-) -> Iterator[str]:
-    unread = {column for column, body in _marker_references(line) if not _PLACEHOLDER_VALUE.search(body)}
-    for opener in openers:
-        start = offset + opener + len("<!--")
-        end = document.find("-->", start)
-        comment = document[start : end if end >= 0 else None]
-        if "tier4" not in comment.casefold():
+def _non_example_bodies(line: str, visible: str) -> Iterator[str]:
+    normalized = _normalize_unicode(line)
+    references = list(_marker_references(normalized))
+    if not references:
+        return
+    # With HTML comments removed from the source, a hidden prefix can only be code.
+    code_spans = [span.span() for span in re.finditer(r" +", visible)]
+    if normalized != line:
+        code_spans = [
+            (len(_normalize_unicode(line[:start])), len(_normalize_unicode(line[:end])))
+            for start, end in code_spans
+            if line[start:end].strip()
+        ]
+    for column, body in references:
+        if any(start <= column < end for start, end in code_spans) and all(
+            _PLACEHOLDER_VALUE.search(field["value"]) for field in _FIELD_VALUE.finditer(body)
+        ):
             continue
-        marker = _MARKER.fullmatch(line, opener)
-        if marker is not None and visible.startswith("- ") and marker.start("prefix") in unread:
-            unread.remove(marker.start("prefix"))
-            yield marker["body"]
-        elif not _MARKER_PREFIX.search(comment):
-            # Also catch malformed open comments that omit the colon entirely.
-            raise LedgerError("bad_value")
-    if unread:
-        raise LedgerError("bad_value")
+        yield body
 
 
 def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
@@ -350,7 +403,10 @@ def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
     fields: dict[str, str] = {}
     for part in parts[1:]:
         key, separator, value = part.partition("=")
-        if not separator or not re.fullmatch(r"[a-z][a-z0-9_]*", key) or not value or key in fields:
+        if (
+            not separator or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+            or not value or "<" in value or ">" in value or key in fields
+        ):
             raise LedgerError("bad_value")
         fields[key] = value
     if kind not in _REQUIRED_KEYS:
