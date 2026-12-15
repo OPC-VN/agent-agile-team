@@ -427,6 +427,64 @@ def test_tier4_committed_lf_verdict_also_accepts_crlf_checkout(dossier):
     assert (findings(plan), result.returncode) == ([], 0), result.stderr
 
 
+@pytest.mark.parametrize(
+    ("row_time", "markers", "verify_reason", "gate_only_reason"),
+    [
+        ("09:00", (), None, None),
+        ("09:00", ("revoke grant=G1 at=08:00",), "revoked", None),
+        ("09:00", ("revoke grant=G1 at=12:00",), "revoked", None),
+        ("09:00", ("suspend at=10:00", "resume at=11:00"), "suspended", None),
+        ("09:00", ("suspend at=09:00", "resume at=09:00"), "suspended", None),
+        ("09:00", ("suspend at=08:00", "resume at=10:00"), "suspended", None),
+        (
+            "11:00",
+            (
+                "revoke grant=G1 at=09:00",
+                f"grant id=G2 model={MODEL} granted=10:00 expires=13:00 items=2",
+            ),
+            None,
+            None,
+        ),
+        ("09:00", (), None, "expired"),
+        ("12:01", (), "bad_value", None),
+    ],
+    ids=["no-stop", "revoke-before-signing", "revoke-at-gate", "suspend-resume",
+         "stop-at-signing", "signed-while-suspended", "new-grant-after-revoke",
+         "expired-after-signing", "future-row"],
+)
+def test_tier4_verify_and_check_signing_state(
+    dossier, row_time, markers, verify_reason, gate_only_reason,
+):
+    sprint, plan, ledger = dossier
+    repo = sprint.parents[2]
+    replace(plan, GATE_AT, "2026-12-21 12:00 +07:00")
+    for key, value in [("user.name", "Tier 4 Fixture"), ("user.email", "tier4@example.invalid"),
+                       ("commit.gpgsign", "false"), ("core.autocrlf", "false")]:
+        git(repo, "config", "--local", key, value)
+    commit(repo, SPRINT.as_posix())
+    subject, _ = bundle_hash(sprint, 1)
+    append_row(sprint, ledger, at=f"2026-12-21T{row_time}:00+07:00", subject=subject)
+    if gate_only_reason == "expired":
+        replace(ledger, "expires=2027-01-14T00:00:00+07:00", "expires=2026-12-21T11:00:00+07:00")
+    for marker in markers:
+        fields = " ".join(
+            field.partition("=")[0] + f"=2026-12-21T{field.partition('=')[2]}:00+07:00"
+            if field.startswith(("at=", "granted=", "expires=")) else field
+            for field in marker.split()
+        )
+        with ledger.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"- Ghi sổ. <!-- tier4:{fields} -->\n")
+
+    result = timed_cli(repo, "verify", str(sprint), "--gate", "1", now="2026-12-21T12:00:00+07:00")
+    gate_reason = gate_only_reason or verify_reason
+    if gate_reason:
+        assert_invalid(plan, f"({gate_reason})")
+    else:
+        assert not findings(plan)
+    expected_cli = (2, verify_reason) if verify_reason else (0, "")
+    assert (result.returncode, result.stderr.partition(":")[0]) == expected_cli
+
+
 @pytest.mark.parametrize("mode", ["human", None, "delegated"])
 @pytest.mark.parametrize("prefix", [
     "duyệt  Tier 4:", "duyệt Tier 4 :", unicodedata.normalize("NFD", "duyệt Tier 4:"),
@@ -527,8 +585,8 @@ def test_tier4_checks_record_format_while_gate_is_pending(dossier):
 @pytest.mark.parametrize(
     "marker",
     [
-        "tier4:revoke grant=G1 at=2026-12-22T09:00:00Z",
-        r"tier4$\vphantom{x}$:revoke at=2026-12-22T09:00:00Z grant=G1",
+        "tier4:revoke G1 2026-12-22T09:00:00Z",
+        r"tier4$\vphantom{x}$:revoke 2026-12-22T09:00:00Z G1",
     ],
 )
 def test_tier4_rejects_stray_stop_marker_in_ledger(dossier, marker):

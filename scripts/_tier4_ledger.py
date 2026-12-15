@@ -37,6 +37,7 @@ _STOP_PATTERNS = {
     word: re.compile(f"tier4{word}|{word}{_STOP_GAP}{_STOP_VALUE}|{_STOP_VALUE}{_STOP_GAP}{word}")
     for word in STOP_WORDS
 }
+_OUTSIDE_KEY_VALUE = re.compile(r"(?<![a-z0-9])(grant|at|items|id|model|expires|granted)\s*=")
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
@@ -162,6 +163,21 @@ class Ledger:
                 effective.update(items)
         return State(True, "ok", grant.grant_id, grant.model, grant.items & effective)
 
+    def usable_at(self, row: Row, moment: datetime) -> State:
+        """Check the signing grant and any stops from signing through use."""
+        if moment.utcoffset() is None or row.at > moment:
+            return State(False, "bad_value", None, None, frozenset())
+        state = self.state_at(row.at)
+        if not state.valid:
+            return state
+        if row.item not in state.items:
+            return State(False, f"item{row.item}_not_effective", state.grant_id, state.model, frozenset())
+        assert state.grant_id is not None
+        stop = self.stops_between(state.grant_id, row.at, moment)
+        if stop is not None:
+            return State(False, stop, state.grant_id, state.model, frozenset())
+        return state
+
     def stops_between(self, grant_id: str, start: datetime, end: datetime) -> Optional[str]:
         """Find a revocation of the signing grant or any suspension in [start, end]."""
         if any(
@@ -221,7 +237,7 @@ class Ledger:
 
     def _scan_outside_stops(self, lines: list[tuple[int, str]]) -> None:
         raw = "\n".join(line for _, line in lines)
-        if has_reserved_markup(raw):
+        if has_reserved_markup(raw) or _OUTSIDE_KEY_VALUE.search(unicodedata.normalize("NFKC", raw).casefold()):
             raise LedgerError("bad_value")
         stops = outside_stop_kinds(raw)
         self.has_stray_stop_marker = bool(stops)

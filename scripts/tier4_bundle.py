@@ -42,6 +42,7 @@ _ERROR_MESSAGES = {
     ),
     "duplicate_grant": "Sổ có mã lời cấp bị trùng.",
     "empty_bundle": "Git chưa theo dõi tài liệu chính của cổng trong hồ sơ.",
+    "expired": "Lời cấp đã hết hạn tại thời điểm ký.",
     "grant_model_mismatch": "Model ở mục Lời cấp lệch dấu máy của lời cấp đầu tiên.",
     "item2_not_effective": "Việc (2) chưa có hiệu lực trong lời cấp tại thời điểm ghi dòng sổ.",
     "missing": "Không tìm được sổ duyệt. Kiểm tra --ledger hoặc OPCOS_ROOT.",
@@ -50,9 +51,10 @@ _ERROR_MESSAGES = {
     "no_grant": "Sổ thiếu dấu máy của lời cấp.",
     "no_row": "Sổ thiếu dòng việc (2) hợp lệ khớp đường dẫn và băm phán quyết.",
     "not_git": "Không tìm được kho Git chứa hồ sơ.",
-    "revoked": "Lời cấp đã bị thu hồi tại thời điểm kiểm.",
+    "not_yet": "Lời cấp chưa bắt đầu tại thời điểm ký.",
+    "revoked": "Lời cấp dùng để ký đã bị thu hồi.",
     "stray_stop_marker": "Dấu thu hồi hoặc tạm ngừng nằm ngoài mục dấu máy của sổ.",
-    "suspended": "Lời cấp đang bị tạm ngừng tại thời điểm kiểm.",
+    "suspended": "Lần tạm ngừng làm dòng đã ký mất hiệu lực.",
     "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
 }
 _EXIT_HELP = (
@@ -268,34 +270,14 @@ def _verify(args: argparse.Namespace) -> int:
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = _read_verdict_sha(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
-    now = datetime.now(timezone.utc)
-    item_not_effective = False
-    for row in reversed(rows):
-        if row.verdict_sha.lower() != verdict_sha:
-            continue
-        if row.at > now:
-            raise LedgerError("bad_value")
-        row_state = ledger.state_at(row.at)
-        if row_state.grant_id is None or row.model != row_state.model:
-            continue
-        if row_state.valid:
-            if 2 in row_state.items:
-                break
-            item_not_effective = True
-        elif row_state.reason_code in {"revoked", "suspended"} and ledger.stops_between(
-            row_state.grant_id, row.at, row.at
-        ):
-            # The range check below reports the stop even if it invalidated the signing state.
-            break
-    else:
-        raise LedgerError("item2_not_effective" if item_not_effective else "no_row")
-
-    stop = ledger.stops_between(row_state.grant_id, row.at, now)
-    if stop is not None:
-        raise LedgerError(stop)
-    current_state = ledger.state_at(now)
-    if current_state.reason_code in {"revoked", "suspended"}:
-        raise LedgerError(current_state.reason_code)
+    row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_sha), None)
+    if row is None:
+        raise LedgerError("no_row")
+    row_state = ledger.usable_at(row, datetime.now(timezone.utc))
+    if not row_state.valid:
+        raise LedgerError(row_state.reason_code)
+    if row.model != row_state.model:
+        raise LedgerError("no_row")
 
     digest, _ = bundle_hash(args.directory, args.gate)
     if row.subject_sha.lower() != digest:

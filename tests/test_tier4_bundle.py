@@ -257,15 +257,15 @@ def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("at", "model"),
+    ("at", "model", "reason"),
     [
-        ("2026-12-20T03:00:01Z", "nomodel"),
-        ("2026-12-20T02:59:59Z", "claude-fable-5-2"),
-        ("2027-01-15T03:00:01Z", "claude-fable-5-2"),
+        ("2026-12-20T03:00:01Z", "nomodel", "no_row"),
+        ("2026-12-20T02:59:59Z", "claude-fable-5-2", "item2_not_effective"),
+        ("2027-01-15T03:00:01Z", "claude-fable-5-2", "expired"),
     ],
     ids=["wrong-model", "item-not-effective", "expired-grant"],
 )
-def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, model: str) -> None:
+def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, model: str, reason: str) -> None:
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
     write_lf(verdict_path, "# Phán quyết mẫu\n")
@@ -274,9 +274,7 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
-    reason = "item2_not_effective" if at == "2026-12-20T02:59:59Z" else "no_row"
-    assert result.returncode == 2
-    assert result.stderr.startswith(reason + (":" if reason == "item2_not_effective" else ""))
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, reason)
 
 
 @pytest.mark.parametrize(
@@ -308,7 +306,7 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     write_lf(ledger, ledger.read_text(encoding="utf-8") + (
-        "\n## Ghi chú\n\nTạm ngừng. `suspend at=2026-12-22T09:00:00Z`\n"
+        "\n## Ghi chú\n\nTạm ngừng. `suspend 2026-12-22T09:00:00Z`\n"
     ))
     result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
     assert (result.returncode, result.stderr.partition(":")[0]) == (2, "stray_stop_marker")
