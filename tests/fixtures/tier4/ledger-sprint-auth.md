@@ -26,8 +26,8 @@ Chỉ thêm dòng. Mỗi dòng do chính Người duyệt Tier 4 ghi (E2 mục 3
 
 | Giờ | Việc | Việc S8 (1–5) | Phán quyết | File phán quyết | Băm phán quyết | Băm thứ được duyệt | Băm rà bảo mật | Đường + băm bản sao lưu | Tên secret + cờ «cần xoay vòng» | Mã phiên | Model thật |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-21T09:30:00+07:00 | Cổng 1 (mẫu) | 2 | Đạt | docs/plans/sprint-auth/evidence/GATE-1-VERDICT.md | 197b851a12952aeaa4c021e1ef6581f928321baedeb29b300ebeb5dc60097ae0 | c1d8861936ae09593ab31f4881026705209b514fa99238391b22154906319db7 | — | — | — | fixture-gate-1 | claude-fable-5-2 |
-| 2026-12-21T09:30:00+07:00 | Cổng 2 (mẫu) | 2 | Đạt | docs/plans/sprint-auth/evidence/GATE-2-VERDICT.md | 8c104af4290355373958e36976b969907316996a5c5289aeda0c2273187abacc | 77374b72bbccbbf78d5999c4010dde4ca269e3506a634aaf2b2416bd1c236b2c | — | — | — | fixture-gate-2 | claude-fable-5-2 |
+| 2026-12-21T09:30:00+07:00 | Cổng 1 (mẫu) | 2 | Đạt | docs/plans/sprint-auth/evidence/GATE-1-VERDICT.md | 197b851a12952aeaa4c021e1ef6581f928321baedeb29b300ebeb5dc60097ae0 | 7451f220cffa42f6f0cfd9cdbcab61b7a09c8e49f06c961c70459ff5dfa7c6d5 | — | — | — | fixture-gate-1 | claude-fable-5-2 |
+| 2026-12-21T09:30:00+07:00 | Cổng 2 (mẫu) | 2 | Đạt | docs/plans/sprint-auth/evidence/GATE-2-VERDICT.md | 8c104af4290355373958e36976b969907316996a5c5289aeda0c2273187abacc | 0de0ffee7f688722195d53bf51bd1285f7de74e3680671afd6305f78ffa6b01a | — | — | — | fixture-gate-2 | claude-fable-5-2 |
 
 ## Câu cấp mới / xác nhận lại / thu hồi / tạm ngừng
 

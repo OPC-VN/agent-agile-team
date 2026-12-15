@@ -173,6 +173,10 @@ RISK_TAGS = {"secret", "auth", "external_input", "public_api", "infra", "data_mi
 GATE1_VALUES = {"pending", "approved", "changes_requested"}
 VERDICT_VALUES = {"pending", "pass", "conditional_pass", "fail"}
 GATE_MODES = {"human", "delegated", "tier4"}  # vắng `gate_N_mode` = human
+TIER4_COMMON_MODEL_WORDS = {
+    "claude", "gpt", "gemini", "codex", "openai", "anthropic", "google", "preview", "latest",
+    "beta", "alpha", "experimental", "exp", "mini", "pro", "max", "high", "low", "medium", "thinking",
+}
 DELEGATION_FORBIDDEN_TAGS = {"secret", "auth"}  # vùng cấm duyệt thay (SPEC 7.3)
 DELEGATION_SPECIALISTS = {"security-specialist", "data-specialist", "backend-specialist", "frontend-specialist"}  # danh sách chuyên đề kiểm định (dùng chung cho roles, self-review và người duyệt thay)
 DELEGATION_RECORD = "Bản ghi duyệt thay"  # tiêu đề cấp 2 ở plan, report, sprint
@@ -2193,8 +2197,9 @@ class Engine:
     def _tier4(self, doc: Doc, gate: str, done: bool) -> None:
         """Kiểm cổng S8 việc (2) và báo điều kiện lệch đầu tiên.
 
-        Người ký trùng vai khi ô vai chứa từ cuối không thuần số của model lời cấp,
-        sau khi tách bằng _model_words. Ví dụ claude-fable-5-2 dùng từ fable.
+        Từ đặc trưng của model lời cấp là các từ do _model_words tách ra sau khi bỏ
+        từ thuần số và TIER4_COMMON_MODEL_WORDS. Ô vai có chung từ đặc trưng thì
+        trùng người ký. Tập từ đặc trưng rỗng thì không xác định được người ký.
         """
         mode_key = f"{gate}_mode"
         doc_path = doc.path.resolve()
@@ -2216,7 +2221,11 @@ class Engine:
                 risk_tags = fm.data.get("risk_tags", [])
                 if not isinstance(risk_tags, list) or any(not isinstance(tag, str) for tag in risk_tags):
                     return bad(f"risk_tags trong {path.name} phải là danh sách chuỗi")
-                tags.update(risk_tags)
+                normalized_tags = {tag.strip().casefold() for tag in risk_tags}
+                unknown_tags = normalized_tags - RISK_TAGS
+                if unknown_tags:
+                    return bad(f"risk_tags trong {path.name} có nhãn không hợp lệ: {sorted(unknown_tags)}")
+                tags.update(normalized_tags)
         except (OSError, UnicodeError, c.SubsetError):
             return bad("không đọc được risk_tags của tất cả tài liệu cùng thư mục")
         if "auth" not in tags or "secret" in tags:
@@ -2269,8 +2278,10 @@ class Engine:
         if expected != row.verdict:
             return bad(f"phán quyết '{row.verdict}' trong sổ S8 lệch giá trị của {gate}")
         moment = instant if instant is not None else day
-        state = ledger.state_at(moment)
-        if row.model != state.model:
+        gate_state = ledger.state_at(moment)
+        if not gate_state.valid:
+            return bad(f"lời cấp Tier 4 không hợp lệ ({gate_state.reason_code})")
+        if row.model != gate_state.model:
             return bad(f"model người ký trong sổ S8 khác model lời cấp tại {gate}_at")
 
         now = datetime.now(timezone.utc)
@@ -2282,21 +2293,27 @@ class Engine:
             return bad(f"dòng sổ S8 phải cùng ngày với {gate}_at")
         if row.at > (instant if instant is not None else now):
             return bad(f"dòng sổ S8 ghi sau {gate}_at hoặc sau lúc kiểm")
-        for grant_state in (state, ledger.state_at(row.at)):
-            if not grant_state.valid:
-                return bad(f"lời cấp Tier 4 không hợp lệ ({grant_state.reason_code})")
-            if 2 not in grant_state.items:
-                return bad("việc 2 chưa có hiệu lực trong lời cấp Tier 4")
+        row_state = ledger.state_at(row.at)
+        if not row_state.valid:
+            return bad(f"lời cấp Tier 4 không hợp lệ ({row_state.reason_code})")
+        if row.model != row_state.model:
+            return bad("model người ký trong sổ S8 khác model lời cấp lúc ký")
+        if 2 not in (gate_state.items & row_state.items):
+            return bad("việc 2 chưa có hiệu lực trong lời cấp Tier 4")
 
-        model_words = _model_words(row.model)
-        family = next((word for word in reversed(model_words) if not word.isdecimal()), None)
+        distinctive = {word for word in _model_words(row.model) if not word.isdecimal()} - TIER4_COMMON_MODEL_WORDS
+        if not distinctive:
+            return bad("model lời cấp Tier 4 thiếu từ đặc trưng để đối chiếu vai")
+        dyn_exec, _ = _load_dynamic_specialists(self.env)
+        checked_roles = sorted(EXECUTORS | dyn_exec | ADVISORS)
         for path, data in documents:
             roles = data.get("roles")
             if not isinstance(roles, dict):
                 continue
-            for role in ("implementer", "architect", "analyst", "qa", "advisor"):
+            for role in checked_roles:
                 slot = roles.get(role)
-                if isinstance(slot, list) and len(slot) >= 2 and isinstance(slot[1], str) and family in _model_words(slot[1]):
+                if (isinstance(slot, list) and len(slot) >= 2 and isinstance(slot[1], str)
+                        and distinctive.intersection(_model_words(slot[1]))):
                     return bad(f"model người ký trùng vai {role} trong {path.name}")
         if doc.kind in ("plan", "report", "sprint"):
             missing = self._record_gaps(doc)

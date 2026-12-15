@@ -46,13 +46,12 @@ def configure_gate(sprint, gate=1, *, value="approved", verdict=None, label="duy
     quote = f"{label} {(SPRINT / relative).as_posix()}"
     prefix = f"gate_{gate}"
     verdict_line = "" if verdict is None else f"verdict: {verdict}\n"
-    text = source.read_text(encoding="utf-8").replace("---\n", f"---\ndoc: {kind}\n", 1)
+    text = source.read_text(encoding="utf-8")
     start = text.index(f"{prefix}: pending")
     end = text.index("\n---", start)
     write_lf(file, text[:start] + (
         f"{verdict_line}{prefix}: {value}\n{prefix}_mode: tier4\n"
         f"{prefix}_at: {GATE_AT}\n{prefix}_quote: \"{quote}\"\n"
-        "roles:\n  implementer: [T2, codex-gpt-6]\n"
     ).rstrip("\n") + text[end:] + DELEGATION_RECORD)
     write_lf(sprint / relative, quote + "\n\nPhán quyết thử.\n")
     return file
@@ -71,7 +70,9 @@ def append_row(sprint, ledger, *, gate=1, at=ROW_AT, model=MODEL, verdict="Đạ
     assert result.returncode == 0, result.stderr
     row = result.stdout.strip()
     if path is not None:
-        row = row.replace(str(relative), path, 1)
+        cells = row.strip("|").split("|")
+        cells[4] = f" {path} "
+        row = "|" + "|".join(cells) + "|"
     if omit_subject:
         row = row.replace(f"| {subject} |", "| — |", 1)
     heading = "\n\n## Câu cấp mới"
@@ -84,6 +85,7 @@ def dossier(tmp_path, monkeypatch):
         if name in {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
                     "GIT_CEILING_DIRECTORIES"}:
             monkeypatch.delenv(name)
+    monkeypatch.delenv("AGENT_AGILE_TIERS", raising=False)
     monkeypatch.setattr(check, "datetime", FixtureClock)
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -151,6 +153,28 @@ def test_tier4_rejects_secret_anywhere_in_dir(dossier):
     assert_invalid(plan, "risk_tags")
 
 
+def test_tier4_rejects_capitalized_secret_in_dir(dossier):
+    sprint, plan, ledger = dossier
+    write_lf(sprint / "NOTES.md", "---\nrisk_tags: [\" Secret \"]\n---\n")
+    append_row(sprint, ledger)
+    assert_invalid(plan, "không có secret")
+
+
+def test_tier4_accepts_capitalized_auth_tag(dossier):
+    sprint, plan, ledger = dossier
+    replace(plan, "risk_tags: [auth]", "risk_tags: [AUTH]")
+    replace(sprint / "SPEC.md", "risk_tags: [auth]", "risk_tags: []")
+    append_row(sprint, ledger)
+    assert not findings(plan)
+
+
+def test_tier4_rejects_unknown_risk_tag_in_dir(dossier):
+    sprint, plan, ledger = dossier
+    write_lf(sprint / "NOTES.md", "---\nrisk_tags: [unknown]\n---\n")
+    append_row(sprint, ledger)
+    assert_invalid(plan, "risk_tags trong NOTES.md")
+
+
 @pytest.mark.parametrize("target", ["gate_2", "verdict"])
 def test_tier4_rejects_conditional_pass(dossier, target):
     sprint, _, _ = dossier
@@ -182,6 +206,13 @@ def test_tier4_row_sha_mismatch(dossier):
     assert_invalid(plan, "băm")
 
 
+def test_tier4_verdict_first_line_mismatch(dossier):
+    sprint, plan, ledger = dossier
+    replace(sprint / VERDICT.format(1), "duyệt Tier 4:", "Tier 4 approval:")
+    append_row(sprint, ledger)
+    assert_invalid(plan, "dòng đầu evidence/GATE-1-VERDICT.md lệch gate_1_quote")
+
+
 def test_tier4_row_of_other_gate_rejected(dossier):
     sprint, plan, ledger = dossier
     append_row(sprint, ledger, path=(SPRINT / VERDICT.format(2)).as_posix())
@@ -207,6 +238,66 @@ def test_tier4_signer_is_advisor(dossier, model):
     write_lf(sprint / "NOTES.md", f"---\nroles:\n  advisor: [T1, {model}]\n---\n")
     append_row(sprint, ledger)
     assert_invalid(plan, "advisor")
+
+
+def test_tier4_signer_is_researcher(dossier):
+    sprint, plan, ledger = dossier
+    write_lf(sprint / "NOTES.md", f"---\nroles:\n  researcher: [T2, {MODEL}]\n---\n")
+    append_row(sprint, ledger)
+    assert_invalid(plan, "researcher")
+
+
+def test_tier4_signer_is_dynamic_executor(dossier, tmp_path, monkeypatch):
+    sprint, plan, ledger = dossier
+    tiers = tmp_path / "tiers.json"
+    write_lf(tiers, '{"roles": {"sample-specialist": {"category": "agile_specialist", "group": "executor"}}}')
+    monkeypatch.setenv("AGENT_AGILE_TIERS", str(tiers))
+    write_lf(sprint / "NOTES.md", f"---\nroles:\n  sample-specialist: [T2, {MODEL}]\n---\n")
+    append_row(sprint, ledger)
+    assert_invalid(plan, "sample-specialist")
+
+
+@pytest.mark.parametrize("granted_model", [f"{MODEL}-preview", f"{MODEL}[1m]"])
+def test_tier4_grant_model_suffix_does_not_hide_advisor(dossier, granted_model):
+    sprint, plan, ledger = dossier
+    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
+    write_lf(sprint / "NOTES.md", f"---\nroles:\n  advisor: [T1, {MODEL}]\n---\n")
+    append_row(sprint, ledger, model=granted_model)
+    assert_invalid(plan, "advisor")
+
+
+@pytest.mark.parametrize("granted_model", ["123", "claude-preview"])
+def test_tier4_grant_model_needs_distinctive_word(dossier, granted_model):
+    sprint, plan, ledger = dossier
+    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
+    append_row(sprint, ledger, model=granted_model)
+    assert_invalid(plan, "từ đặc trưng")
+
+
+def test_tier4_allows_different_execution_model(dossier):
+    sprint, plan, ledger = dossier
+    write_lf(sprint / "NOTES.md", "---\nroles:\n  implementer: [T2, gpt-6.2-sol]\n---\n")
+    append_row(sprint, ledger)
+    assert not findings(plan)
+
+
+@pytest.mark.parametrize(("model", "expected_point"), [(MODEL, "gate_1_at"), ("claude-opus-4-8", "lúc ký")])
+def test_tier4_regrant_checks_model_at_both_times(dossier, model, expected_point):
+    sprint, plan, ledger = dossier
+    marker = f"- Hiệu lực việc 2. <!-- tier4:effective items=2 at={EFFECTIVE_AT} -->\n"
+    replace(ledger, marker, marker + (
+        "- Cấp lại. <!-- tier4:grant id=G2 model=claude-opus-4-8"
+        " granted=2026-12-21T09:45:00+07:00 expires=2027-01-15T00:00:00+07:00 items=2 -->\n"
+    ))
+    append_row(sprint, ledger, model=model)
+    assert_invalid(plan, expected_point)
+
+
+def test_tier4_not_yet_granted_reports_grant_state(dossier):
+    sprint, plan, ledger = dossier
+    replace(plan, GATE_AT, "2026-12-14 10:00 +07:00")
+    append_row(sprint, ledger, at="2026-12-14T09:30:00+07:00")
+    assert_invalid(plan, "lời cấp Tier 4 không hợp lệ (not_yet)")
 
 
 def test_tier4_expired_grant(dossier):
@@ -275,6 +366,7 @@ def test_tier4_row_without_subject_sha(dossier):
 def test_tier4_gate_at_in_future(dossier):
     sprint, plan, ledger = dossier
     replace(plan, GATE_AT, "2027-01-17 10:00 +07:00")
+    replace(ledger, "expires=2027-01-14T00:00:00+07:00", "expires=2027-01-18T00:00:00+07:00")
     append_row(sprint, ledger)
     assert_invalid(plan, "tương lai")
 
@@ -283,6 +375,12 @@ def test_tier4_row_at_after_gate_at(dossier):
     sprint, plan, ledger = dossier
     append_row(sprint, ledger, at="2026-12-21T10:30:00+07:00")
     assert_invalid(plan, "sau")
+
+
+def test_tier4_row_other_day(dossier):
+    sprint, plan, ledger = dossier
+    append_row(sprint, ledger, at="2026-12-20T12:00:00+07:00")
+    assert_invalid(plan, "dòng sổ S8 phải cùng ngày với gate_1_at")
 
 
 def test_tier4_old_verdict_name_rejected(dossier):
@@ -346,3 +444,15 @@ def test_tier4_tail_when_outside_git(dossier, tmp_path, monkeypatch, under_docs)
     plan = outside / "PLAN.md"
     assert not findings(plan)
     assert_mode_valid(plan)
+
+
+def test_tier4_sprint_auth_fixture_has_no_findings(dossier):
+    sprint, _, ledger = dossier
+    configure_gate(sprint, 2, value="pass", verdict="pass")
+    shutil.copyfile(TIER4 / "ledger-sprint-auth.md", ledger)
+    for gate in (1, 2):
+        relative = VERDICT.format(gate)
+        shutil.copyfile(TIER4 / "sprint-auth" / relative, sprint / relative)
+    report = check.check_paths([sprint])
+    assert not report.errors
+    assert [f.render() for f in report.findings] == []
