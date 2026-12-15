@@ -11,21 +11,48 @@ from pathlib import Path, PurePosixPath
 from typing import Optional
 
 from _common import mask_markdown
-from _tier4_ledger import LedgerError, Row, _parse_row, ledger_path, load
+from _tier4_ledger import LedgerError, _parse_row, ledger_path, load, verdict_sha256
 
 _GATE_DOCS = {1: "PLAN.md", 2: "REPORT.md"}
 _VERDICT_FILE = re.compile(r"(?:GATE-\d+-VERDICT|gate-\d+-verdict)\.md")
 _HEADING_2 = re.compile(r"^ {0,3}##(?:[ \t]+(.*?))?[ \t]*$")
 _APPROVAL_HEADING = "Bản ghi duyệt thay"
+_APPROVAL_DOCS = {"PLAN.md", "REPORT.md", "SPRINT.md"}
+_APPROVAL_LABEL = re.compile(r"^ {0,3}- [ \t]*\*\*[^*:\s][^*:]*:\*\*")
 _DASH = "—"
+_ERROR_MESSAGES = {
+    "bad_path": "Đường dẫn file phán quyết phải nằm trong một kho Git.",
+    "bad_value": "Dữ liệu sổ hoặc tham số có giá trị sai hay không đọc được.",
+    "dirty_bundle": (
+        "Hồ sơ có thay đổi chưa ghi vào Git, không đọc được từ Git hoặc có nội dung "
+        "ngoài khuôn trong mục Bản ghi duyệt thay."
+    ),
+    "duplicate_grant": "Sổ có mã lời cấp bị trùng.",
+    "empty_bundle": "Git chưa theo dõi tài liệu chính của cổng trong hồ sơ.",
+    "grant_model_mismatch": "Model ở mục Lời cấp lệch dấu máy của lời cấp đầu tiên.",
+    "item2_not_effective": "Việc (2) chưa có hiệu lực trong lời cấp tại thời điểm ghi dòng sổ.",
+    "missing": "Không tìm được sổ duyệt. Kiểm tra --ledger hoặc OPCOS_ROOT.",
+    "missing_key": "Dấu máy trong sổ thiếu trường bắt buộc.",
+    "missing_verdict": "Không có file phán quyết",
+    "no_grant": "Sổ thiếu dấu máy của lời cấp.",
+    "no_row": "Sổ thiếu dòng việc (2) hợp lệ khớp đường dẫn và băm phán quyết.",
+    "not_git": "Không tìm được kho Git chứa hồ sơ.",
+    "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
+}
+_EXIT_HELP = (
+    "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
+    "3 đường dẫn file phán quyết của ledger-row không hợp lệ. "
+    "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài dòng nhãn hoặc dòng trống."
+)
 
 
 class BundleError(Exception):
     """Bundle failure with a stable reason code for the CLI."""
 
-    def __init__(self, reason_code: str) -> None:
+    def __init__(self, reason_code: str, context: str = "") -> None:
         super().__init__(reason_code)
         self.reason_code = reason_code
+        self.context = context
 
 
 def _git(directory: Path, *args: str, reason: str = "dirty_bundle") -> bytes:
@@ -98,9 +125,8 @@ def bundle_files(sprint_dir: Path, gate: int) -> list[str]:
     return _bundle_files(root, sprint, gate)
 
 
-def normalize_doc(text: str, gate: int) -> str:
-    """Ignore the current gate's recorded metadata and delegated approval section."""
-    # Retain the original line endings after CRLF normalization, including EOF at a cut.
+def normalize_doc(text: str, gate: int, *, approval_record: bool = True) -> str:
+    """Ignore recorded gate metadata and, for sprint gate documents, the approval record."""
     lines = text.replace("\r\n", "\n").split("\n")
     line_count = len(lines)
     prefix = f"gate_{gate}"
@@ -112,30 +138,53 @@ def normalize_doc(text: str, gate: int) -> str:
     if lines[0].removeprefix("\ufeff").rstrip() == "---":
         end = next((i for i in range(1, line_count) if lines[i].rstrip() == "---"), 0)
         if end:
-            for i, line in enumerate(lines[: end + 1]):
+            for line in lines[: end + 1]:
                 key, separator, _ = line.partition(":")
                 if not separator or key.rstrip() not in ignored:
-                    output.append(line + ("\n" if i < line_count - 1 else ""))
+                    output.append(line)
             end += 1
 
+    if not approval_record:
+        return "\n".join(output + lines[end:])
+
     skipping = False
-    for i, visible in enumerate(mask_markdown(lines[end:]), start=end):
+    record_tail: list[str] = []
+    for line, visible in zip(lines[end:], mask_markdown(lines[end:])):
         heading = _HEADING_2.fullmatch(visible)
         if heading:
             title = re.sub(r"[ \t]+#+$", "", heading[1] or "").strip()
-            skipping = title == _APPROVAL_HEADING
-        if not skipping:
-            output.append(lines[i] + ("\n" if i < line_count - 1 else ""))
-    return "".join(output)
+            if title == _APPROVAL_HEADING:
+                while output and not output[-1].strip():
+                    output.pop()
+                record_tail.clear()
+                skipping = True
+                continue
+            if skipping:
+                if output:
+                    output.extend(record_tail)
+                skipping = False
+        if skipping:
+            if not line.strip():
+                record_tail.append(line)
+            elif _APPROVAL_LABEL.match(line):
+                record_tail.clear()
+            else:
+                raise BundleError("dirty_bundle")
+        else:
+            output.append(line)
+
+    while output and not output[-1].strip():
+        output.pop()
+    return "\n".join(output) + ("\n" if output else "")
 
 
-def _file_hash(path: str, data: bytes, gate: int) -> str:
+def _file_hash(path: PurePosixPath, data: bytes, gate: int) -> str:
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return sha256(data).hexdigest()
-    if PurePosixPath(path).suffix.lower() == ".md":
-        text = normalize_doc(text, gate)
+    if path.suffix.lower() == ".md":
+        text = normalize_doc(text, gate, approval_record=path.as_posix() in _APPROVAL_DOCS)
     else:
         text = text.replace("\r\n", "\n")
     return sha256(text.encode("utf-8")).hexdigest()
@@ -150,7 +199,7 @@ def bundle_hash(sprint_dir: Path, gate: int) -> tuple[str, list[tuple[str, str]]
         raise BundleError("dirty_bundle")
     revision = head.decode("ascii")
     manifest = [
-        (path, _file_hash(path, _git(root, "show", f"{revision}:{path}"), gate))
+        (path, _file_hash(PurePosixPath(path).relative_to(sprint), _git(root, "show", f"{revision}:{path}"), gate))
         for path in files
     ]
     if _git(root, "rev-parse", "--verify", "HEAD").strip() != head:
@@ -180,20 +229,24 @@ def _verify(args: argparse.Namespace) -> int:
     ledger = load(_used_ledger(args.ledger))
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
-    verdict_sha = sha256((root / verdict).read_bytes()).hexdigest()
-    rows: list[Row] = ledger.rows_for(2, verdict.as_posix())
+    verdict_sha = _read_verdict_sha(root / verdict)
+    rows = ledger.rows_for(2, verdict.as_posix())
+    item_not_effective = False
     for row in reversed(rows):
         if row.verdict_sha.lower() != verdict_sha:
             continue
         state = ledger.state_at(row.at)
-        if state.valid and 2 in state.items and row.model == state.model:
-            break
+        if state.valid and row.model == state.model:
+            if 2 in state.items:
+                break
+            item_not_effective = True
     else:
-        raise LedgerError("no_row")
+        raise LedgerError("item2_not_effective" if item_not_effective else "no_row")
 
     digest, _ = bundle_hash(args.directory, args.gate)
     if row.subject_sha.lower() != digest:
         print(f"expected={row.subject_sha} actual={digest}")
+        print("bundle_mismatch: Băm hồ sơ hiện tại lệch băm ghi trong sổ.", file=sys.stderr)
         return 1
     print(row.verdict)
     return 0
@@ -201,9 +254,17 @@ def _verify(args: argparse.Namespace) -> int:
 
 def _ledger_lint(args: argparse.Namespace) -> int:
     ledger = load(_used_ledger(args.ledger))
+    print(f"Số cảnh báo: {len(ledger.warnings)}")
     for warning in ledger.warnings:
         print(warning)
     return 0
+
+
+def _read_verdict_sha(path: Path) -> str:
+    try:
+        return verdict_sha256(path.read_bytes())
+    except FileNotFoundError as error:
+        raise BundleError("missing_verdict", str(path)) from error
 
 
 def _ledger_row(args: argparse.Namespace) -> int:
@@ -211,11 +272,10 @@ def _ledger_row(args: argparse.Namespace) -> int:
         verdict = args.verdict_file.resolve()
         root = _repo_root(verdict.parent)
         rel = verdict.relative_to(root).as_posix()
-    except (BundleError, OSError, RuntimeError, ValueError):
-        print("bad_path", file=sys.stderr)
-        return 3
+    except (BundleError, OSError, RuntimeError, ValueError) as error:
+        raise BundleError("bad_path") from error
 
-    verdict_sha = sha256(verdict.read_bytes()).hexdigest()
+    verdict_sha = _read_verdict_sha(verdict)
     cells = [
         args.at, args.task, str(args.item), args.verdict, rel,
         verdict_sha, args.subject_sha,
@@ -237,39 +297,46 @@ def _ledger_row(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog=_EXIT_HELP)
     commands = parser.add_subparsers(dest="command", required=True)
-    hash_parser = commands.add_parser("hash")
-    verify_parser = commands.add_parser("verify")
+    hash_parser = commands.add_parser("hash", help="Tính băm hồ sơ đã ghi vào Git.", epilog=_EXIT_HELP)
+    verify_parser = commands.add_parser("verify", help="Đối chiếu hồ sơ với dòng sổ đã ký.", epilog=_EXIT_HELP)
     for command in (hash_parser, verify_parser):
-        command.add_argument("directory", type=Path)
-        command.add_argument("--gate", required=True, type=int, choices=(1, 2))
-    hash_parser.add_argument("--manifest", action="store_true")
+        command.add_argument("directory", type=Path, help="Thư mục chứa hồ sơ sprint.")
+        command.add_argument("--gate", required=True, type=int, choices=(1, 2), help="Số thứ tự cổng cần kiểm.")
+    hash_parser.add_argument("--manifest", action="store_true", help="In băm và đường dẫn của từng file.")
     hash_parser.set_defaults(handler=_print_hash)
-    verify_parser.add_argument("--ledger", type=Path)
+    ledger_help = "Đường dẫn sổ duyệt, mặc định tra theo OPCOS_ROOT."
+    verify_parser.add_argument("--ledger", type=Path, help=ledger_help)
     verify_parser.set_defaults(handler=_verify)
 
-    lint_parser = commands.add_parser("ledger-lint")
-    lint_parser.add_argument("--ledger", type=Path)
+    lint_parser = commands.add_parser("ledger-lint", help="Kiểm cú pháp sổ và in cảnh báo.", epilog=_EXIT_HELP)
+    lint_parser.add_argument("--ledger", type=Path, help=ledger_help)
     lint_parser.set_defaults(handler=_ledger_lint)
 
-    row_parser = commands.add_parser("ledger-row")
-    for option in ("--at", "--task", "--subject-sha", "--session", "--model"):
-        row_parser.add_argument(option, required=True)
-    row_parser.add_argument("--item", type=int, choices=range(1, 6), required=True)
-    row_parser.add_argument("--verdict", choices=("Đạt", "Không đạt"), required=True)
-    row_parser.add_argument("--verdict-file", type=Path, required=True)
-    row_parser.add_argument("--security-sha")
+    row_parser = commands.add_parser("ledger-row", help="In một dòng để người ký ghi vào sổ.", epilog=_EXIT_HELP)
+    row_parser.add_argument("--at", required=True, help="Thời điểm ký theo ISO 8601 có múi giờ.")
+    row_parser.add_argument("--task", required=True, help="Tên việc được duyệt.")
+    row_parser.add_argument("--subject-sha", required=True, help="Băm SHA-256 của thứ được duyệt.")
+    row_parser.add_argument("--session", required=True, help="Mã phiên của người ký.")
+    row_parser.add_argument("--model", required=True, help="Model thực tế của người ký.")
+    row_parser.add_argument("--item", type=int, choices=range(1, 6), required=True, help="Số thứ tự việc trong S8.")
+    row_parser.add_argument("--verdict", choices=("Đạt", "Không đạt"), required=True, help="Kết luận của người ký.")
+    row_parser.add_argument("--verdict-file", type=Path, required=True, help="Đường dẫn file phán quyết trong kho Git.")
+    row_parser.add_argument("--security-sha", help="Băm SHA-256 của bản rà bảo mật nếu có.")
     row_parser.set_defaults(handler=_ledger_row)
 
     args = parser.parse_args(argv)
     try:
         return args.handler(args)
     except (BundleError, LedgerError) as error:
-        print(error.reason_code, file=sys.stderr)
+        code = error.reason_code
+        context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
+        print(f"{code}: {_ERROR_MESSAGES[code]}{context}", file=sys.stderr)
+        return 3 if code == "bad_path" else 2
     except (OSError, UnicodeError):
-        print("bad_value", file=sys.stderr)
-    return 2
+        print("io_error: Không đọc hoặc ghi được dữ liệu kiểm.", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

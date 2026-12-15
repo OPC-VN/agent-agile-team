@@ -27,7 +27,6 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from hashlib import sha256
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2276,7 +2275,7 @@ class Engine:
         except tier4_ledger.LedgerError as exc:
             return bad(f"không đọc được sổ S8 ({exc.reason_code})")
         rel_tail = _tier4_verdict_tail(verdict)
-        digest = sha256(verdict_bytes).hexdigest()
+        digest = tier4_ledger.verdict_sha256(verdict_bytes)
         row = next((row for row in reversed(ledger.rows_for(2, rel_tail))
                     if row.verdict_sha.lower() == digest and re.fullmatch(r"[0-9a-fA-F]{64}", row.subject_sha)), None)
         if row is None:
@@ -2334,11 +2333,30 @@ class Engine:
         Cổng `delegated` còn mở cũng chuyển người khi có `rules` mà `delegation.files` rỗng.
         Mỗi lý do báo một lần cho mỗi tài liệu."""
         mode = doc.data.get(f"{gate}_mode")
-        floor = sorted(set(self._declared_files(doc)) & (set(rules.FLOOR_FILES) | set(rules.FLOOR_ZONES)))
-        if floor and (doc.path.resolve(), "route-floor") not in self.delegation_flagged:
+        declared = set(self._declared_files(doc.raw))
+        unreadable = []
+        if doc.kind == "report" or not declared:
+            for name in ("PLAN.md", "SPRINT.md"):
+                if name == doc.path.name:
+                    continue
+                try:
+                    _, lines = c.body_lines(c.read_text(doc.path.with_name(name)))
+                except FileNotFoundError:
+                    continue
+                except (OSError, UnicodeError):
+                    unreadable.append(name)
+                else:
+                    declared.update(self._declared_files(lines))
+        floor = sorted(declared & (set(rules.FLOOR_FILES) | set(rules.FLOOR_ZONES)))
+        reasons = []
+        if floor:
+            reasons.append(f"bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng ({', '.join(floor)})")
+        if unreadable:
+            reasons.append(f"không đọc được khai báo file trong {', '.join(unreadable)}")
+        if reasons and (doc.path.resolve(), "route-floor") not in self.delegation_flagged:
             self.delegation_flagged.add((doc.path.resolve(), "route-floor"))
             self.add(doc.path, doc.key_line(f"{gate}_mode"), "gate-route-floor",
-                     f"{gate}_mode: {mode} nhưng bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng ({', '.join(floor)}) — "
+                     f"{gate}_mode: {mode} nhưng {' và '.join(reasons)} — "
                      "chuyển cổng người, trình lời khuyến nghị")
         tags, block = doc.data.get("risk_tags"), doc.data.get("delegation")
         if (mode == "delegated" and not done and isinstance(tags, list) and "rules" in tags
@@ -2350,10 +2368,10 @@ class Engine:
                      "chuyển cổng người, trình lời khuyến nghị")
 
     @staticmethod
-    def _declared_files(doc: Doc) -> list:
+    def _declared_files(lines: list[str]) -> list[str]:
         """File ở cột đầu của bảng dưới mục 'File luật và file sàn cứng sẽ chạm' (đường nằm trong dấu huyền)."""
         out, inside = [], False
-        for line in doc.raw:
+        for line in lines:
             if line.startswith("## "):
                 inside = lab.contains(line[3:], "heading.floor_files")
                 continue

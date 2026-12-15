@@ -14,7 +14,9 @@ import pytest
 
 import check
 from conftest import FIXTURES, run_script, write_lf
-from test_check import DELEGATION_RECORD, delegate_plan, make_sprint
+from test_check import DELEGATION_RECORD, delegate_plan, delegate_report, make_sprint
+from test_tier4_bundle import commit, git
+from tier4_bundle import bundle_hash
 
 TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/sprint-auth")
@@ -24,6 +26,10 @@ GATE_AT = "2026-12-21 10:00 +07:00"
 ROW_AT = "2026-12-21T09:30:00+07:00"
 EFFECTIVE_AT = "2026-12-20T10:00:00+07:00"
 RULE = "gate-tier4-invalid"
+FLOOR_TABLE = (
+    "\n## File luật và file sàn cứng sẽ chạm\n\n"
+    "| File | Phạm vi |\n| --- | --- |\n| `method/agile.md` | Mẫu |\n"
+)
 
 
 class FixtureClock(datetime):
@@ -353,6 +359,50 @@ def test_tier4_floor_file_routes_to_human(dossier):
     assert len(hits) == 1
     assert "gate_1_mode: tier4" in hits[0].render()
     assert not findings(plan)
+
+
+@pytest.mark.parametrize("source", ["PLAN.md", "SPRINT.md"])
+def test_tier4_gate2_floor_in_plan_routes_to_human(dossier, source):
+    sprint, _, ledger = dossier
+    declarations = sprint / source
+    original = declarations.read_text(encoding="utf-8") if declarations.exists() else "# Sprint mẫu\n"
+    write_lf(declarations, original + FLOOR_TABLE)
+    report = configure_gate(sprint, 2, value="pass", verdict="pass")
+    append_row(sprint, ledger, gate=2)
+    assert not findings(report)
+    (hit,) = findings(report, "gate-route-floor")
+    assert hit.line == check.load_doc(report).key_line("gate_2_mode")
+    assert "method/agile.md" in hit.message
+
+
+def test_delegated_gate2_floor_in_plan_routes_to_human(tmp_path):
+    sprint = make_sprint(tmp_path)
+    delegate_report(sprint)
+    plan = sprint / "PLAN.md"
+    report = sprint / "REPORT.md"
+    write_lf(plan, plan.read_text(encoding="utf-8") + FLOOR_TABLE)
+    (hit,) = findings(report, "gate-route-floor")
+    assert "gate_2_mode: delegated" in hit.message
+    assert "method/agile.md" in hit.message
+
+
+def test_tier4_committed_lf_verdict_also_accepts_crlf_checkout(dossier):
+    sprint, plan, ledger = dossier
+    repo = sprint.parents[2]
+    git(repo, "config", "--local", "user.name", "Tier 4 Fixture")
+    git(repo, "config", "--local", "user.email", "tier4@example.invalid")
+    git(repo, "config", "--local", "commit.gpgsign", "false")
+    git(repo, "config", "--local", "core.autocrlf", "false")
+    # The approval record in the bundle uses labeled list entries.
+    replace(plan, "- Lời cấp:", "- **Lời cấp:**")
+    commit(repo, SPRINT.as_posix())
+    subject, _ = bundle_hash(sprint, 1)
+    append_row(sprint, ledger, subject=subject)
+    verdict = sprint / VERDICT.format(1)
+    verdict.write_bytes(verdict.read_bytes().replace(b"\n", b"\r\n"))
+
+    result = run_script("tier4_bundle.py", "verify", str(sprint), "--gate", "1", cwd=repo)
+    assert (findings(plan), result.returncode) == ([], 0), result.stderr
 
 
 @pytest.mark.parametrize("mode", ["human", None, "delegated"])

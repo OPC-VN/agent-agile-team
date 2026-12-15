@@ -163,10 +163,8 @@ def test_malformed_ledger_fails_closed(
 @pytest.mark.parametrize(
     "example_line",
     [
-        "- Mẫu `<!-- tier4:example -->`",
-        "- Mẫu ``<!-- tier4:example -->``",
         "Mẫu `<!-- tier4:example -->` ở trong đoạn văn.",
-        "~~~md\n- Mẫu <!-- TIER4 :example -->\n~~~",
+        "Mẫu ``<!-- tier4:example -->`` ở trong đoạn văn.",
     ],
 )
 def test_inline_examples_do_not_become_markers(tmp_path: Path, example_line: str) -> None:
@@ -175,6 +173,20 @@ def test_inline_examples_do_not_become_markers(tmp_path: Path, example_line: str
     with path.open("w", encoding="utf-8", newline="\n") as stream:
         stream.write(original + f"\n{example_line}\n")
     assert load(path).state_at(date(2026, 12, 17)).valid
+
+
+@pytest.mark.parametrize("name", ["revoke-code-span.md", "suspend-code-fence.md"])
+def test_hidden_list_marker_fails_closed(name: str) -> None:
+    with pytest.raises(LedgerError, match="bad_value"):
+        load(FIXTURES / name)
+
+
+def test_stop_markers_outside_machine_section_warn() -> None:
+    ledger = load(FIXTURES / "stop-outside-section.md")
+    assert ledger.state_at(date(2026, 12, 21)).valid
+    assert len(ledger.warnings) == 2
+    assert "tier4:revoke" in ledger.warnings[0]
+    assert "tier4:suspend" in ledger.warnings[1]
 
 
 @pytest.mark.parametrize("example_line", ["> <!-- tier4:example", "| <!-- tier4:example |"])

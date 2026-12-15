@@ -32,7 +32,8 @@ RESEARCH_HEADINGS = (
     "Đã đọc, không xác minh được",
 )
 # Băm tệp rào `skills/intake/references/agile.md` tại bf55e60; sửa tệp rào có lý do thì đổi băm cùng commit.
-INTAKE_AGILE_SHA256 = "67fbafd2a027dfc20747c8548650fd948cab3b303456b392b5b036a8a0ac9448"
+# SPR-206 TK6 2026-12-15: thêm câu ngoại lệ S8 việc (2) theo chữ chủ máy gật ở Cổng 1 — ghim lại băm.
+INTAKE_AGILE_SHA256 = "a015a3d1a3d9d3fb27efc0c5e845c6e092b1ebd5ae547de4ed8a3d1532529d94"
 
 
 def read(rel: str) -> str:

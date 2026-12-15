@@ -12,11 +12,12 @@ import pytest
 
 from _tier4_ledger import load
 from conftest import FIXTURES, run_script, write_lf
-from tier4_bundle import _git, bundle_files, bundle_hash, normalize_doc
+from tier4_bundle import BundleError, _git, bundle_files, bundle_hash, normalize_doc
 
 TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/s")
 VERDICT = SPRINT / "evidence/GATE-1-VERDICT.md"
+APPROVAL_RECORD = "## Bản ghi duyệt thay\n\n- **Phương án chọn:** giữ phương án đã duyệt.\n"
 
 
 @pytest.fixture(autouse=True)
@@ -95,7 +96,7 @@ def test_bundle_stable_under_gate_keys(sprint: Path, tmp_path: Path) -> None:
         "gate_1_note: checked\nverdict: approved",
     )
     updated = updated.replace("gate_1_at: null", "gate_1_at: 2026-12-20T03:00:01Z")
-    updated = updated.replace("## Cách kiểm", "## Bản ghi duyệt thay\n\nMẫu duyệt.\n\n## Cách kiểm")
+    updated = updated.replace("## Cách kiểm", APPROVAL_RECORD + "\n## Cách kiểm")
     plan.write_bytes(updated.replace("\n", "\r\n").encode("utf-8"))
     write_lf(tmp_path / VERDICT, "# Phán quyết mẫu\n")
     commit(tmp_path, SPRINT.as_posix())
@@ -105,8 +106,25 @@ def test_bundle_stable_under_gate_keys(sprint: Path, tmp_path: Path) -> None:
 
 def test_normalize_doc_preserves_heading_example_and_final_newline() -> None:
     example = "```md\n## Bản ghi duyệt thay\nVí dụ.\n```\n"
-    actual = "## Bản ghi duyệt thay\nĐược duyệt.\n### Chi tiết\nĐã đối chiếu."
-    assert normalize_doc(example + actual, 1) == example
+    assert normalize_doc(example + "\n" + APPROVAL_RECORD, 1) == example
+
+
+@pytest.mark.parametrize("injected", ["### TK10 — đổi quyền X", "Đổi quyền X.", "```"])
+def test_normalize_doc_rejects_non_record_content(injected: str) -> None:
+    with pytest.raises(BundleError, match="dirty_bundle"):
+        normalize_doc(APPROVAL_RECORD + f"{injected}\n", 1)
+
+
+def test_bundle_keeps_approval_heading_in_other_files(sprint: Path, tmp_path: Path) -> None:
+    spec = sprint / "SPEC.md"
+    original = spec.read_text(encoding="utf-8") + "\n" + APPROVAL_RECORD
+    write_lf(spec, original)
+    commit(tmp_path, (SPRINT / spec.name).as_posix())
+    baseline = bundle_hash(sprint, 1)
+
+    write_lf(spec, original.replace("giữ phương án đã duyệt", "đổi quyền X"))
+    commit(tmp_path, (SPRINT / spec.name).as_posix())
+    assert bundle_hash(sprint, 1) != baseline
 
 
 def test_bundle_changes_on_other_byte(sprint: Path, tmp_path: Path) -> None:
@@ -156,7 +174,7 @@ def test_bundle_hashes_non_utf8_markdown_as_raw_bytes(sprint: Path, tmp_path: Pa
     assert dict(manifest)[evidence.as_posix()] == sha256(data).hexdigest()
 
 
-@pytest.mark.parametrize("scenario", ["match", "mismatch", "changed-verdict"])
+@pytest.mark.parametrize("scenario", ["match", "mismatch", "changed-verdict", "record-at-eof", "missing-verdict"])
 def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
@@ -166,9 +184,14 @@ def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     args = ("verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
-    if scenario == "match":
+    if scenario in {"match", "record-at-eof"}:
+        if scenario == "record-at-eof":
+            plan = sprint / "PLAN.md"
+            original = plan.read_text(encoding="utf-8")
+            write_lf(plan, original + "\n" + APPROVAL_RECORD + "\n \n")
+            commit(tmp_path, (SPRINT / plan.name).as_posix())
         result = cli(tmp_path, *args)
-        assert result.returncode == 0, result.stderr
+        assert result.returncode == 0, result.stdout + result.stderr
         assert result.stdout.splitlines() == [str(ledger), "Đạt"]
     elif scenario == "mismatch":
         write_lf(sprint / "evidence/new.txt", "Bằng chứng mới.\n")
@@ -177,10 +200,16 @@ def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
         result = cli(tmp_path, *args)
         assert result.returncode == 1
         assert result.stdout.splitlines() == [str(ledger), f"expected={digest} actual={actual}"]
-    else:
+    elif scenario == "changed-verdict":
         write_lf(verdict_path, "# Phán quyết đã đổi\n")
         result = cli(tmp_path, *args)
-        assert (result.returncode, result.stderr.strip()) == (2, "no_row")
+        assert (result.returncode, result.stderr.partition(":")[0]) == (2, "no_row")
+    else:
+        verdict_path.unlink()
+        result = cli(tmp_path, *args)
+        assert result.returncode == 2
+        assert result.stderr.startswith("missing_verdict: Không có file phán quyết")
+        assert verdict_path.name in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -201,7 +230,9 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
-    assert (result.returncode, result.stderr.strip()) == (2, "no_row")
+    reason = "item2_not_effective" if at == "2026-12-20T02:59:59Z" else "no_row"
+    assert result.returncode == 2
+    assert result.stderr.startswith(reason + (":" if reason == "item2_not_effective" else ""))
 
 
 def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:
@@ -246,7 +277,7 @@ def test_ledger_row_rejects_verdict_outside_any_repo(tmp_path: Path, monkeypatch
     write_lf(verdict, "# Phán quyết ngoài Git\n")
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
     result = ledger_row(caller, verdict, "a" * 64)
-    assert (result.returncode, result.stderr.strip()) == (3, "bad_path")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_path")
     assert not result.stdout
 
 
@@ -254,13 +285,14 @@ def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     verdict = tmp_path / VERDICT.name
     data = "# Phán quyết mẫu\r\n".encode("utf-8")
     verdict.write_bytes(data)
+    digest = sha256(data.replace(b"\r\n", b"\n")).hexdigest()
     subject_sha = "a" * 64
     security_sha = "b" * 64
     row = ledger_row(tmp_path, verdict, subject_sha, "--security-sha", security_sha)
     assert row.returncode == 0, row.stderr
     assert len(row.stdout.splitlines()) == 1
     assert len(row.stdout.strip().strip("|").split("|")) == 12
-    assert sha256(data).hexdigest() in row.stdout
+    assert digest in row.stdout
     assert "| — | — |" in row.stdout
 
     ledger = tmp_path / "ledger.md"
@@ -268,7 +300,7 @@ def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     parsed = load(ledger)
     assert not parsed.warnings
     (entry,) = parsed.rows_for(2, verdict.name)
-    assert entry.verdict_sha == sha256(data).hexdigest()
+    assert entry.verdict_sha == digest
     assert entry.subject_sha == subject_sha
     assert entry.security_sha == security_sha
 
@@ -277,13 +309,13 @@ def test_ledger_lint_reports_bad_row(tmp_path: Path) -> None:
     ledger = TIER4 / "row-bad-cols.md"
     result = cli(tmp_path, "ledger-lint", "--ledger", str(ledger))
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == [str(ledger), *load(ledger).warnings]
+    assert result.stdout.splitlines() == [str(ledger), "Số cảnh báo: 1", *load(ledger).warnings]
 
     missing = tmp_path / "missing.md"
     result = cli(tmp_path, "ledger-lint", "--ledger", str(missing))
     assert result.returncode == 2
     assert str(missing) in result.stdout
-    assert result.stderr.strip() == "missing"
+    assert result.stderr.partition(":")[0] == "missing"
 
 
 def test_ledger_lint_resolves_default_path(tmp_path: Path, monkeypatch) -> None:
@@ -293,26 +325,47 @@ def test_ledger_lint_resolves_default_path(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("OPCOS_ROOT", str(tmp_path))
     result = cli(tmp_path, "ledger-lint")
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == str(ledger)
+    assert result.stdout.splitlines() == [str(ledger), "Số cảnh báo: 0"]
+
+
+def test_cli_help_documents_exit_codes_and_subcommand_arguments(tmp_path: Path) -> None:
+    result = cli(tmp_path, "--help")
+    assert result.returncode == 0
+    assert all(f"{code} " in result.stdout for code in (0, 1, 2, 3))
+    descriptions = {
+        "hash": ("Thư mục chứa hồ sơ", "Số thứ tự cổng", "In băm và đường dẫn"),
+        "verify": ("Thư mục chứa hồ sơ", "Số thứ tự cổng", "Đường dẫn sổ duyệt"),
+        "ledger-lint": ("Đường dẫn sổ duyệt",),
+        "ledger-row": (
+            "Thời điểm ký", "Tên việc được duyệt", "Số thứ tự việc", "Kết luận của người ký",
+            "Đường dẫn file phán quyết", "Băm SHA-256 của thứ được duyệt",
+            "Băm SHA-256 của bản rà bảo mật", "Mã phiên của người ký", "Model thực tế",
+        ),
+    }
+    for command, expected in descriptions.items():
+        result = cli(tmp_path, command, "--help")
+        assert result.returncode == 0
+        help_text = " ".join(result.stdout.split())
+        assert all(description in help_text for description in expected)
 
 
 def test_bundle_empty_or_untracked_exit2(sprint: Path, tmp_path: Path) -> None:
     empty = sprint.parent / "empty"
     empty.mkdir()
     result = cli(tmp_path, "hash", str(empty), "--gate", "1")
-    assert (result.returncode, result.stderr.strip()) == (2, "empty_bundle")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "empty_bundle")
     write_lf(empty / "PLAN.md", "# Kế hoạch chưa theo dõi\n")
     result = cli(tmp_path, "hash", str(empty), "--gate", "1")
-    assert (result.returncode, result.stderr.strip()) == (2, "empty_bundle")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "empty_bundle")
     commit(tmp_path, (SPRINT.parent / "empty/PLAN.md").as_posix())
     result = cli(tmp_path, "hash", str(empty), "--gate", "2")
-    assert (result.returncode, result.stderr.strip()) == (2, "empty_bundle")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "empty_bundle")
 
 
 def test_bundle_unborn_git_repo_is_empty(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q")
     result = cli(tmp_path, "hash", ".", "--gate", "1")
-    assert (result.returncode, result.stderr.strip()) == (2, "empty_bundle")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "empty_bundle")
 
 
 @pytest.mark.parametrize("change", ["unstaged", "staged", "staged-deletion"])
@@ -325,7 +378,7 @@ def test_bundle_dirty_tracked(sprint: Path, tmp_path: Path, change: str) -> None
         if change == "staged":
             git(tmp_path, "add", "--", path)
     result = cli(tmp_path, "hash", str(SPRINT), "--gate", "1")
-    assert (result.returncode, result.stderr.strip()) == (2, "dirty_bundle")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "dirty_bundle")
 
 
 def test_bundle_excludes_old_verdict_name(sprint: Path, tmp_path: Path) -> None:

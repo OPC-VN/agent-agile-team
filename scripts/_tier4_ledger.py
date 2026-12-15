@@ -7,6 +7,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import FrozenSet, Iterator, Mapping, Optional, Union
 
@@ -18,6 +19,7 @@ _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _COMMENT_OPEN = re.compile(r"<!--")
 _MARKER = re.compile(r"(?<!\\)<!--\s*tier4:(?P<body>(?:(?!<!--|-->).)*)-->\s*")
+_MISPLACED_STOP = re.compile(r"\btier4:(?:revoke|suspend)\b", re.IGNORECASE)
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -201,6 +203,8 @@ def load(path: Path) -> Ledger:
     first_line, lines = body_lines(contents)
     document = "\n".join(lines)
     ledger = Ledger()
+    for number, line in enumerate(contents.splitlines()[: first_line - 1], start=1):
+        ledger.warnings.extend(_misplaced_stop_warnings(line, number))
     section = ""
     approval_header_pending = False
     declared_models: list[str] = []
@@ -228,6 +232,8 @@ def load(path: Path) -> Ledger:
                 approval_header_pending = False
             elif cells is not None:
                 ledger._add_row(cells, number)
+        if section != _MARKER_SECTION:
+            ledger.warnings.extend(_misplaced_stop_warnings(line, number))
         offset += len(line) + 1
 
     if approval_header_pending or any(
@@ -249,6 +255,16 @@ def path_tail_matches(cell: str, rel_tail: str) -> bool:
     if not cell.strip() or rel_tail.strip() in {"", ".", "/"}:
         return False
     return cell == rel_tail or cell.endswith("/" + rel_tail)
+
+
+def verdict_sha256(data: bytes) -> str:
+    """Hash verdict bytes with LF endings so Git checkouts agree."""
+    return sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _misplaced_stop_warnings(line: str, number: int) -> Iterator[str]:
+    for marker in _MISPLACED_STOP.finditer(line):
+        yield f"Dòng {number}: {marker[0].lower()} nằm ngoài mục «{_MARKER_SECTION}»."
 
 
 def normalize_quote(text: str) -> str:
@@ -285,6 +301,7 @@ def _visible_markdown(lines: list[str]) -> Iterator[tuple[str, list[int]]]:
 def _marker_bodies(
     document: str, offset: int, line: str, visible: str, openers: list[int]
 ) -> Iterator[str]:
+    found = False
     for opener in openers:
         start = offset + opener + len("<!--")
         end = document.find("-->", start)
@@ -294,7 +311,10 @@ def _marker_bodies(
         marker = _MARKER.fullmatch(line, opener)
         if not visible.startswith("- ") or marker is None:
             raise LedgerError("bad_value")
+        found = True
         yield marker["body"]
+    if not found and line.lstrip().startswith("- ") and "tier4:" in line.casefold():
+        raise LedgerError("bad_value")
 
 
 def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
