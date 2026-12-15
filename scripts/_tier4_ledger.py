@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
-from typing import FrozenSet, Mapping, Optional, Union
+from typing import FrozenSet, Literal, Mapping, Optional, Union
 
 from _common import is_separator_row, table_cells
 
@@ -44,7 +44,7 @@ _STOP_PATTERNS = {
     for kind, words in STOP_WORDS.items()
 }
 _OUTSIDE_KEYS = {"grant", "at", "items", "id", "model", "expires", "granted"}
-_ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
+_ALLOWED_NON_ASCII = "«»·–—“”‘’…"
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -394,8 +394,8 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
 
 def path_tail_matches(cell: str, rel_tail: str) -> bool:
     """Match complete, case-insensitive path components at the end of a path."""
-    cell = cell.replace("\\", "/").casefold().removeprefix("./")
-    rel_tail = rel_tail.replace("\\", "/").casefold().removeprefix("./")
+    cell = _fold(cell.replace("\\", "/"), form=None).removeprefix("./")
+    rel_tail = _fold(rel_tail.replace("\\", "/"), form=None).removeprefix("./")
     if not cell.strip() or rel_tail.strip() in {"", ".", "/"}:
         return False
     return cell == rel_tail or cell.endswith("/" + rel_tail)
@@ -420,22 +420,26 @@ def valid_ledger_text(text: str) -> bool:
     )
 
 
+def _fold(text: str, *, form: Optional[Literal["NFKD", "NFKC"]] = "NFKD") -> str:
+    """Fold scan text, retaining accents for quote and path comparisons."""
+    if form is not None:
+        text = unicodedata.normalize(form, text)
+    if form == "NFKD":
+        text = "".join(char for char in text if unicodedata.category(char) != "Mn")
+        text = text.replace("đ", "d").replace("Đ", "d")
+    return text.casefold()
+
+
 def _allowed_character(char: str) -> bool:
     if char.isascii():
         return char == "\n" or (" " <= char <= "~" and char != "&")
     if char in _ALLOWED_NON_ASCII:
         return True
-    if not unicodedata.category(char).startswith("L"):
-        return False
-    letters = "".join(
-        part for part in unicodedata.normalize("NFKD", char)
-        if not unicodedata.category(part).startswith("M")
-    )
-    return re.fullmatch(r"[A-Za-z]", letters) is not None
+    return char.isalpha() and re.fullmatch(r"[a-z]", _fold(char)) is not None
 
 
 def _squeeze(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", text).casefold())
+    return re.sub(r"[^a-z0-9]", "", _fold(text))
 
 
 def has_reserved_markup(text: str) -> bool:
@@ -444,11 +448,7 @@ def has_reserved_markup(text: str) -> bool:
 
 
 def _has_outside_key_value(text: str) -> bool:
-    accentless = "".join(
-        char for char in unicodedata.normalize("NFKD", text)
-        if not unicodedata.category(char).startswith("M")
-    )
-    normalized = accentless.casefold().replace("đ", "d")
+    normalized = _fold(text)
     # Keep the last complete alphanumeric cluster across any separators before "=".
     previous_cluster = ""
     cluster_start = None
@@ -474,8 +474,8 @@ def outside_stop_kinds(text: str) -> list[str]:
 def normalize_quote(text: str) -> str:
     """Normalize Unicode, whitespace and case for comparison of grant quotes."""
     text = "".join(char for char in text if unicodedata.category(char) != "Cf")
-    words = unicodedata.normalize("NFKC", text).split()
-    return " ".join(words).replace(" :", ":").casefold()
+    words = _fold(text, form="NFKC").split()
+    return " ".join(words).replace(" :", ":")
 
 
 def _marker_fields(body: str) -> tuple[str, dict[str, str]]:

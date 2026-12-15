@@ -789,3 +789,32 @@ def test_r13_interrupted_grant_does_not_revive_in_verify_or_check(dossier, inter
 def test_r13_revoking_outside_machine_section_stops_ledger(tmp_path):
     path = write_ledger_with(tmp_path, f"revoking grant G1 at {STOP_AT}", "outside")
     assert load(path).state_at(SIGNING).reason_code == "stray_stop_marker"
+
+
+@pytest.mark.parametrize("text", [
+    f"tier4:suspenđ at {STOP_AT}",
+    f"TIER4:SUSPENĐ AT {STOP_AT}",
+], ids=["lowercase", "uppercase"])
+def test_r14_stroke_d_stop_outside_machine_section(tmp_path, text):
+    path = write_ledger_with(tmp_path, text, "outside")
+    ledger = load(path, now=datetime.fromisoformat("2026-12-16T12:00:00+00:00"))
+    state = ledger.state_at(datetime.fromisoformat("2026-12-20T00:00:00+00:00"))
+    assert (state.valid, state.reason_code) == (False, "stray_stop_marker")
+
+
+def test_r14_stroke_d_stop_in_other_marker_prose(tmp_path):
+    path = write_ledger_with(tmp_path, f"- suspenđ at 2026-12-16 <!-- tier4:resume at={STOP_AT} -->")
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path, now=datetime.fromisoformat("2026-12-16T12:00:00+00:00"))
+
+
+def test_r14_ledger_row_rejects_stroke_d_stop_in_filename(sprint, tmp_path):
+    verdict = sprint / "suspenđ.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+def test_r14_ledger_row_rejects_stroke_d_stop_in_task(sprint, tmp_path):
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", "suspenđ")
+    assert reasons(result) == (3, "bad_value") and not result.stdout

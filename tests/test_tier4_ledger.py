@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+import _tier4_ledger
 from conftest import write_lf
 from _tier4_ledger import (
     STOP_WORDS,
@@ -349,6 +351,26 @@ def test_non_nfc_vietnamese_text_fails_closed(tmp_path: Path, location: str) -> 
 def test_allowed_unicode_characters_preserve_grant(tmp_path: Path) -> None:
     path = write_ledger_with(tmp_path, "Đường đ ễ ｚ 4 « » · – — “…” ‘ ’ … + ^", "outside")
     assert load(path).state_at(date(2026, 12, 21)).reason_code == "ok"
+
+
+def test_allowed_unicode_characters_have_ascii_scan_equivalents() -> None:
+    mismatches = []
+    for codepoint in range(0x110000):
+        if 0xD800 <= codepoint <= 0xDFFF:
+            continue
+        char = chr(codepoint)
+        if not _tier4_ledger.valid_ledger_text(char):
+            continue
+        folded = "".join(part for part in _tier4_ledger._fold(char) if part.isalnum())
+        if char.isalpha():
+            expected = r"[a-z]"
+        elif char.isnumeric():
+            expected = r"[0-9]"
+        else:
+            expected = ""
+        if not re.fullmatch(expected, folded):
+            mismatches.append(f"U+{codepoint:04X} {char!r} -> {folded!r}")
+    assert not mismatches, "\n".join(mismatches)
 
 
 @pytest.mark.parametrize("kind", STOP_WORDS)
