@@ -6,6 +6,7 @@ version kiểm điều này).
 ## 0.21.0 (2026-12-15)
 
 - Thêm chế độ cổng `tier4` (Người duyệt Tier 4, OpcOS core `S8` việc (2)), `scripts/_tier4_ledger.py`, `scripts/tier4_bundle.py`, mã `gate-tier4-invalid`, dòng CI `floor-tier4-not-sufficient`; chữ `method/agile.md` (RF50, `H2`), `gate-delegate.md`, `intake`, `closing-sprint` (SPR-206, `RQ-824`).
+- **Số đo:** `AGENTS.md` 89 dòng, 8955 → 8955 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
 
 ## 0.20.2 (2026-12-15)
 
