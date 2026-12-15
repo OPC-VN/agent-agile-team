@@ -3,6 +3,12 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.20.2 (2026-12-15)
+
+- **Duyệt Tier 4 trên máy OpcOS (SPR-205, RQ-823):** `AGENTS.md`, `method/agile.md`, `method/process.md`, `roles/verifier/gate-delegate.md`, `skills/running-sprint/references/agile.md` thêm câu trỏ ngoại lệ OpcOS core `S8`: Fable (Tier 4) duyệt thay đúng các việc `S8` đang có hiệu lực (sửa file luật ngoài Vùng khoá, đọc secret, xoá không hoàn tác không đệ quy); Khung/Mandate và cổng nhãn `auth` chờ SPR-206. Ghim lại băm ba vùng `san-cung` trong `tests/test_fence_wiring.py`.
+- **Số đo:** `AGENTS.md` 89 dòng, 8848 → 8955 byte (đếm byte sau khi chuẩn hóa CRLF thành LF).
+- Nguồn: Đức gật bản cuối «Gật cả bản», chọn «1» rút gọn câu trỏ ở `AGENTS.md`, và tự gõ câu cấp Duyệt Tier 4 (chat phiên điều phối 15/12/2026). PATCH theo kế hoạch áp SPR-205 bước 3 «bump bản vá».
+
 ## 0.20.1 (2026-12-07)
 
 - **Skill `rust`, `rust-porting` lấp lỗ hổng (SPR-50, RQ-171..173):** `rust/references/idioms-and-errors.md` có mẫu `HandleOrInvalid`, kiểu `HANDLE` theo bản `windows-sys`, bảng lỗi khớp mẫu; `windows-pitfalls.md` thêm Job Object và đường lỗi của nó; luật lint/clippy về một nguồn ở `testing-and-tooling.md`. Thử truy xuất `rust` vòng tám chặt 10/10; `rust-porting` ghi vòng rp-4..rp-6.
