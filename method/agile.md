@@ -22,7 +22,7 @@ updated: 2026-11-16
   vào báo cuối. Không ký cổng.
 - **Phiên con:** phiên phụ hoặc subagent do điều phối mở cho một việc theo vai; mỗi lần giao là một dòng sổ.
 - **Hàng chờ người:** các `BR` trong bảng Vướng mắc của PROGRESS có cột "cần ai" là người dùng và trạng thái
-  `chờ người`; báo cuối liệt kê lại. Không dựng sổ mới. Chỉ có khi Gate Delegate không quyết được, việc chạm (a), (b) hay bảy mục luôn chặn (mục 5), hoặc cổng về người (mục 3). Ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực.
+  `chờ người`; báo cuối liệt kê lại. Không dựng sổ mới. Chỉ có khi Gate Delegate không quyết được, việc chạm (a), (b) hay bảy mục luôn chặn (mục 5), hoặc cổng về người (mục 3). Ngoại lệ duy nhất: các việc OpcOS core `S8` đang mở khi có Duyệt Tier 4 còn hiệu lực.
 - **Trạng thái agile:** công tắc phiên (`agile` BẬT/TẮT, `mode` auto/manual) và cờ `always` của repo, lưu **ngoài dự án** trong thư mục trạng thái của nền tảng (mục 5.2). Hiệu lực = `always` **hoặc** phiên BẬT. Hỏng thì rào đóng an toàn (mục 5.1).
 
 ## 2. Công tắc và tin mở agile
@@ -140,8 +140,8 @@ delegation:
 <!-- san-cung:start -->
 ## 5. Những thứ luôn chặn
 
-Danh sách là **đóng**, mọi sprint như nhau, không cờ nào mở được; ngoại lệ duy nhất là lời cấp *Duyệt Tier 4* của OpcOS core S8 cho các mục dưới đây thuộc các việc S8 đang mở (lúc áp: `rules_unlisted`; `secret` chỉ phần đọc; `irreversible_delete` chỉ không đệ quy — bảng ở `<OPCOS_ROOT>/system/governance/references/tier4-approval.md` mục 5). Gặp một mục, hoặc điều kiện dừng (a)–(c) của [process.md](process.md) mục 5 →
-dừng **đúng bước đó**, ghi `BR`, chạy tiếp phần không phụ thuộc. Với một trong bảy việc dưới đây hoặc điều kiện (a), (b), Gate Delegate **không quyết thay** (ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực):
+Danh sách là **đóng**, mọi sprint như nhau, không cờ nào mở được; ngoại lệ duy nhất là lời cấp *Duyệt Tier 4* của OpcOS core `S8` cho các mục dưới đây thuộc các việc `S8` đang mở (lúc áp: `rules_unlisted`; `secret` chỉ phần đọc; `irreversible_delete` chỉ không đệ quy — bảng ở `<OPCOS_ROOT>/system/governance/references/tier4-approval.md` mục 5). Gặp một mục, hoặc điều kiện dừng (a)–(c) của [process.md](process.md) mục 5 →
+dừng **đúng bước đó**, ghi `BR`, chạy tiếp phần không phụ thuộc. Với một trong bảy việc dưới đây hoặc điều kiện (a), (b), Gate Delegate **không quyết thay** (ngoại lệ duy nhất: các việc OpcOS core `S8` đang mở khi có Duyệt Tier 4 còn hiệu lực):
 chỉ được chọn hoãn, bỏ hay đổi cách làm; việc vào mục "Việc cần người" của báo cuối. Với (c), Gate Delegate quyết hoặc việc vào báo cuối. Điều kiện (d) — PLAN hỏng — dừng cả sprint (mục 7). Không điều kiện nào được miễn (ngoại lệ duy nhất ở câu đầu mục này).
 
 | Mục | Việc | Rào |
@@ -188,7 +188,7 @@ chỉ được chọn hoãn, bỏ hay đổi cách làm; việc vào mục "Vi�
 
 - Người dùng mở phiên điều phối và chọn chế độ quyền của nó. Điều phối **không** tự đổi chế độ quyền của chính nó hay của người dùng; hộp xin quyền của Claude Code (`settings.json`) là cấu hình máy — agent không tự duyệt, không tự sửa.
 - Điều phối được **tạo phiên phụ**, làm **mọi việc git trên nhánh sprint** (commit, nhánh, worktree, PR sau Cổng 2 Đạt), dồn câu hỏi vào báo cuối thay vì dừng, và lặp tới khi xong. Cơ chế vòng điều phối chi tiết (giao việc, đếm vòng, tự dừng) thuộc sprint sau; ở đây chỉ nêu quyền.
-- Phiên con nhận chế độ quyền của điều phối, **không vượt lời cấp**. Brief của phiên con nêu bảy mục luôn chặn và bốn điều kiện dừng. Ngoại lệ duy nhất: các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực. Chế độ toàn quyền chỉ bỏ hộp hỏi quyền công cụ; **không** bỏ mục 5, rào máy, bốn điều kiện dừng.
+- Phiên con nhận chế độ quyền của điều phối, **không vượt lời cấp**. Brief của phiên con nêu bảy mục luôn chặn và bốn điều kiện dừng. Ngoại lệ duy nhất: các việc OpcOS core `S8` đang mở khi có Duyệt Tier 4 còn hiệu lực. Chế độ toàn quyền chỉ bỏ hộp hỏi quyền công cụ; **không** bỏ mục 5, rào máy, bốn điều kiện dừng.
 - Phiên con xin quyền ngoài lời cấp → điều phối từ chối, ghi `BR`. Phiên con không tự mở phiên con hay subagent trừ khi brief cho phép; cho phép thì mỗi subagent là một dòng sổ và tính vào trần.
 
 ### 6.2 Sổ phiên con
@@ -211,7 +211,7 @@ Bảng trong PROGRESS mục "Sổ phiên con", một dòng mỗi lần giao:
 - Điều phối **không** ký cổng, không viết kết luận, không gợi ý kết luận. Brief cho Gate Delegate là mẫu cố định dưới đây; điều phối chỉ điền chỗ `<…>`. PROGRESS ghi đường tới brief.
 - Gate Delegate ghi `evidence/gate-N-verdict.md` trong phiên của nó, rồi chính nó ghi các khoá cổng (`gate_N`, `gate_N_at`, `gate_N_mode: delegated`, `gate_N_quote` = **đúng dòng đầu** của file kết luận)
   và mục `## Bản ghi duyệt thay`; không sửa phần khác. Điều phối chỉ kiểm khớp dòng đầu ↔ `gate_N_quote`.
-- Gate Delegate quyết thay người: chấp nhận hay không `CQ`/`DN`, làm tiếp hay dừng sau vòng 3, nâng trần phiên, số version theo [conventions.md](conventions.md) mục 4.1, nhánh sau Cổng 2. Điều phối thi hành theo kết luận. **Không quyết thay** ở (a), (b) và bảy mục luôn chặn (mục 5): chỉ chọn hoãn, bỏ hay đổi cách làm — trừ các việc OpcOS core S8 đang mở khi có Duyệt Tier 4 còn hiệu lực: khi đó việc được cử riêng cho Người duyệt Tier 4 theo `<OPCOS_ROOT>/system/governance/references/tier4-approval.md`, Gate Delegate không tự duyệt.
+- Gate Delegate quyết thay người: chấp nhận hay không `CQ`/`DN`, làm tiếp hay dừng sau vòng 3, nâng trần phiên, số version theo [conventions.md](conventions.md) mục 4.1, nhánh sau Cổng 2. Điều phối thi hành theo kết luận. **Không quyết thay** ở (a), (b) và bảy mục luôn chặn (mục 5): chỉ chọn hoãn, bỏ hay đổi cách làm — trừ các việc OpcOS core `S8` đang mở khi có Duyệt Tier 4 còn hiệu lực: khi đó việc được cử riêng cho Người duyệt Tier 4 theo `<OPCOS_ROOT>/system/governance/references/tier4-approval.md`, Gate Delegate không tự duyệt.
   Trước Cổng 2, mọi `CO` phải có hướng xử lý đã ghi. **Cổng 2 "Đạt có điều kiện" không mở gộp `main`** (mục 7).
 - Gate Delegate cạn hạn mức → cổng giữ `pending`, sprint dừng (mục 7); không tự hạ tier.
 
