@@ -4,6 +4,8 @@ Mỗi phát hiện review là một ca tên `test_r<vòng>_<mô tả>`. Dòng t�
 Không xoá hay đổi kỳ vọng ca nào; cần đổi thì hỏi Fable trước (quyết của điều phối, 2026-12-16).
 Vòng 12: siết/đổi tên/gộp theo quyết Fable 2026-12-16. Ca `test_behavior_*` giữ từ các vòng cũ nhưng không đếm vào dòng tổng theo vòng;
 ca `test_r9_control_*` là đối chứng (sổ sạch vẫn `ok`).
+Vòng 13: đổi tên theo máy kiểm; revoke-after-use đổi kỳ vọng theo quyết Fable 2026-12-16.
+Ca `test_r<N>_guard_*` PASS ở mốc trước sửa vòng N (đo bằng evidence/regression_namecheck.py) — giữ làm lưới chặn, không đếm là ca bắt lỗi.
 
 Phát hiện không viết thành ca (một dòng mỗi phát hiện):
 - r1: SC6 đo mốc, hồ sơ `evidence/review-*.md`, PLAN `TK9`, số coverage, ghim `skill_sha` — bỏ, vì là việc hồ sơ/đo, không phải hành vi của mã.
@@ -24,6 +26,7 @@ from pathlib import Path
 
 import pytest
 
+import check
 from _tier4_ledger import STOP_WORDS, LedgerError, load
 from conftest import FIXTURES, SCRIPTS, run_script, write_lf
 from test_check_tier4 import (  # noqa: F401  (dossier là fixture)
@@ -247,7 +250,8 @@ def test_r2_backticked_stop_in_machine_section_fails_closed(tmp_path, wrapper):
 @pytest.mark.parametrize("fields", [
     "grant=G1 at={at} note=<x>", "grant=G<n> at={at}", "grant=G1 at=<ISO>", "grant=G1 x=<y> at={at}",
 ])
-def test_r2_placeholder_field_in_real_revoke_is_not_exempt(tmp_path, fields):
+def test_r2_guard_placeholder_field_in_real_revoke_is_not_exempt(tmp_path, fields):
+    """PASS ở 35b9b74 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     line = f"- Thu hồi. <!-- tier4:revoke {fields.format(at=STOP_AT)} -->"
     assert_bad_value(write_ledger_with(tmp_path, line))
 
@@ -274,7 +278,8 @@ def test_r2_approval_record_rejects_label_and_text_outside_template(dossier):
     assert_invalid(plan, "Bản ghi duyệt thay có nội dung ngoài khuôn")
 
 
-def test_r2_gate2_floor_unreadable_plan_declarations_route_to_human(dossier):
+def test_r2_guard_gate2_floor_unreadable_plan_declarations_route_to_human(dossier):
+    """PASS ở 35b9b74 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     sprint_dir, plan, _ = dossier
     report = configure_gate(sprint_dir, 2, value="pass", verdict="pass")
     replace(report, "gate_2: pass", "gate_2: pending")
@@ -337,9 +342,17 @@ R4_STOPS = [
 ]
 
 
-@pytest.mark.parametrize("template", R4_STOPS, ids=[f"r4-{i}" for i in range(len(R4_STOPS))])
+@pytest.mark.parametrize("template", R4_STOPS[2:], ids=[f"r4-{i}" for i in range(2, len(R4_STOPS))])
 @pytest.mark.parametrize("location", ["outside", "frontmatter"])
 def test_r4_hidden_stop_spellings_never_authorize(tmp_path, template, location):
+    path = write_ledger_with(tmp_path, template.format(at=STOP_AT), location)
+    assert_never_authorizes(path)
+
+
+@pytest.mark.parametrize("template", R4_STOPS[:2], ids=["r4-0", "r4-1"])
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_r4_guard_hidden_stop_spellings_never_authorize(tmp_path, template, location):
+    """PASS ở bff3582 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     path = write_ledger_with(tmp_path, template.format(at=STOP_AT), location)
     assert_never_authorizes(path)
 
@@ -364,9 +377,17 @@ R5_STOPS = [
 ]
 
 
-@pytest.mark.parametrize("template", R5_STOPS, ids=[f"r5-{i}" for i in range(len(R5_STOPS))])
+@pytest.mark.parametrize("template", R5_STOPS[:5] + R5_STOPS[6:],
+                         ids=[f"r5-{i}" for i in range(len(R5_STOPS)) if i != 5])
 @pytest.mark.parametrize("location", ["outside", "frontmatter"])
 def test_r5_nested_entity_lookalike_and_hidden_syntax_never_authorize(tmp_path, template, location):
+    assert_never_authorizes(write_ledger_with(tmp_path, template.format(at=STOP_AT), location))
+
+
+@pytest.mark.parametrize("template", [R5_STOPS[5]], ids=["r5-5"])
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_r5_guard_nested_entity_lookalike_and_hidden_syntax_never_authorize(tmp_path, template, location):
+    """PASS ở d4e4f7e (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     assert_never_authorizes(write_ledger_with(tmp_path, template.format(at=STOP_AT), location))
 
 
@@ -378,7 +399,8 @@ def test_r5_nested_entity_lookalike_and_hidden_syntax_never_authorize(tmp_path, 
     "~~~tier4:suspend\n~~~",
     "```md tier4:suspend at={at}\n```",
 ], ids=["info-bare", "info-fields", "tilde-bare", "info-with-lang"])
-def test_r6_fence_info_string_stop_never_authorizes(tmp_path, info):
+def test_r6_guard_fence_info_string_stop_never_authorizes(tmp_path, info):
+    """PASS ở 80531af (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     assert_never_authorizes(write_ledger_with(tmp_path, info.format(at=STOP_AT), "outside"))
 
 
@@ -407,11 +429,12 @@ def test_r6_pipe_in_argument_exits_3_not_abnormal_2(sprint, tmp_path, task):
 
 
 @pytest.mark.parametrize(("markers", "now", "reason"), [
-    (("revoke grant=G1 at=2026-12-22T09:00:00Z",), "2027-02-01T00:00:00+00:00", "revoked"),
-    (("suspend at=2026-12-22T09:00:00Z",), "2026-12-23T00:00:00+00:00", "suspended"),
+    (("revoke grant=G1 at=2026-12-22T09:00:00Z",), "2026-12-21T00:00:00+00:00", "revoked"),
+    (("suspend at=2026-12-22T09:00:00Z",), "2026-12-21T00:00:00+00:00", "suspended"),
     ((), "2027-01-15T00:00:00+00:00", "expired"),
 ], ids=["revoked", "suspended", "expired"])
 def test_r6_verify_checks_state_at_use(sprint, tmp_path, markers, now, reason):
+    """sửa vòng 13 theo quyết Fable: dấu dừng tương lai có hiệu lực tại min(at, now)"""
     ledger = signed_ledger(sprint, tmp_path, markers)
     result = timed_cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger), now=now)
     assert reasons(result) == (2, reason)
@@ -420,12 +443,18 @@ def test_r6_verify_checks_state_at_use(sprint, tmp_path, markers, now, reason):
 # ---------------------------------------------------------------- vòng 7
 
 @pytest.mark.parametrize("prose", [
-    "Ghi tier4:revoke ngay",
     "revoke G1 20261216",
     "Thu hồi suspend at 20261216",
     "20261216 revoke",
 ])
 def test_r7_prose_with_stop_pattern_in_machine_section_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:effective items=2 at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("prose", ["Ghi tier4:revoke ngay"])
+def test_r7_guard_prose_with_stop_pattern_in_machine_section_is_bad_value(tmp_path, prose):
+    """PASS ở 270a8c1 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     line = f"- {prose} <!-- tier4:effective items=2 at={STOP_AT} -->"
     assert_bad_value(write_ledger_with(tmp_path, line))
 
@@ -465,8 +494,15 @@ def test_r8_future_signing_time_rejected_by_verify_and_check(dossier):
     assert_invalid(plan, "(bad_value)")
 
 
-@pytest.mark.parametrize("prose", ["suspend", "tier4:suspend", "thu hồi revoke"])
+@pytest.mark.parametrize("prose", ["suspend", "thu hồi revoke"])
 def test_r8_stop_word_in_prose_of_other_kind_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:resume at={STOP_AT} -->"
+    assert_bad_value(write_ledger_with(tmp_path, line))
+
+
+@pytest.mark.parametrize("prose", ["tier4:suspend"])
+def test_r8_guard_stop_word_in_prose_of_other_kind_is_bad_value(tmp_path, prose):
+    """PASS ở 94bf6a2 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     line = f"- {prose} <!-- tier4:resume at={STOP_AT} -->"
     assert_bad_value(write_ledger_with(tmp_path, line))
 
@@ -480,6 +516,10 @@ def assert_stop_range(dossier, markers, expected):
     plan, result = verify_both(dossier, "09:00", markers)
     if expected is None:
         assert (result.returncode, findings(plan)) == (0, []), result.stderr
+    elif expected == "revoked-verify-only":
+        # dấu ghi giờ sau giờ cổng: `check.py` (đối chiếu tại giờ cổng) chưa thấy, `verify` (giờ đọc) đã thấy — như ca r11
+        assert findings(plan) == []
+        assert reasons(result) == (2, "revoked")
     else:
         assert reasons(result) == (2, expected)
         assert_invalid(plan, f"({expected})")
@@ -501,14 +541,17 @@ def test_r8_revoke_before_signing_blocks_verify_and_check(dossier):
 @pytest.mark.parametrize(("markers", "expected"), [
     (("revoke grant=G1 at=12:00",), "revoked"),
     (("suspend at=12:00",), "suspended"),
-    (("revoke grant=G1 at=12:01",), None),
+    (("revoke grant=G1 at=12:01",), "revoked-verify-only"),
     (("suspend at=08:00", "resume at=08:30"), None),
-], ids=["revoke-at-use", "suspend-at-use", "revoke-after-use", "suspend-resume-before-signing"])
+], ids=["revoke-at-use", "suspend-at-use", "revoke-written-after-use-time", "suspend-resume-before-signing"])
 def test_r8_guard_stop_range_through_verify_and_check(dossier, markers, expected):
+    """Dấu thu hồi ghi giờ sau lúc dùng là dấu tương lai, có hiệu lực tại min(at, giờ đọc) — luật vòng 13, Fable 2026-12-16;
+    trường hợp thu hồi sau lần dùng theo nghĩa thật do ca r11 thu hồi sau giờ cổng bao phủ."""
     assert_stop_range(dossier, markers, expected)
 
 
-def test_r8_revocation_wins_over_suspension_in_same_range(dossier):
+def test_r8_guard_revocation_wins_over_suspension_in_same_range(dossier):
+    """PASS ở 94bf6a2 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     plan, result = verify_both(dossier, "09:00", ("suspend at=10:00", "revoke grant=G1 at=11:00"))
     assert reasons(result) == (2, "revoked")
     assert_invalid(plan, "(revoked)")
@@ -518,7 +561,7 @@ def test_r8_revocation_wins_over_suspension_in_same_range(dossier):
 
 @pytest.mark.parametrize("word", STOP_WORDS)
 @pytest.mark.parametrize("template", [
-    "tier4:{word}", "{word} grant=G1 at={at}", "{word} {g}", "{g} {word}", "{word} {day}", "{day} {word}",
+    "{word} {g}", "{g} {word}", "{word} {day}", "{day} {word}",
     "{word}ghichu {day}", "{day}ghichu{word}", "{word} G1 {at}", "{at} {word}",
 ])
 def test_r9_every_stop_word_pattern_in_both_directions(tmp_path, word, template):
@@ -526,6 +569,13 @@ def test_r9_every_stop_word_pattern_in_both_directions(tmp_path, word, template)
 
 
 @pytest.mark.parametrize("word", STOP_WORDS)
+@pytest.mark.parametrize("template", ["tier4:{word}", "{word} grant=G1 at={at}"])
+def test_r9_guard_every_stop_word_pattern_in_both_directions(tmp_path, word, template):
+    """PASS ở 764bdb9 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
+    assert_never_authorizes(write_ledger_with(tmp_path, stop_text(template, word), "outside"))
+
+
+@pytest.mark.parametrize("word", [w for w in STOP_WORDS if w != "suspend"])
 def test_r9_verdict_file_named_after_stop_word_is_rejected(sprint, tmp_path, word):
     verdict = sprint / f"{word}.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
@@ -533,8 +583,24 @@ def test_r9_verdict_file_named_after_stop_word_is_rejected(sprint, tmp_path, wor
     assert reasons(result) == (3, "bad_value") and not result.stdout
 
 
-@pytest.mark.parametrize("task", ["revoke", "suspend", "tier4:revoke", "Thu hồi suspend 20261216"])
+@pytest.mark.parametrize("word", ["suspend"])
+def test_r9_guard_verdict_file_named_after_stop_word_is_rejected(sprint, tmp_path, word):
+    """PASS ở 764bdb9 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
+    verdict = sprint / f"{word}.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+@pytest.mark.parametrize("task", ["revoke"])
 def test_r9_task_named_after_stop_word_is_rejected(sprint, tmp_path, task):
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+@pytest.mark.parametrize("task", ["suspend", "tier4:revoke", "Thu hồi suspend 20261216"])
+def test_r9_guard_task_named_after_stop_word_is_rejected(sprint, tmp_path, task):
+    """PASS ở 764bdb9 (đo bằng evidence/regression_namecheck.py, có chêm) — giữ làm lưới chặn."""
     result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
     assert reasons(result) == (3, "bad_value") and not result.stdout
 
@@ -568,9 +634,14 @@ LONG_GAP = "x" * 41
     f"revoke {LONG_GAP} grant=G1 at={STOP_AT}",
     f"suspend {LONG_GAP} at={STOP_AT}",
     "| grant=G1 | Ghi chú |",
-    "ＧＲＡＮＴ＝Ｇ１",
-], ids=["suspend-sentence", "revoke-long-gap", "suspend-long-gap", "table-key", "fullwidth-key"])
+], ids=["suspend-sentence", "revoke-long-gap", "suspend-long-gap", "table-key"])
 def test_r10_key_value_outside_section_is_bad_value_whatever_the_gap(tmp_path, text):
+    assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
+
+
+@pytest.mark.parametrize("text", ["ＧＲＡＮＴ＝Ｇ１"], ids=["fullwidth-key"])
+def test_r10_guard_key_value_outside_section_is_bad_value_whatever_the_gap(tmp_path, text):
+    """PASS ở ecbc7fc (đo bằng evidence/regression_namecheck.py, không chêm) — giữ làm lưới chặn."""
     assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
 
 
@@ -585,7 +656,8 @@ def test_r10_suspend_resume_between_signing_and_gate_blocks_verify_and_check(dos
     assert_invalid(plan, "(suspended)")
 
 
-def test_r10_revoke_newer_grant_after_signing_blocks_verify(dossier):
+def test_r10_guard_revoke_newer_grant_after_signing_blocks_verify(dossier):
+    """PASS ở ecbc7fc (đo bằng evidence/regression_namecheck.py, không chêm) — giữ làm lưới chặn."""
     markers = (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G2 at=11:00")
     plan, result = verify_both(dossier, "09:00", markers)
     assert reasons(result) == (2, "revoked")
@@ -599,7 +671,8 @@ def test_r10_narrowing_regrant_without_revoke_blocks_both(dossier):
     assert_invalid(plan, "(item2_not_effective)")
 
 
-def test_r10_ledger_state_matches_between_usable_at_callers(dossier):
+def test_r10_guard_ledger_state_matches_between_usable_at_callers(dossier):
+    """PASS ở ecbc7fc (đo bằng evidence/regression_namecheck.py, không chêm) — giữ làm lưới chặn."""
     plan, result = verify_both(dossier, "09:00", ())
     assert result.returncode == 0, result.stderr
     assert not findings(plan)
@@ -628,7 +701,47 @@ def test_r11_revoke_after_gate_time_is_seen_by_verify_only(dossier):
     assert reasons(result) == (2, "revoked")
 
 
-def test_r11_revoke_of_signing_grant_after_gate_time_is_seen_by_verify_only(dossier):
+def test_r11_guard_revoke_of_signing_grant_after_gate_time_is_seen_by_verify_only(dossier):
+    """PASS ở d46160f (đo bằng evidence/regression_namecheck.py, không chêm) — giữ làm lưới chặn."""
     plan, result = verify_both(dossier, "09:00", ("revoke grant=G1 at=13:00",), now="2026-12-21T14:00:00+07:00")
     assert not findings(plan)
     assert reasons(result) == (2, "revoked")
+
+
+@pytest.mark.parametrize(("marker", "reason"), [
+    ("revoke grant=G1 at=13:00", "revoked"),
+    ("suspend at=13:00", "suspended"),
+])
+def test_r12_future_stop_takes_effect_at_read(dossier, marker, reason):
+    _, result = verify_both(dossier, "09:00", (marker,))
+    assert reasons(result) == (2, reason)
+
+
+def test_r12_suspend_wins_tie_with_later_resume(dossier):
+    plan, result = verify_both(dossier, "09:00", ("suspend at=08:00", "resume at=08:00"))
+    assert reasons(result) == (2, "suspended")
+    assert_invalid(plan, "(suspended)")
+
+
+def test_r12_expired_signing_grant_cannot_be_replaced(dossier):
+    markers = (f"grant id=G2 model={MODEL} granted=11:30 expires=15:00 items=2",)
+    plan, result = verify_both(dossier, "09:00", markers, expire_g1=True)
+    assert reasons(result) == (2, "expired")
+    assert_invalid(plan, "(expired)")
+
+
+def test_r12_accentless_keys_outside_section_are_bad_value(tmp_path):
+    text = f"revoke {LONG_GAP} grȧnt=G1 ȧt={STOP_AT}"
+    assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
+
+
+def test_r12_check_reads_ledger_at_machine_time_future_stop_blocks(dossier, monkeypatch):
+    """Giờ máy của check.py là 12:00 (đúng giờ cổng): dấu thu hồi `at=12:01` là dấu tương lai, có hiệu lực ngay (Fable 2026-12-16)."""
+    class MachineClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat("2026-12-21T12:00:00+07:00").astimezone(tz)
+
+    monkeypatch.setattr(check, "datetime", MachineClock)
+    prepare_tier4_comparison(dossier, "09:00", ("revoke grant=G1 at=12:01",))
+    assert_invalid(dossier[1], "(revoked)")
