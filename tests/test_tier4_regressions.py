@@ -5,6 +5,7 @@ Không xoá hay đổi kỳ vọng ca nào; cần đổi thì hỏi Fable trư�
 Vòng 12: siết/đổi tên/gộp theo quyết Fable 2026-12-16. Ca `test_behavior_*` giữ từ các vòng cũ nhưng không đếm vào dòng tổng theo vòng;
 ca `test_r9_control_*` là đối chứng (sổ sạch vẫn `ok`).
 Vòng 13: đổi tên theo máy kiểm; revoke-after-use đổi kỳ vọng theo quyết Fable 2026-12-16.
+Vòng 14: r1 guard + dạng assert hai ca r1 theo quyết Fable 2026-12-16
 Ca `test_r<N>_guard_*` PASS ở mốc trước sửa vòng N (đo bằng evidence/regression_namecheck.py) — giữ làm lưới chặn, không đếm là ca bắt lỗi.
 
 Phát hiện không viết thành ca (một dòng mỗi phát hiện):
@@ -178,7 +179,9 @@ def test_r1_gate2_floor_declared_in_plan_routes_to_human(dossier):
     report = configure_gate(sprint_dir, 2, value="pass", verdict="pass")
     append_row(sprint_dir, ledger, gate=2)
     assert not findings(report)
-    (hit,) = findings(report, "gate-route-floor")
+    hits = findings(report, "gate-route-floor")
+    assert len(hits) == 1, f"cần đúng 1 phát hiện gate-route-floor, có {len(hits)}"
+    hit = hits[0]
     assert "method/agile.md" in hit.message
 
 
@@ -199,7 +202,8 @@ def test_r1_help_documents_exit_codes_and_dirty_bundle(tmp_path):
     assert "dirty_bundle bao gồm mục Bản ghi duyệt thay" in section
 
 
-def test_r1_ledger_row_uses_verdict_repo_not_cwd(sprint, tmp_path):
+def test_r1_guard_ledger_row_uses_verdict_repo_not_cwd(sprint, tmp_path):
+    """PASS ở 0c44c67 (đo bằng evidence/regression_namecheck.py, có chêm: tier4_bundle.datetime import, load_text bọc load, STOP_WORDS) — giữ làm lưới chặn."""
     caller = tmp_path / "other-repo"
     caller.mkdir()
     git(caller, "init", "-q")
@@ -227,13 +231,17 @@ def test_r1_readmes_describe_tier4_templates():
 
 def test_r1_readmes_describe_tier4_scripts():
     lines = readme_lines("scripts/README.md")
-    (bundle_row,) = [line for line in lines if line.startswith("| `tier4_bundle.py` |")]
+    bundle_rows = [line for line in lines if line.startswith("| `tier4_bundle.py` |")]
+    assert len(bundle_rows) == 1, f"cần đúng 1 dòng bảng `tier4_bundle.py`, có {len(bundle_rows)}"
+    bundle_row = bundle_rows[0]
     for command in ("`hash ", "`verify ", "`ledger-lint", "`ledger-row --help`"):
         assert command in bundle_row, command
     assert "Mã thoát 0 khi thành công, 1 khi băm hồ sơ lệch dòng sổ" in bundle_row
     assert "3 khi đường dẫn file phán quyết" in bundle_row
     assert any(line.startswith("| `_tier4_ledger.py` |") for line in lines)
-    (floor,) = [line for line in lines if line.startswith("| `gate-route-floor` |")]
+    floors = [line for line in lines if line.startswith("| `gate-route-floor` |")]
+    assert len(floors) == 1, f"cần đúng 1 dòng bảng `gate-route-floor`, có {len(floors)}"
+    floor = floors[0]
     assert "`PLAN.md` và `SPRINT.md` cùng thư mục" in floor
 
 
