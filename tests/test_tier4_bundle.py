@@ -507,6 +507,25 @@ def test_ledger_row_rejects_future_signing_time(sprint: Path, tmp_path: Path) ->
     assert not result.stdout
 
 
+@pytest.mark.parametrize("at", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:59-12:00"])
+def test_ledger_commands_reject_out_of_range_row_year(sprint: Path, tmp_path: Path, at: str) -> None:
+    subject, _ = bundle_hash(sprint, 1)
+    rejected = ledger_row(tmp_path, tmp_path / VERDICT, subject, at=at)
+    assert (rejected.returncode, rejected.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not rejected.stdout
+
+
+@pytest.mark.parametrize("at", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:59-12:00"])
+def test_verify_rejects_out_of_range_row_year(sprint: Path, tmp_path: Path, at: str) -> None:
+    subject, _ = bundle_hash(sprint, 1)
+    generated = ledger_row(tmp_path, tmp_path / VERDICT, subject)
+    assert generated.returncode == 0, generated.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, generated.stdout.replace(ROW_AT, at, 1))
+    result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "bad_value")
+
+
 def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     verdict = tmp_path / VERDICT.name
     data = "# Phán quyết mẫu\r\n".encode("utf-8")

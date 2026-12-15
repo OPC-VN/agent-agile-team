@@ -18,6 +18,7 @@ from _tier4_ledger import (
     State,
     ledger_path,
     load,
+    load_text,
     normalize_quote,
     path_tail_matches,
 )
@@ -144,6 +145,41 @@ def test_state_at_rejects_naive_datetime() -> None:
     with pytest.raises(LedgerError) as raised:
         ledger.state_at(datetime(2026, 12, 16, 9))
     assert raised.value.reason_code == "bad_value"
+
+
+@pytest.mark.parametrize("at", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:59-12:00"])
+def test_out_of_range_row_year_invalidates_ledger(at: str) -> None:
+    text = (FIXTURES / "row-bad-cols.md").read_text(encoding="utf-8")
+    text = text.replace("2026-12-20T10:00:01+07:00", at)
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load_text(text).state_at(date(2026, 12, 21))
+
+
+@pytest.mark.parametrize("at", ["2000-01-01T00:00:00+14:00", "9000-12-31T23:59:59-12:00"])
+def test_row_year_boundaries_are_inclusive(at: str) -> None:
+    text = (FIXTURES / "row-bad-cols.md").read_text(encoding="utf-8")
+    text = text.replace("2026-12-20T10:00:01+07:00", at)
+    (row,) = load_text(text).rows_for(2, VERDICT_TAIL)
+    assert row.at == datetime.fromisoformat(at)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("granted=2026-12-15T00:00:00+07:00", "granted=1999-12-31T23:59:59Z"),
+        ("expires=2027-01-14T00:00:00+07:00", "expires=9001-01-01T00:00:00Z"),
+    ],
+)
+def test_out_of_range_grant_year_invalidates_ledger(old: str, new: str) -> None:
+    text = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load_text(text.replace(old, new))
+
+
+def test_out_of_range_event_year_invalidates_ledger(tmp_path: Path) -> None:
+    line = "- Tạm ngừng <!-- tier4:suspend at=9001-01-01T00:00:00Z -->"
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
 
 
 def test_latest_grant_exposes_id_and_model() -> None:
@@ -397,6 +433,26 @@ def test_stop_within_window_outside_machine_section(tmp_path: Path, text: str, k
     assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
 
 
+@pytest.mark.parametrize(("noun", "kind"), [("revocation", "revoke"), ("suspension", "suspend")])
+@pytest.mark.parametrize(
+    "pattern",
+    ["tier4:{noun}", "{noun} {gap} 20261216", "20261216 {gap} {noun}"],
+)
+def test_stop_noun_patterns_outside_machine_section(
+    tmp_path: Path, noun: str, kind: str, pattern: str
+) -> None:
+    path = write_ledger_with(tmp_path, pattern.format(noun=noun, gap="x" * 40), "outside")
+    ledger = load(path)
+    assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
+    assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
+
+
+@pytest.mark.parametrize("text", [f"tier4:revocation grant:G1 at:{STOP_AT}", "tier4:suspension 2026-12-16"])
+def test_stop_noun_with_values_outside_machine_section(tmp_path: Path, text: str) -> None:
+    ledger = load(write_ledger_with(tmp_path, text, "outside"))
+    assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
+
+
 def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
     path = write_ledger_with(tmp_path, "<!-- ghi chú --> revoke", "outside")
     with pytest.raises(LedgerError, match="^bad_value$"):
@@ -412,6 +468,8 @@ def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
         "Ghi chú: thu hồi xong.",
         "Ghi chú format=ISO.",
         f"revoke {'x' * 41} G1",
+        f"revocation {'x' * 41} G1",
+        f"20261216 {'x' * 41} suspension",
     ],
 )
 def test_bare_stop_words_in_notes_preserve_grant(tmp_path: Path, text: str) -> None:
@@ -458,7 +516,18 @@ def test_bare_stop_word_in_different_marker_prose_is_bad_value(tmp_path: Path, w
         load(write_ledger_with(tmp_path, line))
 
 
-@pytest.mark.parametrize("prose", ["tạm ngừng", "suspend"])
+def test_stop_noun_in_different_marker_prose_is_bad_value(tmp_path: Path) -> None:
+    line = f"- suspension <!-- tier4:revoke grant=G1 at={STOP_AT} -->"
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
+
+
+def test_revocation_prose_with_revoke_marker_is_allowed(tmp_path: Path) -> None:
+    line = f"- revocation <!-- tier4:revoke grant=G1 at={STOP_AT} -->"
+    assert load(write_ledger_with(tmp_path, line)).state_at(date(2026, 12, 21)).reason_code == "revoked"
+
+
+@pytest.mark.parametrize("prose", ["tạm ngừng", "suspend", "suspension"])
 def test_suspend_prose_with_suspend_marker_is_allowed(tmp_path: Path, prose: str) -> None:
     line = f"- {prose} <!-- tier4:suspend at={STOP_AT} -->"
     assert load(write_ledger_with(tmp_path, line)).state_at(date(2026, 12, 21)).reason_code == "suspended"

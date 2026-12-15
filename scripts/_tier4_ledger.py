@@ -29,13 +29,19 @@ _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
-STOP_WORDS = ("revoke", "suspend")
+STOP_WORDS = {
+    "revoke": ("revoke", "revocation"),
+    "suspend": ("suspend", "suspension"),
+}
 STOP_VALUES = (r"g[0-9]", r"[0-9]{8}")
 _STOP_VALUE = rf"(?:{'|'.join(STOP_VALUES)})"
 _STOP_GAP = r"[a-z0-9]{0,40}"
 _STOP_PATTERNS = {
-    word: re.compile(f"tier4{word}|{word}{_STOP_GAP}{_STOP_VALUE}|{_STOP_VALUE}{_STOP_GAP}{word}")
-    for word in STOP_WORDS
+    kind: re.compile("|".join(
+        f"tier4{word}|{word}{_STOP_GAP}{_STOP_VALUE}|{_STOP_VALUE}{_STOP_GAP}{word}"
+        for word in words
+    ))
+    for kind, words in STOP_WORDS.items()
 }
 _OUTSIDE_KEY_VALUE = re.compile(r"(?<![a-z0-9])(grant|at|items|id|model|expires|granted)\s*=")
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
@@ -79,6 +85,10 @@ class LedgerError(Exception):
     def __init__(self, reason_code: str) -> None:
         super().__init__(reason_code)
         self.reason_code: str = reason_code
+
+
+class _YearOutOfRange(ValueError):
+    """The timestamp year is outside the supported ledger range."""
 
 
 @dataclass(frozen=True)
@@ -238,6 +248,8 @@ class Ledger:
     def _add_row(self, cells: list[str], line_number: int) -> None:
         try:
             row = _parse_row(cells)
+        except _YearOutOfRange as error:
+            raise LedgerError("bad_value") from error
         except ValueError as error:
             self.warnings.append(f"line {line_number}: {error}")
         else:
@@ -313,7 +325,11 @@ def load_text(contents: str) -> Ledger:
             if (
                 any(f"tier4{marker_kind}" in prose for marker_kind in _REQUIRED_KEYS)
                 or any(pattern.search(prose) for pattern in _STOP_PATTERNS.values())
-                or any(word != kind and word in prose for word in STOP_WORDS)
+                or any(
+                    word in prose
+                    for stop_kind, words in STOP_WORDS.items() if stop_kind != kind
+                    for word in words
+                )
             ):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"])
@@ -460,8 +476,10 @@ def _iso_datetime(value: str) -> datetime:
     match = _ISOTIME.fullmatch(value)
     if match is None:
         raise ValueError("expected ISO 8601 time with timezone")
-    # Normalize the ISO forms that datetime.fromisoformat in 3.9 cannot read.
     stamp = match["minute"]
+    if not 2000 <= int(stamp[:4]) <= 9000:
+        raise _YearOutOfRange("expected year between 2000 and 9000")
+    # Normalize the ISO forms that datetime.fromisoformat in 3.9 cannot read.
     if match["second"]:
         stamp += ":" + match["second"]
     if match["fraction"]:

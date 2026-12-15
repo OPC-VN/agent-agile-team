@@ -25,13 +25,13 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 | `_labels.py` | Label tables loader (`labels/vi.json`, `labels/en.json`), matchers, `translate()` and `resolve_locale()` (SPR-33); not run directly |
 | `_common.py` | Thư viện chung: đọc frontmatter tập con YAML, che mã trong Markdown, đọc `.agile.json`; không chạy trực tiếp |
 
-Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Sau khi chuẩn hoá để dò, phần văn xuôi trước dấu máy bị từ chối với `bad_value` nếu chứa `tier4` liền với một trong năm loại dấu, khớp mẫu dừng bên dưới, hoặc chứa từ dừng khác loại dấu máy trên dòng đó. Chẳng hạn, chữ `suspend` trước dấu `resume` bị từ chối. Văn xuôi «tạm ngừng» trước dấu `suspend` hợp lệ.
+Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Viết phần văn xuôi trước dấu máy bằng tiếng Việt, vì từ dừng tiếng Anh cách chuỗi tám chữ số tối đa 40 ký tự chữ-số có thể làm cả sổ bị từ chối. Sau khi chuẩn hoá để dò, phần văn xuôi bị từ chối với `bad_value` nếu chứa `tier4` liền với một trong năm loại dấu, khớp mẫu dừng bên dưới, hoặc chứa từ dừng khác loại dấu máy trên dòng đó. Chẳng hạn, chữ `suspension` trước dấu `revoke` bị từ chối. Văn xuôi «tạm ngừng» trước dấu `suspend` hợp lệ.
 
 Ngoài mục dấu máy, các ký tự `<`, `[` và `]` làm sổ bị từ chối với `bad_value`. Trình kiểm ghép toàn bộ phần văn bản thô ngoài mục, kể cả khối thông tin đầu tệp. Sau khi chuẩn hoá Unicode dạng NFKC và gộp hoa thường, các khoá `grant`, `at`, `items`, `id`, `model`, `expires` và `granted` đứng trước dấu `=` làm sổ bị từ chối với `bad_value`. Giữa khoá và dấu `=` có thể có khoảng trắng hoặc xuống dòng. Một khoá đứng ngay sau chữ cái ASCII hoặc chữ số thuộc về từ dài hơn, ví dụ `format=`.
 
-Để dò dấu dừng chỉ ghi giá trị, trình kiểm rút phần văn bản ngoài mục còn chữ cái ASCII thường và chữ số. Hai từ `revoke` và `suspend` khớp khi đứng ngay sau `tier4` hoặc cách giá trị tối đa 40 ký tự chữ-số theo cả hai chiều. Giá trị là `g` liền một chữ số hoặc tám chữ số liền nhau. Ghi chú có thể dùng `revoke` và `suspend` khi không khớp các mẫu này. Khi phát hiện dấu dừng ngoài mục, `ledger-lint` cảnh báo và thoát 2, còn `verify` báo `stray_stop_marker` và thoát 2.
+Để dò dấu dừng chỉ ghi giá trị, trình kiểm rút phần văn bản ngoài mục còn chữ cái ASCII thường và chữ số. Các từ dừng là `revoke`, `revocation` (thu hồi) và `suspend`, `suspension` (tạm ngừng). Mỗi từ khớp khi đứng ngay sau `tier4` hoặc cách giá trị tối đa 40 ký tự chữ-số theo cả hai chiều. Giá trị là `g` liền một chữ số hoặc tám chữ số liền nhau. Ghi chú có thể dùng các từ dừng khi không khớp các mẫu này. Khi phát hiện dấu dừng ngoài mục, `ledger-lint` cảnh báo và thoát 2, còn `verify` báo `stray_stop_marker` và thoát 2.
 
-`check.py` ở chế độ `tier4` và `tier4_bundle.py verify` cùng dùng `Ledger.usable_at` để xét lời cấp cho dòng sổ khớp phán quyết. `verify` đối chiếu tại giờ hiện tại UTC. `check.py` đối chiếu tại giờ ghi cổng. Nếu cổng chỉ ghi ngày, mốc đối chiếu là cuối ngày theo múi giờ của dòng sổ, tối đa đến giờ hiện tại. Sự kiện có hiệu lực sau giờ cổng chỉ ảnh hưởng `verify` khi chạy từ lúc sự kiện có hiệu lực.
+`check.py` ở chế độ `tier4` và `tier4_bundle.py verify` cùng dùng `Ledger.usable_at` để xét lời cấp cho dòng sổ khớp phán quyết. `check.py` đối chiếu tại giờ ghi cổng. Nếu cổng chỉ ghi ngày, mốc đối chiếu là cuối ngày theo múi giờ của dòng sổ, tối đa đến giờ hiện tại. Dòng sổ ký sau giờ cổng là một sự kiện sau giờ cổng và bị `check.py` từ chối. `verify` chỉ dùng giờ hiện tại UTC để đối chiếu. Các dấu có hiệu lực sau giờ cổng chỉ ảnh hưởng `verify` khi chạy từ lúc dấu có hiệu lực.
 
 Thứ tự kiểm lời cấp, dừng tại lỗi đầu tiên.
 
@@ -42,11 +42,13 @@ Thứ tự kiểm lời cấp, dừng tại lỗi đầu tiên.
 
 Các lỗi trên khiến `verify` thoát 2 và `check.py` báo `gate-tier4-invalid` kèm mã lý do.
 
+Mọi trường giờ trong dấu máy và ô Giờ trong Bảng duyệt, kể cả tham số `ledger-row --at`, nhận năm từ 2000 đến 9000, tính cả hai mốc. Năm ngoài khoảng trả về `bad_value`.
+
 Toàn tệp phải ở dạng Unicode NFC sau khi quy đổi xuống dòng Windows (CRLF) thành LF. Bộ ký tự cho phép gồm xuống dòng LF, ASCII in được từ U+0020 đến U+007E trừ `&`, chữ cái Unicode tách theo NFKD còn đúng một chữ ASCII `A–Z` hoặc `a–z` sau khi bỏ dấu kết hợp, chữ `đ` và `Đ`, và các dấu `« » · – — “ ” ‘ ’ …`. Emoji, `©`, `&` và các ký hiệu ngoài danh sách làm sổ bị từ chối với `bad_value`. Khi chép lời chủ máy có emoji, bỏ emoji hoặc viết bằng chữ.
 
 `ledger-row [--ledger <sổ>]` đọc sổ theo đường dẫn chỉ định hoặc tra theo `OPCOS_ROOT` như `verify`. Lệnh thử chèn dòng một lần và hai lần liên tiếp trên hai bản sao trong bộ nhớ, ngay sau dòng bảng cuối cùng của mục `## Bảng duyệt`. Lệnh chỉ in dòng khi cả hai bản đều đọc được, không có dấu dừng ngoài mục và giữ nguyên hiệu lực cùng mã lời cấp tại giờ kiểm. Thiếu sổ trả về `missing` và thoát 2. Thiếu mục bảng duyệt, giá trị ô sai, `--at` sau giờ hiện tại UTC hoặc bản thử vi phạm thì trả về `bad_value` và thoát 3. Lệnh không ghi vào sổ.
 
-Trong Bảng duyệt, `revoke` hoặc `suspend` trong tên việc hay tên file phán quyết có thể khớp mẫu dừng với ngày giờ ký hoặc các chữ số trong mã băm bên cạnh. `ledger-row` từ chối dòng đó với `bad_value` và thoát 3. Dùng tên tiếng Việt như «thu hồi», «tạm ngừng» hoặc `thu-hoi.md`.
+Trong Bảng duyệt, từ dừng trong tên việc hay tên file phán quyết có thể khớp mẫu dừng với ngày giờ ký hoặc các chữ số trong mã băm bên cạnh. `ledger-row` từ chối dòng đó với `bad_value` và thoát 3. Dùng tên tiếng Việt như «thu hồi», «tạm ngừng» hoặc `thu-hoi.md`.
 
 ## Locale and label tables (SPR-33)
 

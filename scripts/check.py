@@ -2295,9 +2295,13 @@ class Engine:
         now = datetime.now(timezone.utc)
         # Ngày trơn không khai múi giờ: dùng múi giờ của dòng sổ để so ngày.
         gate_zone = instant.tzinfo if instant is not None else row.at.tzinfo
-        if (instant > now if instant is not None else day > now.astimezone(gate_zone).date()):
-            return bad(f"{gate}_at nằm trong tương lai")
-        if row.at.astimezone(gate_zone).date() != day:
+        try:
+            if (instant > now if instant is not None else day > now.astimezone(gate_zone).date()):
+                return bad(f"{gate}_at nằm trong tương lai")
+            row_day = row.at.astimezone(gate_zone).date()
+        except (OverflowError, ValueError):
+            return bad(f"không đổi được múi giờ khi đối chiếu dòng sổ S8 với {gate}_at (bad_value)")
+        if row_day != day:
             return bad(f"dòng sổ S8 phải cùng ngày với {gate}_at")
         moment = instant
         if moment is None:

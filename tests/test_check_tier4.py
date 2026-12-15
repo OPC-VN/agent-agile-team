@@ -651,6 +651,23 @@ def test_tier4_row_day_uses_gate_timezone(dossier):
     assert_mode_valid(plan)
 
 
+@pytest.mark.parametrize("error", [OverflowError, ValueError])
+def test_tier4_reports_timezone_conversion_errors(dossier, monkeypatch, error):
+    class BrokenZoneClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2027, 1, 16, tzinfo=tz)
+
+        def astimezone(self, tz=None):
+            raise error("Cannot convert time")
+
+    sprint, plan, ledger = dossier
+    replace(plan, GATE_AT, "2026-12-21")
+    append_row(sprint, ledger)
+    monkeypatch.setattr(check, "datetime", BrokenZoneClock)
+    assert_invalid(plan, "múi giờ")
+
+
 @pytest.mark.parametrize("under_docs", [True, False])
 def test_tier4_tail_when_outside_git(dossier, tmp_path, monkeypatch, under_docs):
     sprint, _, ledger = dossier
