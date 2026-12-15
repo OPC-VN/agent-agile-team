@@ -13,7 +13,7 @@
 
 ## Mục 8 — Khi agile đang BẬT (người dùng đã gõ `/agent-agile-team:agile`)
 
-Chi tiết: [method/agile.md](../../../method/agile.md) mục 2, 5, 8. Cổng 2 do Gate Delegate phiên mới ký (phiên điều phối và Analyst không ký); riêng sprint `risk_tags` `secret`/`auth` cổng về người.
+Chi tiết: [method/agile.md](../../../method/agile.md) mục 2, 5, 8. Cổng 2 do Gate Delegate phiên mới ký (phiên điều phối và Analyst không ký); riêng sprint `risk_tags` `secret`/`auth` cổng về người. Ngoại lệ duy nhất: sprint chỉ mang `auth` khi có Duyệt Tier 4 còn hiệu lực (OpcOS core `S8`); sprint mang `secret` vẫn về người.
 
 - **Bản tin agile** — REPORT mục "Bản tin agile" (`SPRINT.md` dùng cùng tiêu đề), người dùng đọc sau, không chặn việc: dòng đầu cảnh báo nếu `main` chưa có ruleset · một câu kết luận (là dòng đầu khi không có cảnh báo) · một dòng mỗi cổng (cổng · kết luận · người ký · đường tới `evidence/gate-N-verdict.md`) · hàng chờ người (mục "Việc cần người"; việc nào là câu hỏi cần người quyết thì theo bốn phần của `method/communication.md` mục 3) · nhánh chờ gộp · số phiên đã dùng / trần · mọi lần dừng và lý do.
 - **Nhật ký quyết định** — REPORT (và `SPRINT.md`) có mục này: mỗi quyết định của Gate Delegate hay điều phối một dòng — quyết gì · ai ký (nhãn · vai · tier · model) · bằng chứng · lệnh hoàn tác.

@@ -3,6 +3,10 @@
 Mục mới nhất đứng đầu. Tiêu đề mỗi mục là đúng chuỗi version trong các manifest (test đồng bộ
 version kiểm điều này).
 
+## 0.21.0 (2026-12-15)
+
+- Thêm chế độ cổng `tier4` (Người duyệt Tier 4, OpcOS core `S8` việc (2)), `scripts/_tier4_ledger.py`, `scripts/tier4_bundle.py`, mã `gate-tier4-invalid`, dòng CI `floor-tier4-not-sufficient`; chữ `method/agile.md` (RF50, `H2`), `gate-delegate.md`, `intake`, `closing-sprint` (SPR-206, `RQ-824`).
+
 ## 0.20.2 (2026-12-15)
 
 - **Duyệt Tier 4 trên máy OpcOS (SPR-205, RQ-823):** `AGENTS.md`, `method/agile.md`, `method/process.md`, `roles/verifier/gate-delegate.md`, `skills/running-sprint/references/agile.md` thêm câu trỏ ngoại lệ OpcOS core `S8`: Fable (Tier 4) duyệt thay đúng các việc `S8` đang có hiệu lực (sửa file luật ngoài Vùng khoá, đọc secret, xoá không hoàn tác không đệ quy); Khung/Mandate và cổng nhãn `auth` chờ SPR-206. Ghim lại băm ba vùng `san-cung` trong `tests/test_fence_wiring.py`.
