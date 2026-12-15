@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import os
 import re
 import unicodedata
@@ -28,8 +29,9 @@ _HEADING = re.compile(r"^ {0,3}(#{1,2})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
 _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
-_BAD_LINE_BREAK = re.compile(r"[\r\x0b\x0c\x1c-\x1e\x85\u2028\u2029]")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
+_STOP_KINDS = ("revoke", "suspend")
+_HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -199,14 +201,24 @@ class Ledger:
             if row is not None:
                 self._rows.append(row)
 
-    def _warn_misplaced_stops(self, line: str, number: int) -> None:
-        compact = _compact(line)
-        for kind in ("revoke", "suspend"):
-            if f"tier4:{kind}" in compact or ("<!--" in compact and kind in compact):
-                self.has_stray_stop_marker = True
-                self.warnings.append(
-                    f"Dòng {number}: tier4:{kind} nằm ngoài mục «{_MARKER_SECTION}»."
-                )
+    def _scan_outside_stops(self, lines: list[tuple[int, str]]) -> None:
+        raw = "\n".join(line for _, line in lines)
+        decoded = _unescape_html(raw)
+        squeezed = _squeeze(decoded)
+        stops = {kind for kind in _STOP_KINDS if f"tier4{kind}" in squeezed}
+        for text in (raw, decoded) if raw != decoded else (raw,):
+            for match in _HTML_COMMENT.finditer(text):
+                comment = _squeeze(match[0])
+                stops.update(kind for kind in _STOP_KINDS if kind in comment)
+
+        self.has_stray_stop_marker = bool(stops)
+        for kind in _STOP_KINDS:
+            if kind not in stops:
+                continue
+            # A complete prefix on one line can give a location for the warning.
+            location = next((f"Dòng {number}: " for number, line in lines
+                             if f"tier4{kind}" in _squeeze(line)), "")
+            self.warnings.append(f"{location}tier4:{kind} nằm ngoài mục «{_MARKER_SECTION}».")
 
 
 def ledger_path(env: Mapping[str, str] = os.environ) -> Optional[Path]:
@@ -225,7 +237,9 @@ def load(path: Path) -> Ledger:
         raise LedgerError("bad_value") from error
 
     contents = contents.replace("\r\n", "\n")
-    if _BAD_LINE_BREAK.search(contents) or any(_forbidden_character(char) for char in contents):
+    if contents != unicodedata.normalize("NFC", contents) or any(
+        not _allowed_character(char) for char in contents
+    ):
         raise LedgerError("bad_value")
     lines = contents.split("\n")
     body_start = _body_start(lines)
@@ -238,6 +252,7 @@ def load(path: Path) -> Ledger:
     section = ""
     approval_header_pending = False
     declared_models: list[str] = []
+    outside_lines: list[tuple[int, str]] = []
     for index, line in enumerate(lines):
         number = index + 1
         if in_marker_section and not line.startswith(("# ", "## ")):
@@ -247,12 +262,16 @@ def load(path: Path) -> Ledger:
                 guide_seen = True
                 continue
             marker = _MARKER.fullmatch(line)
-            if marker is None or not marker["prose"].strip() or "tier4:" in _compact(marker["prose"]):
+            if marker is None or not marker["prose"].strip():
+                raise LedgerError("bad_value")
+            prose = _squeeze(marker["prose"])
+            if any(f"tier4{kind}" in prose for kind in _REQUIRED_KEYS):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"])
             continue
 
-        ledger._warn_misplaced_stops(line, number)
+        if line != _MARKER_HEADING:
+            outside_lines.append((number, line))
         if index < body_start:
             continue
         in_marker_section = line == _MARKER_HEADING
@@ -283,6 +302,7 @@ def load(path: Path) -> Ledger:
     initial = ledger._grants.get("G1")
     if initial is not None and declared_models != [initial.model]:
         raise LedgerError("grant_model_mismatch")
+    ledger._scan_outside_stops(outside_lines)
     return ledger
 
 
@@ -307,15 +327,29 @@ def _body_start(lines: list[str]) -> int:
     return 0
 
 
-def _forbidden_character(char: str) -> bool:
+def _allowed_character(char: str) -> bool:
     category = unicodedata.category(char)
-    return category == "Cf" or (
-        category.startswith("L") and not unicodedata.name(char, "").startswith("LATIN")
-    )
+    if char in "\nđĐ" or category.startswith("P") or category in {"Zs", "Sm", "Sk", "Sc"}:
+        return True
+    if category.startswith("N"):
+        return re.fullmatch(r"[0-9]+", unicodedata.normalize("NFKD", char)) is not None
+    if category.startswith("L"):
+        letters = "".join(part for part in unicodedata.normalize("NFKD", char)
+                          if unicodedata.category(part) != "Mn")
+        return re.fullmatch(r"[A-Za-z]", letters) is not None
+    return False
 
 
-def _compact(text: str) -> str:
-    return "".join(unicodedata.normalize("NFKC", text).split()).casefold()
+def _unescape_html(text: str) -> str:
+    while True:
+        decoded = html.unescape(text)
+        if decoded == text:
+            return text
+        text = decoded
+
+
+def _squeeze(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", _unescape_html(text)).casefold())
 
 
 def normalize_quote(text: str) -> str:

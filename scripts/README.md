@@ -25,7 +25,11 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 | `_labels.py` | Label tables loader (`labels/vi.json`, `labels/en.json`), matchers, `translate()` and `resolve_locale()` (SPR-33); not run directly |
 | `_common.py` | Thư viện chung: đọc frontmatter tập con YAML, che mã trong Markdown, đọc `.agile.json`; không chạy trực tiếp |
 
-Trong mục dấu máy của sổ, mỗi chỗ có `tier4:` phải là dấu máy đúng dạng hoặc ví dụ có giá trị giữ chỗ như `at=<ISO>`. Dấu thu hồi hoặc tạm ngừng có giá trị thật nằm ngoài mục này xuất hiện trong cảnh báo của `ledger-lint` và làm lời cấp mất hiệu lực khi kiểm. `verify` báo `stray_stop_marker` và thoát 2.
+Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Phần văn xuôi trước dấu máy bị từ chối nếu chứa `tier4` liền với một trong năm loại dấu sau khi chuẩn hoá để dò.
+
+Trình kiểm ghép toàn bộ phần ngoài mục dấu máy, kể cả khối thông tin đầu tệp, để dò dấu thu hồi và tạm ngừng. Mọi dấu dừng phát hiện được đều làm sổ mất hiệu lực, kể cả dấu trong chú thích HTML, dấu trải nhiều dòng và dấu viết bằng thực thể HTML lồng nhau. `ledger-lint` cảnh báo và thoát 2. `verify` báo `stray_stop_marker` và thoát 2.
+
+Toàn tệp phải ở dạng Unicode NFC sau khi quy đổi xuống dòng Windows (CRLF) thành LF. Các ký tự được phép gồm xuống dòng LF, khoảng trắng nhóm `Zs`, dấu câu (`P*`), ký hiệu toán học, ký hiệu bổ nghĩa và ký hiệu tiền tệ (`Sm`, `Sk`, `Sc`), ký tự số (`N*`) tách theo NFKD thành một hoặc nhiều chữ số ASCII, và chữ cái (`L*`) tách theo NFKD còn đúng một chữ cái ASCII sau khi bỏ dấu nhóm `Mn`. Chữ `đ` và `Đ` cũng được phép. Tệp chứa tab hoặc ký tự ngoài danh sách bị từ chối với `bad_value`.
 
 ## Locale and label tables (SPR-33)
 

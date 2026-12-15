@@ -540,10 +540,14 @@
   {
     "ledger": "suspend-outside-nfkc-prefix.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": "bad_value",
-    "state": null,
-    "warnings": 0,
-    "reason": "Chữ cái FULLWIDTH không có tên Unicode bắt đầu bằng LATIN."
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "stray_stop_marker",
+      "items": []
+    },
+    "warnings": 1,
+    "reason": "Chữ cái và chữ số toàn chiều rộng được phép theo NFKD, nhưng dấu tạm ngừng nằm ngoài mục dấu máy."
   },
   {
     "ledger": "suspend-outside-without-fields.md",
