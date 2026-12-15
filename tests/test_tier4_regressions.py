@@ -850,3 +850,44 @@ def test_r14_guard_grant_with_unicode_prose_and_ascii_marker_is_ok():
     assert (state.valid, state.reason_code, state.grant_id) == (True, "ok", "G1")
     result = run_script("tier4_bundle.py", "ledger-lint", "--ledger", str(path))
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(("stop", "prose", "marker"), [
+    ("suspend", "at=2026-12-16T00:00:00Z", "resume at=2026-12-16T00:00:00Z"),
+    ("revoke", "grant=G1", "effective items=2 at=2026-12-16T00:00:00Z"),
+], ids=["suspend-resume", "revoke-effective"])
+def test_r15_key_value_in_marker_prose_is_bad_value(tmp_path, stop, prose, marker):
+    original = (FIXTURES / "tier4" / "ok.md").read_text(encoding="utf-8")
+    path = tmp_path / "ledger.md"
+    text = original.replace("## Câu cấp mới", f"Ghi chú: {stop}\n## Câu cấp mới", 1)
+    text = text.replace("\n- 2026-12-15 —", f"\n- {prose} <!-- tier4:{marker} -->\n- 2026-12-15 —", 1)
+    write_lf(path, text)
+    assert_bad_value(path)
+
+
+def test_r15_stop_pattern_crosses_machine_heading_and_guide(tmp_path):
+    original = (FIXTURES / "tier4" / "ok.md").read_text(encoding="utf-8")
+    path = tmp_path / "ledger.md"
+    text = original.replace("## Câu cấp mới", "suspend\n## Câu cấp mới", 1)
+    text = text.replace(
+        "\n- 2026-12-15 —",
+        "\n- 2026-12-16T00:00:00Z <!-- tier4:resume at=2026-12-16T00:00:00Z -->\n- 2026-12-15 —",
+        1,
+    )
+    write_lf(path, text)
+    state = load(path, now=SIGNING).state_at(SIGNING)
+    assert (state.valid, state.reason_code) == (False, "stray_stop_marker")
+
+
+def test_r15_ledger_row_exits_three_when_source_ledger_is_malformed(sprint, tmp_path):
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    ledger = write_ledger_with(tmp_path, "- x <!-- tier4:bogus -->")
+    result = ledger_row(tmp_path, verdict, "a" * 64, "--ledger", str(ledger))
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+def test_r15_guard_dated_vietnamese_grant_prose_remains_ok():
+    path = FIXTURES / "tier4" / "ok.md"
+    state = load(path, now=SIGNING).state_at(SIGNING)
+    assert (state.valid, state.reason_code, state.grant_id) == (True, "ok", "G1")

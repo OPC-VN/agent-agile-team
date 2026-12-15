@@ -43,7 +43,7 @@ _STOP_PATTERNS = {
     ))
     for kind, words in STOP_WORDS.items()
 }
-_OUTSIDE_KEYS = {"grant", "at", "items", "id", "model", "expires", "granted"}
+_RESERVED_KEYS = {"grant", "at", "items", "id", "model", "expires", "granted"}
 _ALLOWED_NON_ASCII = "«»·–—“”‘’…"
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
@@ -272,10 +272,8 @@ class Ledger:
             if row is not None:
                 self._rows.append(row)
 
-    def _scan_outside_stops(self, lines: list[tuple[int, str]]) -> None:
+    def _scan_stray_stops(self, lines: list[tuple[int, str]]) -> None:
         raw = "\n".join(line for _, line in lines)
-        if has_reserved_markup(raw) or _has_outside_key_value(raw):
-            raise LedgerError("bad_value")
         stops = outside_stop_kinds(raw)
         self.has_stray_stop_marker = bool(stops)
         for kind in stops:
@@ -328,7 +326,8 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
     section = ""
     approval_header_pending = False
     declared_models: list[str] = []
-    outside_lines: list[tuple[int, str]] = []
+    outside_lines: list[str] = []
+    stop_lines: list[tuple[int, str]] = []
     for index, line in enumerate(lines):
         number = index + 1
         if in_marker_section and not line.startswith(("# ", "## ")):
@@ -343,7 +342,8 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
             prose = _squeeze(marker["prose"])
             kind = marker["body"].split(maxsplit=1)[0]
             if (
-                any(f"tier4{marker_kind}" in prose for marker_kind in _REQUIRED_KEYS)
+                _has_reserved_key_value(marker["prose"])
+                or any(f"tier4{marker_kind}" in prose for marker_kind in _REQUIRED_KEYS)
                 or any(pattern.search(prose) for pattern in _STOP_PATTERNS.values())
                 or any(
                     word in prose
@@ -353,10 +353,15 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
             ):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"], now=now, line_number=number)
+            if kind in STOP_WORDS:
+                # Hide the row's own stop words without shortening the scan window.
+                prose = re.sub("|".join(STOP_WORDS[kind]), lambda word: "x" * len(word[0]), prose)
+            stop_lines.append((number, prose))
             continue
 
         if line != _MARKER_HEADING:
-            outside_lines.append((number, line))
+            outside_lines.append(line)
+            stop_lines.append((number, line))
         if index < body_start:
             continue
         in_marker_section = line == _MARKER_HEADING
@@ -379,7 +384,10 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
             elif cells is not None:
                 ledger._add_row(cells, number)
 
-    ledger._scan_outside_stops(outside_lines)
+    outside = "\n".join(outside_lines)
+    if has_reserved_markup(outside) or _has_reserved_key_value(outside):
+        raise LedgerError("bad_value")
+    ledger._scan_stray_stops(stop_lines)
     if approval_header_pending or any(
         grant_id not in ledger._grants for _, grant_id in ledger._revocations
     ):
@@ -447,7 +455,7 @@ def has_reserved_markup(text: str) -> bool:
     return any(char in text for char in "<[]")
 
 
-def _has_outside_key_value(text: str) -> bool:
+def _has_reserved_key_value(text: str) -> bool:
     normalized = _fold(text)
     # Keep the last complete alphanumeric cluster across any separators before "=".
     previous_cluster = ""
@@ -460,13 +468,13 @@ def _has_outside_key_value(text: str) -> bool:
         if cluster_start is not None:
             previous_cluster = normalized[cluster_start:index]
             cluster_start = None
-        if char == "=" and previous_cluster in _OUTSIDE_KEYS:
+        if char == "=" and previous_cluster in _RESERVED_KEYS:
             return True
     return False
 
 
 def outside_stop_kinds(text: str) -> list[str]:
-    """Find stop markers in raw text outside the machine section."""
+    """Find stray stop patterns in text with machine comments removed."""
     squeezed = _squeeze(text)
     return [kind for kind, pattern in _STOP_PATTERNS.items() if pattern.search(squeezed)]
 

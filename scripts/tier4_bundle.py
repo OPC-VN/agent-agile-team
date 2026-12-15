@@ -347,7 +347,10 @@ def _ledger_row(args: argparse.Namespace) -> int:
 
 
 def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None:
-    ledger = load_text(contents, now=now)
+    try:
+        ledger = load_text(contents, now=now)
+    except LedgerError as error:
+        raise BundleError("bad_value") from error
     insert_after = ledger.last_approval_table_line
     if insert_after is None:
         raise BundleError("bad_value")
