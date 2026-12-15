@@ -745,3 +745,39 @@ def test_r12_check_reads_ledger_at_machine_time_future_stop_blocks(dossier, monk
     monkeypatch.setattr(check, "datetime", MachineClock)
     prepare_tier4_comparison(dossier, "09:00", ("revoke grant=G1 at=12:01",))
     assert_invalid(dossier[1], "(revoked)")
+
+
+# ---------------------------------------------------------------- vòng 13
+
+@pytest.mark.parametrize("text", [
+    "**grant**=G1",
+    r"grant\=G1",
+    "grant`=`G1",
+    "`grant`=G1",
+    f"*at*={STOP_AT}",
+    f"at:={STOP_AT}",
+], ids=["bold-key", "escaped-equals", "quoted-equals", "code-key", "italic-key", "colon"])
+def test_r13_whole_key_before_equals_survives_punctuation(tmp_path, text):
+    control = load(write_ledger_with(tmp_path, "Đạt = có\nformat=x\n| Đạt |", "outside"))
+    assert control.state_at(SIGNING).reason_code == "ok"
+    assert_bad_value(write_ledger_with(tmp_path, text, "outside"))
+
+
+@pytest.mark.parametrize(("interruption", "reason"), [
+    (f"model={MODEL} expires=15:00 items=3", "item2_not_effective"),
+    ("model=claude-opus-4-8 expires=15:00 items=2", "grant_model_mismatch"),
+    (f"model={MODEL} expires=10:30 items=2", "expired"),
+], ids=["narrowing", "different-model", "expired-replacement"])
+def test_r13_interrupted_grant_does_not_revive_in_verify_or_check(dossier, interruption, reason):
+    markers = (
+        f"grant id=G3 granted=10:00 {interruption}",
+        f"grant id=G2 model={MODEL} granted=11:00 expires=15:00 items=2",
+    )
+    plan, result = verify_both(dossier, "09:00", markers)
+    assert (reasons(result), [f.rule for f in findings(plan)]) == ((2, reason), ["gate-tier4-invalid"])
+    assert_invalid(plan, f"({reason})")
+
+
+def test_r13_revoking_outside_machine_section_stops_ledger(tmp_path):
+    path = write_ledger_with(tmp_path, f"revoking grant G1 at {STOP_AT}", "outside")
+    assert load(path).state_at(SIGNING).reason_code == "stray_stop_marker"

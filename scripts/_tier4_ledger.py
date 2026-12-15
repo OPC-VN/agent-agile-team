@@ -30,7 +30,7 @@ _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
 STOP_WORDS = {
-    "revoke": ("revoke", "revocation"),
+    "revoke": ("revoke", "revocation", "revoking"),
     "suspend": ("suspend", "suspension"),
 }
 STOP_VALUES = (r"g[0-9]", r"[0-9]{8}")
@@ -43,7 +43,6 @@ _STOP_PATTERNS = {
     ))
     for kind, words in STOP_WORDS.items()
 }
-_OUTSIDE_KEY_VALUE = re.compile(r"(?<![^\W_])([^\W_]+)\s*=")
 _OUTSIDE_KEYS = {"grant", "at", "items", "id", "model", "expires", "granted"}
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
@@ -196,13 +195,21 @@ class Ledger:
         if row.at <= self._grants[signing.grant_id].expires <= moment:
             return State(False, "expired", signing.grant_id, signing.model, frozenset())
 
-        current = self.state_at(moment)
-        if not current.valid:
-            return current
-        if row.model != current.model:
-            return State(False, "grant_model_mismatch", current.grant_id, current.model, frozenset())
-        if row.item not in current.items:
-            return State(False, item_error, current.grant_id, current.model, frozenset())
+        checkpoints = {moment}
+        for grant in self._grants.values():
+            checkpoints.update((grant.granted, grant.expires))
+        for events in (self._effective, self._revocations, self._interruptions):
+            checkpoints.update(at for at, _ in events)
+
+        current = signing
+        for at in sorted(at for at in checkpoints if row.at <= at <= moment):
+            current = self.state_at(at)
+            if not current.valid:
+                return current
+            if row.model != current.model:
+                return State(False, "grant_model_mismatch", current.grant_id, current.model, frozenset())
+            if row.item not in current.items:
+                return State(False, item_error, current.grant_id, current.model, frozenset())
         return current
 
     def stops_between(self, start: datetime, end: datetime) -> Optional[str]:
@@ -437,16 +444,23 @@ def has_reserved_markup(text: str) -> bool:
 
 
 def _has_outside_key_value(text: str) -> bool:
-    # Find whole keys in the source so normalization cannot change their boundaries.
-    for match in _OUTSIDE_KEY_VALUE.finditer(text):
-        key = match[1]
-        if unicodedata.normalize("NFKC", key).casefold() in _OUTSIDE_KEYS:
-            return True
-        accentless = "".join(
-            char for char in unicodedata.normalize("NFKD", key)
-            if unicodedata.category(char) != "Mn"
-        )
-        if accentless.casefold().replace("đ", "d") in _OUTSIDE_KEYS:
+    accentless = "".join(
+        char for char in unicodedata.normalize("NFKD", text)
+        if not unicodedata.category(char).startswith("M")
+    )
+    normalized = accentless.casefold().replace("đ", "d")
+    # Keep the last complete alphanumeric cluster across any separators before "=".
+    previous_cluster = ""
+    cluster_start = None
+    for index, char in enumerate(normalized):
+        if char.isalnum():
+            if cluster_start is None:
+                cluster_start = index
+            continue
+        if cluster_start is not None:
+            previous_cluster = normalized[cluster_start:index]
+            cluster_start = None
+        if char == "=" and previous_cluster in _OUTSIDE_KEYS:
             return True
     return False
 
