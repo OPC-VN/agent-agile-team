@@ -285,7 +285,17 @@ def test_tier4_grant_model_needs_distinctive_word(dossier, granted_model):
 def test_tier4_rejects_brackets_in_granted_model(dossier, granted_model):
     sprint, plan, ledger = dossier
     write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
-    append_row(sprint, ledger, model=granted_model)
+    relative = SPRINT / VERDICT.format(1)
+    result = run_script(
+        "tier4_bundle.py", "ledger-row", "--at", ROW_AT, "--task", "Cổng 1",
+        "--item", "2", "--verdict", "Đạt", "--verdict-file", str(relative),
+        "--subject-sha", sha256((sprint / "SPEC.md").read_bytes()).hexdigest(),
+        "--session", "fixture-session", "--model", granted_model,
+        cwd=sprint.parents[2],
+    )
+    assert result.returncode == 3
+    assert result.stderr.startswith("bad_value")
+    assert result.stdout == ""
     assert_invalid(plan, "bad_value")
 
 
@@ -520,9 +530,18 @@ def test_tier4_rejects_stray_stop_marker_in_ledger(dossier):
     sprint, plan, ledger = dossier
     append_row(sprint, ledger)
     write_lf(ledger, ledger.read_text(encoding="utf-8") + (
-        "\n## Ghi chú\n\n> Thu hồi. `<!-- tier4:revoke grant=G1 at=2026-12-22T09:00:00Z -->`\n"
+        "\n## Ghi chú\n\n> Thu hồi. `tier4:revoke grant=G1 at=2026-12-22T09:00:00Z`\n"
     ))
     assert_invalid(plan, "stray_stop_marker")
+
+
+def test_tier4_rejects_html_comment_stop_marker_outside_section(dossier):
+    sprint, plan, ledger = dossier
+    append_row(sprint, ledger)
+    write_lf(ledger, ledger.read_text(encoding="utf-8") + (
+        "\n## Ghi chú\n\n> Thu hồi. `<!-- tier4:revoke grant=G1 at=2026-12-22T09:00:00Z -->`\n"
+    ))
+    assert_invalid(plan, "bad_value")
 
 
 def test_tier4_row_day_uses_gate_timezone(dossier):

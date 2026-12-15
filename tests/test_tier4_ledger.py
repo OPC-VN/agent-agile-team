@@ -266,20 +266,21 @@ def test_wrapped_stops_never_authorize(
     grant = "grant=G1 " if kind == "revoke" else ""
     marker = f"<!-- {prefix}{kind} {grant}at={at} -->"
     path = write_ledger_with(tmp_path, wrapper.format(marker=marker), location)
-    if location == "inside" or wrapper.startswith("\t"):
-        with pytest.raises(LedgerError, match="^bad_value$"):
-            load(path)
-    else:
-        ledger = load(path)
-        assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
-        assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
 
 
 @pytest.mark.parametrize("location", ["inside", "outside", "frontmatter"])
-@pytest.mark.parametrize("char", list("\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029\u200b\u0456"))
+@pytest.mark.parametrize(
+    "char",
+    list("\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029\u200b\u0456©°😀&４①\u00a0₫"),
+)
 def test_forbidden_character_anywhere(tmp_path: Path, location: str, char: str) -> None:
+    text = f"x{char}y"
+    if location == "inside":
+        text = f"- {text} <!-- tier4:effective items=2 at={STOP_AT} -->"
     with pytest.raises(LedgerError, match="^bad_value$"):
-        load(write_ledger_with(tmp_path, f"x{char}y", location))
+        load(write_ledger_with(tmp_path, text, location))
 
 
 @pytest.mark.parametrize(
@@ -288,7 +289,7 @@ def test_forbidden_character_anywhere(tmp_path: Path, location: str, char: str) 
      "tier4:re\u1d20oke", "tier٤:revoke", "tierⅩ:revoke"],
 )
 def test_forbidden_characters_in_misplaced_stop(tmp_path: Path, marker: str) -> None:
-    path = write_ledger_with(tmp_path, f"<!-- {marker} grant=G1 at={STOP_AT} -->", "outside")
+    path = write_ledger_with(tmp_path, f"{marker} grant=G1 at={STOP_AT}", "outside")
     with pytest.raises(LedgerError, match="^bad_value$"):
         load(path)
 
@@ -301,52 +302,79 @@ def test_non_nfc_vietnamese_text_fails_closed(tmp_path: Path, location: str) -> 
         load(write_ledger_with(tmp_path, line, location))
 
 
-def test_allowed_unicode_classes_preserve_grant(tmp_path: Path) -> None:
-    path = write_ledger_with(tmp_path, "Đường ễ ４ ①\u00a0— + ^ ₫", "outside")
+def test_allowed_unicode_characters_preserve_grant(tmp_path: Path) -> None:
+    path = write_ledger_with(tmp_path, "Đường đ ễ ｚ 4 « » · – — “…” ‘ ’ … + ^", "outside")
     assert load(path).state_at(date(2026, 12, 21)).reason_code == "ok"
 
 
 @pytest.mark.parametrize("kind", ["revoke", "suspend"])
 @pytest.mark.parametrize("location", ["outside", "frontmatter"])
 @pytest.mark.parametrize("line_count", [2, 3, 4])
-def test_multiline_stop_comment(tmp_path: Path, kind: str, location: str, line_count: int) -> None:
+def test_multiline_stop_outside_machine_section(
+    tmp_path: Path, kind: str, location: str, line_count: int
+) -> None:
     fields = f"grant=G1 at={STOP_AT}" if kind == "revoke" else f"at={STOP_AT}"
-    lines = ("- Dừng. <!-- tier4:", *([""] * (line_count - 2)), f"{kind} {fields} -->")
+    lines = ("- Dừng. tier4:", *([""] * (line_count - 2)), f"{kind} {fields}")
     ledger = load(write_ledger_with(tmp_path, "\n".join(lines), location))
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
     assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
 
 
 @pytest.mark.parametrize(
-    "text",
+    "marker",
     [
-        f"tier4&#58;revoke grant=G1 at={STOP_AT}",
-        f"tier4&#x3A;revoke grant=G1 at={STOP_AT}",
-        f"tier4&colon;revoke grant=G1 at={STOP_AT}",
-        f"tier4&amp;colon;revoke grant=G1 at={STOP_AT}",
-        f"tier4\\:revoke grant=G1 at={STOP_AT}",
-        f"&lt;!-- tier4:revoke grant=G1 at={STOP_AT} --&gt;",
-        f"&amp;lt;!-- ghi chú\nrevoke grant=G1 at={STOP_AT}",
-        f"<!-- ghi chú\nrevoke grant=G1 at={STOP_AT}",
-        f"tier\n4:\nrevoke grant=G1 at={STOP_AT}",
+        "t&#x456;er4:revoke", "tier&#x664;:revoke", "tier4:re&#x3bd;oke",
+        "tier4&#58;revoke", "tier4&colon;revoke", "tier4&amp;colon;revoke",
+        "t¡er4:revoke", "tier4:re∨oke", "tier4:s∪spend",
+        "tier4<!--x-->:revoke", "tier4:re<!--x-->voke", "tier4:<b></b>revoke",
+        "tier4<x>:revoke", "[tier4](x):revoke", "tier4[^1]:revoke",
+        "tier4]:revoke", "tier4[:revoke",
     ],
 )
-def test_decoded_or_split_stop_outside_machine_section(tmp_path: Path, text: str) -> None:
-    ledger = load(write_ledger_with(tmp_path, text, "outside"))
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_disallowed_stop_characters_outside_machine_section(
+    tmp_path: Path, marker: str, location: str
+) -> None:
+    grant = "" if "spend" in marker else "grant=G1 "
+    path = write_ledger_with(tmp_path, f"{marker} {grant}at={STOP_AT}", location)
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        (f"tier4\\:revoke grant=G1 at={STOP_AT}", "revoke"),
+        (f"tier\n4:\nrevoke grant=G1 at={STOP_AT}", "revoke"),
+        (f"revoke grant=G1 at={STOP_AT}", "revoke"),
+        (f"suspend at={STOP_AT}", "suspend"),
+        ("tier4:suspend", "suspend"),
+    ],
+)
+@pytest.mark.parametrize("location", ["outside", "frontmatter"])
+def test_stray_stop_outside_machine_section(
+    tmp_path: Path, text: str, kind: str, location: str
+) -> None:
+    ledger = load(write_ledger_with(tmp_path, text, location))
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
-    assert len(ledger.warnings) == 1 and "tier4:revoke" in ledger.warnings[0]
+    assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
 
 
-def test_stop_word_after_closed_comment_preserves_grant(tmp_path: Path) -> None:
+def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
     path = write_ledger_with(tmp_path, "<!-- ghi chú --> revoke", "outside")
-    ledger = load(path)
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(path)
+
+
+def test_bare_stop_words_in_notes_preserve_grant(tmp_path: Path) -> None:
+    ledger = load(write_ledger_with(tmp_path, "cách thu hồi: thêm dòng revoke hoặc suspend", "outside"))
     assert not ledger.warnings
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "ok"
 
 
 @pytest.mark.parametrize("kind", ["grant", "effective", "revoke", "suspend", "resume"])
-def test_decoded_marker_kind_in_machine_prose_fails_closed(tmp_path: Path, kind: str) -> None:
-    line = f"- tier4&amp;colon;{kind} <!-- tier4:effective items=2 at={STOP_AT} -->"
+def test_squeezed_marker_kind_in_machine_prose_fails_closed(tmp_path: Path, kind: str) -> None:
+    line = f"- tier 4 : {kind} <!-- tier4:effective items=2 at={STOP_AT} -->"
     with pytest.raises(LedgerError, match="^bad_value$"):
         load(write_ledger_with(tmp_path, line))
 
@@ -360,21 +388,27 @@ def test_invalid_grant_field_in_machine_section_fails_closed(tmp_path: Path, fie
 
 def test_seeded_mutations_of_misplaced_revocation_never_authorize(tmp_path: Path) -> None:
     rng = random.Random(20608)
+    other_punctuation = [
+        char for char in map(chr, range(0x80, 0x3000))
+        if unicodedata.category(char) in {"Po", "Sm"} and char not in "«»·–—“”‘’…"
+    ]
     additions = (" ", "\n", "\u00a0", "\u034f", "\ufe0f", "\u2800", "\u200b",
-                 "&#58;", "&#x3A;", "&amp;colon;", "\\")
+                 "&#58;", "&#x3A;", "&amp;colon;", "\\", "<!--x-->", "<b>", "<x>",
+                 "](x)", "[^1]", *rng.sample(other_punctuation, 30))
     lines = (FIXTURES / "ok.md").read_text(encoding="utf-8").splitlines()
     locations = list(range(6, lines.index(MACHINE_HEADING))) + [len(lines) + 2]
     lines.extend(["", "## Ghi chú"])
     path = tmp_path / "mutated-ledger.md"
-    marker = f"- Thu hồi. <!-- tier4:revoke grant=G1 at={STOP_AT} -->"
+    marker = "tier4:revoke"
     authorized = []
     for case in range(600):
         mutated = marker
-        positions = rng.sample(range(len(marker) + 1), rng.randint(1, 4))
+        positions = rng.sample(range(1, len(marker)), rng.randint(1, 4))
         for position in sorted(positions, reverse=True):
             mutated = mutated[:position] + rng.choice(additions) + mutated[position:]
         index = rng.choice(locations)
-        write_lf(path, "\n".join([*lines[:index], mutated, *lines[index:]]) + "\n")
+        line = f"- Thu hồi. {mutated} grant=G1 at={STOP_AT}"
+        write_lf(path, "\n".join([*lines[:index], line, *lines[index:]]) + "\n")
         try:
             state = load(path).state_at(date(2026, 12, 21))
         except LedgerError as error:
@@ -424,10 +458,10 @@ def test_only_non_stop_markers_after_section_are_ignored(tmp_path: Path, heading
     ledger = load(write_ledger_with(
         tmp_path,
         f"{heading}\n"
-        f"- Bật. <!-- tier4:effective items=2 at={STOP_AT} -->\n"
-        "- Cấp lại. <!-- tier4:grant id=G2 model=test granted=2026-12-16T00:00:00Z "
-        "expires=2027-01-01T00:00:00Z items=2 -->\n"
-        f"- Xác nhận lại. <!-- tier4:resume at={STOP_AT} -->",
+        f"- Bật. tier4:effective items=2 at={STOP_AT}\n"
+        "- Cấp lại. tier4:grant id=G2 model=test granted=2026-12-16T00:00:00Z "
+        "expires=2027-01-01T00:00:00Z items=2\n"
+        f"- Xác nhận lại. tier4:resume at={STOP_AT}",
     ))
     assert not ledger.warnings
     assert ledger.state_at(date(2026, 12, 21)) == State(

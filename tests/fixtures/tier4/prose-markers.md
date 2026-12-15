@@ -35,8 +35,8 @@ Chỉ thêm, năm loại dòng (câu cấp mới · lời xác nhận lại sau 
 
 ## Ghi chú
 
-Ví dụ lời cấp dùng dấu `<!-- tier4:grant id=G<n> … -->` trong dòng.
+Ví dụ lời cấp có phần `tier4:grant id=G1 …` trong dòng.
 
-Ví dụ hiệu lực dùng dấu `<!-- tier4:effective items=<danh sách> … -->` trong dòng.
+Ví dụ hiệu lực có phần `tier4:effective items=2 …` trong dòng.
 
-Ví dụ xác nhận lại dùng dấu `<!-- tier4:resume at=<ISO> -->` trong dòng.
+Ví dụ xác nhận lại có phần `tier4:resume at=2026-12-20T10:00:00Z` trong dòng.

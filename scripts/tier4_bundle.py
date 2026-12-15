@@ -11,7 +11,16 @@ from pathlib import Path, PurePosixPath
 from typing import Optional
 
 from _common import mask_markdown
-from _tier4_ledger import LedgerError, _parse_row, ledger_path, load, verdict_sha256
+from _tier4_ledger import (
+    LedgerError,
+    _parse_row,
+    has_reserved_markup,
+    ledger_path,
+    load,
+    outside_stop_kinds,
+    valid_ledger_text,
+    verdict_sha256,
+)
 
 _GATE_DOCS = {1: "PLAN.md", 2: "REPORT.md"}
 _VERDICT_FILE = re.compile(r"(?:GATE-\d+-VERDICT|gate-\d+-verdict)\.md")
@@ -43,18 +52,25 @@ _ERROR_MESSAGES = {
 }
 _EXIT_HELP = (
     "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
-    "3 đường dẫn file phán quyết của ledger-row không hợp lệ. "
+    "3 đường dẫn file phán quyết hoặc giá trị ghi sổ của ledger-row không hợp lệ. "
     "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
+)
+
+
+_BRACKETED_MODEL_MESSAGE = (
+    "tên model có ngoặc — ghi mã model trần đúng như lời cấp "
+    "(ví dụ claude-fable-5-2, không kèm [1m])."
 )
 
 
 class BundleError(Exception):
     """Bundle failure with a stable reason code for the CLI."""
 
-    def __init__(self, reason_code: str, context: str = "") -> None:
+    def __init__(self, reason_code: str, context: str = "", message: str = "") -> None:
         super().__init__(reason_code)
         self.reason_code = reason_code
         self.context = context
+        self.message = message
 
 
 def _git(directory: Path, *args: str, reason: str = "dirty_bundle") -> bytes:
@@ -290,6 +306,9 @@ def _ledger_row(args: argparse.Namespace) -> int:
     except (BundleError, OSError, RuntimeError, ValueError) as error:
         raise BundleError("bad_path") from error
 
+    if any(char in args.model for char in "[]<>"):
+        raise BundleError("bad_value", message=_BRACKETED_MODEL_MESSAGE)
+
     verdict_sha = _read_verdict_sha(verdict)
     cells = [
         args.at, args.task, str(args.item), args.verdict, rel,
@@ -297,7 +316,10 @@ def _ledger_row(args: argparse.Namespace) -> int:
         _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
         args.session, args.model,
     ]
-    if any(not cell.strip() or any(char in cell for char in "|\r\n") for cell in cells):
+    row_text = "| " + " | ".join(cells) + " |"
+    if not valid_ledger_text(row_text) or has_reserved_markup(row_text) or outside_stop_kinds(row_text):
+        raise BundleError("bad_value")
+    if any(not cell.strip() or "|" in cell or "\n" in cell for cell in cells):
         raise LedgerError("bad_value")
     if args.subject_sha.strip() == _DASH or (
         args.security_sha is not None and args.security_sha.strip() == _DASH
@@ -307,7 +329,7 @@ def _ledger_row(args: argparse.Namespace) -> int:
         _parse_row([cell.strip() for cell in cells])
     except ValueError as error:
         raise LedgerError("bad_value") from error
-    print("| " + " | ".join(cells) + " |")
+    print(row_text)
     return 0
 
 
@@ -352,8 +374,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     except (BundleError, LedgerError) as error:
         code = error.reason_code
         context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
-        print(f"{code}: {_ERROR_MESSAGES[code]}{context}", file=sys.stderr)
-        return 3 if code == "bad_path" else 2
+        message = getattr(error, "message", "") or _ERROR_MESSAGES[code]
+        print(f"{code}: {message}{context}", file=sys.stderr)
+        return 3 if isinstance(error, BundleError) and code in {"bad_path", "bad_value"} else 2
     except (OSError, UnicodeError):
         print("io_error: Không đọc hoặc ghi được dữ liệu kiểm.", file=sys.stderr)
         return 2

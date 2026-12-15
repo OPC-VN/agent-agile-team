@@ -10,5 +10,5 @@
 
 ## Ghi chú
 
-- Thu hồi. <!-- tier4:revoke grant=G1 at=2026-12-18T09:00:00Z -->
-- Tạm ngừng. `<!-- Tier4:SUSPEND at=2026-12-18T09:00:00Z -->`
+- Thu hồi. tier4:revoke grant=G1 at=2026-12-18T09:00:00Z
+- Tạm ngừng. `Tier4:SUSPEND at=2026-12-18T09:00:00Z`

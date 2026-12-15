@@ -510,24 +510,16 @@
   {
     "ledger": "revoke-outside-placeholder-field.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
   },
   {
     "ledger": "revoke-outside-spaced-kind.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
   },
   {
     "ledger": "revoke-outside-hidden-prefix.md",
@@ -540,36 +532,24 @@
   {
     "ledger": "suspend-outside-nfkc-prefix.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1,
-    "reason": "Chữ cái và chữ số toàn chiều rộng được phép theo NFKD, nhưng dấu tạm ngừng nằm ngoài mục dấu máy."
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Chữ số và dấu hai chấm toàn chiều rộng nằm ngoài bộ ký tự được phép."
   },
   {
     "ledger": "suspend-outside-without-fields.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
   },
   {
     "ledger": "revoke-outside-code-mixed-fields.md",
     "at": "2026-12-20T00:00:00+00:00",
-    "error": null,
-    "state": {
-      "valid": false,
-      "reason_code": "stray_stop_marker",
-      "items": []
-    },
-    "warnings": 1
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
   },
   {
     "ledger": "revoke-hidden-prefix-placeholder-time.md",

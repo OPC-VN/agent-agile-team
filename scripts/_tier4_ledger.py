@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import os
 import re
 import unicodedata
@@ -30,8 +29,11 @@ _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
-_STOP_KINDS = ("revoke", "suspend")
-_HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+_STOP_PATTERNS = {
+    "revoke": re.compile(r"tier4revoke|revokegrantg[0-9]"),
+    "suspend": re.compile(r"tier4suspend|suspendat[0-9]{4}"),
+}
+_ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -203,21 +205,16 @@ class Ledger:
 
     def _scan_outside_stops(self, lines: list[tuple[int, str]]) -> None:
         raw = "\n".join(line for _, line in lines)
-        decoded = _unescape_html(raw)
-        squeezed = _squeeze(decoded)
-        stops = {kind for kind in _STOP_KINDS if f"tier4{kind}" in squeezed}
-        for text in (raw, decoded) if raw != decoded else (raw,):
-            for match in _HTML_COMMENT.finditer(text):
-                comment = _squeeze(match[0])
-                stops.update(kind for kind in _STOP_KINDS if kind in comment)
-
+        if has_reserved_markup(raw):
+            raise LedgerError("bad_value")
+        stops = outside_stop_kinds(raw)
         self.has_stray_stop_marker = bool(stops)
-        for kind in _STOP_KINDS:
-            if kind not in stops:
-                continue
-            # A complete prefix on one line can give a location for the warning.
-            location = next((f"Dòng {number}: " for number, line in lines
-                             if f"tier4{kind}" in _squeeze(line)), "")
+        for kind in stops:
+            pattern = _STOP_PATTERNS[kind]
+            location = next(
+                (f"Dòng {number}: " for number, line in lines if pattern.search(_squeeze(line))),
+                "",
+            )
             self.warnings.append(f"{location}tier4:{kind} nằm ngoài mục «{_MARKER_SECTION}».")
 
 
@@ -237,9 +234,7 @@ def load(path: Path) -> Ledger:
         raise LedgerError("bad_value") from error
 
     contents = contents.replace("\r\n", "\n")
-    if contents != unicodedata.normalize("NFC", contents) or any(
-        not _allowed_character(char) for char in contents
-    ):
+    if not valid_ledger_text(contents):
         raise LedgerError("bad_value")
     lines = contents.split("\n")
     body_start = _body_start(lines)
@@ -293,6 +288,7 @@ def load(path: Path) -> Ledger:
             elif cells is not None:
                 ledger._add_row(cells, number)
 
+    ledger._scan_outside_stops(outside_lines)
     if approval_header_pending or any(
         grant_id not in ledger._grants for _, grant_id in ledger._revocations
     ):
@@ -302,7 +298,6 @@ def load(path: Path) -> Ledger:
     initial = ledger._grants.get("G1")
     if initial is not None and declared_models != [initial.model]:
         raise LedgerError("grant_model_mismatch")
-    ledger._scan_outside_stops(outside_lines)
     return ledger
 
 
@@ -327,29 +322,40 @@ def _body_start(lines: list[str]) -> int:
     return 0
 
 
+def valid_ledger_text(text: str) -> bool:
+    """Check NFC and the ledger's closed character set."""
+    return text == unicodedata.normalize("NFC", text) and all(
+        _allowed_character(char) for char in text
+    )
+
+
 def _allowed_character(char: str) -> bool:
-    category = unicodedata.category(char)
-    if char in "\nđĐ" or category.startswith("P") or category in {"Zs", "Sm", "Sk", "Sc"}:
+    if char.isascii():
+        return char == "\n" or (" " <= char <= "~" and char != "&")
+    if char in _ALLOWED_NON_ASCII:
         return True
-    if category.startswith("N"):
-        return re.fullmatch(r"[0-9]+", unicodedata.normalize("NFKD", char)) is not None
-    if category.startswith("L"):
-        letters = "".join(part for part in unicodedata.normalize("NFKD", char)
-                          if unicodedata.category(part) != "Mn")
-        return re.fullmatch(r"[A-Za-z]", letters) is not None
-    return False
-
-
-def _unescape_html(text: str) -> str:
-    while True:
-        decoded = html.unescape(text)
-        if decoded == text:
-            return text
-        text = decoded
+    if not unicodedata.category(char).startswith("L"):
+        return False
+    letters = "".join(
+        part for part in unicodedata.normalize("NFKD", char)
+        if not unicodedata.category(part).startswith("M")
+    )
+    return re.fullmatch(r"[A-Za-z]", letters) is not None
 
 
 def _squeeze(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", _unescape_html(text)).casefold())
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", text).casefold())
+
+
+def has_reserved_markup(text: str) -> bool:
+    """Check for characters reserved for the ledger's machine section."""
+    return any(char in text for char in "<[]")
+
+
+def outside_stop_kinds(text: str) -> list[str]:
+    """Find stop markers in raw text outside the machine section."""
+    squeezed = _squeeze(text)
+    return [kind for kind, pattern in _STOP_PATTERNS.items() if pattern.search(squeezed)]
 
 
 def normalize_quote(text: str) -> str:

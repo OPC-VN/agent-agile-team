@@ -263,7 +263,7 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
     write_lf(ledger, ledger.read_text(encoding="utf-8") + (
-        "\n## Ghi chú\n\nTạm ngừng. `<!-- tier4:suspend at=2026-12-22T09:00:00Z -->`\n"
+        "\n## Ghi chú\n\nTạm ngừng. `suspend at=2026-12-22T09:00:00Z`\n"
     ))
     result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
     assert (result.returncode, result.stderr.partition(":")[0]) == (2, "stray_stop_marker")
@@ -314,6 +314,49 @@ def test_ledger_row_rejects_verdict_outside_any_repo(tmp_path: Path, monkeypatch
     result = ledger_row(caller, verdict, "a" * 64)
     assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_path")
     assert not result.stdout
+
+
+@pytest.mark.parametrize(
+    "task",
+    [
+        "Cổng [1", "Cổng 1]", "Tên <ẩn>", "Cổng & 1", "Cổng 😀", "Cổng ©",
+        "Co\u0302\u0309ng 1", "tier4:revoke", "tier 4 : suspend",
+        "revoke grant=G1 at=2026-12-16T00:00:00Z", "suspend at=2026-12-16T00:00:00Z",
+    ],
+)
+def test_ledger_row_rejects_task_that_would_invalidate_ledger(
+    sprint: Path, tmp_path: Path, task: str
+) -> None:
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("model", ["claude-fable-5-2[1m]", "claude-fable-5-2[", "x]", "m<x", "m>x"])
+def test_ledger_row_explains_bracketed_model(sprint: Path, tmp_path: Path, model: str) -> None:
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, model=model)
+    assert result.returncode == 3
+    assert not result.stdout
+    assert result.stderr.startswith("bad_value:")
+    assert "mã model trần" in result.stderr
+
+
+def test_ledger_row_rejects_brackets_in_verdict_filename(sprint: Path, tmp_path: Path) -> None:
+    verdict = sprint / "[phán quyết].md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not result.stdout
+
+
+def test_ledger_row_accepts_bare_revoke_in_verdict_filename(sprint: Path, tmp_path: Path) -> None:
+    verdict = sprint / "revoke.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert result.returncode == 0, result.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, result.stdout)
+    assert load(ledger).rows_for(2, "revoke.md")
 
 
 def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
