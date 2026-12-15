@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import random
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -29,6 +29,7 @@ VERDICT_PATH = r"D:\work\repo\docs\plans\s\evidence\GATE-1-VERDICT.md"
 VERDICT_TAIL = "docs/plans/s/evidence/GATE-1-VERDICT.md"
 MACHINE_HEADING = "## Câu cấp mới / xác nhận lại / thu hồi / tạm ngừng"
 STOP_AT = "2026-12-16T00:00:00Z"
+FIXTURE_READ_AT = datetime.fromisoformat("2027-01-16T00:00:00+00:00")
 
 
 def write_ledger_with(tmp_path: Path, text: str, location: str = "inside") -> Path:
@@ -58,7 +59,7 @@ def test_expected_matrix(case: dict) -> None:
         assert raised.value.reason_code == case["error"]
         return
 
-    ledger = load(path)
+    ledger = load(path, now=FIXTURE_READ_AT)
     at = case["at"]
     moment = datetime.fromisoformat(at) if "T" in at else date.fromisoformat(at)
     state = ledger.state_at(moment)
@@ -680,3 +681,43 @@ def test_revoke_can_reference_later_line(tmp_path: Path) -> None:
     state = load(path).state_at(datetime.fromisoformat("2026-12-29T09:00:00+00:00"))
     assert state.grant_id == "G2"
     assert state.reason_code == "revoked"
+
+
+@pytest.mark.parametrize(("marker", "reason"), [
+    ("revoke grant=G1", "revoked"),
+    ("suspend", "suspended"),
+])
+def test_future_stop_uses_read_time_for_state_and_stop_range(tmp_path: Path, marker, reason) -> None:
+    now = datetime.fromisoformat("2026-12-21T12:00:00+07:00")
+    earlier = now - timedelta(microseconds=1)
+    at = "2026-12-21T12:00:00Z"
+    line = f"- Ghi sổ. <!-- tier4:{marker} at={at} -->"
+    path = write_ledger_with(tmp_path, line)
+    ledger = load(path, now=now)
+    assert ledger.state_at(earlier).reason_code == "ok"
+    assert ledger.state_at(now).reason_code == reason
+    assert ledger.stops_between(earlier, earlier) is None
+    assert ledger.stops_between(now, now) == reason
+    (warning,) = ledger.warnings
+    line_number = path.read_text(encoding="utf-8").splitlines().index(line) + 1
+    assert all(fragment in warning for fragment in (
+        "future_stop_marker", str(line_number), marker.split()[0], at,
+    ))
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_suspend_wins_tie_with_resume_in_either_order(tmp_path: Path, reverse: bool) -> None:
+    at = "2026-12-21T12:00:00+07:00"
+    lines = [f"- Ghi sổ. <!-- tier4:{kind} at={at} -->" for kind in ("suspend", "resume")]
+    if reverse:
+        lines.reverse()
+    lines.append("- Ghi sổ. <!-- tier4:resume at=2026-12-21T13:00:00+07:00 -->")
+    ledger = load(write_ledger_with(tmp_path, "\n".join(lines)), now=FIXTURE_READ_AT)
+    assert ledger.state_at(datetime.fromisoformat(at)).reason_code == "suspended"
+    assert ledger.state_at(datetime.fromisoformat("2026-12-21T13:00:00+07:00")).reason_code == "ok"
+
+
+@pytest.mark.parametrize("note", ["Đạt = có", "Kết quả: Đạt=", "| Đạt |", "Đat= có", "đȧt= có"])
+def test_vietnamese_words_in_notes_are_not_outside_keys(tmp_path: Path, note: str) -> None:
+    ledger = load(write_ledger_with(tmp_path, note, "outside"))
+    assert ledger.state_at(date(2026, 12, 21)).reason_code == "ok"

@@ -43,7 +43,8 @@ _STOP_PATTERNS = {
     ))
     for kind, words in STOP_WORDS.items()
 }
-_OUTSIDE_KEY_VALUE = re.compile(r"(?<![a-z0-9])(grant|at|items|id|model|expires|granted)\s*=")
+_OUTSIDE_KEY_VALUE = re.compile(r"(?<![^\W_])([^\W_]+)\s*=")
+_OUTSIDE_KEYS = {"grant", "at", "items", "id", "model", "expires", "granted"}
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
@@ -127,6 +128,7 @@ class _Grant:
 class Ledger:
     warnings: list[str] = field(default_factory=list)
     has_stray_stop_marker: bool = False
+    has_future_stop_marker: bool = field(default=False, init=False)
     last_approval_table_line: Optional[int] = field(default=None, init=False)
     _grants: dict[str, _Grant] = field(default_factory=dict)
     _effective: list[tuple[datetime, FrozenSet[int]]] = field(default_factory=list)
@@ -161,7 +163,7 @@ class Ledger:
             return State(False, "expired", grant.grant_id, grant.model, frozenset())
 
         suspended = False
-        for at, kind in sorted(self._interruptions, key=lambda event: event[0]):
+        for at, kind in sorted(self._interruptions, key=lambda event: (event[0], event[1] == "suspend")):
             if _arrived(at, moment, enabling=kind == "resume"):
                 suspended = kind == "suspend"
         if suspended:
@@ -190,6 +192,9 @@ class Ledger:
         stop = self.stops_between(row.at, moment)
         if stop is not None:
             return State(False, stop, signing.grant_id, signing.model, frozenset())
+        assert signing.grant_id is not None
+        if row.at <= self._grants[signing.grant_id].expires <= moment:
+            return State(False, "expired", signing.grant_id, signing.model, frozenset())
 
         current = self.state_at(moment)
         if not current.valid:
@@ -216,7 +221,7 @@ class Ledger:
             if row.item == item and path_tail_matches(row.verdict_file, rel_tail)
         ]
 
-    def _add_marker(self, body: str) -> None:
+    def _add_marker(self, body: str, *, now: datetime, line_number: int) -> None:
         kind, fields = _marker_fields(body)
         if kind == "grant":
             grant_id = _grant_id(fields["id"])
@@ -238,6 +243,10 @@ class Ledger:
             return
 
         at = _time(fields["at"])
+        if kind in STOP_WORDS and at > now:
+            self.has_future_stop_marker = True
+            self.warnings.append(f"future_stop_marker: Dòng {line_number}: tier4:{kind} at={fields['at']}")
+            at = now
         if kind == "effective":
             self._effective.append((at, _items(fields["items"])))
         elif kind == "revoke":
@@ -258,7 +267,7 @@ class Ledger:
 
     def _scan_outside_stops(self, lines: list[tuple[int, str]]) -> None:
         raw = "\n".join(line for _, line in lines)
-        if has_reserved_markup(raw) or _OUTSIDE_KEY_VALUE.search(unicodedata.normalize("NFKC", raw).casefold()):
+        if has_reserved_markup(raw) or _has_outside_key_value(raw):
             raise LedgerError("bad_value")
         stops = outside_stop_kinds(raw)
         self.has_stray_stop_marker = bool(stops)
@@ -277,9 +286,9 @@ def ledger_path(env: Mapping[str, str] = os.environ) -> Optional[Path]:
     return Path(root) / "docs" / "plans" / "TIER4-APPROVALS.md" if root else None
 
 
-def load(path: Path) -> Ledger:
+def load(path: Path, now: Optional[datetime] = None) -> Ledger:
     """Parse grant history and approval rows from the given UTF-8 ledger."""
-    return load_text(read_ledger_text(path))
+    return load_text(read_ledger_text(path), now=now)
 
 
 def read_ledger_text(path: Path) -> str:
@@ -292,8 +301,12 @@ def read_ledger_text(path: Path) -> str:
         raise LedgerError("bad_value") from error
 
 
-def load_text(contents: str) -> Ledger:
+def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
     """Parse grant history and approval rows from a ledger snapshot."""
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if now.utcoffset() is None:
+        raise LedgerError("bad_value")
     contents = contents.replace("\r\n", "\n")
     if not valid_ledger_text(contents):
         raise LedgerError("bad_value")
@@ -332,7 +345,7 @@ def load_text(contents: str) -> Ledger:
                 )
             ):
                 raise LedgerError("bad_value")
-            ledger._add_marker(marker["body"])
+            ledger._add_marker(marker["body"], now=now, line_number=number)
             continue
 
         if line != _MARKER_HEADING:
@@ -421,6 +434,21 @@ def _squeeze(text: str) -> str:
 def has_reserved_markup(text: str) -> bool:
     """Check for characters reserved for the ledger's machine section."""
     return any(char in text for char in "<[]")
+
+
+def _has_outside_key_value(text: str) -> bool:
+    # Find whole keys in the source so normalization cannot change their boundaries.
+    for match in _OUTSIDE_KEY_VALUE.finditer(text):
+        key = match[1]
+        if unicodedata.normalize("NFKC", key).casefold() in _OUTSIDE_KEYS:
+            return True
+        accentless = "".join(
+            char for char in unicodedata.normalize("NFKD", key)
+            if unicodedata.category(char) != "Mn"
+        )
+        if accentless.casefold().replace("đ", "d") in _OUTSIDE_KEYS:
+            return True
+    return False
 
 
 def outside_stop_kinds(text: str) -> list[str]:

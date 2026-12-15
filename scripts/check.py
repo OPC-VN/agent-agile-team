@@ -2277,8 +2277,9 @@ class Engine:
         ledger_path = tier4_ledger.ledger_path(self.env)
         if ledger_path is None:
             return bad("chưa đặt OPCOS_ROOT để tìm sổ S8")
+        now = datetime.now(timezone.utc)
         try:
-            ledger = tier4_ledger.load(ledger_path)
+            ledger = tier4_ledger.load(ledger_path, now=now)
         except tier4_ledger.LedgerError as exc:
             return bad(f"không đọc được sổ S8 ({exc.reason_code})")
         rel_tail = _tier4_verdict_tail(verdict)
@@ -2292,7 +2293,6 @@ class Engine:
         expected = verdicts.get(gate_value) if isinstance(gate_value, str) else None
         if expected != row.verdict:
             return bad(f"phán quyết '{row.verdict}' trong sổ S8 lệch giá trị của {gate}")
-        now = datetime.now(timezone.utc)
         # Ngày trơn không khai múi giờ: dùng múi giờ của dòng sổ để so ngày.
         gate_zone = instant.tzinfo if instant is not None else row.at.tzinfo
         try:

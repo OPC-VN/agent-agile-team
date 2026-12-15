@@ -461,6 +461,10 @@ def prepare_tier4_comparison(dossier, row_time, markers, *, expire_g1=False):
         ("09:00", ("revoke grant=G1 at=12:00",), "revoked"),
         ("09:00", ("suspend at=10:00", "resume at=11:00"), "suspended"),
         ("09:00", ("suspend at=09:00", "resume at=09:00"), "suspended"),
+        ("09:00", ("suspend at=08:00", "resume at=08:00"), "suspended"),
+        ("09:00", ("resume at=08:00", "suspend at=08:00"), "suspended"),
+        ("09:00", ("revoke grant=G1 at=13:00",), "revoked"),
+        ("09:00", ("suspend at=13:00",), "suspended"),
         ("09:00", ("suspend at=08:00", "resume at=10:00"), "suspended"),
         (
             "11:00",
@@ -490,14 +494,22 @@ def prepare_tier4_comparison(dossier, row_time, markers, *, expire_g1=False):
          "item2_not_effective"),
         # Fable quyết hết hạn lúc dùng chặn cả hai lệnh kiểm.
         ("09:00", (), "expired"),
+        ("09:00", (f"grant id=G2 model={MODEL} granted=11:30 expires=15:00 items=2",), "expired"),
         ("12:01", (), "bad_value"),
     ],
     ids=["no-stop", "revoke-before-signing", "revoke-at-gate", "suspend-resume",
-         "stop-at-signing", "signed-while-suspended", "new-grant-after-revoke",
+         "stop-at-signing", "tie-suspend-first", "tie-resume-first", "future-revoke", "future-suspend",
+         "signed-while-suspended", "new-grant-after-revoke",
          "revoked-intermediate-grant", "revoked-replacement-grant", "new-grant-changes-model",
-         "new-grant-removes-item", "expired-after-signing", "future-row"],
+         "new-grant-removes-item", "expired-after-signing", "regrant-after-expiry", "future-row"],
 )
-def test_tier4_verify_and_check_signing_state(dossier, row_time, markers, reason):
+def test_tier4_verify_and_check_signing_state(dossier, monkeypatch, row_time, markers, reason):
+    class GateClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat("2026-12-21T12:00:00+07:00").astimezone(tz)
+
+    monkeypatch.setattr(check, "datetime", GateClock)
     prepare_tier4_comparison(dossier, row_time, markers, expire_g1=reason == "expired")
     sprint, plan, _ = dossier
     repo = sprint.parents[2]

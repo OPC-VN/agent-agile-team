@@ -263,7 +263,8 @@ def _resolve_ledger(path: Optional[Path]) -> Path:
 def _verify(args: argparse.Namespace) -> int:
     path = _resolve_ledger(args.ledger)
     print(path)
-    ledger = load(path)
+    now = datetime.now(timezone.utc)
+    ledger = load(path, now=now)
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = _read_verdict_sha(root / verdict)
@@ -271,7 +272,7 @@ def _verify(args: argparse.Namespace) -> int:
     row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_sha), None)
     if row is None:
         raise LedgerError("no_row")
-    row_state = ledger.usable_at(row, datetime.now(timezone.utc))
+    row_state = ledger.usable_at(row, now)
     if not row_state.valid:
         raise LedgerError(row_state.reason_code)
 
@@ -287,11 +288,11 @@ def _verify(args: argparse.Namespace) -> int:
 def _ledger_lint(args: argparse.Namespace) -> int:
     path = _resolve_ledger(args.ledger)
     print(path)
-    ledger = load(path)
+    ledger = load(path, now=datetime.now(timezone.utc))
     print(f"Số cảnh báo: {len(ledger.warnings)}")
     for warning in ledger.warnings:
         print(warning)
-    return 2 if ledger.has_stray_stop_marker else 0
+    return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
 def _read_verdict_sha(path: Path) -> str:
@@ -332,24 +333,24 @@ def _ledger_row(args: argparse.Namespace) -> int:
         row = _parse_row([cell.strip() for cell in cells])
     except ValueError as error:
         raise BundleError("bad_value") from error
-    if row is None or row.at > datetime.now(timezone.utc):
+    now = datetime.now(timezone.utc)
+    if row is None or row.at > now:
         raise BundleError("bad_value")
     row_text = "| " + " | ".join(cells) + " |"
     if not valid_ledger_text(row_text) or has_reserved_markup(row_text):
         raise BundleError("bad_value")
 
     contents = read_ledger_text(_resolve_ledger(args.ledger))
-    _check_row_in_ledger(contents, row_text)
+    _check_row_in_ledger(contents, row_text, now=now)
     print(row_text)
     return 0
 
 
-def _check_row_in_ledger(contents: str, row_text: str) -> None:
-    ledger = load_text(contents)
+def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None:
+    ledger = load_text(contents, now=now)
     insert_after = ledger.last_approval_table_line
     if insert_after is None:
         raise BundleError("bad_value")
-    now = datetime.now(timezone.utc)
     state = ledger.state_at(now)
     lines = contents.splitlines(keepends=True)
     before = "".join(lines[:insert_after])
@@ -361,7 +362,7 @@ def _check_row_in_ledger(contents: str, row_text: str) -> None:
     # Repetition also checks stop-like text that spans adjacent rows.
     for added in (entry, entry * 2):
         try:
-            candidate = load_text(before + added + after)
+            candidate = load_text(before + added + after, now=now)
         except LedgerError as error:
             raise BundleError("bad_value") from error
         candidate_state = candidate.state_at(now)

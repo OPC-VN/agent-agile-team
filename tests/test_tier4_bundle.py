@@ -561,8 +561,9 @@ def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monk
     candidates = []
     original_load_text = tier4_bundle.load_text
 
-    def record_candidate(text: str):
-        ledger = original_load_text(text)
+    def record_candidate(text: str, *, now: datetime):
+        assert now == datetime.fromisoformat(FIXTURE_NOW)
+        ledger = original_load_text(text, now=now)
         candidates.append(ledger.rows_for(2, VERDICT.as_posix()))
         return ledger
 
@@ -606,6 +607,22 @@ def test_ledger_lint_exits_2_for_stray_stop_marker(tmp_path: Path) -> None:
     result = cli(tmp_path, "ledger-lint", "--ledger", str(ledger))
     assert result.returncode == 2
     assert result.stdout.splitlines() == [str(ledger), "Số cảnh báo: 2", *load(ledger).warnings]
+
+
+@pytest.mark.parametrize("marker", ["revoke grant=G1", "suspend"])
+def test_ledger_lint_reports_future_stop_using_cli_clock(tmp_path: Path, marker: str) -> None:
+    ledger = tmp_path / "ledger.md"
+    at = "2026-12-21T03:00:00Z"
+    text = (TIER4 / "ok.md").read_text(encoding="utf-8").rstrip()
+    write_lf(ledger, f"{text}\n- Ghi sổ. <!-- tier4:{marker} at={at} -->\n")
+    future = timed_cli(tmp_path, "ledger-lint", "--ledger", str(ledger), now="2026-12-21T09:59:59+07:00")
+    assert future.returncode == 2, future.stderr
+    assert future.stdout.splitlines()[2:] == [
+        f"future_stop_marker: Dòng {len(text.splitlines()) + 1}: tier4:{marker.split()[0]} at={at}"
+    ]
+    arrived = timed_cli(tmp_path, "ledger-lint", "--ledger", str(ledger), now="2026-12-21T10:00:00+07:00")
+    assert arrived.returncode == 0, arrived.stderr
+    assert arrived.stdout.splitlines()[-1] == "Số cảnh báo: 0"
 
 
 def test_ledger_lint_resolves_default_path(tmp_path: Path, monkeypatch) -> None:
