@@ -27,6 +27,7 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -34,6 +35,8 @@ import _agile_rules as rules  # noqa: E402
 import _card  # noqa: E402
 import _common as c  # noqa: E402
 import _labels as lab  # noqa: E402
+import _tier4_ledger as tier4_ledger  # noqa: E402
+import tier4_bundle  # noqa: E402
 from _agile_rules import (AGILE_EXCLUSIONS, DATE, DELEGATION_KEYS, DELEGATION_OPTIONAL_KEYS,  # noqa: E402,F401
                               MOMENT, parse_moment)
 
@@ -86,6 +89,7 @@ RULES: dict[str, tuple[str, str]] = {
     "roles-invalid": (PHAI, "`roles` sai hình: vai lạ, tier ngoài thang (T1–T3 khi không có `tier_scale`; 1–5 khi `tier_scale: 2`, tier 5 chỉ người), thiếu nhãn agent"),
     "gate-invalid": (PHAI, "cổng đã kết luận mà thiếu thời điểm/câu nguyên văn, hoặc trạng thái vượt cổng"),
     "gate-delegation-invalid": (PHAI, "duyệt thay thiếu lời cấp/phạm vi/hạn/bản ghi, quá hạn, đã thu hồi, người duyệt không phải T1, hoặc vào vùng cấm"),
+    "gate-tier4-invalid": (PHAI, "cổng tier4 thiếu hay lệch phán quyết Tier 4: nhãn rủi ro, quote, file phán quyết, dòng sổ S8, người ký, hạn lời cấp hay việc (2) chưa hiệu lực"),
     "old-scale-label": (PHAI, "nhãn thang mức cũ (kiểu nguồn trong câu, hoặc tiếng Việt kiểu cũ) ngoài bảng quy đổi `method/severity.md`"),
     "config-syntax": (CHAN, "`.agile.json` không phải JSON hợp lệ (lỗi đầu vào → thoát 2)"),
     "config-invalid": (PHAI, "`.agile.json` sai hình hoặc đổi ngưỡng coverage không ghi lý do"),
@@ -104,7 +108,7 @@ RULES: dict[str, tuple[str, str]] = {
     "session-cap-over": (GHI, "chỉ báo (không chặn): 'Trần phiên' vượt công thức cỡ × rủi ro mà không có dòng 'nâng trần' ở Nhật ký quyết định"),
     "evidence-name": (GHI, "hồ sơ tạo từ ngày hiệu lực của quy ước tên (`NAMING_EFFECTIVE_DATE`) mà `evidence/` còn file đặt tên kiểu cũ (`gate-<N>-verdict.md`, `tk<n>-report.md`, `analysis.md`…): chỉ báo, không đổi mã thoát"),
     "tier-label-legacy": (GHI, "tài liệu `tier_scale: 2` tạo từ ngày hiệu lực (`NAMING_EFFECTIVE_DATE`) mà thân còn nhãn tier cũ `T1`/`T2`/`T3` ngoài dấu code: chỉ báo, không đổi mã thoát"),
-    "gate-route-floor": (PHAI, "cổng `delegated` (kể cả còn `pending`) mà bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng, hoặc `risk_tags` có `rules` mà `delegation.files` rỗng: chuyển cổng người, trình lời khuyến nghị"),
+    "gate-route-floor": (PHAI, "cổng `delegated` hoặc `tier4` (kể cả còn `pending`) mà bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng, hoặc cổng `delegated` có `risk_tags` chứa `rules` mà `delegation.files` rỗng: chuyển cổng người, trình lời khuyến nghị"),
     "frontmatter-duplicate-key": (PHAI, "khoá `delegation` lặp trong frontmatter (chỉ một phiên điều phối ghi lời cấp)"),
     "decision-owner-missing": (NEN, "CQ/DN của sprint từ ngày chế độ mở mà bảng thiếu cột hoặc ô 'Người quyết'"),
     "card-missing": (PHAI, "PROGRESS/SPRINT của sprint từ ngày hiệu lực thẻ thiếu thẻ trạng thái, thiếu thời điểm cập nhật hoặc thiếu một trong năm mục (SPR-41 FR3.1)"),
@@ -168,7 +172,7 @@ RISKS = {"normal", "high"}
 RISK_TAGS = {"secret", "auth", "external_input", "public_api", "infra", "data_migration", "rules"}
 GATE1_VALUES = {"pending", "approved", "changes_requested"}
 VERDICT_VALUES = {"pending", "pass", "conditional_pass", "fail"}
-GATE_MODES = {"human", "delegated"}  # vắng `gate_N_mode` = human; chỉ `delegated` kích các luật duyệt thay
+GATE_MODES = {"human", "delegated", "tier4"}  # vắng `gate_N_mode` = human
 DELEGATION_FORBIDDEN_TAGS = {"secret", "auth"}  # vùng cấm duyệt thay (SPEC 7.3)
 DELEGATION_SPECIALISTS = {"security-specialist", "data-specialist", "backend-specialist", "frontend-specialist"}  # danh sách chuyên đề kiểm định (dùng chung cho roles, self-review và người duyệt thay)
 DELEGATION_RECORD = "Bản ghi duyệt thay"  # tiêu đề cấp 2 ở plan, report, sprint
@@ -1852,12 +1856,16 @@ class Engine:
     def _delegation(self, doc: Doc, gate: str) -> None:
         """Cổng `delegated` đã kết luận phải có hồ sơ duyệt thay đủ (SPEC 7.3); báo lỗi đầu tiên của cổng rồi dừng.
         Cổng `delegated` còn mở (chưa kết luận) chỉ bị kiểm khoá lạ trong khối `delegation`.
-        Vắng `gate_N_mode` hoặc `human` → không kiểm gì (hồ sơ cũ giữ nguyên kết quả)."""
+        Chế độ `tier4` dùng sổ S8; câu duyệt Tier 4 ở chế độ khác cũng bị bắt."""
         data, path = doc.data, doc.path
         mode_key, quote_key = f"{gate}_mode", f"{gate}_quote"
         done = data.get(gate) not in (None, "pending")
-        if data.get(mode_key, "human") == "human":  # vắng mode = human: lời/khối duyệt thay mà không khai mode là cách né kiểm
-            quote = data.get(f"{gate}_quote")
+        mode, quote = data.get(mode_key, "human"), data.get(quote_key)
+        if mode in ("human", "delegated") and isinstance(quote, str) and tier4_ledger.normalize_quote(quote).startswith(
+            ("duyệt tier 4:", "tier 4 approval:")
+        ):
+            self.add(path, doc.key_line(quote_key), "gate-tier4-invalid", f"{quote_key} là câu duyệt Tier 4, cần {mode_key}: tier4")
+        if mode == "human":  # vắng mode = human: lời/khối duyệt thay mà không khai mode là cách né kiểm
             if isinstance(quote, str) and _starts_fold(quote.lstrip(), "quote.delegated"):
                 self.add(path, doc.key_line(f"{gate}_quote"), "gate-delegation-invalid",
                          f"{gate}_quote bắt đầu '{DELEGATION_QUOTE}' mà {mode_key} không phải delegated")
@@ -1865,9 +1873,11 @@ class Engine:
                 self.add(path, doc.key_line("delegation"), "gate-delegation-invalid",
                          f"có khối delegation và {gate} đã kết luận mà {mode_key} không phải delegated")
             return
-        if data.get(mode_key) != "delegated":
+        if mode not in ("delegated", "tier4"):
             return
         self._route_floor(doc, gate, done)  # không phụ thuộc thời điểm: chạy cả khi cổng còn `pending`
+        if mode == "tier4":
+            return self._tier4(doc, gate, done)
         if not done:  # cổng còn mở: khoá lạ trong khối (khối vắng/không phải dict/rỗng giữ nguyên, không báo)
             if isinstance(data.get("delegation"), dict):
                 self._unknown_delegation_key(doc, mode_key)
@@ -2180,21 +2190,137 @@ class Engine:
                     unknown.append(model)
         return False
 
+    def _tier4(self, doc: Doc, gate: str, done: bool) -> None:
+        """Kiểm cổng S8 việc (2) và báo điều kiện lệch đầu tiên.
+
+        Người ký trùng vai khi ô vai chứa từ cuối không thuần số của model lời cấp,
+        sau khi tách bằng _model_words. Ví dụ claude-fable-5-2 dùng từ fable.
+        """
+        mode_key = f"{gate}_mode"
+        doc_path = doc.path.resolve()
+        folder = doc_path.parent
+
+        def bad(message: str) -> None:
+            self.add(doc.path, doc.key_line(mode_key), "gate-tier4-invalid", f"{mode_key}: tier4 — {message}")
+
+        documents = []
+        tags = set()
+        try:
+            for path in sorted(folder.glob("*.md")):
+                if not path.is_file():
+                    continue
+                fm = doc.fm if path == doc_path else c.parse_frontmatter(c.read_text(path))
+                if fm is None:
+                    continue
+                documents.append((path, fm.data))
+                risk_tags = fm.data.get("risk_tags", [])
+                if not isinstance(risk_tags, list) or any(not isinstance(tag, str) for tag in risk_tags):
+                    return bad(f"risk_tags trong {path.name} phải là danh sách chuỗi")
+                tags.update(risk_tags)
+        except (OSError, UnicodeError, c.SubsetError):
+            return bad("không đọc được risk_tags của tất cả tài liệu cùng thư mục")
+        if "auth" not in tags or "secret" in tags:
+            return bad("risk_tags của hồ sơ phải có auth và không có secret")
+        if not done:
+            return
+
+        gate_value = doc.data.get(gate)
+        if "conditional_pass" in (doc.data.get("verdict"), gate_value):
+            return bad("cổng tier4 không dùng conditional_pass")
+        parsed_at = parse_moment(doc.data.get(f"{gate}_at"))
+        if parsed_at is None:
+            return bad(f"{gate}_at thiếu hoặc không đọc được")
+        day, instant = parsed_at
+        quote_key = f"{gate}_quote"
+        quote = doc.data.get(quote_key)
+        prefixes = tuple(label for labels in lab.labels_of("quote.tier4").values() for label in labels)
+        if not isinstance(quote, str) or not quote.strip().startswith(prefixes):
+            return bad(f"{quote_key} phải bắt đầu đúng bằng {' hoặc '.join(prefixes)}")
+
+        name = f"GATE-{gate[-1]}-VERDICT.md"
+        verdict = folder / EVIDENCE_DIR / name
+        try:
+            # So tên phân biệt hoa thường trên cả Windows.
+            if name not in os.listdir(verdict.parent):
+                return bad(f"thiếu {EVIDENCE_DIR}/{name}")
+            verdict_bytes = verdict.read_bytes()
+            first_line = verdict_bytes.partition(b"\n")[0].decode("utf-8").strip()
+        except (OSError, UnicodeError):
+            return bad(f"không đọc được {EVIDENCE_DIR}/{name}")
+        if first_line != quote.strip():
+            return bad(f"dòng đầu {EVIDENCE_DIR}/{name} lệch {quote_key}")
+
+        ledger_path = tier4_ledger.ledger_path(self.env)
+        if ledger_path is None:
+            return bad("chưa đặt OPCOS_ROOT để tìm sổ S8")
+        try:
+            ledger = tier4_ledger.load(ledger_path)
+        except tier4_ledger.LedgerError as exc:
+            return bad(f"không đọc được sổ S8 ({exc.reason_code})")
+        rel_tail = _tier4_verdict_tail(verdict)
+        digest = sha256(verdict_bytes).hexdigest()
+        row = next((row for row in reversed(ledger.rows_for(2, rel_tail))
+                    if row.verdict_sha.lower() == digest and re.fullmatch(r"[0-9a-fA-F]{64}", row.subject_sha)), None)
+        if row is None:
+            return bad(f"sổ S8 thiếu dòng việc 2 khớp đường dẫn, băm phán quyết và băm hồ sơ cho {rel_tail}")
+
+        verdicts = {"approved": "Đạt", "pass": "Đạt", "changes_requested": "Không đạt", "fail": "Không đạt"}
+        expected = verdicts.get(gate_value) if isinstance(gate_value, str) else None
+        if expected != row.verdict:
+            return bad(f"phán quyết '{row.verdict}' trong sổ S8 lệch giá trị của {gate}")
+        moment = instant if instant is not None else day
+        state = ledger.state_at(moment)
+        if row.model != state.model:
+            return bad(f"model người ký trong sổ S8 khác model lời cấp tại {gate}_at")
+
+        now = datetime.now(timezone.utc)
+        # Ngày trơn không khai múi giờ: dùng múi giờ của dòng sổ để so ngày.
+        gate_zone = instant.tzinfo if instant is not None else row.at.tzinfo
+        if (instant > now if instant is not None else day > now.astimezone(gate_zone).date()):
+            return bad(f"{gate}_at nằm trong tương lai")
+        if row.at.astimezone(gate_zone).date() != day:
+            return bad(f"dòng sổ S8 phải cùng ngày với {gate}_at")
+        if row.at > (instant if instant is not None else now):
+            return bad(f"dòng sổ S8 ghi sau {gate}_at hoặc sau lúc kiểm")
+        for grant_state in (state, ledger.state_at(row.at)):
+            if not grant_state.valid:
+                return bad(f"lời cấp Tier 4 không hợp lệ ({grant_state.reason_code})")
+            if 2 not in grant_state.items:
+                return bad("việc 2 chưa có hiệu lực trong lời cấp Tier 4")
+
+        model_words = _model_words(row.model)
+        family = next((word for word in reversed(model_words) if not word.isdecimal()), None)
+        for path, data in documents:
+            roles = data.get("roles")
+            if not isinstance(roles, dict):
+                continue
+            for role in ("implementer", "architect", "analyst", "qa", "advisor"):
+                slot = roles.get(role)
+                if isinstance(slot, list) and len(slot) >= 2 and isinstance(slot[1], str) and family in _model_words(slot[1]):
+                    return bad(f"model người ký trùng vai {role} trong {path.name}")
+        if doc.kind in ("plan", "report", "sprint"):
+            missing = self._record_gaps(doc)
+            if missing is not None:
+                return bad(missing)
+
     def _route_floor(self, doc: Doc, gate: str, done: bool) -> None:
-        """Định tuyến cổng (SPR-20 FR6.2-FR6.3): cổng `delegated` mà PLAN khai file sàn cứng, hoặc có `rules` mà `delegation.files`
-        rỗng (chỉ khi cổng còn mở; cổng đã kết luận do `_delegation` báo), thì cổng đi người. Mỗi lý do báo một lần cho mỗi tài liệu."""
+        """Cổng `delegated` hay `tier4` đụng file sàn cứng phải chuyển người.
+        Cổng `delegated` còn mở cũng chuyển người khi có `rules` mà `delegation.files` rỗng.
+        Mỗi lý do báo một lần cho mỗi tài liệu."""
+        mode = doc.data.get(f"{gate}_mode")
         floor = sorted(set(self._declared_files(doc)) & (set(rules.FLOOR_FILES) | set(rules.FLOOR_ZONES)))
         if floor and (doc.path.resolve(), "route-floor") not in self.delegation_flagged:
             self.delegation_flagged.add((doc.path.resolve(), "route-floor"))
             self.add(doc.path, doc.key_line(f"{gate}_mode"), "gate-route-floor",
-                     f"{gate}_mode: delegated nhưng bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng ({', '.join(floor)}) — "
+                     f"{gate}_mode: {mode} nhưng bảng 'File luật và file sàn cứng sẽ chạm' khai file sàn cứng ({', '.join(floor)}) — "
                      "chuyển cổng người, trình lời khuyến nghị")
         tags, block = doc.data.get("risk_tags"), doc.data.get("delegation")
-        if (not done and isinstance(tags, list) and "rules" in tags and isinstance(block, dict) and not block.get("files")
+        if (mode == "delegated" and not done and isinstance(tags, list) and "rules" in tags
+                and isinstance(block, dict) and not block.get("files")
                 and (doc.path.resolve(), "route-rules") not in self.delegation_flagged):
             self.delegation_flagged.add((doc.path.resolve(), "route-rules"))
             self.add(doc.path, doc.key_line("delegation"), "gate-route-floor",
-                     f"{gate}_mode: delegated, risk_tags có rules mà delegation.files rỗng — file luật phải nêu đích danh; "
+                     f"{gate}_mode: {mode}, risk_tags có rules mà delegation.files rỗng — file luật phải nêu đích danh; "
                      "chuyển cổng người, trình lời khuyến nghị")
 
     @staticmethod
@@ -2900,6 +3026,16 @@ class Engine:
 
 
 # --- Quét đường dẫn ------------------------------------------------------------------------------------
+
+
+def _tier4_verdict_tail(verdict: Path) -> str:
+    """Đường tương đối từ gốc Git, gốc chứa docs/, hoặc thư mục cha của sprint."""
+    folder = verdict.parent.parent
+    try:
+        root, _ = tier4_bundle._repo_sprint(folder)
+    except tier4_bundle.BundleError:
+        root = next((parent.parent for parent in folder.parents if parent.name == "docs"), folder.parent)
+    return verdict.relative_to(root).as_posix()
 
 
 def _find_verdict(evidence_dir: Path, number: int) -> Path | None:

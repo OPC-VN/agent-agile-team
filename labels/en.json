@@ -273,6 +273,7 @@
   "level.should_fix": "Should fix",
   "level.note": "Note",
   "quote.delegated": "delegated approval:",
+  "quote.tier4": "Tier 4 approval:",
   "phrase.merged": "merged",
   "phrase.main_branch": "main branch",
   "phrase.parallel_with": "can run alongside",
