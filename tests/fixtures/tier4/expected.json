@@ -418,5 +418,59 @@
     "error": "missing",
     "state": null,
     "warnings": 0
+  },
+  {
+    "ledger": "revoke-unknown.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-star.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-indented.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-trailing-comment.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-zone-date.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-expiry-zone.md",
+    "at": "2027-01-14",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
   }
 ]

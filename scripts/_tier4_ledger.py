@@ -6,9 +6,9 @@ import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
-from typing import FrozenSet, Mapping, Optional, Union
+from typing import FrozenSet, Iterator, Mapping, Optional, Union
 
 from _common import body_lines, is_separator_row, mask_markdown, table_cells
 
@@ -16,9 +16,8 @@ _MARKER_SECTION = "Câu cấp mới / xác nhận lại / thu hồi / tạm ng�
 _HEADING = re.compile(r"^ {0,3}(#{1,2})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$")
 _MODEL_LABEL = r"^(?:- )?\*\*Model của lời cấp:\*\*"
 _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
-_MARKER = re.compile(
-    r"(?<!\\)<!--\s*tier4:(?P<body>(?:(?!-->).)*)(?P<close>-->)?\s*$"
-)
+_COMMENT_OPEN = re.compile(r"<!--")
+_MARKER = re.compile(r"(?<!\\)<!--\s*tier4:(?P<body>(?:(?!<!--|-->).)*)-->\s*")
 _REQUIRED_KEYS = {
     "grant": {"id", "model", "granted", "expires", "items"},
     "effective": {"items", "at"},
@@ -35,7 +34,22 @@ _ISOTIME = re.compile(
     r"(?P<zone>Z|[+-](?:[01][0-9]|2[0-3])(?::?[0-5][0-9])?)"
 )
 _DEFAULT_ITEMS = frozenset({3, 4, 5})
-_ROW_HEADER = ["Giờ", "Việc", "Việc S8 (1–5)"]
+_ROW_HEADER = [
+    "Giờ",
+    "Việc",
+    "Việc S8 (1–5)",
+    "Phán quyết",
+    "File phán quyết",
+    "Băm phán quyết",
+    "Băm thứ được duyệt",
+    "Băm rà bảo mật",
+    "Đường + băm bản sao lưu",
+    "Tên secret + cờ «cần xoay vòng»",
+    "Mã phiên",
+    "Model thật",
+]
+_EARLIEST_DAY_ZONE = timezone(timedelta(hours=14))
+_LATEST_DAY_ZONE = timezone(timedelta(hours=-12))
 
 
 class LedgerError(Exception):
@@ -90,7 +104,7 @@ class Ledger:
     def state_at(self, moment: Union[datetime, date]) -> State:
         """Resolve the current grant and effective items at the supplied time."""
         if isinstance(moment, datetime) and moment.utcoffset() is None:
-            raise ValueError("moment must have a timezone")
+            raise LedgerError("bad_value")
         # Later ledger entries win ties between simultaneous grants.
         grant = max(
             (
@@ -138,11 +152,15 @@ class Ledger:
             grant_id = _grant_id(fields["id"])
             if grant_id in self._grants:
                 raise LedgerError("duplicate_grant")
+            granted = _time(fields["granted"])
+            expires = _time(fields["expires"])
+            if expires <= granted:
+                raise LedgerError("bad_value")
             self._grants[grant_id] = _Grant(
                 grant_id,
                 fields["model"],
-                _time(fields["granted"]),
-                _time(fields["expires"]),
+                granted,
+                expires,
                 _items(fields["items"]),
             )
             return
@@ -181,32 +199,41 @@ def load(path: Path) -> Ledger:
         raise LedgerError("bad_value") from error
 
     first_line, lines = body_lines(contents)
-    markers = [_MARKER.search(line) for line in lines]
-    visible_lines = mask_markdown(
-        [_mark_comment_position(line, marker) for line, marker in zip(lines, markers)]
-    )
+    document = "\n".join(lines)
     ledger = Ledger()
     section = ""
+    approval_header_pending = False
     declared_models: list[str] = []
-    for number, (line, visible, marker) in enumerate(
-        zip(lines, visible_lines, markers), start=first_line
+    offset = 0
+    for number, (line, (visible, openers)) in enumerate(
+        zip(lines, _visible_markdown(lines)), start=first_line
     ):
         heading = _HEADING.fullmatch(visible)
         if heading:
+            if approval_header_pending:
+                raise LedgerError("bad_value")
             section = heading[2] if heading[1] == "##" else ""
+            approval_header_pending = section == "Bảng duyệt"
         elif section == _MARKER_SECTION:
-            if marker and visible.startswith("- ") and visible[marker.start()] == "!":
-                if marker["close"] is None:
-                    raise LedgerError("bad_value")
-                ledger._add_marker(marker["body"])
+            for marker_body in _marker_bodies(document, offset, line, visible, openers):
+                ledger._add_marker(marker_body)
         elif section == "Lời cấp" and re.match(_MODEL_LABEL, visible):
             model = _MODEL_VALUE.match(line)
             declared_models.append(model[1] if model else "")
         elif section == "Bảng duyệt" and visible.lstrip().startswith("|"):
             cells = table_cells(line)
-            if cells is not None:
+            if approval_header_pending:
+                if cells != _ROW_HEADER:
+                    raise LedgerError("bad_value")
+                approval_header_pending = False
+            elif cells is not None:
                 ledger._add_row(cells, number)
+        offset += len(line) + 1
 
+    if approval_header_pending or any(
+        grant_id not in ledger._grants for _, grant_id in ledger._revocations
+    ):
+        raise LedgerError("bad_value")
     if not ledger._grants:
         raise LedgerError("no_grant")
     initial = ledger._grants.get("G1")
@@ -219,25 +246,55 @@ def path_tail_matches(cell: str, rel_tail: str) -> bool:
     """Match complete, case-insensitive path components at the end of a path."""
     cell = cell.replace("\\", "/").casefold().removeprefix("./")
     rel_tail = rel_tail.replace("\\", "/").casefold().removeprefix("./")
+    if not cell.strip() or rel_tail.strip() in {"", ".", "/"}:
+        return False
     return cell == rel_tail or cell.endswith("/" + rel_tail)
 
 
 def normalize_quote(text: str) -> str:
     """Normalize Unicode, whitespace and case for comparison of grant quotes."""
-    return " ".join(unicodedata.normalize("NFC", text).split()).replace(" :", ":").casefold()
+    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
+    words = unicodedata.normalize("NFKC", text).split()
+    return " ".join(words).replace(" :", ":").casefold()
 
 
-def _mark_comment_position(line: str, marker: Optional[re.Match[str]]) -> str:
-    if marker is None:
-        return line
-    if line.startswith("- "):
-        # The sentinel survives only if the opener is visible in Markdown.
-        start = marker.start()
-        line = line[:start] + "!" + line[start:]
-    # Keep an unterminated example from hiding subsequent lines in the mask.
-    if marker["close"] is None:
-        line += "-->"
-    return line
+def _visible_markdown(lines: list[str]) -> Iterator[tuple[str, list[int]]]:
+    # A sentinel before each opener survives masking only outside code and comments.
+    marked_lines = []
+    columns_by_line = []
+    for line in lines:
+        if line.lstrip().startswith((">", "|")):
+            # Quoted and table examples must not open a comment or code span
+            # that masks subsequent ledger entries.
+            marked_lines.append(line.replace("<!--", "    ").replace("`", " "))
+            columns_by_line.append([])
+        else:
+            marked_lines.append(_COMMENT_OPEN.sub("!<!--", line))
+            columns_by_line.append([match.start() for match in _COMMENT_OPEN.finditer(line)])
+
+    for columns, marked in zip(columns_by_line, mask_markdown(marked_lines)):
+        visible = list(marked)
+        openers = []
+        for index in reversed(range(len(columns))):
+            column = columns[index]
+            if visible.pop(column + index) == "!":
+                openers.append(column)
+        yield "".join(visible), openers[::-1]
+
+
+def _marker_bodies(
+    document: str, offset: int, line: str, visible: str, openers: list[int]
+) -> Iterator[str]:
+    for opener in openers:
+        start = offset + opener + len("<!--")
+        end = document.find("-->", start)
+        comment = document[start : end if end >= 0 else None]
+        if "tier4" not in comment.casefold():
+            continue
+        marker = _MARKER.fullmatch(line, opener)
+        if not visible.startswith("- ") or marker is None:
+            raise LedgerError("bad_value")
+        yield marker["body"]
 
 
 def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
@@ -245,20 +302,22 @@ def _marker_fields(body: str) -> tuple[str, dict[str, str]]:
     if not parts:
         raise LedgerError("bad_value")
     kind = parts[0]
-    if kind not in _REQUIRED_KEYS:
-        raise LedgerError("unknown_kind")
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", kind):
+        raise LedgerError("bad_value")
 
     fields: dict[str, str] = {}
     for part in parts[1:]:
         key, separator, value = part.partition("=")
-        if not separator or not key or not value or key in fields:
+        if not separator or not re.fullmatch(r"[a-z][a-z0-9_]*", key) or not value or key in fields:
             raise LedgerError("bad_value")
         fields[key] = value
+    if kind not in _REQUIRED_KEYS:
+        raise LedgerError("unknown_kind")
     required = _REQUIRED_KEYS[kind]
-    if required - fields.keys():
-        raise LedgerError("missing_key")
     if fields.keys() - required:
         raise LedgerError("bad_value")
+    if required - fields.keys():
+        raise LedgerError("missing_key")
     return kind, fields
 
 
@@ -304,15 +363,18 @@ def _iso_datetime(value: str) -> datetime:
 def _arrived(at: datetime, moment: Union[datetime, date], *, enabling: bool) -> bool:
     if isinstance(moment, datetime):
         return at <= moment
+    # A date with no timezone represents every possible local occurrence of that date.
     if enabling:
-        return at.date() < moment
-    return at.date() <= moment
+        return at < datetime.combine(moment, time.min, tzinfo=_EARLIEST_DAY_ZONE)
+    latest_start = datetime.combine(moment, time.min, tzinfo=_LATEST_DAY_ZONE)
+    # Compare elapsed time so the end boundary also works for date.max.
+    return at - latest_start < timedelta(days=1)
 
 
 def _parse_row(cells: list[str]) -> Optional[Row]:
     if len(cells) != 12:
         raise ValueError(f"expected 12 approval cells, found {len(cells)}")
-    if cells[:3] == _ROW_HEADER or is_separator_row(cells):
+    if is_separator_row(cells):
         return None
     at = _iso_datetime(cells[0])
     if cells[2] not in {"1", "2", "3", "4", "5"}:

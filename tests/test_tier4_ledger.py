@@ -58,6 +58,12 @@ def test_expected_matrix(case: dict) -> None:
         (VERDICT_PATH, "docs/plans/t/evidence/GATE-1-VERDICT.md", False),
         ("x" + VERDICT_TAIL, VERDICT_TAIL, False),
         ("./" + VERDICT_TAIL.lower(), "./" + VERDICT_TAIL, True),
+        ("", "", False),
+        ("./", "./", False),
+        (".", ".", False),
+        ("/", "/", False),
+        ("./", "/", False),
+        (" ", " ", False),
     ],
 )
 def test_path_tail_matches(cell: str, rel_tail: str, matches: bool) -> None:
@@ -106,6 +112,20 @@ def test_normalize_quote_variants() -> None:
     assert normalize_quote(text) == "duyệt tier 4:x"
 
 
+@pytest.mark.parametrize(
+    "text", ["Ｄu\u200byệt Tier ４ ：x", "Duyê\u200b\u0323t Tier 4 :x"]
+)
+def test_normalize_quote_removes_format_controls(text: str) -> None:
+    assert normalize_quote(text) == "duyệt tier 4:x"
+
+
+def test_state_at_rejects_naive_datetime() -> None:
+    ledger = load(FIXTURES / "ok.md")
+    with pytest.raises(LedgerError) as raised:
+        ledger.state_at(datetime(2026, 12, 16, 9))
+    assert raised.value.reason_code == "bad_value"
+
+
 def test_latest_grant_exposes_id_and_model() -> None:
     ledger = load(FIXTURES / "regrant-narrow.md")
     assert ledger.state_at(date(2026, 12, 23)) == State(
@@ -121,6 +141,10 @@ def test_latest_grant_exposes_id_and_model() -> None:
         (" id=G1 ", " id=X1 ", "bad_value"),
         ("2026-12-15T00:00:00+07:00", "2026-02-30T00:00:00+07:00", "bad_value"),
         ("2026-12-15T00:00:00+07:00", "2026-12-15T00:00:00", "bad_value"),
+        ("expires=2027-01-14T00:00:00+07:00", "expires=2026-12-14T16:59:59Z", "bad_value"),
+        ("expires=2027-01-14T00:00:00+07:00", "expires=2026-12-14T17:00:00Z", "bad_value"),
+        ("| Băm phán quyết | Băm thứ được duyệt |", "| Băm thứ được duyệt | Băm phán quyết |", "bad_value"),
+        (" | Model thật |", " |", "bad_value"),
         ("**Model của lời cấp:**", "**Model khác:**", "grant_model_mismatch"),
     ],
 )
@@ -137,17 +161,66 @@ def test_malformed_ledger_fails_closed(
 
 
 @pytest.mark.parametrize(
-    "example",
+    "example_line",
     [
-        "`<!-- tier4:example -->`",
-        "``<!-- tier4:example -->``",
-        "<!-- tier4:example --> phần tiếp theo",
-        "<!-- ghi chú <!-- tier4:example -->",
+        "- Mẫu `<!-- tier4:example -->`",
+        "- Mẫu ``<!-- tier4:example -->``",
+        "Mẫu `<!-- tier4:example -->` ở trong đoạn văn.",
+        "~~~md\n- Mẫu <!-- TIER4 :example -->\n~~~",
     ],
 )
-def test_inline_examples_do_not_become_markers(tmp_path: Path, example: str) -> None:
+def test_inline_examples_do_not_become_markers(tmp_path: Path, example_line: str) -> None:
     path = tmp_path / "inline.md"
     original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
     with path.open("w", encoding="utf-8", newline="\n") as stream:
-        stream.write(original + f"\n- Mẫu {example}\n")
+        stream.write(original + f"\n{example_line}\n")
     assert load(path).state_at(date(2026, 12, 17)).valid
+
+
+@pytest.mark.parametrize("example_line", ["> <!-- tier4:example", "| <!-- tier4:example |"])
+def test_ignored_examples_cannot_hide_revocation(tmp_path: Path, example_line: str) -> None:
+    path = tmp_path / "visible-revoke.md"
+    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(
+            original + f"\n{example_line}\n\n"
+            "- Thu hồi. <!-- tier4:revoke grant=G1 at=2026-12-18T09:00:00Z -->\n"
+        )
+    assert load(path).state_at(date(2026, 12, 19)).reason_code == "revoked"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "- Mẫu <!-- tier4:example --> phần tiếp theo",
+        "- Mẫu <!-- ghi chú <!-- tier4:example -->",
+        "- Mẫu <!-- TIER4 :effective items=2 at=2026-12-20T10:00:00Z -->",
+        "- Mẫu <!-- tier4:effective ITEMS=2 at=2026-12-20T10:00:00Z -->",
+        "Mẫu <!-- tier4:effective items=2 at=2026-12-20T10:00:00Z -->",
+        "- Mẫu <!--\n  tier4:effective items=2 at=2026-12-20T10:00:00Z -->",
+    ],
+)
+def test_unprotected_marker_like_comments_fail_closed(tmp_path: Path, line: str) -> None:
+    path = tmp_path / "invalid-marker.md"
+    original = (FIXTURES / "ok.md").read_text(encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(original + f"\n{line}\n")
+    with pytest.raises(LedgerError) as raised:
+        load(path)
+    assert raised.value.reason_code == "bad_value"
+
+
+def test_revoke_can_reference_later_line(tmp_path: Path) -> None:
+    path = tmp_path / "forward-revoke.md"
+    original = (FIXTURES / "regrant-narrow.md").read_text(encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(
+            original.replace(
+                "- Cấp lại phạm vi hẹp.",
+                "- Thu hồi. <!-- tier4:revoke grant=G2 at=2026-12-29T09:00:00Z -->\n"
+                "- Cấp lại phạm vi hẹp.",
+            )
+        )
+    state = load(path).state_at(datetime.fromisoformat("2026-12-29T09:00:00+00:00"))
+    assert state.grant_id == "G2"
+    assert state.reason_code == "revoked"
