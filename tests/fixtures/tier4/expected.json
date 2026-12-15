@@ -1,0 +1,422 @@
+[
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-14T23:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "not_yet",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-15",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "not_yet",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-15T00:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-16",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-13T23:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-13T17:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-14",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T09:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T10:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T10:00:01+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-21",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "expired.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18T08:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "revoked",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "revoked",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspended.md",
+    "at": "2026-12-18",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-18T12:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-19",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-19T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2026-12-22",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2026-12-23",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2027-01-21",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "row-bad-cols.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "marker-outside-list.md",
+    "at": "2026-12-21",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "prose-markers.md",
+    "at": "2026-12-21",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "malformed-marker.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "unknown-kind.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "unknown_kind",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "dup-grant.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "duplicate_grant",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "no-grant.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "no_grant",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "model-mismatch.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "grant_model_mismatch",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": null,
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "missing",
+    "state": null,
+    "warnings": 0
+  }
+]
