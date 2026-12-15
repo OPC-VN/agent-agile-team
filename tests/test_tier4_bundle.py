@@ -66,7 +66,8 @@ def sprint(tmp_path: Path, monkeypatch) -> Path:
 
 def cli(repo: Path, *args: str) -> subprocess.CompletedProcess:
     if args[0] in {"ledger-row", "verify"} and "--help" not in args:
-        return timed_cli(repo, *args)
+        now = "2027-01-13T00:00:00+00:00" if args[0] == "verify" else FIXTURE_NOW
+        return timed_cli(repo, *args, now=now)
     return run_script("tier4_bundle.py", *args, cwd=repo)
 
 
@@ -259,7 +260,7 @@ def test_verify_exit_codes(sprint: Path, tmp_path: Path, scenario: str) -> None:
 @pytest.mark.parametrize(
     ("at", "model", "reason"),
     [
-        ("2026-12-20T03:00:01Z", "nomodel", "no_row"),
+        ("2026-12-20T03:00:01Z", "nomodel", "grant_model_mismatch"),
         ("2026-12-20T02:59:59Z", "claude-fable-5-2", "item2_not_effective"),
         ("2027-01-15T03:00:01Z", "claude-fable-5-2", "expired"),
     ],
@@ -273,7 +274,7 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     assert row.returncode == 0, row.stderr
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, row.stdout)
-    result = cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
+    result = timed_cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
     assert (result.returncode, result.stderr.partition(":")[0]) == (2, reason)
 
 
@@ -335,7 +336,7 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
         ((f"revoke grant=G1 at={ROW_AT}",), "2026-12-23T00:00:00+00:00", "revoked"),
         ((f"suspend at={ROW_AT}",), "2026-12-23T00:00:00+00:00", "suspended"),
         ((f"suspend at={ROW_AT}", f"resume at={ROW_AT}"), "2026-12-23T00:00:00+00:00", "suspended"),
-        ((), "2027-01-15T00:00:00+00:00", "Đạt"),
+        ((), "2027-01-15T00:00:00+00:00", "expired"),
     ],
     ids=["revoked-then-expired", "revoked-replaced-grant", "suspended-then-resumed",
          "still-suspended", "revoked-at-signing", "suspended-at-signing", "suspended-and-resumed-at-signing",
@@ -357,11 +358,7 @@ def test_verify_checks_stop_state_at_use(
         write_lf(ledger, ledger.read_text(encoding="utf-8") + history)
 
     result = timed_cli(tmp_path, "verify", str(sprint), "--gate", "1", "--ledger", str(ledger), now=check_at)
-    if expected != "Đạt":
-        assert (result.returncode, result.stderr.partition(":")[0]) == (2, expected)
-    else:
-        assert result.returncode == 0, result.stderr
-        assert result.stdout.splitlines() == [str(ledger), expected]
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, expected)
 
 
 def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:

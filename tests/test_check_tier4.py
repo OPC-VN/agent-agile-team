@@ -321,8 +321,8 @@ def test_tier4_rejects_same_advisor_model_with_context_size(dossier):
     assert_invalid(plan, "advisor")
 
 
-@pytest.mark.parametrize(("model", "expected_point"), [(MODEL, "gate_1_at"), ("claude-opus-4-8", "lúc ký")])
-def test_tier4_regrant_checks_model_at_both_times(dossier, model, expected_point):
+@pytest.mark.parametrize("model", [MODEL, "claude-opus-4-8"])
+def test_tier4_regrant_checks_model_at_both_times(dossier, model):
     sprint, plan, ledger = dossier
     marker = f"- Hiệu lực việc 2. <!-- tier4:effective items=2 at={EFFECTIVE_AT} -->\n"
     replace(ledger, marker, marker + (
@@ -330,7 +330,7 @@ def test_tier4_regrant_checks_model_at_both_times(dossier, model, expected_point
         " granted=2026-12-21T09:45:00+07:00 expires=2027-01-15T00:00:00+07:00 items=2 -->\n"
     ))
     append_row(sprint, ledger, model=model)
-    assert_invalid(plan, expected_point)
+    assert_invalid(plan, "(grant_model_mismatch)")
 
 
 def test_tier4_not_yet_granted_reports_grant_state(dossier):
@@ -347,11 +347,15 @@ def test_tier4_expired_grant(dossier):
     assert_invalid(plan, "expired")
 
 
-def test_tier4_same_day_effective_is_not_yet(dossier):
+@pytest.mark.parametrize("row_time", ["09:30", "11:00"])
+def test_tier4_date_only_gate_checks_item_effectiveness_at_signing(dossier, row_time):
     sprint, plan, ledger = dossier
     replace(plan, GATE_AT, "2026-12-20")
-    append_row(sprint, ledger, at="2026-12-20T11:00:00+07:00")
-    assert_invalid(plan, "việc 2")
+    append_row(sprint, ledger, at=f"2026-12-20T{row_time}:00+07:00")
+    if row_time == "09:30":
+        assert_invalid(plan, "(item2_not_effective)")
+    else:
+        assert not findings(plan)
 
 
 def test_tier4_same_day_expiry_is_expired(dossier):
@@ -423,38 +427,11 @@ def test_tier4_committed_lf_verdict_also_accepts_crlf_checkout(dossier):
     verdict = sprint / VERDICT.format(1)
     verdict.write_bytes(verdict.read_bytes().replace(b"\n", b"\r\n"))
 
-    result = timed_cli(repo, "verify", str(sprint), "--gate", "1")
+    result = timed_cli(repo, "verify", str(sprint), "--gate", "1", now="2026-12-21T12:00:00+07:00")
     assert (findings(plan), result.returncode) == ([], 0), result.stderr
 
 
-@pytest.mark.parametrize(
-    ("row_time", "markers", "verify_reason", "gate_only_reason"),
-    [
-        ("09:00", (), None, None),
-        ("09:00", ("revoke grant=G1 at=08:00",), "revoked", None),
-        ("09:00", ("revoke grant=G1 at=12:00",), "revoked", None),
-        ("09:00", ("suspend at=10:00", "resume at=11:00"), "suspended", None),
-        ("09:00", ("suspend at=09:00", "resume at=09:00"), "suspended", None),
-        ("09:00", ("suspend at=08:00", "resume at=10:00"), "suspended", None),
-        (
-            "11:00",
-            (
-                "revoke grant=G1 at=09:00",
-                f"grant id=G2 model={MODEL} granted=10:00 expires=13:00 items=2",
-            ),
-            None,
-            None,
-        ),
-        ("09:00", (), None, "expired"),
-        ("12:01", (), "bad_value", None),
-    ],
-    ids=["no-stop", "revoke-before-signing", "revoke-at-gate", "suspend-resume",
-         "stop-at-signing", "signed-while-suspended", "new-grant-after-revoke",
-         "expired-after-signing", "future-row"],
-)
-def test_tier4_verify_and_check_signing_state(
-    dossier, row_time, markers, verify_reason, gate_only_reason,
-):
+def prepare_tier4_comparison(dossier, row_time, markers, *, expire_g1=False):
     sprint, plan, ledger = dossier
     repo = sprint.parents[2]
     replace(plan, GATE_AT, "2026-12-21 12:00 +07:00")
@@ -464,7 +441,7 @@ def test_tier4_verify_and_check_signing_state(
     commit(repo, SPRINT.as_posix())
     subject, _ = bundle_hash(sprint, 1)
     append_row(sprint, ledger, at=f"2026-12-21T{row_time}:00+07:00", subject=subject)
-    if gate_only_reason == "expired":
+    if expire_g1:
         replace(ledger, "expires=2027-01-14T00:00:00+07:00", "expires=2026-12-21T11:00:00+07:00")
     for marker in markers:
         fields = " ".join(
@@ -475,14 +452,73 @@ def test_tier4_verify_and_check_signing_state(
         with ledger.open("a", encoding="utf-8", newline="\n") as stream:
             stream.write(f"- Ghi sổ. <!-- tier4:{fields} -->\n")
 
+
+@pytest.mark.parametrize(
+    ("row_time", "markers", "reason"),
+    [
+        ("09:00", (), None),
+        ("09:00", ("revoke grant=G1 at=08:00",), "revoked"),
+        ("09:00", ("revoke grant=G1 at=12:00",), "revoked"),
+        ("09:00", ("suspend at=10:00", "resume at=11:00"), "suspended"),
+        ("09:00", ("suspend at=09:00", "resume at=09:00"), "suspended"),
+        ("09:00", ("suspend at=08:00", "resume at=10:00"), "suspended"),
+        (
+            "11:00",
+            (
+                "revoke grant=G1 at=09:00",
+                f"grant id=G2 model={MODEL} granted=10:00 expires=13:00 items=2",
+            ),
+            None,
+        ),
+        (
+            "09:00",
+            (
+                f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2",
+                "revoke grant=G2 at=11:00",
+                f"grant id=G3 model={MODEL} granted=11:30 expires=15:00 items=2",
+            ),
+            "revoked",
+        ),
+        (
+            "09:00",
+            (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2", "revoke grant=G2 at=11:00"),
+            "revoked",
+        ),
+        ("09:00", ("grant id=G2 model=claude-opus-4-8 granted=10:00 expires=15:00 items=2",),
+         "grant_model_mismatch"),
+        ("09:00", (f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=3",),
+         "item2_not_effective"),
+        # Fable quyết hết hạn lúc dùng chặn cả hai lệnh kiểm.
+        ("09:00", (), "expired"),
+        ("12:01", (), "bad_value"),
+    ],
+    ids=["no-stop", "revoke-before-signing", "revoke-at-gate", "suspend-resume",
+         "stop-at-signing", "signed-while-suspended", "new-grant-after-revoke",
+         "revoked-intermediate-grant", "revoked-replacement-grant", "new-grant-changes-model",
+         "new-grant-removes-item", "expired-after-signing", "future-row"],
+)
+def test_tier4_verify_and_check_signing_state(dossier, row_time, markers, reason):
+    prepare_tier4_comparison(dossier, row_time, markers, expire_g1=reason == "expired")
+    sprint, plan, _ = dossier
+    repo = sprint.parents[2]
     result = timed_cli(repo, "verify", str(sprint), "--gate", "1", now="2026-12-21T12:00:00+07:00")
-    gate_reason = gate_only_reason or verify_reason
-    if gate_reason:
-        assert_invalid(plan, f"({gate_reason})")
+    expected_cli = (2, reason) if reason else (0, "")
+    assert (result.returncode, result.stderr.partition(":")[0]) == expected_cli
+    if reason:
+        assert_invalid(plan, f"({reason})")
     else:
         assert not findings(plan)
-    expected_cli = (2, verify_reason) if verify_reason else (0, "")
-    assert (result.returncode, result.stderr.partition(":")[0]) == expected_cli
+
+
+def test_tier4_verify_blocks_replacement_grant_revoked_after_gate(dossier):
+    prepare_tier4_comparison(dossier, "09:00", (
+        f"grant id=G2 model={MODEL} granted=10:00 expires=15:00 items=2",
+        "revoke grant=G2 at=13:00",
+    ))
+    sprint, plan, _ = dossier
+    result = timed_cli(sprint.parents[2], "verify", str(sprint), "--gate", "1", now="2026-12-21T14:00:00+07:00")
+    assert not findings(plan)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "revoked")
 
 
 @pytest.mark.parametrize("mode", ["human", None, "delegated"])

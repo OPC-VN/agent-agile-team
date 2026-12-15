@@ -2281,8 +2281,6 @@ class Engine:
             ledger = tier4_ledger.load(ledger_path)
         except tier4_ledger.LedgerError as exc:
             return bad(f"không đọc được sổ S8 ({exc.reason_code})")
-        if ledger.has_stray_stop_marker:
-            return bad("lời cấp Tier 4 không hợp lệ (stray_stop_marker)")
         rel_tail = _tier4_verdict_tail(verdict)
         digest = tier4_ledger.verdict_sha256(verdict_bytes)
         row = next((row for row in reversed(ledger.rows_for(2, rel_tail))
@@ -2303,7 +2301,7 @@ class Engine:
             return bad(f"dòng sổ S8 phải cùng ngày với {gate}_at")
         moment = instant
         if moment is None:
-            # Ngày trơn tính các dấu dừng đến hết ngày theo múi giờ trên dòng sổ.
+            # Cổng chỉ ghi ngày được đối chiếu đến hết ngày theo múi giờ của dòng sổ.
             moment = min(now, datetime.combine(day, datetime.max.time(), gate_zone))
         row_state = ledger.usable_at(row, moment)
         if not row_state.valid:
@@ -2311,18 +2309,10 @@ class Engine:
             if reason == "bad_value":
                 return bad(f"dòng sổ S8 ghi sau {gate}_at hoặc sau lúc kiểm ({reason})")
             if reason == "item2_not_effective":
-                return bad(f"việc 2 chưa có hiệu lực trong lời cấp Tier 4 lúc ký ({reason})")
+                return bad(f"việc 2 không có hiệu lực trong lời cấp Tier 4 lúc ký hoặc lúc đối chiếu ({reason})")
+            if reason == "grant_model_mismatch":
+                return bad(f"model người ký khác model trong lời cấp lúc ký hoặc lúc đối chiếu ({reason})")
             return bad(f"lời cấp Tier 4 không hợp lệ ({reason})")
-        if row.model != row_state.model:
-            return bad("model người ký trong sổ S8 khác model lời cấp lúc ký")
-
-        gate_state = ledger.state_at(instant if instant is not None else day)
-        if not gate_state.valid:
-            return bad(f"lời cấp Tier 4 không hợp lệ ({gate_state.reason_code})")
-        if row.model != gate_state.model:
-            return bad(f"model người ký trong sổ S8 khác model lời cấp tại {gate}_at")
-        if 2 not in gate_state.items:
-            return bad("việc 2 chưa có hiệu lực trong lời cấp Tier 4")
 
         distinctive = _tier4_distinctive_model_words(row.model)
         if not distinctive:

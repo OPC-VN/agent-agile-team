@@ -42,9 +42,9 @@ _ERROR_MESSAGES = {
     ),
     "duplicate_grant": "Sổ có mã lời cấp bị trùng.",
     "empty_bundle": "Git chưa theo dõi tài liệu chính của cổng trong hồ sơ.",
-    "expired": "Lời cấp đã hết hạn tại thời điểm ký.",
-    "grant_model_mismatch": "Model ở mục Lời cấp lệch dấu máy của lời cấp đầu tiên.",
-    "item2_not_effective": "Việc (2) chưa có hiệu lực trong lời cấp tại thời điểm ghi dòng sổ.",
+    "expired": "Lời cấp đã hết hạn tại giờ ký hoặc giờ đối chiếu.",
+    "grant_model_mismatch": "Model ghi trong sổ khác model trong dấu máy của lời cấp tương ứng.",
+    "item2_not_effective": "Việc (2) không có hiệu lực trong lời cấp tại giờ ký hoặc giờ đối chiếu.",
     "missing": "Không tìm được sổ duyệt. Kiểm tra --ledger hoặc OPCOS_ROOT.",
     "missing_key": "Dấu máy trong sổ thiếu trường bắt buộc.",
     "missing_verdict": "Không có file phán quyết",
@@ -52,7 +52,7 @@ _ERROR_MESSAGES = {
     "no_row": "Sổ thiếu dòng việc (2) hợp lệ khớp đường dẫn và băm phán quyết.",
     "not_git": "Không tìm được kho Git chứa hồ sơ.",
     "not_yet": "Lời cấp chưa bắt đầu tại thời điểm ký.",
-    "revoked": "Lời cấp dùng để ký đã bị thu hồi.",
+    "revoked": "Dấu thu hồi làm phán quyết mất hiệu lực.",
     "stray_stop_marker": "Dấu thu hồi hoặc tạm ngừng nằm ngoài mục dấu máy của sổ.",
     "suspended": "Lần tạm ngừng làm dòng đã ký mất hiệu lực.",
     "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
@@ -264,8 +264,6 @@ def _verify(args: argparse.Namespace) -> int:
     path = _resolve_ledger(args.ledger)
     print(path)
     ledger = load(path)
-    if ledger.has_stray_stop_marker:
-        raise LedgerError("stray_stop_marker")
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
     verdict_sha = _read_verdict_sha(root / verdict)
@@ -276,8 +274,6 @@ def _verify(args: argparse.Namespace) -> int:
     row_state = ledger.usable_at(row, datetime.now(timezone.utc))
     if not row_state.valid:
         raise LedgerError(row_state.reason_code)
-    if row.model != row_state.model:
-        raise LedgerError("no_row")
 
     digest, _ = bundle_hash(args.directory, args.gate)
     if row.subject_sha.lower() != digest:

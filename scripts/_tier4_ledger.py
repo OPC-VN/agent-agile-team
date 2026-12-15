@@ -164,26 +164,35 @@ class Ledger:
         return State(True, "ok", grant.grant_id, grant.model, grant.items & effective)
 
     def usable_at(self, row: Row, moment: datetime) -> State:
-        """Check the signing grant and any stops from signing through use."""
+        """Check the grant at signing and use, without any intervening stop."""
         if moment.utcoffset() is None or row.at > moment:
             return State(False, "bad_value", None, None, frozenset())
-        state = self.state_at(row.at)
-        if not state.valid:
-            return state
-        if row.item not in state.items:
-            return State(False, f"item{row.item}_not_effective", state.grant_id, state.model, frozenset())
-        assert state.grant_id is not None
-        stop = self.stops_between(state.grant_id, row.at, moment)
-        if stop is not None:
-            return State(False, stop, state.grant_id, state.model, frozenset())
-        return state
 
-    def stops_between(self, grant_id: str, start: datetime, end: datetime) -> Optional[str]:
-        """Find a revocation of the signing grant or any suspension in [start, end]."""
-        if any(
-            revoked_grant == grant_id and start <= at <= end
-            for at, revoked_grant in self._revocations
-        ):
+        item_error = f"item{row.item}_not_effective"
+        signing = self.state_at(row.at)
+        if not signing.valid:
+            return signing
+        if row.item not in signing.items:
+            return State(False, item_error, signing.grant_id, signing.model, frozenset())
+        if row.model != signing.model:
+            return State(False, "grant_model_mismatch", signing.grant_id, signing.model, frozenset())
+
+        stop = self.stops_between(row.at, moment)
+        if stop is not None:
+            return State(False, stop, signing.grant_id, signing.model, frozenset())
+
+        current = self.state_at(moment)
+        if not current.valid:
+            return current
+        if row.model != current.model:
+            return State(False, "grant_model_mismatch", current.grant_id, current.model, frozenset())
+        if row.item not in current.items:
+            return State(False, item_error, current.grant_id, current.model, frozenset())
+        return current
+
+    def stops_between(self, start: datetime, end: datetime) -> Optional[str]:
+        """Find any revocation or suspension in [start, end], with revocation first."""
+        if any(start <= at <= end for at, _ in self._revocations):
             return "revoked"
         if any(kind == "suspend" and start <= at <= end for at, kind in self._interruptions):
             return "suspended"
