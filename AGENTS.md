@@ -18,7 +18,7 @@ Gặp một trong năm việc sau thì **dừng đúng bước đó và hỏi ng
 - **xoá không đảo ngược** (xoá đệ quy, xoá `.git`, dữ liệu ngoài vùng tạm);
 - git **phá lịch sử** (force-push, `reset --hard`, `clean -fd[x]`, `filter-branch`, `reflog expire`, xoá nhánh chưa gộp).
 
-Ngoại lệ trên máy OpcOS: Duyệt Tier 4 (core `S8`) duyệt thay đúng các việc `S8` đang mở, không phải cả năm việc trên; ghi, in secret, ghi USER/SOUL, xoá đệ quy, xoá `.git` và git phá lịch sử giữ nguyên. Hook máy chỉ là lưới phụ, chặn khi secure BẬT hoặc trạng thái hỏng và lách được bằng gián tiếp; luật chữ này vẫn áp khi hook không chạy.
+Ngoại lệ trên máy OpcOS: core `S8` (Duyệt Tier 4). Hook máy chỉ là lưới phụ, chặn khi secure BẬT hoặc trạng thái hỏng và lách được bằng gián tiếp; luật chữ này vẫn áp khi hook không chạy.
 
 ## Dùng skill
 
@@ -35,7 +35,7 @@ Ngoại lệ trên máy OpcOS: Duyệt Tier 4 (core `S8`) duyệt thay đúng c�
 <!-- san-cung:start -->
 **Khi agile BẬT** (người dùng đã gõ `/agent-agile-team:agile`; tắt thì không có sprint, cổng hay sổ nào), **dừng chỉ khi:** (a) hành động không đảo ngược, (b) chạm bảo mật/secret, (c) tác động ra ngoài
 phạm vi/worktree đã giao, (d) PLAN hỏng — giả định sai làm đổi tiêu chí thành công. Ghi `BR`, không hỏi người giữa
-chừng. (a), (b), bảy mục luôn chặn (`method/agile.md` mục 5): Gate Delegate **không quyết thay** (ngoại lệ duy nhất: các việc OpcOS core `S8` đang mở khi có Duyệt Tier 4 còn hiệu lực, cử riêng Người duyệt Tier 4; phần còn lại giữ nguyên), chỉ hoãn/bỏ/đổi
+chừng. (a), (b), bảy mục luôn chặn (`method/agile.md` mục 5): Gate Delegate **không quyết thay** (ngoại lệ: OpcOS core `S8`, Duyệt Tier 4), chỉ hoãn/bỏ/đổi
 cách; dừng bước đó, vào "Việc cần người" của báo cuối; việc khác chạy tiếp. (c), (d), câu hỏi nghiệp
 vụ/cổng: Gate Delegate quyết. Ngoài đó, dừng là lỗi. **Làm thẳng** (bậc ở `method/sizing.md`): việc 1–2 thao tác có
 kết quả rõ, hoặc người dùng nói rõ không cần sprint → làm ngay, không `RQ-`/`TASK.md`/`SPRINT.md`/sổ; vẫn giữ Git và điều
