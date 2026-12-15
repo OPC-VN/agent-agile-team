@@ -30,8 +30,8 @@ _MODEL_VALUE = re.compile(_MODEL_LABEL + r"[ \t]+`([^`\s]+)`")
 _MODEL = re.compile(r"[A-Za-z0-9._-]+")
 _MARKER = re.compile(r"- (?P<prose>[^<>]+) <!-- tier4:(?P<body>[^\s<>]+(?:[ \t]+[^\s<>]+)*) -->\s*")
 _STOP_PATTERNS = {
-    "revoke": re.compile(r"tier4revoke|revokegrantg[0-9]"),
-    "suspend": re.compile(r"tier4suspend|suspendat[0-9]{4}"),
+    "revoke": re.compile(r"tier4revoke|revoke[a-z0-9]{0,40}(grantg[0-9]|at[0-9]{8})"),
+    "suspend": re.compile(r"tier4suspend|suspend[a-z0-9]{0,40}at[0-9]{8}"),
 }
 _ALLOWED_NON_ASCII = "đĐ«»·–—“”‘’…"
 _REQUIRED_KEYS = {
@@ -112,6 +112,7 @@ class _Grant:
 class Ledger:
     warnings: list[str] = field(default_factory=list)
     has_stray_stop_marker: bool = False
+    last_outside_table_line: Optional[int] = field(default=None, init=False)
     _grants: dict[str, _Grant] = field(default_factory=dict)
     _effective: list[tuple[datetime, FrozenSet[int]]] = field(default_factory=list)
     _revocations: list[tuple[datetime, str]] = field(default_factory=list)
@@ -226,13 +227,21 @@ def ledger_path(env: Mapping[str, str] = os.environ) -> Optional[Path]:
 
 def load(path: Path) -> Ledger:
     """Parse grant history and approval rows from the given UTF-8 ledger."""
+    return load_text(read_ledger_text(path))
+
+
+def read_ledger_text(path: Path) -> str:
+    """Read the ledger as UTF-8, preserving line endings."""
     try:
-        contents = path.read_bytes().decode("utf-8")
+        return path.read_bytes().decode("utf-8")
     except FileNotFoundError as error:
         raise LedgerError("missing") from error
     except (OSError, UnicodeError) as error:
         raise LedgerError("bad_value") from error
 
+
+def load_text(contents: str) -> Ledger:
+    """Parse grant history and approval rows from a ledger snapshot."""
     contents = contents.replace("\r\n", "\n")
     if not valid_ledger_text(contents):
         raise LedgerError("bad_value")
@@ -267,6 +276,8 @@ def load(path: Path) -> Ledger:
 
         if line != _MARKER_HEADING:
             outside_lines.append((number, line))
+            if line.startswith("|"):
+                ledger.last_outside_table_line = number
         if index < body_start:
             continue
         in_marker_section = line == _MARKER_HEADING

@@ -526,11 +526,18 @@ def test_tier4_checks_record_format_while_gate_is_pending(dossier):
     assert_invalid(plan, "Bản ghi duyệt thay có nội dung ngoài khuôn")
 
 
-def test_tier4_rejects_stray_stop_marker_in_ledger(dossier):
+@pytest.mark.parametrize(
+    "marker",
+    [
+        "tier4:revoke grant=G1 at=2026-12-22T09:00:00Z",
+        r"tier4$\vphantom{x}$:revoke at=2026-12-22T09:00:00Z grant=G1",
+    ],
+)
+def test_tier4_rejects_stray_stop_marker_in_ledger(dossier, marker):
     sprint, plan, ledger = dossier
     append_row(sprint, ledger)
     write_lf(ledger, ledger.read_text(encoding="utf-8") + (
-        "\n## Ghi chú\n\n> Thu hồi. `tier4:revoke grant=G1 at=2026-12-22T09:00:00Z`\n"
+        f"\n## Ghi chú\n\n> Thu hồi. `{marker}`\n"
     ))
     assert_invalid(plan, "stray_stop_marker")
 

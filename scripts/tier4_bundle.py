@@ -6,6 +6,7 @@ import argparse
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from typing import Optional
@@ -13,11 +14,13 @@ from typing import Optional
 from _common import mask_markdown
 from _tier4_ledger import (
     LedgerError,
+    _MODEL,
     _parse_row,
     has_reserved_markup,
     ledger_path,
     load,
-    outside_stop_kinds,
+    load_text,
+    read_ledger_text,
     valid_ledger_text,
     verdict_sha256,
 )
@@ -47,7 +50,9 @@ _ERROR_MESSAGES = {
     "no_grant": "Sổ thiếu dấu máy của lời cấp.",
     "no_row": "Sổ thiếu dòng việc (2) hợp lệ khớp đường dẫn và băm phán quyết.",
     "not_git": "Không tìm được kho Git chứa hồ sơ.",
+    "revoked": "Lời cấp đã bị thu hồi tại thời điểm kiểm.",
     "stray_stop_marker": "Dấu thu hồi hoặc tạm ngừng nằm ngoài mục dấu máy của sổ.",
+    "suspended": "Lời cấp đang bị tạm ngừng tại thời điểm kiểm.",
     "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
 }
 _EXIT_HELP = (
@@ -246,16 +251,17 @@ def _print_hash(args: argparse.Namespace) -> int:
     return 0
 
 
-def _used_ledger(path: Optional[Path]) -> Path:
+def _resolve_ledger(path: Optional[Path]) -> Path:
     path = path if path is not None else ledger_path()
     if path is None:
         raise LedgerError("missing")
-    print(path)
     return path
 
 
 def _verify(args: argparse.Namespace) -> int:
-    ledger = load(_used_ledger(args.ledger))
+    path = _resolve_ledger(args.ledger)
+    print(path)
+    ledger = load(path)
     if ledger.has_stray_stop_marker:
         raise LedgerError("stray_stop_marker")
     root, sprint = _repo_sprint(args.directory)
@@ -274,6 +280,10 @@ def _verify(args: argparse.Namespace) -> int:
     else:
         raise LedgerError("item2_not_effective" if item_not_effective else "no_row")
 
+    current_state = ledger.state_at(datetime.now(timezone.utc))
+    if current_state.reason_code in {"revoked", "suspended"}:
+        raise LedgerError(current_state.reason_code)
+
     digest, _ = bundle_hash(args.directory, args.gate)
     if row.subject_sha.lower() != digest:
         print(f"expected={row.subject_sha} actual={digest}")
@@ -284,7 +294,9 @@ def _verify(args: argparse.Namespace) -> int:
 
 
 def _ledger_lint(args: argparse.Namespace) -> int:
-    ledger = load(_used_ledger(args.ledger))
+    path = _resolve_ledger(args.ledger)
+    print(path)
+    ledger = load(path)
     print(f"Số cảnh báo: {len(ledger.warnings)}")
     for warning in ledger.warnings:
         print(warning)
@@ -308,29 +320,60 @@ def _ledger_row(args: argparse.Namespace) -> int:
 
     if any(char in args.model for char in "[]<>"):
         raise BundleError("bad_value", message=_BRACKETED_MODEL_MESSAGE)
+    if not _MODEL.fullmatch(args.model):
+        raise BundleError("bad_value")
 
     verdict_sha = _read_verdict_sha(verdict)
     cells = [
-        args.at, args.task, str(args.item), args.verdict, rel,
+        args.at, args.task, args.item, args.verdict, rel,
         verdict_sha, args.subject_sha,
         _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
         args.session, args.model,
     ]
-    row_text = "| " + " | ".join(cells) + " |"
-    if not valid_ledger_text(row_text) or has_reserved_markup(row_text) or outside_stop_kinds(row_text):
+    if any(not cell.strip() or any(char in cell for char in "|\r\n") for cell in cells):
         raise BundleError("bad_value")
-    if any(not cell.strip() or "|" in cell or "\n" in cell for cell in cells):
-        raise LedgerError("bad_value")
     if args.subject_sha.strip() == _DASH or (
         args.security_sha is not None and args.security_sha.strip() == _DASH
     ):
-        raise LedgerError("bad_value")
+        raise BundleError("bad_value")
     try:
+        cells[2] = str(int(args.item))
         _parse_row([cell.strip() for cell in cells])
     except ValueError as error:
-        raise LedgerError("bad_value") from error
+        raise BundleError("bad_value") from error
+    row_text = "| " + " | ".join(cells) + " |"
+    if not valid_ledger_text(row_text) or has_reserved_markup(row_text):
+        raise BundleError("bad_value")
+
+    contents = read_ledger_text(_resolve_ledger(args.ledger))
+    _check_row_in_ledger(contents, row_text)
     print(row_text)
     return 0
+
+
+def _check_row_in_ledger(contents: str, row_text: str) -> None:
+    ledger = load_text(contents)
+    now = datetime.now(timezone.utc)
+    state = ledger.state_at(now)
+    lines = contents.splitlines(keepends=True)
+    insert_after = ledger.last_outside_table_line or len(lines)
+    before = "".join(lines[:insert_after])
+    after = "".join(lines[insert_after:])
+    if before and not before.endswith("\n"):
+        before += "\n"
+
+    entry = row_text + "\n"
+    # Repetition also checks stop-like text that spans adjacent rows.
+    for added in (entry, entry * 2):
+        try:
+            candidate = load_text(before + added + after)
+        except LedgerError as error:
+            raise BundleError("bad_value") from error
+        candidate_state = candidate.state_at(now)
+        if candidate.has_stray_stop_marker or (
+            (candidate_state.valid, candidate_state.grant_id) != (state.valid, state.grant_id)
+        ):
+            raise BundleError("bad_value")
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -362,10 +405,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     row_parser.add_argument("--subject-sha", required=True, help="Băm SHA-256 của thứ được duyệt.")
     row_parser.add_argument("--session", required=True, help="Mã phiên của người ký.")
     row_parser.add_argument("--model", required=True, help="Model thực tế của người ký.")
-    row_parser.add_argument("--item", type=int, choices=range(1, 6), required=True, help="Số thứ tự việc trong S8.")
-    row_parser.add_argument("--verdict", choices=("Đạt", "Không đạt"), required=True, help="Kết luận của người ký.")
+    row_parser.add_argument("--item", metavar="{1,2,3,4,5}", required=True, help="Số thứ tự việc trong S8.")
+    row_parser.add_argument("--verdict", metavar="{Đạt,Không đạt}", required=True, help="Kết luận của người ký.")
     row_parser.add_argument("--verdict-file", type=Path, required=True, help="Đường dẫn file phán quyết trong kho Git.")
     row_parser.add_argument("--security-sha", help="Băm SHA-256 của bản rà bảo mật nếu có.")
+    row_parser.add_argument("--ledger", type=Path, help=ledger_help)
     row_parser.set_defaults(handler=_ledger_row)
 
     args = parser.parse_args(argv)

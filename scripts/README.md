@@ -27,11 +27,13 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 
 Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Phần văn xuôi trước dấu máy bị từ chối nếu chứa `tier4` liền với một trong năm loại dấu sau khi chuẩn hoá để dò.
 
-Ngoài mục dấu máy, các ký tự `<`, `[` và `]` làm sổ bị từ chối với `bad_value`. Trình kiểm ghép phần văn bản thô còn lại, kể cả khối thông tin đầu tệp, để dò dấu thu hồi và tạm ngừng. Dấu dừng ngoài mục làm sổ mất hiệu lực ngay cả khi trải nhiều dòng hoặc thiếu tiền tố `tier4`, như `revoke grant=G1` hoặc `suspend at=2026-12-16T00:00:00Z`. Từ trần `revoke` và `suspend` được dùng trong ghi chú. Khi phát hiện dấu dừng, `ledger-lint` cảnh báo và thoát 2, còn `verify` báo `stray_stop_marker` và thoát 2.
+Ngoài mục dấu máy, các ký tự `<`, `[` và `]` làm sổ bị từ chối với `bad_value`. Trình kiểm ghép toàn bộ phần văn bản thô ngoài mục, kể cả khối thông tin đầu tệp, rồi chuẩn hoá còn chữ cái ASCII thường và chữ số. Sổ mất hiệu lực nếu có `tier4revoke`, `tier4suspend`, hoặc từ khoá `revoke` hay `suspend` cách giá trị tương ứng tối đa 40 ký tự chữ-số. Giá trị thu hồi là `grantg` kèm ít nhất một chữ số hoặc `at` kèm ít nhất tám chữ số. Giá trị tạm ngừng là `at` kèm ít nhất tám chữ số. Ghi chú có thể dùng `revoke` và `suspend` khi không khớp các mẫu này. Khi phát hiện dấu dừng ngoài mục, `ledger-lint` cảnh báo và thoát 2, còn `verify` báo `stray_stop_marker` và thoát 2.
 
 Toàn tệp phải ở dạng Unicode NFC sau khi quy đổi xuống dòng Windows (CRLF) thành LF. Bộ ký tự cho phép gồm xuống dòng LF, ASCII in được từ U+0020 đến U+007E trừ `&`, chữ cái Unicode tách theo NFKD còn đúng một chữ ASCII `A–Z` hoặc `a–z` sau khi bỏ dấu kết hợp, chữ `đ` và `Đ`, và các dấu `« » · – — “ ” ‘ ’ …`. Emoji, `©`, `&` và các ký hiệu ngoài danh sách làm sổ bị từ chối với `bad_value`. Khi chép lời chủ máy có emoji, bỏ emoji hoặc viết bằng chữ.
 
-`ledger-row` áp dụng cùng bộ ký tự và quy tắc ngoài mục dấu máy cho dòng sắp in. Giá trị vi phạm trả về `bad_value` và mã thoát 3.
+`ledger-row [--ledger <sổ>]` đọc sổ theo đường dẫn chỉ định hoặc tra theo `OPCOS_ROOT` như `verify`. Lệnh thử chèn dòng một lần và hai lần liên tiếp trên hai bản sao trong bộ nhớ. Vị trí chèn nằm sau dòng bắt đầu bằng `|` cuối cùng ngoài mục dấu máy, hoặc ở cuối tệp nếu không có dòng bảng. Lệnh chỉ in dòng khi cả hai bản đều đọc được, không có dấu dừng ngoài mục và giữ nguyên hiệu lực cùng mã lời cấp tại giờ kiểm. Thiếu sổ trả về `missing` và thoát 2. Giá trị ô sai hoặc bản thử vi phạm trả về `bad_value` và thoát 3. Lệnh không ghi vào sổ.
+
+Sau khi tìm được dòng hợp lệ tại giờ ký, `verify` kiểm trạng thái tại giờ UTC hiện tại. Lời cấp đã bị thu hồi hoặc đang tạm ngừng làm lệnh thoát 2 với `revoked` hoặc `suspended`. Nếu lời cấp chỉ hết hạn sau giờ ký, lệnh vẫn đối chiếu mã băm hồ sơ.
 
 ## Locale and label tables (SPR-33)
 

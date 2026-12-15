@@ -360,14 +360,42 @@ def test_stray_stop_outside_machine_section(
     assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
 
 
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        (f"tier4:\n```x\n```\nrevoke at={STOP_AT} grant=G1", "revoke"),
+        (f"tier4:\n~~~a\n~~~\nrevoke at={STOP_AT} grant=G1", "revoke"),
+        (f"tier4:\n```x\n```\nsuspend at={STOP_AT}", "suspend"),
+        (rf"tier4$\vphantom{{x}}$:revoke at={STOP_AT} grant=G1", "revoke"),
+        (rf"tier4$\vphantom{{x}}$:suspend$\vphantom{{x}}$ at={STOP_AT}", "suspend"),
+        ("revoke:one: grant=G1", "revoke"),
+        (f"revoke at={STOP_AT} grant=G1", "revoke"),
+        (f"revoke {'x' * 40} grant=G1", "revoke"),
+    ],
+)
+def test_stop_within_window_outside_machine_section(tmp_path: Path, text: str, kind: str) -> None:
+    ledger = load(write_ledger_with(tmp_path, text, "outside"))
+    assert ledger.state_at(date(2026, 12, 21)).reason_code == "stray_stop_marker"
+    assert len(ledger.warnings) == 1 and f"tier4:{kind}" in ledger.warnings[0]
+
+
 def test_stop_word_after_closed_comment_is_bad_value(tmp_path: Path) -> None:
     path = write_ledger_with(tmp_path, "<!-- ghi chú --> revoke", "outside")
     with pytest.raises(LedgerError, match="^bad_value$"):
         load(path)
 
 
-def test_bare_stop_words_in_notes_preserve_grant(tmp_path: Path) -> None:
-    ledger = load(write_ledger_with(tmp_path, "cách thu hồi: thêm dòng revoke hoặc suspend", "outside"))
+@pytest.mark.parametrize(
+    "text",
+    [
+        "cách thu hồi: thêm dòng revoke hoặc suspend",
+        "Cách thu hồi: thêm dòng revoke vào mục dấu máy.",
+        "Ghi chú suspend at 2026",
+        f"revoke {'x' * 41} grant=G1",
+    ],
+)
+def test_bare_stop_words_in_notes_preserve_grant(tmp_path: Path, text: str) -> None:
+    ledger = load(write_ledger_with(tmp_path, text, "outside"))
     assert not ledger.warnings
     assert ledger.state_at(date(2026, 12, 21)).reason_code == "ok"
 

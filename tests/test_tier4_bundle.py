@@ -5,11 +5,13 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
+import tier4_bundle
 from _tier4_ledger import load
 from conftest import FIXTURES, run_script, write_lf
 from tier4_bundle import BundleError, _git, bundle_files, bundle_hash, normalize_doc
@@ -44,7 +46,7 @@ def commit(repo: Path, *paths: str) -> None:
 
 
 @pytest.fixture
-def sprint(tmp_path: Path) -> Path:
+def sprint(tmp_path: Path, monkeypatch) -> Path:
     git(tmp_path, "init", "-q")
     git(tmp_path, "config", "--local", "user.name", "Tier 4 Fixture")
     git(tmp_path, "config", "--local", "user.email", "tier4@example.invalid")
@@ -53,6 +55,8 @@ def sprint(tmp_path: Path) -> Path:
     path = tmp_path / SPRINT
     shutil.copytree(TIER4 / "sprint-auth", path)
     commit(tmp_path, SPRINT.as_posix())
+    shutil.copyfile(TIER4 / "effective-2.md", tmp_path / "docs/plans/TIER4-APPROVALS.md")
+    monkeypatch.setenv("OPCOS_ROOT", str(tmp_path))
     return path
 
 
@@ -270,6 +274,43 @@ def test_verify_explains_stray_stop_marker(sprint: Path, tmp_path: Path) -> None
     assert "nằm ngoài" in result.stderr
 
 
+@pytest.mark.parametrize(
+    ("marker", "check_at", "expected"),
+    [
+        ("revoke grant=G1 at=2026-12-22T09:00:00Z", "2026-12-23T00:00:00+00:00", "revoked"),
+        ("suspend at=2026-12-22T09:00:00Z", "2026-12-23T00:00:00+00:00", "suspended"),
+        ("", "2027-01-15T00:00:00+00:00", "Đạt"),
+    ],
+    ids=["revoked-since-signing", "suspended-since-signing", "expired-since-signing"],
+)
+def test_verify_checks_stop_state_at_use(
+    sprint: Path, tmp_path: Path, monkeypatch, capsys, marker: str, check_at: str, expected: str
+) -> None:
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(check_at).astimezone(tz)
+
+    digest, _ = bundle_hash(sprint, 1)
+    verdict_path = tmp_path / VERDICT
+    write_lf(verdict_path, "# Phán quyết mẫu\n")
+    row = ledger_row(tmp_path, verdict_path, digest)
+    assert row.returncode == 0, row.stderr
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, row.stdout)
+    if marker:
+        write_lf(ledger, ledger.read_text(encoding="utf-8") + f"- Dừng. <!-- tier4:{marker} -->\n")
+
+    monkeypatch.setattr(tier4_bundle, "datetime", FixedDatetime, raising=False)
+    status = tier4_bundle.main(["verify", str(sprint), "--gate", "1", "--ledger", str(ledger)])
+    captured = capsys.readouterr()
+    if marker:
+        assert (status, captured.err.partition(":")[0]) == (2, expected)
+    else:
+        assert status == 0, captured.err
+        assert captured.out.splitlines() == [str(ledger), expected]
+
+
 def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: Path) -> None:
     digest, _ = bundle_hash(sprint, 1)
     verdict_file = VERDICT.relative_to(SPRINT)
@@ -322,6 +363,8 @@ def test_ledger_row_rejects_verdict_outside_any_repo(tmp_path: Path, monkeypatch
         "Cổng [1", "Cổng 1]", "Tên <ẩn>", "Cổng & 1", "Cổng 😀", "Cổng ©",
         "Co\u0302\u0309ng 1", "tier4:revoke", "tier 4 : suspend",
         "revoke grant=G1 at=2026-12-16T00:00:00Z", "suspend at=2026-12-16T00:00:00Z",
+        r"tier4$\vphantom{x}$:revoke at=2026-12-16T00:00:00Z grant=G1",
+        "a|b", "", "a\nb", "a\rb",
     ],
 )
 def test_ledger_row_rejects_task_that_would_invalidate_ledger(
@@ -330,6 +373,44 @@ def test_ledger_row_rejects_task_that_would_invalidate_ledger(
     result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--task", task)
     assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
     assert not result.stdout
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--model", "claude-fable-suspend-at"),
+        ("--model", "x y"),
+        ("--at", "2026-12-20"),
+        ("--subject-sha", "—"),
+        ("--security-sha", "—"),
+        ("--item", "6"),
+        ("--verdict", ""),
+    ],
+)
+def test_ledger_row_rejects_invalid_cell_or_context(sprint: Path, tmp_path: Path, extra: tuple) -> None:
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, *extra)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "bad_value")
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("use_default", [True, False])
+def test_ledger_row_requires_existing_ledger(sprint: Path, tmp_path: Path, use_default: bool) -> None:
+    ledger = tmp_path / "docs/plans/TIER4-APPROVALS.md"
+    ledger.unlink()
+    extra = () if use_default else ("--ledger", str(ledger))
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, *extra)
+    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "missing")
+    assert not result.stdout
+
+
+def test_ledger_row_preserves_explicit_ledger_bytes(sprint: Path, tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger.md"
+    original = (TIER4 / "effective-2.md").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    ledger.write_bytes(original)
+    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--ledger", str(ledger))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("| ") and len(result.stdout.splitlines()) == 1
+    assert ledger.read_bytes() == original
 
 
 @pytest.mark.parametrize("model", ["claude-fable-5-2[1m]", "claude-fable-5-2[", "x]", "m<x", "m>x"])
