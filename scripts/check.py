@@ -1292,6 +1292,15 @@ def _model_words(text: str) -> tuple[str, ...]:
     return tuple(w for w in re.split(r"[^0-9a-z]+", text.casefold()) if w)
 
 
+def _tier4_distinctive_model_words(text: str) -> set[str]:
+    return {
+        word for word in _model_words(text)
+        if word not in TIER4_COMMON_MODEL_WORDS
+        and not word.isdecimal()
+        and not re.fullmatch(r"\d+[km]", word)
+    }
+
+
 def _tier_scale(doc: Doc) -> int:
     """Thang tier của tài liệu: 1 (mặc định T1–T3) hoặc 2 (Tier 1–5)."""
     return 2 if doc.data.get("tier_scale") == 2 else 1
@@ -2197,9 +2206,9 @@ class Engine:
     def _tier4(self, doc: Doc, gate: str, done: bool) -> None:
         """Kiểm cổng S8 việc (2) và báo điều kiện lệch đầu tiên.
 
-        Từ đặc trưng của model lời cấp là các từ do _model_words tách ra sau khi bỏ
-        từ thuần số và TIER4_COMMON_MODEL_WORDS. Ô vai có chung từ đặc trưng thì
-        trùng người ký. Tập từ đặc trưng rỗng thì không xác định được người ký.
+        Bỏ từ thuần số, từ chỉ cỡ ngữ cảnh và từ chung khi so model lời cấp với ô vai.
+        Ô vai có chung từ đặc trưng thì trùng người ký. Tập từ đặc trưng của lời
+        cấp rỗng thì không xác định được người ký.
         """
         mode_key = f"{gate}_mode"
         doc_path = doc.path.resolve()
@@ -2301,7 +2310,7 @@ class Engine:
         if 2 not in (gate_state.items & row_state.items):
             return bad("việc 2 chưa có hiệu lực trong lời cấp Tier 4")
 
-        distinctive = {word for word in _model_words(row.model) if not word.isdecimal()} - TIER4_COMMON_MODEL_WORDS
+        distinctive = _tier4_distinctive_model_words(row.model)
         if not distinctive:
             return bad("model lời cấp Tier 4 thiếu từ đặc trưng để đối chiếu vai")
         dyn_exec, _ = _load_dynamic_specialists(self.env)
@@ -2313,7 +2322,7 @@ class Engine:
             for role in checked_roles:
                 slot = roles.get(role)
                 if (isinstance(slot, list) and len(slot) >= 2 and isinstance(slot[1], str)
-                        and distinctive.intersection(_model_words(slot[1]))):
+                        and distinctive.intersection(_tier4_distinctive_model_words(slot[1]))):
                     return bad(f"model người ký trùng vai {role} trong {path.name}")
         if doc.kind in ("plan", "report", "sprint"):
             missing = self._record_gaps(doc)

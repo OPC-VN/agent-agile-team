@@ -266,7 +266,7 @@ def test_tier4_grant_model_suffix_does_not_hide_advisor(dossier, granted_model):
     assert_invalid(plan, "advisor")
 
 
-@pytest.mark.parametrize("granted_model", ["123", "claude-preview"])
+@pytest.mark.parametrize("granted_model", ["123", "claude-preview", "claude[1M]-200k"])
 def test_tier4_grant_model_needs_distinctive_word(dossier, granted_model):
     sprint, plan, ledger = dossier
     write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
@@ -279,6 +279,27 @@ def test_tier4_allows_different_execution_model(dossier):
     write_lf(sprint / "NOTES.md", "---\nroles:\n  implementer: [T2, gpt-6.2-sol]\n---\n")
     append_row(sprint, ledger)
     assert not findings(plan)
+
+
+@pytest.mark.parametrize("context_size", ["1m", "200K"])
+def test_tier4_allows_different_execution_model_with_same_context_size(dossier, context_size):
+    sprint, plan, ledger = dossier
+    granted_model = f"{MODEL}[{context_size}]"
+    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
+    write_lf(sprint / "NOTES.md", (
+        f'---\nroles:\n  implementer: [T2, "claude-opus-5-5[{context_size.lower()}]"]\n---\n'
+    ))
+    append_row(sprint, ledger, model=granted_model)
+    assert not (hits := findings(plan)), [f.render() for f in hits]
+
+
+def test_tier4_rejects_same_advisor_model_with_context_size(dossier):
+    sprint, plan, ledger = dossier
+    granted_model = f"{MODEL}[1m]"
+    write_lf(ledger, ledger.read_text(encoding="utf-8").replace(MODEL, granted_model))
+    write_lf(sprint / "NOTES.md", f'---\nroles:\n  advisor: [T1, "{granted_model}"]\n---\n')
+    append_row(sprint, ledger, model=granted_model)
+    assert_invalid(plan, "advisor")
 
 
 @pytest.mark.parametrize(("model", "expected_point"), [(MODEL, "gate_1_at"), ("claude-opus-4-8", "lúc ký")])

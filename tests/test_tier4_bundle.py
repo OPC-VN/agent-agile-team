@@ -219,12 +219,33 @@ def test_ledger_row_relative_to_sprint_can_be_verified(sprint: Path, tmp_path: P
     assert result.stdout.splitlines() == [str(ledger), "Không đạt"]
 
 
-def test_ledger_row_rejects_verdict_outside_repo(sprint: Path, tmp_path: Path) -> None:
+def test_ledger_row_uses_verdict_repo(sprint: Path, tmp_path: Path) -> None:
     caller = tmp_path / "other-repo"
     caller.mkdir()
     git(caller, "init", "-q")
-    write_lf(tmp_path / VERDICT, "# Phán quyết ngoài repo hiện tại\n")
-    result = ledger_row(caller, tmp_path / VERDICT, "a" * 64)
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết ngoài repo hiện tại\n")
+    digest, _ = bundle_hash(sprint, 1)
+    generated = ledger_row(caller, verdict, digest)
+    assert generated.returncode == 0, generated.stderr
+    assert generated.stdout.split("|")[5].strip() == VERDICT.as_posix()
+
+    ledger = tmp_path / "ledger.md"
+    ledger_with_row(ledger, generated.stdout)
+    result = cli(caller, "verify", str(sprint), "--gate", "1", "--ledger", str(ledger))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [str(ledger), "Đạt"]
+
+
+def test_ledger_row_rejects_verdict_outside_any_repo(tmp_path: Path, monkeypatch) -> None:
+    caller = tmp_path / "repo"
+    caller.mkdir()
+    git(caller, "init", "-q")
+    verdict = tmp_path / "no-repo" / VERDICT
+    verdict.parent.mkdir(parents=True)
+    write_lf(verdict, "# Phán quyết ngoài Git\n")
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    result = ledger_row(caller, verdict, "a" * 64)
     assert (result.returncode, result.stderr.strip()) == (3, "bad_path")
     assert not result.stdout
 

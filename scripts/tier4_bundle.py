@@ -208,8 +208,8 @@ def _ledger_lint(args: argparse.Namespace) -> int:
 
 def _ledger_row(args: argparse.Namespace) -> int:
     try:
-        root = _repo_root(Path.cwd())
         verdict = args.verdict_file.resolve()
+        root = _repo_root(verdict.parent)
         rel = verdict.relative_to(root).as_posix()
     except (BundleError, OSError, RuntimeError, ValueError):
         print("bad_path", file=sys.stderr)
