@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
 from codecs import BOM_UTF8
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
+from stat import S_ISREG
 from typing import Optional
 
 import _common as c
@@ -58,14 +61,18 @@ _ERROR_MESSAGES = {
     "stray_stop_marker": "Dấu thu hồi hoặc tạm ngừng nằm ngoài mục dấu máy của sổ.",
     "suspended": "Lần tạm ngừng làm dòng đã ký mất hiệu lực.",
     "unknown_kind": "Sổ có loại dấu máy chưa được hỗ trợ.",
+    "verdict_empty": "File phán quyết rỗng hoặc chỉ có khoảng trắng.",
+    "verdict_no_newline": "File phán quyết phải kết thúc bằng xuống dòng LF hoặc CRLF.",
+    "verdict_nul": "File phán quyết chứa ký tự NUL.",
 }
 _EXIT_HELP = (
     "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
     "3 đường dẫn file phán quyết sai, lỗi đọc hoặc phân tích sổ gốc hay file phán quyết "
     "hoặc giá trị ghi sổ không hợp lệ trong ledger-row. "
     "Nếu verify thiếu file phán quyết thì thoát 2. "
-    "File phán quyết có BOM UTF-8 bị từ chối (verdict_bom). "
-    "Lỗi in kết quả (io_error) thoát 3 với ledger-row và 2 với các lệnh khác. "
+    "Mã lỗi file phán quyết gồm missing_verdict, io_error, bad_value (sai UTF-8), "
+    "verdict_bom, verdict_nul, verdict_empty và verdict_no_newline. "
+    "Lỗi in kết quả hoặc trợ giúp (io_error) thoát 3 với ledger-row và 2 với các lệnh khác. "
     "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
 )
 _OUTPUT_ERROR_MESSAGE = "io_error: khong in duoc ket qua ra dau ra chuan"
@@ -87,16 +94,25 @@ class BundleError(Exception):
         self.message = message
 
 
+@dataclass(frozen=True)
+class VerdictFile:
+    """Validated verdict text, digest and first line from one read."""
+
+    text: str
+    sha256: str
+    first_line: str
+
+
 class _OutputError(Exception):
-    """The command could not write its result to stdout."""
+    """The command could not write to stdout."""
 
 
-def _print_result(text: str) -> None:
+def _print_result(text: str, *, end: str = "\n") -> None:
     stream = sys.stdout
     if stream is None:
         raise _OutputError
     try:
-        print(text, file=stream, flush=True)
+        print(text, end=end, file=stream, flush=True)
     except (OSError, ValueError) as error:
         # UnicodeEncodeError also inherits from ValueError.
         if __name__ == "__main__" or stream is sys.__stdout__:
@@ -117,7 +133,19 @@ def _print_error(text: str) -> None:
 
 
 class _ArgumentParser(argparse.ArgumentParser):
-    """Keep argument diagnostics on stderr even when that stream is unavailable."""
+    """Use the CLI's guarded writers for help and argument diagnostics."""
+
+    help_error_exit = 2
+
+    def print_help(self, file=None) -> None:
+        if file is not None:
+            super().print_help(file)
+            return
+        try:
+            _print_result(self.format_help(), end="")
+        except _OutputError:
+            _print_error(_OUTPUT_ERROR_MESSAGE)
+            self.exit(self.help_error_exit)
 
     def error(self, message: str) -> None:
         _print_error(f"{self.format_usage()}{self.prog}: error: {message}")
@@ -311,9 +339,9 @@ def _verify(args: argparse.Namespace) -> int:
     ledger = load(path, now=now)
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
-    _, verdict_sha = read_verdict(root / verdict)
+    verdict_file = read_verdict(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
-    row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_sha), None)
+    row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_file.sha256), None)
     if row is None:
         raise LedgerError("no_row")
     row_state = ledger.usable_at(row, now)
@@ -339,9 +367,14 @@ def _ledger_lint(args: argparse.Namespace) -> int:
     return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
-def read_verdict(path: Path) -> tuple[str, str]:
-    """Read a UTF-8 verdict and return its text and line-ending-normalized hash."""
+def read_verdict(path: Path) -> VerdictFile:
+    """Validate a verdict and hash its bytes with LF line endings."""
     try:
+        if not S_ISREG(path.stat().st_mode):
+            raise BundleError("io_error", str(path), "file phán quyết phải là tệp thường")
+        # Honor the verdict filename's exact spelling on case-insensitive filesystems.
+        if path.name not in os.listdir(path.parent):
+            raise BundleError("missing_verdict", str(path))
         data = path.read_bytes()
     except FileNotFoundError as error:
         raise BundleError("missing_verdict", str(path)) from error
@@ -353,14 +386,21 @@ def read_verdict(path: Path) -> tuple[str, str]:
         contents = data.decode("utf-8")
     except UnicodeDecodeError as error:
         raise BundleError("bad_value", str(path), "file phán quyết có dữ liệu UTF-8 không hợp lệ") from error
-    return contents, verdict_sha256(data)
+    if "\0" in contents:
+        raise BundleError("verdict_nul", str(path))
+    if not contents.strip():
+        raise BundleError("verdict_empty", str(path))
+    if not contents.endswith("\n"):
+        raise BundleError("verdict_no_newline", str(path))
+    first_line = contents.partition("\n")[0].removesuffix("\r")
+    return VerdictFile(contents, verdict_sha256(data), first_line)
 
 
 def _ledger_row(args: argparse.Namespace) -> str:
     try:
         verdict = args.verdict_file.resolve()
-        root = _repo_root(verdict.parent)
-        rel = verdict.relative_to(root).as_posix()
+        _, directory = _repo_sprint(verdict.parent)
+        rel = (directory / verdict.name).as_posix()
     except (BundleError, OSError, RuntimeError, ValueError) as error:
         raise BundleError("bad_path") from error
 
@@ -369,16 +409,14 @@ def _ledger_row(args: argparse.Namespace) -> str:
     if not _MODEL.fullmatch(args.model):
         raise BundleError("bad_value")
 
-    verdict_text, verdict_sha = read_verdict(verdict)
-    if not verdict_text.endswith("\n") or not verdict_text.strip():
-        raise BundleError("bad_value", str(verdict), "File phán quyết phải có nội dung và kết thúc bằng xuống dòng.")
+    verdict_file = read_verdict(args.verdict_file)
     contents = read_ledger_text(_resolve_ledger(args.ledger))
     if not contents.endswith("\n"):
         raise BundleError("bad_value", message="Sổ duyệt phải kết thúc bằng xuống dòng.")
 
     cells = [
         args.at, args.task, args.item, args.verdict, rel,
-        verdict_sha, args.subject_sha,
+        verdict_file.sha256, args.subject_sha,
         _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
         args.session, args.model,
     ]
@@ -462,6 +500,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     lint_parser.set_defaults(handler=_ledger_lint)
 
     row_parser = commands.add_parser("ledger-row", help="In một dòng để người ký ghi vào sổ.", epilog=_EXIT_HELP)
+    row_parser.help_error_exit = 3
     row_parser.add_argument("--at", required=True, help="Thời điểm ký theo ISO 8601 có múi giờ.")
     row_parser.add_argument("--task", required=True, help="Tên việc được duyệt.")
     row_parser.add_argument("--subject-sha", required=True, help="Băm SHA-256 của thứ được duyệt.")
@@ -488,10 +527,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         code = error.reason_code
         context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
         message = getattr(error, "message", "") or _ERROR_MESSAGES[code]
-        if is_ledger_row and code == "verdict_bom":
-            # Keep the ledger-row input error category and include the specific verdict error.
-            message = f"{message} ({code})"
-            code = "bad_value"
         _print_error(f"{code}: {message}{context}")
         return input_error_exit
     except (OSError, ValueError) as error:

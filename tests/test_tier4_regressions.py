@@ -940,8 +940,9 @@ def test_r16_guard_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, pr
     ("verdict", "permission", "io_error"),
     ("verdict", "non-utf8", "bad_value"),
     ("verdict", "utf16-bom", "bad_value"),
-    ("verdict", "empty", "bad_value"),
-    ("verdict", "truncated", "bad_value"),
+    # SPR-206 vòng 20 (Fable duyệt theo tên): mã lý do riêng cho file phán quyết rỗng / thiếu xuống dòng cuối.
+    ("verdict", "empty", "verdict_empty"),
+    ("verdict", "truncated", "verdict_no_newline"),
 ], ids=[
     "ledger-missing", "ledger-directory", "ledger-permission", "ledger-non-utf8",
     "ledger-utf16-bom", "verdict-missing",
@@ -1033,7 +1034,8 @@ def test_r17_ledger_row_rejects_utf8_bom(sprint, tmp_path):
     verdict = sprint / "verdict.md"
     verdict.write_bytes("# Phán quyết mẫu\n".encode("utf-8-sig"))
     result = ledger_row(tmp_path, verdict, "a" * 64)
-    assert reasons(result) == (3, "bad_value") and not result.stdout
+    # SPR-206 vòng 20 (Fable duyệt theo tên): tiền tố mã lý do thống nhất với verify.
+    assert reasons(result) == (3, "verdict_bom") and not result.stdout
 
 
 def test_r17_ledger_row_help_scopes_exit_three():
@@ -1174,3 +1176,121 @@ def test_r18_ledger_row_missing_stream(sprint, tmp_path, missing_stream, monkeyp
     assert status == 3 and captured.out == ""
     if missing_stream == "stdout":
         assert captured.err.isascii() and captured.err.startswith("io_error:")
+
+
+@pytest.mark.parametrize(("kind", "reason"), [
+    ("valid", None),
+    ("empty", "verdict_empty"),
+    ("lf-only", "verdict_empty"),
+    ("whitespace", "verdict_empty"),
+    ("bom", "verdict_bom"),
+    ("no-final-newline", "verdict_no_newline"),
+    ("crlf", None),
+    ("mixed-crlf-lf", None),
+    ("bare-cr", "verdict_no_newline"),
+    ("invalid-utf8-first-line", "bad_value"),
+    ("invalid-utf8-middle", "bad_value"),
+    ("nul", "verdict_nul"),
+    ("trailing-garbage", "bad_value"),
+    ("trailing-valid-text", None),
+    ("large", None),
+    ("directory", "io_error"),
+    ("missing", "missing_verdict"),
+    ("wrong-quote", None),
+    ("utf16", "bad_value"),
+], ids=lambda value: str(value))
+def test_r19_verdict_file_kinds_agree_across_tools(dossier, kind, reason):
+    from hashlib import sha256
+
+    sprint_dir, plan, ledger = dossier
+    repo = sprint_dir.parents[2]
+    verdict = sprint_dir / CHECK_VERDICT
+    relative = verdict.relative_to(repo).as_posix()
+    valid = verdict.read_bytes()
+    first_line, _, body = valid.partition(b"\n")
+    payload = {
+        "valid": valid,
+        "empty": b"",
+        "lf-only": b"\n",
+        "whitespace": b" \t\r\n\n",
+        "bom": b"\xef\xbb\xbf" + valid,
+        "no-final-newline": valid.rstrip(b"\n"),
+        "crlf": valid.replace(b"\n", b"\r\n"),
+        "mixed-crlf-lf": valid.replace(b"\n", b"\r\n", 1),
+        "bare-cr": valid.replace(b"\n", b"\r"),
+        "invalid-utf8-first-line": b"\xff" + valid,
+        "invalid-utf8-middle": first_line + b"\n\xff\n" + body,
+        "nul": first_line + b"\n\x00\n" + body,
+        "trailing-garbage": valid + b"\xff\n",
+        "trailing-valid-text": valid + b"Additional text.\n",
+        "large": valid + b"Additional text.\n" * 65_536,
+        "directory": None,
+        "missing": None,
+        "wrong-quote": b"Different first line.\n" + body,
+        "utf16": valid.decode("utf-8").encode("utf-16"),
+    }[kind]
+    git(repo, "config", "--local", "user.name", "Tier 4 Fixture")
+    git(repo, "config", "--local", "user.email", "tier4@example.invalid")
+    git(repo, "config", "--local", "commit.gpgsign", "false")
+    git(repo, "config", "--local", "core.autocrlf", "false")
+    commit(repo, sprint_dir.relative_to(repo).as_posix())
+    subject, _ = bundle_hash(sprint_dir, 1)
+
+    if payload is None:
+        verdict.unlink()
+        if kind == "directory":
+            verdict.mkdir()
+    else:
+        verdict.write_bytes(payload)
+
+    # Write the row independently of ledger-row so malformed bytes have a matching digest too.
+    digest = sha256((payload or b"").replace(b"\r\n", b"\n")).hexdigest()
+    row = (
+        f"| 2026-12-21T09:30:00+07:00 | Cổng 1 | 2 | Đạt | {relative} | "
+        f"{digest} | {subject} | — | — | — | fixture-session | {MODEL} |"
+    )
+    replace(ledger, "\n## Câu cấp mới", f"{row}\n\n## Câu cấp mới")
+    verified = timed_cli(repo, "verify", str(sprint_dir), "--gate", "1", "--ledger", str(ledger), now=NOW)
+    generated = timed_cli(
+        repo, "ledger-row", "--at", "2026-12-21T09:30:00+07:00", "--task", "Cổng 1",
+        "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", subject,
+        "--session", "fixture-session", "--model", MODEL, "--ledger", str(ledger), now=NOW,
+    )
+    checked = [finding.render() for finding in findings(plan)]
+
+    if reason is not None:
+        assert (reasons(verified), reasons(generated)) == ((2, reason), (3, reason)), (verified, generated, checked)
+        assert len(checked) == 1 and f"({reason})" in checked[0], checked
+    else:
+        assert (verified.returncode, generated.returncode) == (0, 0), (verified, generated)
+        assert generated.stdout.strip() == row
+        if kind == "wrong-quote":
+            assert len(checked) == 1 and "lệch gate_1_quote" in checked[0], checked
+        else:
+            assert not checked, checked
+
+
+@pytest.mark.parametrize(("command", "status"), [
+    ((), 2),
+    (("hash",), 2),
+    (("verify",), 2),
+    (("ledger-lint",), 2),
+    (("ledger-row",), 3),
+], ids=["top-level", "hash", "verify", "ledger-lint", "ledger-row"])
+def test_r19_help_closed_stdout_not_120(tmp_path, command, status):
+    import sys
+
+    runner = (
+        "import runpy, sys; from pathlib import Path; sys.stdin.read(); "
+        "sys.argv.pop(0); sys.path.insert(0, str(Path(sys.argv[0]).parent)); "
+        "runpy.run_path(sys.argv[0], run_name='__main__')"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-X", "utf8", "-c", runner, str(SCRIPTS / "tier4_bundle.py"), *command, "--help"],
+        cwd=tmp_path, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    ) as process:
+        process.stdout.close()
+        process.stdout = None
+        _, stderr = process.communicate(timeout=30)
+    assert process.returncode == status, (process.returncode, stderr)
+    assert stderr.isascii() and stderr.startswith(b"io_error:") and len(stderr.splitlines()) == 1, stderr

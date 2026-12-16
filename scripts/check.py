@@ -2264,19 +2264,13 @@ class Engine:
         name = f"GATE-{gate[-1]}-VERDICT.md"
         verdict = folder / EVIDENCE_DIR / name
         try:
-            # So tên phân biệt hoa thường trên cả Windows.
-            if name not in os.listdir(verdict.parent):
-                return bad(f"thiếu {EVIDENCE_DIR}/{name}")
-            verdict_text, digest = tier4_bundle.read_verdict(verdict)
+            verdict_file = tier4_bundle.read_verdict(verdict)
         except tier4_bundle.BundleError as error:
-            if error.reason_code == "verdict_bom":
-                return bad(f"{EVIDENCE_DIR}/{name} — {error.message} ({error.reason_code})")
-            return bad(f"không đọc được {EVIDENCE_DIR}/{name} ({error.reason_code})")
-        except OSError:
-            return bad(f"không đọc được {EVIDENCE_DIR}/{name}")
-        first_line = verdict_text.partition("\n")[0].strip()
-        if first_line != quote.strip():
+            detail = f" — {error.message}" if error.message else ""
+            return bad(f"{EVIDENCE_DIR}/{name} ({error.reason_code}){detail}")
+        if verdict_file.first_line.strip() != quote.strip():
             return bad(f"dòng đầu {EVIDENCE_DIR}/{name} lệch {quote_key}")
+        digest = verdict_file.sha256
 
         ledger_path = tier4_ledger.ledger_path(self.env)
         if ledger_path is None:

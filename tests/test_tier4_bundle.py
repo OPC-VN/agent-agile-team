@@ -494,8 +494,10 @@ def run_ledger_row_with_broken_file(repo: Path, target: str, damage: str, monkey
     ("permission", "bad_value", "io_error"),
     ("non-utf8", "bad_value", "bad_value"),
     ("utf16-bom", "bad_value", "bad_value"),
-    ("empty", "bad_value", "bad_value"),
-    ("truncated", "bad_value", "bad_value"),
+    # SPR-206 vòng 20 (Fable duyệt theo tên): file phán quyết rỗng nay có mã riêng verdict_empty.
+    ("empty", "bad_value", "verdict_empty"),
+    # SPR-206 vòng 20 (Fable duyệt theo tên): file phán quyết bị cắt mất xuống dòng cuối nay là verdict_no_newline.
+    ("truncated", "bad_value", "verdict_no_newline"),
 ], ids=["missing", "directory", "permission", "non-utf8", "utf16-bom", "empty", "truncated"])
 @pytest.mark.parametrize("target", ["ledger", "verdict"])
 def test_ledger_row_rejects_broken_input_file(

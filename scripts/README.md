@@ -25,7 +25,8 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 | `_labels.py` | Label tables loader (`labels/vi.json`, `labels/en.json`), matchers, `translate()` and `resolve_locale()` (SPR-33); not run directly |
 | `_common.py` | Thư viện chung: đọc frontmatter tập con YAML, che mã trong Markdown, đọc `.agile.json`; không chạy trực tiếp |
 
-File phán quyết phải là UTF-8 không BOM (`verdict_bom`), và lỗi in kết quả của `tier4_bundle.py` báo `io_error` trên luồng lỗi khi còn ghi được, rồi thoát 3 với `ledger-row` hoặc 2 với các lệnh khác.
+Ba công cụ dùng cùng mã lý do cho file phán quyết: `missing_verdict` (thiếu tệp), `io_error` (không đọc được hoặc không phải tệp thường), `bad_value` (sai UTF-8), `verdict_bom` (có BOM UTF-8), `verdict_nul` (có ký tự NUL), `verdict_empty` (rỗng hoặc chỉ có khoảng trắng) và `verdict_no_newline` (thiếu LF hoặc CRLF ở cuối).
+Lỗi in kết quả hoặc trợ giúp của `tier4_bundle.py` báo `io_error` trên luồng lỗi khi còn ghi được, rồi thoát 3 với `ledger-row` hoặc 2 với các lệnh khác.
 
 Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Viết phần văn xuôi trước dấu máy bằng tiếng Việt, vì từ dừng tiếng Anh cách chuỗi tám chữ số tối đa 40 ký tự chữ-số có thể làm cả sổ bị từ chối. Sau khi chuẩn hoá để dò, phần văn xuôi bị từ chối với `bad_value` nếu chứa `tier4` liền với một trong năm loại dấu, khớp mẫu dừng bên dưới, hoặc chứa từ dừng khác loại dấu máy trên dòng đó. Chẳng hạn, chữ `suspension` trước dấu `revoke` bị từ chối. Văn xuôi «tạm ngừng» trước dấu `suspend` hợp lệ.
 Một ký tự ngoài dải ASCII in được (`0x20`–`0x7E`) trong đoạn từ `<!-- tier4:` đến `-->` khiến `load` và `ledger-lint` trả về `bad_value`.
@@ -55,7 +56,7 @@ Toàn tệp phải ở dạng Unicode NFC sau khi quy đổi xuống dòng Windo
 
 Mọi lớp quét dùng chung phép chuẩn hoá NFKD, bỏ dấu kết hợp loại `Mn`, đổi `đ/Đ` thành `d` để giữ chữ tiếng Việt trong bộ ký tự, rồi gộp hoa thường, và bài kiểm thử toàn dải Unicode xác nhận mỗi chữ hoặc số được nhận tương ứng với đúng một chữ hoặc số ASCII.
 
-`ledger-row [--ledger <sổ>]` đọc sổ theo đường dẫn chỉ định hoặc tra theo `OPCOS_ROOT` như `verify`. Sổ gốc và file phán quyết cần có nội dung UTF-8 và ký tự xuống dòng ở cuối tệp. File phán quyết không được bắt đầu bằng dấu BOM UTF-8. Mọi lỗi đọc hoặc phân tích hai tệp đều thoát 3 và để trống đầu ra chuẩn. Lệnh báo `missing` khi thiếu sổ, `missing_verdict` khi thiếu file phán quyết, `io_error` khi không đọc được file phán quyết và `bad_value` khi sổ không đọc được hoặc sai cú pháp, tệp sai mã hoá, rỗng hoặc thiếu xuống dòng cuối tệp, hoặc file phán quyết có BOM. Lệnh in dòng sổ bằng UTF-8 và thoát 3 với `io_error` nếu ghi đầu ra chuẩn thất bại.
+`ledger-row [--ledger <sổ>]` đọc sổ theo đường dẫn chỉ định hoặc tra theo `OPCOS_ROOT` như `verify`. Sổ gốc cần có nội dung UTF-8 và ký tự xuống dòng ở cuối tệp. Mọi lỗi đọc hoặc phân tích sổ và file phán quyết đều thoát 3 và để trống đầu ra chuẩn. Lệnh báo `missing` khi thiếu sổ và `bad_value` khi sổ không đọc được hoặc không hợp lệ. Lệnh in dòng sổ bằng UTF-8.
 
 Lệnh thử chèn dòng một lần và hai lần liên tiếp trên hai bản sao trong bộ nhớ, ngay sau dòng bảng cuối cùng của mục `## Bảng duyệt`. Lệnh chỉ in dòng khi cả hai bản đều đọc được, không có dấu dừng ngoài mục và giữ nguyên hiệu lực cùng mã lời cấp tại giờ kiểm. Thiếu mục bảng duyệt, giá trị ô sai, `--at` sau giờ hiện tại UTC hoặc bản thử vi phạm cũng trả về `bad_value` và thoát 3. Lệnh không ghi vào sổ.
 
