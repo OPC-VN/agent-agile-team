@@ -616,11 +616,12 @@ def test_r9_guard_task_named_after_stop_word_is_rejected(sprint, tmp_path, task)
 def test_r9_control_vietnamese_verdict_file_name_is_accepted(sprint, tmp_path):
     verdict = sprint / "thu-hoi.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
-    result = ledger_row(tmp_path, verdict, "a" * 64)
+    # SPR-206 vòng 21 (Fable duyệt theo tên): việc 2 cần tên chuẩn; ý kiểm tên tiếng Việt giữ ở việc 3.
+    result = ledger_row(tmp_path, verdict, "a" * 64, "--item", "3")
     assert result.returncode == 0, result.stderr
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, result.stdout)
-    assert load(ledger).rows_for(2, verdict.name)
+    assert load(ledger).rows_for(3, verdict.name)
 
 
 @pytest.mark.parametrize("text", [
@@ -982,7 +983,8 @@ def test_r17_ledger_row_pipe_emits_utf8(sprint, tmp_path):
     import os
     import sys
 
-    verdict = sprint / "verdict.md"
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     env = os.environ.copy()
     env.pop("PYTHONIOENCODING", None)
@@ -1017,7 +1019,8 @@ def test_r17_ledger_row_stdout_failure_reports_io_error(sprint, tmp_path, monkey
         def write(self, value):
             raise UnicodeEncodeError("cp1252", value, 0, 1, "stdout fixture")
 
-    verdict = sprint / "verdict.md"
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", UnencodableStdout())
@@ -1061,7 +1064,8 @@ def test_r17_ledger_row_print_failure_message_is_ascii(sprint, tmp_path, monkeyp
         def flush(self):
             pass
 
-    verdict = sprint / "verdict.md"
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", UnencodableStdout())
@@ -1081,7 +1085,8 @@ def test_r17_ledger_row_pipe_with_pythonioencoding_cp1252(sprint, tmp_path):
     import os
     import sys
 
-    verdict = sprint / "verdict.md"
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "cp1252"
@@ -1161,7 +1166,8 @@ def test_r18_ledger_row_missing_stream(sprint, tmp_path, missing_stream, monkeyp
 
     import tier4_bundle
 
-    verdict = sprint / "verdict.md"
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     model = MODEL if missing_stream == "stdout" else f"{MODEL}[1m]"
     with monkeypatch.context() as patch:
@@ -1179,27 +1185,37 @@ def test_r18_ledger_row_missing_stream(sprint, tmp_path, missing_stream, monkeyp
 
 
 @pytest.mark.parametrize(("kind", "reason"), [
-    ("valid", None),
     ("empty", "verdict_empty"),
     ("lf-only", "verdict_empty"),
     ("whitespace", "verdict_empty"),
     ("bom", "verdict_bom"),
     ("no-final-newline", "verdict_no_newline"),
+    ("bare-cr", "verdict_no_newline"),
+    ("nul", "verdict_nul"),
+    ("missing", "missing_verdict"),
+], ids=lambda value: str(value))
+def test_r19_verdict_file_kinds_agree_across_tools(dossier, kind, reason):
+    _assert_verdict_file_kinds_agree_across_tools(dossier, kind, reason)
+
+
+@pytest.mark.parametrize(("kind", "reason"), [
+    ("valid", None),
     ("crlf", None),
     ("mixed-crlf-lf", None),
-    ("bare-cr", "verdict_no_newline"),
     ("invalid-utf8-first-line", "bad_value"),
     ("invalid-utf8-middle", "bad_value"),
-    ("nul", "verdict_nul"),
     ("trailing-garbage", "bad_value"),
     ("trailing-valid-text", None),
     ("large", None),
     ("directory", "io_error"),
-    ("missing", "missing_verdict"),
     ("wrong-quote", None),
     ("utf16", "bad_value"),
 ], ids=lambda value: str(value))
-def test_r19_verdict_file_kinds_agree_across_tools(dossier, kind, reason):
+def test_r19_guard_verdict_file_kinds_agree_across_tools(dossier, kind, reason):
+    _assert_verdict_file_kinds_agree_across_tools(dossier, kind, reason)
+
+
+def _assert_verdict_file_kinds_agree_across_tools(dossier, kind, reason):
     from hashlib import sha256
 
     sprint_dir, plan, ledger = dossier
@@ -1294,3 +1310,58 @@ def test_r19_help_closed_stdout_not_120(tmp_path, command, status):
         _, stderr = process.communicate(timeout=30)
     assert process.returncode == status, (process.returncode, stderr)
     assert stderr.isascii() and stderr.startswith(b"io_error:") and len(stderr.splitlines()) == 1, stderr
+
+
+@pytest.mark.parametrize("name", [
+    "verdict.md",
+    "gate-1-verdict.md",
+    "GATE-1-VERDICT.MD",
+    "GATE-1-VERDICT.md.",
+])
+def test_r20_ledger_row_rejects_noncanonical_verdict_name(sprint, tmp_path, name):
+    from os import name as os_name
+
+    subject, _ = bundle_hash(sprint, 1)
+    canonical = tmp_path / VERDICT
+    canonical.unlink()
+    verdict = canonical.with_name(name)
+    if os_name == "nt" and name.endswith("."):
+        # Use a verbatim Windows path so the filesystem preserves the final dot.
+        verdict = Path("\\\\?\\" + str(verdict))
+    write_lf(verdict, "# Phán quyết mẫu\n")
+
+    generated = ledger_row(tmp_path, verdict, subject)
+
+    assert reasons(generated) == (3, "missing_verdict"), generated
+    assert generated.stdout == ""
+
+
+def test_r20_guard_ledger_row_canonical_verdict_verifies(sprint, tmp_path):
+    subject, _ = bundle_hash(sprint, 1)
+    verdict = tmp_path / VERDICT
+    write_lf(verdict, "# Phán quyết mẫu\n")
+
+    generated = ledger_row(tmp_path, verdict, subject)
+
+    assert generated.returncode == 0, generated.stderr
+    ledger = tmp_path / "docs/plans/TIER4-APPROVALS.md"
+    ledger_with_row(ledger, generated.stdout)
+    verified = cli(tmp_path, "verify", str(sprint), "--gate", "1", "--ledger", str(ledger))
+    assert verified.returncode == 0, verified.stderr
+
+
+def test_r20_guard_ledger_row_accepts_any_name_outside_gate_item(sprint, tmp_path):
+    from test_tier4_bundle import ROW_AT
+
+    subject, _ = bundle_hash(sprint, 1)
+    verdict = sprint / "thu-hoi.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+
+    generated = cli(
+        tmp_path, "ledger-row", "--at", ROW_AT, "--task", "Sửa file luật",
+        "--item", "3", "--verdict", "Đạt", "--verdict-file", str(verdict),
+        "--subject-sha", subject, "--session", "fixture-session", "--model", MODEL,
+    )
+
+    assert generated.returncode == 0, generated.stderr
+    assert "| 3 | Đạt | docs/plans/s/thu-hoi.md |" in generated.stdout

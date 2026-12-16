@@ -549,11 +549,12 @@ def test_ledger_row_rejects_stop_word_in_verdict_filename(sprint: Path, tmp_path
 def test_ledger_row_accepts_vietnamese_verdict_filename(sprint: Path, tmp_path: Path) -> None:
     verdict = sprint / "thu-hoi.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
-    result = ledger_row(tmp_path, verdict, "a" * 64)
+    # SPR-206 vòng 21 (Fable duyệt theo tên): việc 2 cần tên chuẩn; ý kiểm tên tiếng Việt giữ ở việc 3.
+    result = ledger_row(tmp_path, verdict, "a" * 64, "--item", "3")
     assert result.returncode == 0, result.stderr
     ledger = tmp_path / "ledger.md"
     ledger_with_row(ledger, result.stdout)
-    assert load(ledger).rows_for(2, verdict.name)
+    assert load(ledger).rows_for(3, verdict.name)
 
 
 def test_ledger_row_rejects_future_signing_time(sprint: Path, tmp_path: Path) -> None:
@@ -582,7 +583,8 @@ def test_verify_rejects_out_of_range_row_year(sprint: Path, tmp_path: Path, at: 
 
 
 def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
-    verdict = tmp_path / VERDICT.name
+    # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
+    verdict = tmp_path / VERDICT
     data = "# Phán quyết mẫu\r\n".encode("utf-8")
     verdict.write_bytes(data)
     digest = sha256(data.replace(b"\r\n", b"\n")).hexdigest()

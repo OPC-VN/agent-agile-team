@@ -30,6 +30,7 @@ from _tier4_ledger import (
 )
 
 _GATE_DOCS = {1: "PLAN.md", 2: "REPORT.md"}
+_GATE_VERDICTS = {gate: PurePosixPath("evidence", f"GATE-{gate}-VERDICT.md") for gate in _GATE_DOCS}
 _VERDICT_FILE = re.compile(r"(?:GATE-\d+-VERDICT|gate-\d+-verdict)\.md")
 _HEADING_2 = re.compile(r"^ {0,3}##(?:[ \t]+(.*?))?[ \t]*$")
 _APPROVAL_HEADING = "Bản ghi duyệt thay"
@@ -338,7 +339,7 @@ def _verify(args: argparse.Namespace) -> int:
     now = datetime.now(timezone.utc)
     ledger = load(path, now=now)
     root, sprint = _repo_sprint(args.directory)
-    verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
+    verdict = sprint / _GATE_VERDICTS[args.gate]
     verdict_file = read_verdict(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
     row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_file.sha256), None)
@@ -367,7 +368,18 @@ def _ledger_lint(args: argparse.Namespace) -> int:
     return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
+def _require_verdict_location(path: Path | PurePosixPath) -> None:
+    if PurePosixPath(path.parent.name, path.name) not in _GATE_VERDICTS.values():
+        raise BundleError("missing_verdict", str(path))
+
+
 def read_verdict(path: Path) -> VerdictFile:
+    """Read and validate a verdict at the canonical gate path."""
+    _require_verdict_location(path)
+    return _read_verdict_contents(path)
+
+
+def _read_verdict_contents(path: Path) -> VerdictFile:
     """Validate a verdict and hash its bytes with LF line endings."""
     try:
         if not S_ISREG(path.stat().st_mode):
@@ -398,24 +410,31 @@ def read_verdict(path: Path) -> VerdictFile:
 
 def _ledger_row(args: argparse.Namespace) -> str:
     try:
-        verdict = args.verdict_file.resolve()
+        item = int(args.item)
+    except ValueError as error:
+        raise BundleError("bad_value") from error
+
+    verdict = args.verdict_file
+    try:
         _, directory = _repo_sprint(verdict.parent)
-        rel = (directory / verdict.name).as_posix()
     except (BundleError, OSError, RuntimeError, ValueError) as error:
+        if item == 2:
+            _require_verdict_location(verdict)
         raise BundleError("bad_path") from error
+    relative_verdict = directory / verdict.name
 
     if any(char in args.model for char in "[]<>"):
         raise BundleError("bad_value", message=_BRACKETED_MODEL_MESSAGE)
     if not _MODEL.fullmatch(args.model):
         raise BundleError("bad_value")
 
-    verdict_file = read_verdict(args.verdict_file)
+    verdict_file = _read_verdict_contents(verdict)
     contents = read_ledger_text(_resolve_ledger(args.ledger))
     if not contents.endswith("\n"):
         raise BundleError("bad_value", message="Sổ duyệt phải kết thúc bằng xuống dòng.")
 
     cells = [
-        args.at, args.task, args.item, args.verdict, rel,
+        args.at, args.task, args.item, args.verdict, relative_verdict.as_posix(),
         verdict_file.sha256, args.subject_sha,
         _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
         args.session, args.model,
@@ -427,7 +446,7 @@ def _ledger_row(args: argparse.Namespace) -> str:
     ):
         raise BundleError("bad_value")
     try:
-        cells[2] = str(int(args.item))
+        cells[2] = str(item)
         row = _parse_row([cell.strip() for cell in cells])
     except ValueError as error:
         raise BundleError("bad_value") from error
@@ -439,6 +458,8 @@ def _ledger_row(args: argparse.Namespace) -> str:
         raise BundleError("bad_value")
 
     _check_row_in_ledger(contents, row_text, now=now)
+    if item == 2:
+        _require_verdict_location(relative_verdict)
     return row_text
 
 
@@ -499,7 +520,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     lint_parser.add_argument("--ledger", type=Path, help=ledger_help)
     lint_parser.set_defaults(handler=_ledger_lint)
 
-    row_parser = commands.add_parser("ledger-row", help="In một dòng để người ký ghi vào sổ.", epilog=_EXIT_HELP)
+    row_parser = commands.add_parser(
+        "ledger-row",
+        help="In một dòng để người ký ghi vào sổ.",
+        description=(
+            "Chỉ với việc 2 (cổng sprint), file phán quyết phải có tên GATE-<n>-VERDICT.md "
+            "trong thư mục evidence mà verify tìm. Tên khác bị từ chối với missing_verdict."
+        ),
+        epilog=_EXIT_HELP,
+    )
     row_parser.help_error_exit = 3
     row_parser.add_argument("--at", required=True, help="Thời điểm ký theo ISO 8601 có múi giờ.")
     row_parser.add_argument("--task", required=True, help="Tên việc được duyệt.")

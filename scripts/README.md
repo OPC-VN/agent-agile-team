@@ -58,9 +58,11 @@ Mọi lớp quét dùng chung phép chuẩn hoá NFKD, bỏ dấu kết hợp lo
 
 `ledger-row [--ledger <sổ>]` đọc sổ theo đường dẫn chỉ định hoặc tra theo `OPCOS_ROOT` như `verify`. Sổ gốc cần có nội dung UTF-8 và ký tự xuống dòng ở cuối tệp. Mọi lỗi đọc hoặc phân tích sổ và file phán quyết đều thoát 3 và để trống đầu ra chuẩn. Lệnh báo `missing` khi thiếu sổ và `bad_value` khi sổ không đọc được hoặc không hợp lệ. Lệnh in dòng sổ bằng UTF-8.
 
+Chỉ với việc 2 (cổng sprint), file phán quyết phải có tên `GATE-<n>-VERDICT.md` trong thư mục `evidence` mà `verify` tìm. Tên khác bị từ chối với `missing_verdict`.
+
 Lệnh thử chèn dòng một lần và hai lần liên tiếp trên hai bản sao trong bộ nhớ, ngay sau dòng bảng cuối cùng của mục `## Bảng duyệt`. Lệnh chỉ in dòng khi cả hai bản đều đọc được, không có dấu dừng ngoài mục và giữ nguyên hiệu lực cùng mã lời cấp tại giờ kiểm. Thiếu mục bảng duyệt, giá trị ô sai, `--at` sau giờ hiện tại UTC hoặc bản thử vi phạm cũng trả về `bad_value` và thoát 3. Lệnh không ghi vào sổ.
 
-Trong Bảng duyệt, từ dừng trong tên việc hay tên file phán quyết có thể khớp mẫu dừng với ngày giờ ký hoặc các chữ số trong mã băm bên cạnh. `ledger-row` từ chối dòng đó với `bad_value` và thoát 3. Dùng tên tiếng Việt như «thu hồi», «tạm ngừng» hoặc `thu-hoi.md`.
+Trong Bảng duyệt, từ dừng trong tên việc hay tên file phán quyết có thể khớp mẫu dừng với ngày giờ ký hoặc các chữ số trong mã băm bên cạnh. `ledger-row` từ chối dòng đó với `bad_value` và thoát 3. Dùng tên việc tiếng Việt như «thu hồi» hoặc «tạm ngừng».
 
 ## Locale and label tables (SPR-33)
 
