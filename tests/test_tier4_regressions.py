@@ -908,8 +908,19 @@ def test_r16_adjacent_machine_prose_cannot_hide_stop(tmp_path, lines):
     assert_bad_value(write_ledger_with(tmp_path, lines))
 
 
-@pytest.mark.parametrize("prose", ["revoke", "revoke grant G2"], ids=["bare", "with-grant"])
+@pytest.mark.parametrize("prose", ["revoke"], ids=["bare"])
 def test_r16_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:revoke grant=G2 at={STOP_AT} -->"
+    grant = (
+        f"- Lời cấp mới. <!-- tier4:grant id=G2 model={MODEL} "
+        "granted=2026-12-15T12:00:00Z expires=2027-01-13T00:00:00Z items=3 -->"
+    )
+    assert_bad_value(write_ledger_with(tmp_path, grant + "\n" + line))
+
+
+@pytest.mark.parametrize("prose", ["revoke grant G2"], ids=["with-grant"])
+def test_r16_guard_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, prose):
+    """PASS ở 2190171 (mã cũ đã chặn sẵn) — giữ làm lưới chặn; tách theo duyệt Fable 2026-12-16."""
     line = f"- {prose} <!-- tier4:revoke grant=G2 at={STOP_AT} -->"
     grant = (
         f"- Lời cấp mới. <!-- tier4:grant id=G2 model={MODEL} "
@@ -924,8 +935,6 @@ def test_r16_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, prose):
     ("ledger", "permission", "bad_value"),
     ("ledger", "non-utf8", "bad_value"),
     ("ledger", "utf16-bom", "bad_value"),
-    ("ledger", "empty", "bad_value"),
-    ("ledger", "truncated", "bad_value"),
     ("verdict", "missing", "missing_verdict"),
     ("verdict", "directory", "io_error"),
     ("verdict", "permission", "io_error"),
@@ -935,11 +944,23 @@ def test_r16_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, prose):
     ("verdict", "truncated", "bad_value"),
 ], ids=[
     "ledger-missing", "ledger-directory", "ledger-permission", "ledger-non-utf8",
-    "ledger-utf16-bom", "ledger-empty", "ledger-truncated", "verdict-missing",
+    "ledger-utf16-bom", "verdict-missing",
     "verdict-directory", "verdict-permission", "verdict-non-utf8", "verdict-utf16-bom",
     "verdict-empty", "verdict-truncated",
 ])
 def test_r16_ledger_row_broken_inputs_exit_three(sprint, tmp_path, monkeypatch, target, damage, reason):
+    from test_tier4_bundle import run_ledger_row_with_broken_file
+
+    result = run_ledger_row_with_broken_file(tmp_path, target, damage, monkeypatch)
+    assert reasons(result) == (3, reason) and not result.stdout
+
+
+@pytest.mark.parametrize(("target", "damage", "reason"), [
+    ("ledger", "empty", "bad_value"),
+    ("ledger", "truncated", "bad_value"),
+], ids=["ledger-empty", "ledger-truncated"])
+def test_r16_guard_ledger_row_broken_inputs_exit_three(sprint, tmp_path, monkeypatch, target, damage, reason):
+    """PASS ở 2190171 (mã cũ đã chặn sẵn) — giữ làm lưới chặn; tách theo duyệt Fable 2026-12-16."""
     from test_tier4_bundle import run_ledger_row_with_broken_file
 
     result = run_ledger_row_with_broken_file(tmp_path, target, damage, monkeypatch)
