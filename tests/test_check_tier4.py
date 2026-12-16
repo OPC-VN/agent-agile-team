@@ -13,10 +13,11 @@ from pathlib import Path
 import pytest
 
 import check
+from _tier4_ledger import verdict_sha256
 from conftest import FIXTURES, write_lf
 from test_check import DELEGATION_RECORD, delegate_plan, delegate_report, make_sprint
 from test_tier4_bundle import commit, git, timed_cli
-from tier4_bundle import bundle_hash
+from tier4_bundle import bundle_hash, format_ledger_row
 
 TIER4 = FIXTURES / "tier4"
 SPRINT = Path("docs/plans/sprint-auth")
@@ -68,13 +69,11 @@ def append_row(sprint, ledger, *, gate=1, at=ROW_AT, model=MODEL, verdict="Đạ
                path=None, subject=None, omit_subject=False):
     relative = SPRINT / VERDICT.format(gate)
     subject = subject or sha256((sprint / "SPEC.md").read_bytes()).hexdigest()
-    result = timed_cli(
-        sprint.parents[2], "ledger-row", "--at", at, "--task", f"Cổng {gate}",
-        "--item", "2", "--verdict", verdict, "--verdict-file", str(relative),
-        "--subject-sha", subject, "--session", "fixture-session", "--model", model,
+    row = format_ledger_row(
+        at=at, task=f"Cổng {gate}", item=2, verdict=verdict, verdict_path=relative.as_posix(),
+        verdict_sha=verdict_sha256((sprint / VERDICT.format(gate)).read_bytes()),
+        subject_sha=subject, session="fixture-session", model=model,
     )
-    assert result.returncode == 0, result.stderr
-    row = result.stdout.strip()
     if path is not None:
         cells = row.strip("|").split("|")
         cells[4] = f" {path} "

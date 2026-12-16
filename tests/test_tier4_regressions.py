@@ -28,7 +28,7 @@ from pathlib import Path
 import pytest
 
 import check
-from _tier4_ledger import STOP_WORDS, LedgerError, load
+from _tier4_ledger import STOP_WORDS, LedgerError, load, verdict_sha256
 from conftest import FIXTURES, SCRIPTS, run_script, write_lf
 from test_check_tier4 import (  # noqa: F401  (dossier là fixture)
     FLOOR_TABLE,
@@ -45,6 +45,7 @@ from test_check_tier4 import (  # noqa: F401  (dossier là fixture)
 )
 from test_tier4_bundle import (  # noqa: F401  (sprint, clean_git_env là fixture)
     APPROVAL_RECORD,
+    ROW_AT,
     SPRINT,
     VERDICT,
     bundle_hash,
@@ -58,7 +59,7 @@ from test_tier4_bundle import (  # noqa: F401  (sprint, clean_git_env là fixtur
     timed_cli,
 )
 from test_tier4_ledger import STOP_AT, write_ledger_with
-from tier4_bundle import BundleError, normalize_doc
+from tier4_bundle import BundleError, format_ledger_row, normalize_doc
 
 NOW = "2026-12-21T12:00:00+07:00"
 SIGNING = datetime.fromisoformat(NOW)  # giờ có múi giờ, như `verify` và `check.py`
@@ -126,10 +127,13 @@ def signed_ledger(sprint_dir: Path, tmp_path: Path, markers: tuple = ()) -> Path
     digest, _ = bundle_hash(sprint_dir, 1)
     verdict = tmp_path / VERDICT
     write_lf(verdict, "# Phán quyết mẫu\n")
-    row = ledger_row(tmp_path, verdict, digest)
-    assert row.returncode == 0, row.stderr
+    row = format_ledger_row(
+        at=ROW_AT, task="Cổng 1", item=2, verdict="Đạt", verdict_path=VERDICT.as_posix(),
+        verdict_sha=verdict_sha256(verdict.read_bytes()), subject_sha=digest,
+        session="fixture-session", model=MODEL,
+    )
     ledger = tmp_path / "ledger.md"
-    ledger_with_row(ledger, row.stdout)
+    ledger_with_row(ledger, row + "\n")
     if markers:
         write_lf(ledger, ledger.read_text(encoding="utf-8") + "".join(
             f"- Ghi sổ. <!-- tier4:{marker} -->\n" for marker in markers
@@ -979,6 +983,24 @@ def test_r16_guard_vietnamese_machine_prose_preserves_stop(tmp_path, line, reaso
     assert (state.valid, state.reason_code) == (False, reason)
 
 
+PAST_ROW_AT = "2020-12-20T03:00:01Z"
+
+
+def past_ledger(tmp: Path) -> Path:
+    """SPR-206 vòng 22d (Fable duyệt theo tên): lùi mọi mốc để ca CLI tới được bước in."""
+    source = FIXTURES / "tier4" / "effective-2.md"
+    contents = source.read_text(encoding="utf-8")
+    contents = (
+        contents.replace("2026-12-15", "2020-12-15")
+        .replace("15/12/2026", "15/12/2020")
+        .replace("2026-12-20", "2020-12-20")
+        .replace("2027-01-14", "2021-01-14")
+    )
+    path = tmp / "past-ledger.md"
+    write_lf(path, contents)
+    return path
+
+
 def test_r17_ledger_row_pipe_emits_utf8(sprint, tmp_path):
     import os
     import sys
@@ -986,6 +1008,8 @@ def test_r17_ledger_row_pipe_emits_utf8(sprint, tmp_path):
     # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
     verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
+    # SPR-206 vòng 22d (Fable duyệt theo tên): sổ quá khứ và băm thật cho phép thử in UTF-8.
+    digest, _ = bundle_hash(sprint, 1)
     env = os.environ.copy()
     env.pop("PYTHONIOENCODING", None)
     env.pop("PYTHONUTF8", None)
@@ -1000,9 +1024,10 @@ def test_r17_ledger_row_pipe_emits_utf8(sprint, tmp_path):
     result = subprocess.run(
         [
             sys.executable, "-c", runner, str(SCRIPTS / "tier4_bundle.py"), "ledger-row",
-            "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1", "--item", "2",
-            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", "a" * 64,
-            "--session", "fixture-session", "--model", MODEL,
+            # SPR-206 vòng 22 (Fable duyệt theo tên): giờ ký nằm trong lời cấp mẫu.
+            "--at", PAST_ROW_AT, "--task", "Cổng 1", "--item", "2",
+            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", digest,
+            "--session", "fixture-session", "--model", MODEL, "--ledger", str(past_ledger(tmp_path)),
         ],
         cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
     )
@@ -1022,13 +1047,17 @@ def test_r17_ledger_row_stdout_failure_reports_io_error(sprint, tmp_path, monkey
     # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
     verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
+    # SPR-206 vòng 22d (Fable duyệt theo tên): sổ quá khứ và băm thật cho phép thử lỗi stdout.
+    digest, _ = bundle_hash(sprint, 1)
+    ledger = past_ledger(tmp_path)
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", UnencodableStdout())
         status = tier4_bundle.main([
-            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            # SPR-206 vòng 22 (Fable duyệt theo tên): giờ ký nằm trong lời cấp mẫu.
+            "ledger-row", "--at", PAST_ROW_AT, "--task", "Cổng 1",
             "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
-            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", MODEL,
-            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+            "--subject-sha", digest, "--session", "fixture-session", "--model", MODEL,
+            "--ledger", str(ledger),
         ])
     assert (status, capsys.readouterr().err.partition(":")[0]) == (3, "io_error")
 
@@ -1067,13 +1096,17 @@ def test_r17_ledger_row_print_failure_message_is_ascii(sprint, tmp_path, monkeyp
     # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
     verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
+    # SPR-206 vòng 22d (Fable duyệt theo tên): sổ quá khứ và băm thật cho phép thử thông báo lỗi in.
+    digest, _ = bundle_hash(sprint, 1)
+    ledger = past_ledger(tmp_path)
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", UnencodableStdout())
         status = tier4_bundle.main([
-            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            # SPR-206 vòng 22 (Fable duyệt theo tên): giờ ký nằm trong lời cấp mẫu.
+            "ledger-row", "--at", PAST_ROW_AT, "--task", "Cổng 1",
             "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
-            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", MODEL,
-            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+            "--subject-sha", digest, "--session", "fixture-session", "--model", MODEL,
+            "--ledger", str(ledger),
         ])
     captured = capsys.readouterr()
     assert status == 3
@@ -1088,15 +1121,18 @@ def test_r17_ledger_row_pipe_with_pythonioencoding_cp1252(sprint, tmp_path):
     # SPR-206 vòng 21 (Fable duyệt theo tên): luật tên chuẩn cho việc 2 — chỉ đổi dữ liệu dựng sang tên chuẩn.
     verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
+    # SPR-206 vòng 22d (Fable duyệt theo tên): sổ quá khứ và băm thật cho phép thử cấu hình cp1252.
+    digest, _ = bundle_hash(sprint, 1)
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "cp1252"
     env.pop("PYTHONUTF8", None)
     result = subprocess.run(
         [
             sys.executable, str(SCRIPTS / "tier4_bundle.py"), "ledger-row",
-            "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1", "--item", "2",
-            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", "a" * 64,
-            "--session", "fixture-session", "--model", MODEL,
+            # SPR-206 vòng 22 (Fable duyệt theo tên): giờ ký nằm trong lời cấp mẫu.
+            "--at", PAST_ROW_AT, "--task", "Cổng 1", "--item", "2",
+            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", digest,
+            "--session", "fixture-session", "--model", MODEL, "--ledger", str(past_ledger(tmp_path)),
         ],
         cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
     )
@@ -1170,13 +1206,22 @@ def test_r18_ledger_row_missing_stream(sprint, tmp_path, missing_stream, monkeyp
     verdict = sprint / "evidence" / "GATE-1-VERDICT.md"
     write_lf(verdict, "# Phán quyết mẫu\n")
     model = MODEL if missing_stream == "stdout" else f"{MODEL}[1m]"
+    # SPR-206 vòng 22 (Fable duyệt theo tên): giờ ký nằm trong lời cấp mẫu.
+    at = "2020-01-01T00:00:00Z"
+    subject_sha = "a" * 64
+    ledger = tmp_path / "docs/plans/TIER4-APPROVALS.md"
+    # SPR-206 vòng 22d (Fable duyệt theo tên): chỉ nhánh stdout cần qua verify để tới bước in.
+    if missing_stream == "stdout":
+        at = PAST_ROW_AT
+        subject_sha, _ = bundle_hash(sprint, 1)
+        ledger = past_ledger(tmp_path)
     with monkeypatch.context() as patch:
         patch.setattr(sys, missing_stream, None)
         status = tier4_bundle.main([
-            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            "ledger-row", "--at", at, "--task", "Cổng 1",
             "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
-            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", model,
-            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+            "--subject-sha", subject_sha, "--session", "fixture-session", "--model", model,
+            "--ledger", str(ledger),
         ])
     captured = capsys.readouterr()
     assert status == 3 and captured.out == ""
@@ -1365,3 +1410,147 @@ def test_r20_guard_ledger_row_accepts_any_name_outside_gate_item(sprint, tmp_pat
 
     assert generated.returncode == 0, generated.stderr
     assert "| 3 | Đạt | docs/plans/s/thu-hoi.md |" in generated.stdout
+
+
+@pytest.mark.parametrize(("case", "reason"), [
+    ("nested-sprint", "empty_bundle"),
+    ("nested-evidence", "empty_bundle"),
+    ("plans-root", "empty_bundle"),
+    ("repo-root", "empty_bundle"),
+    ("uncommitted-sprint", "empty_bundle"),
+    ("wrong-subject", "bundle_mismatch"),
+    ("expired", "expired"),
+    ("revoked", "revoked"),
+    ("suspended", "suspended"),
+    ("wrong-model", "grant_model_mismatch"),
+    ("item-outside-grant", "item2_not_effective"),
+])
+def test_r21_ledger_row_writes_iff_verify_accepts(sprint, tmp_path, case, reason):
+    _assert_r21_ledger_row_writes_iff_verify_accepts(sprint, tmp_path, case, reason)
+
+
+@pytest.mark.parametrize("case", ["valid", "valid-gate2-untracked-verdict", "expires-after-signing"])
+def test_r21_guard_ledger_row_writes_iff_verify_accepts(sprint, tmp_path, case):
+    _assert_r21_ledger_row_writes_iff_verify_accepts(sprint, tmp_path, case, None)
+
+
+def _assert_r21_ledger_row_writes_iff_verify_accepts(sprint, repo, case, reason):
+    from hashlib import sha256
+
+    gate = 2 if case == "valid-gate2-untracked-verdict" else 1
+    target = {
+        "nested-sprint": sprint / "sub",
+        "nested-evidence": sprint / "evidence",
+        "plans-root": sprint.parent,
+        "repo-root": repo,
+        "uncommitted-sprint": sprint.parent / "uncommitted",
+        "valid-gate2-untracked-verdict": sprint / "complete",
+    }.get(case, sprint)
+    verdict = target / "evidence" / f"GATE-{gate}-VERDICT.md"
+    verdict.parent.mkdir(parents=True, exist_ok=True)
+    if case == "uncommitted-sprint":
+        write_lf(target / "PLAN.md", (sprint / "PLAN.md").read_text(encoding="utf-8"))
+    if gate == 2:
+        report = target / "REPORT.md"
+        write_lf(report, (sprint / "REPORT.md").read_text(encoding="utf-8"))
+        commit(repo, report.relative_to(repo).as_posix())
+    verdict_text = "# Phán quyết mẫu\n"
+    write_lf(verdict, verdict_text)
+    subject, _ = bundle_hash(target if gate == 2 else sprint, gate)
+    if case == "wrong-subject":
+        subject = "0" * 64
+
+    ledger = repo / "docs/plans/TIER4-APPROVALS.md"
+    at = "2026-12-21T09:30:00+07:00"
+    stop_at = "2026-12-21T09:00:00+07:00"
+    if case == "expired":
+        replace(ledger, "expires=2027-01-14T00:00:00+07:00", f"expires={stop_at}")
+    if case == "expires-after-signing":
+        replace(ledger, "expires=2027-01-14T00:00:00+07:00", "expires=2026-12-21T10:00:00+07:00")
+    if case == "item-outside-grant":
+        replace(ledger, "items=1,2,3,4,5", "items=1,3,4,5")
+    marker = {"revoked": f"revoke grant=G1 at={stop_at}", "suspended": f"suspend at={stop_at}"}.get(case)
+    if marker is not None:
+        with ledger.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"- Ghi sổ. <!-- tier4:{marker} -->\n")
+    model = "other-model" if case == "wrong-model" else MODEL
+
+    original = ledger.read_bytes()
+    generated = timed_cli(
+        repo, "ledger-row", "--at", at, "--task", f"Cổng {gate}", "--item", "2",
+        "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", subject,
+        "--session", "fixture-session", "--model", model, "--ledger", str(ledger), now=NOW,
+    )
+    assert ledger.read_bytes() == original
+
+    # Supply an independent candidate when the producer rejects, so verify still has a row to check.
+    digest = sha256(verdict_text.encode("utf-8")).hexdigest()
+    relative = verdict.relative_to(repo).as_posix()
+    row = f"| {at} | Cổng {gate} | 2 | Đạt | {relative} | {digest} | {subject} | — | — | — | fixture-session | {model} |\n"
+    replace(ledger, "\n## Câu cấp mới", (generated.stdout or row) + "\n## Câu cấp mới")
+    verified = timed_cli(repo, "verify", str(target), "--gate", str(gate), "--ledger", str(ledger), now=at)
+
+    verify_code = 0 if reason is None else 1 if reason == "bundle_mismatch" else 2
+    assert reasons(verified) == (verify_code, reason or ""), verified
+    assert bool(generated.stdout) == (verified.returncode == 0), (generated, verified)
+    if verified.returncode == 0:
+        assert generated.returncode == 0 and generated.stdout == row, generated
+    else:
+        assert reasons(generated) == (3, reasons(verified)[1]), generated
+
+
+def test_r21_guard_format_ledger_row_has_no_production_caller():
+    import ast
+    import os
+
+    bundle_path = SCRIPTS / "tier4_bundle.py"
+    bundle = ast.parse(bundle_path.read_bytes(), filename=str(bundle_path))
+    formatter_name = "format_ledger_row"
+    references = []
+    for directory, subdirs, files in os.walk(SCRIPTS.parent):
+        subdirs[:] = [
+            name for name in subdirs
+            if name not in {".git", ".tmp", ".pytest_cache", "__pycache__", "tests"}
+        ]
+        for filename in sorted(files):
+            if not filename.endswith(".py"):
+                continue
+            path = Path(directory) / filename
+            tree = bundle if path == bundle_path else ast.parse(path.read_bytes(), filename=str(path))
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.Name) and node.id == formatter_name
+                    or isinstance(node, ast.Attribute) and node.attr == formatter_name
+                    or isinstance(node, ast.alias) and node.name == formatter_name
+                ):
+                    references.append((path, node))
+
+    assert len(references) == 1, [(path, node.lineno) for path, node in references]
+    cli_handler = next(
+        node for node in bundle.body if isinstance(node, ast.FunctionDef) and node.name == "_ledger_row"
+    )
+    emitted = cli_handler.body[-1]
+    assert isinstance(emitted, ast.Return) and isinstance(emitted.value, ast.Call)
+    assert references == [(bundle_path, emitted.value.func)]
+
+    gate_item = ast.parse("item == 2", mode="eval").body
+    (trial,) = [
+        node for node in cli_handler.body
+        if isinstance(node, ast.If) and ast.dump(node.test) == ast.dump(gate_item)
+    ]
+    (verify,) = [
+        node for statement in trial.body if isinstance(statement, ast.If)
+        for node in ast.walk(statement.test)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_verify_row"
+    ]
+    assert verify.lineno < emitted.lineno
+
+    formatter = next(
+        node for node in bundle.body if isinstance(node, ast.FunctionDef) and node.name == formatter_name
+    )
+    # Allow string formatting only, so any file API or new helper call fails the guard.
+    allowed = ast.parse("_LEDGER_ROW_TEMPLATE.format", mode="eval").body
+    assert all(
+        ast.dump(node.func) == ast.dump(allowed)
+        for node in ast.walk(formatter) if isinstance(node, ast.Call)
+    )

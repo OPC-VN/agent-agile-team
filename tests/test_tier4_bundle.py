@@ -270,10 +270,14 @@ def test_verify_rejects_unauthorized_row(sprint: Path, tmp_path: Path, at: str, 
     digest, _ = bundle_hash(sprint, 1)
     verdict_path = tmp_path / VERDICT
     write_lf(verdict_path, "# Phán quyết mẫu\n")
-    row = ledger_row(tmp_path, verdict_path, digest, at=at, model=model)
-    assert row.returncode == 0, row.stderr
+    # SPR-206 vòng 22d (Fable duyệt theo tên): dựng dòng để verify kiểm dù CLI ledger-row đã từ chối.
+    row = tier4_bundle.format_ledger_row(
+        at=at, task="Cổng 1", item=2, verdict="Đạt", verdict_path=VERDICT.as_posix(),
+        verdict_sha=sha256(verdict_path.read_bytes()).hexdigest(), subject_sha=digest,
+        session="fixture-session", model=model,
+    )
     ledger = tmp_path / "ledger.md"
-    ledger_with_row(ledger, row.stdout)
+    ledger_with_row(ledger, row + "\n")
     result = timed_cli(tmp_path, "verify", str(SPRINT), "--gate", "1", "--ledger", str(ledger))
     assert (result.returncode, result.stderr.partition(":")[0]) == (2, reason)
 
@@ -513,7 +517,8 @@ def test_ledger_row_preserves_explicit_ledger_bytes(sprint: Path, tmp_path: Path
     ledger = tmp_path / "ledger.md"
     original = (TIER4 / "effective-2.md").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     ledger.write_bytes(original)
-    result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, "--ledger", str(ledger))
+    subject_sha, _ = bundle_hash(sprint, 1)
+    result = ledger_row(tmp_path, tmp_path / VERDICT, subject_sha, "--ledger", str(ledger))
     assert result.returncode == 0, result.stderr
     assert result.stdout.startswith("| ") and len(result.stdout.splitlines()) == 1
     assert ledger.read_bytes() == original
@@ -588,7 +593,7 @@ def test_ledger_row_has_12_cells_and_hash(sprint: Path, tmp_path: Path) -> None:
     data = "# Phán quyết mẫu\r\n".encode("utf-8")
     verdict.write_bytes(data)
     digest = sha256(data.replace(b"\r\n", b"\n")).hexdigest()
-    subject_sha = "a" * 64
+    subject_sha, _ = bundle_hash(sprint, 1)
     security_sha = "b" * 64
     row = ledger_row(tmp_path, verdict, subject_sha, "--security-sha", security_sha)
     assert row.returncode == 0, row.stderr
@@ -619,16 +624,19 @@ def test_ledger_row_trial_uses_approval_table(sprint: Path, tmp_path: Path, monk
     original_load_text = tier4_bundle.load_text
 
     def record_candidate(text: str, *, now: datetime):
-        assert now == datetime.fromisoformat(FIXTURE_NOW)
+        # SPR-206 vòng 22d (Fable duyệt theo tên): sổ chạy thử tại giờ ký dòng.
+        assert now == datetime.fromisoformat(ROW_AT.replace("Z", "+00:00"))
         ledger = original_load_text(text, now=now)
         candidates.append(ledger.rows_for(2, VERDICT.as_posix()))
         return ledger
 
     monkeypatch.setattr(tier4_bundle, "load_text", record_candidate)
+    # SPR-206 vòng 22d (Fable duyệt theo tên): băm hồ sơ thật để chạy thử qua verify.
+    digest, _ = bundle_hash(sprint, 1)
     result = timed_cli(
         tmp_path, "ledger-row", "--at", ROW_AT, "--task", "Cổng 1",
         "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
-        "--subject-sha", "a" * 64, "--session", "fixture-session",
+        "--subject-sha", digest, "--session", "fixture-session",
         "--model", "claude-fable-5-2", "--ledger", str(ledger_path),
     )
     assert result.returncode == 0, result.stderr

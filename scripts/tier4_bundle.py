@@ -17,7 +17,9 @@ from typing import Optional
 
 import _common as c
 from _tier4_ledger import (
+    Ledger,
     LedgerError,
+    Row,
     _MODEL,
     _parse_row,
     has_reserved_markup,
@@ -38,9 +40,15 @@ _APPROVAL_DOCS = {"PLAN.md", "REPORT.md", "SPRINT.md"}
 _APPROVAL_LABEL = re.compile(r"^(?P<bullet>(?:[-+*]|\d+[.)]) +)?\*\*(?P<label>[^*:]+):\*\*")
 _APPROVAL_LABELS = {"Phương án chọn", "Phương án bị loại", "Nếu sai thì tốn gì", "Lời cấp"}
 _DASH = "—"
+# SPR-206 vòng 22d (Fable duyệt theo tên): dùng cùng khuôn cho dòng chạy thử và dòng được in.
+_LEDGER_ROW_TEMPLATE = "| " + " | ".join((
+    "{at}", "{task}", "{item}", "{verdict}", "{verdict_path}", "{verdict_sha}",
+    "{subject_sha}", "{security_sha}", _DASH, _DASH, "{session}", "{model}",
+)) + " |"
 _ERROR_MESSAGES = {
     "bad_path": "Đường dẫn file phán quyết phải nằm trong một kho Git.",
     "bad_value": "Dữ liệu sổ hoặc tham số có giá trị sai hay không đọc được.",
+    "bundle_mismatch": "Băm hồ sơ hiện tại lệch băm ghi trong sổ.",
     "dirty_bundle": (
         "Hồ sơ có thay đổi chưa ghi vào Git, không đọc được từ Git hoặc có nội dung "
         "ngoài khuôn trong mục Bản ghi duyệt thay."
@@ -333,13 +341,10 @@ def _resolve_ledger(path: Optional[Path]) -> Path:
     return path
 
 
-def _verify(args: argparse.Namespace) -> int:
-    path = _resolve_ledger(args.ledger)
-    _print_result(str(path))
-    now = datetime.now(timezone.utc)
-    ledger = load(path, now=now)
-    root, sprint = _repo_sprint(args.directory)
-    verdict = sprint / _GATE_VERDICTS[args.gate]
+def _verify_row(directory: Path, gate: int, ledger: Ledger, *, now: datetime) -> Row:
+    """Verify the verdict and committed bundle against a ledger snapshot."""
+    root, sprint = _repo_sprint(directory)
+    verdict = sprint / _GATE_VERDICTS[gate]
     verdict_file = read_verdict(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
     row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_file.sha256), None)
@@ -349,10 +354,24 @@ def _verify(args: argparse.Namespace) -> int:
     if not row_state.valid:
         raise LedgerError(row_state.reason_code)
 
-    digest, _ = bundle_hash(args.directory, args.gate)
+    digest, _ = bundle_hash(directory, gate)
     if row.subject_sha.lower() != digest:
-        _print_result(f"expected={row.subject_sha} actual={digest}")
-        _print_error("bundle_mismatch: Băm hồ sơ hiện tại lệch băm ghi trong sổ.")
+        raise BundleError("bundle_mismatch", f"expected={row.subject_sha} actual={digest}")
+    return row
+
+
+def _verify(args: argparse.Namespace) -> int:
+    path = _resolve_ledger(args.ledger)
+    _print_result(str(path))
+    now = datetime.now(timezone.utc)
+    ledger = load(path, now=now)
+    try:
+        row = _verify_row(args.directory, args.gate, ledger, now=now)
+    except BundleError as error:
+        if error.reason_code != "bundle_mismatch":
+            raise
+        _print_result(error.context)
+        _print_error(f"{error.reason_code}: {_ERROR_MESSAGES[error.reason_code]}")
         return 1
     _print_result(row.verdict)
     return 0
@@ -368,9 +387,12 @@ def _ledger_lint(args: argparse.Namespace) -> int:
     return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
-def _require_verdict_location(path: Path | PurePosixPath) -> None:
-    if PurePosixPath(path.parent.name, path.name) not in _GATE_VERDICTS.values():
-        raise BundleError("missing_verdict", str(path))
+def _require_verdict_location(path: Path | PurePosixPath) -> int:
+    tail = PurePosixPath(path.parent.name, path.name)
+    for gate, canonical in _GATE_VERDICTS.items():
+        if tail == canonical:
+            return gate
+    raise BundleError("missing_verdict", str(path))
 
 
 def read_verdict(path: Path) -> VerdictFile:
@@ -408,6 +430,30 @@ def _read_verdict_contents(path: Path) -> VerdictFile:
     return VerdictFile(contents, verdict_sha256(data), first_line)
 
 
+def format_ledger_row(
+    *,
+    at: str,
+    task: str,
+    item: int,
+    verdict: str,
+    verdict_path: str,
+    verdict_sha: str,
+    subject_sha: str,
+    session: str,
+    model: str,
+    security_sha: Optional[str] = None,
+) -> str:
+    """Chỉ định dạng 12 ô, không kiểm dữ liệu hay chạy thử verify.
+
+    Dòng in ra cho người dùng phải đi qua CLI ``ledger-row``.
+    """
+    return _LEDGER_ROW_TEMPLATE.format(
+        at=at, task=task, item=item, verdict=verdict, verdict_path=verdict_path,
+        verdict_sha=verdict_sha, subject_sha=subject_sha, session=session, model=model,
+        security_sha=_DASH if security_sha is None else security_sha,
+    )
+
+
 def _ledger_row(args: argparse.Namespace) -> str:
     try:
         item = int(args.item)
@@ -416,7 +462,7 @@ def _ledger_row(args: argparse.Namespace) -> str:
 
     verdict = args.verdict_file
     try:
-        _, directory = _repo_sprint(verdict.parent)
+        root, directory = _repo_sprint(verdict.parent)
     except (BundleError, OSError, RuntimeError, ValueError) as error:
         if item == 2:
             _require_verdict_location(verdict)
@@ -433,37 +479,47 @@ def _ledger_row(args: argparse.Namespace) -> str:
     if not contents.endswith("\n"):
         raise BundleError("bad_value", message="Sổ duyệt phải kết thúc bằng xuống dòng.")
 
-    cells = [
-        args.at, args.task, args.item, args.verdict, relative_verdict.as_posix(),
-        verdict_file.sha256, args.subject_sha,
-        _DASH if args.security_sha is None else args.security_sha, _DASH, _DASH,
-        args.session, args.model,
-    ]
-    if any(not cell.strip() or any(char in cell for char in "|\r\n") for cell in cells):
+    fields = dict(
+        at=args.at, task=args.task, verdict=args.verdict, verdict_path=relative_verdict.as_posix(),
+        verdict_sha=verdict_file.sha256, subject_sha=args.subject_sha, session=args.session, model=args.model,
+    )
+    raw_cells = (*fields.values(), args.item, args.security_sha)
+    if any(
+        not cell.strip() or any(char in cell for char in "|\r\n")
+        for cell in raw_cells if cell is not None
+    ):
         raise BundleError("bad_value")
     if args.subject_sha.strip() == _DASH or (
         args.security_sha is not None and args.security_sha.strip() == _DASH
     ):
         raise BundleError("bad_value")
+    # Trial exactly the text the CLI would emit, including cell boundaries.
+    # SPR-206 vòng 22d (Fable duyệt theo tên): chỉ gọi hàm định dạng công khai sau khi xác minh.
+    row_text = _LEDGER_ROW_TEMPLATE.format(
+        **fields, item=item, security_sha=_DASH if args.security_sha is None else args.security_sha,
+    )
     try:
-        cells[2] = str(item)
-        row = _parse_row([cell.strip() for cell in cells])
+        row = _parse_row([cell.strip() for cell in row_text[1:-1].split("|")])
     except ValueError as error:
         raise BundleError("bad_value") from error
     now = datetime.now(timezone.utc)
     if row is None or row.at > now:
         raise BundleError("bad_value")
-    row_text = "| " + " | ".join(cells) + " |"
     if not valid_ledger_text(row_text) or has_reserved_markup(row_text):
         raise BundleError("bad_value")
 
-    _check_row_in_ledger(contents, row_text, now=now)
+    trial_at = row.at if item == 2 else now
+    candidate = _check_row_in_ledger(contents, row_text, now=trial_at)
     if item == 2:
-        _require_verdict_location(relative_verdict)
-    return row_text
+        gate = _require_verdict_location(relative_verdict)
+        sprint = root / relative_verdict.parent.parent
+        if _verify_row(sprint, gate, candidate, now=trial_at) != row:
+            # The file may have changed since the candidate's verdict digest was computed.
+            raise LedgerError("no_row")
+    return format_ledger_row(**fields, item=item, security_sha=args.security_sha)
 
 
-def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None:
+def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> Ledger:
     try:
         ledger = load_text(contents, now=now)
     except LedgerError as error:
@@ -480,16 +536,18 @@ def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None
 
     entry = row_text + "\n"
     # Repetition also checks stop-like text that spans adjacent rows.
-    for added in (entry, entry * 2):
-        try:
-            candidate = load_text(before + added + after, now=now)
-        except LedgerError as error:
-            raise BundleError("bad_value") from error
-        candidate_state = candidate.state_at(now)
-        if candidate.has_stray_stop_marker or (
-            (candidate_state.valid, candidate_state.grant_id) != (state.valid, state.grant_id)
+    try:
+        candidate = load_text(before + entry + after, now=now)
+        repeated = load_text(before + entry * 2 + after, now=now)
+    except LedgerError as error:
+        raise BundleError("bad_value") from error
+    for trial in (candidate, repeated):
+        trial_state = trial.state_at(now)
+        if trial.has_stray_stop_marker or (
+            (trial_state.valid, trial_state.grant_id) != (state.valid, state.grant_id)
         ):
             raise BundleError("bad_value")
+    return candidate
 
 
 def main(argv: Optional[list[str]] = None) -> int:

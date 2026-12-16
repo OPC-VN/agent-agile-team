@@ -62,6 +62,8 @@ Chỉ với việc 2 (cổng sprint), file phán quyết phải có tên `GATE-<
 
 Lệnh thử chèn dòng một lần và hai lần liên tiếp trên hai bản sao trong bộ nhớ, ngay sau dòng bảng cuối cùng của mục `## Bảng duyệt`. Lệnh chỉ in dòng khi cả hai bản đều đọc được, không có dấu dừng ngoài mục và giữ nguyên hiệu lực cùng mã lời cấp tại giờ kiểm. Thiếu mục bảng duyệt, giá trị ô sai, `--at` sau giờ hiện tại UTC hoặc bản thử vi phạm cũng trả về `bad_value` và thoát 3. Lệnh không ghi vào sổ.
 
+Với việc 2, `ledger-row` dùng giờ ký `--at` để đọc bản thử của sổ và chạy thử `verify` trên dòng sắp ghi. Thư mục sprint và số cổng lấy từ đường dẫn file phán quyết. Dòng chỉ được in nếu `verify` nhận đúng dòng đó tại giờ ký. Nếu `verify` từ chối, lệnh thoát 3, báo cùng mã lý do và để trống đầu ra chuẩn. Dấu dừng được ghi thêm hoặc lời cấp hết hạn về sau có thể khiến lần `verify` ở thời điểm sau từ chối dòng từng hợp lệ lúc ký.
+
 Trong Bảng duyệt, từ dừng trong tên việc hay tên file phán quyết có thể khớp mẫu dừng với ngày giờ ký hoặc các chữ số trong mã băm bên cạnh. `ledger-row` từ chối dòng đó với `bad_value` và thoát 3. Dùng tên việc tiếng Việt như «thu hồi» hoặc «tạm ngừng».
 
 ## Locale and label tables (SPR-33)
