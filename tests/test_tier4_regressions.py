@@ -975,3 +975,123 @@ def test_r16_guard_vietnamese_machine_prose_preserves_stop(tmp_path, line, reaso
     ledger = load(write_ledger_with(tmp_path, line), now=SIGNING)
     state = ledger.state_at(SIGNING)
     assert (state.valid, state.reason_code) == (False, reason)
+
+
+def test_r17_ledger_row_pipe_emits_utf8(sprint, tmp_path):
+    import os
+    import sys
+
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    env = os.environ.copy()
+    env.pop("PYTHONIOENCODING", None)
+    env.pop("PYTHONUTF8", None)
+    # Reproduce a Windows cp1252 pipe even on machines with a different locale.
+    runner = (
+        "import runpy, sys; from pathlib import Path; "
+        "sys.stdout.reconfigure(encoding='cp1252', errors='strict'); "
+        "sys.stderr.reconfigure(encoding='utf-8'); "
+        "sys.argv.pop(0); sys.path.insert(0, str(Path(sys.argv[0]).parent)); "
+        "runpy.run_path(sys.argv[0], run_name='__main__')"
+    )
+    result = subprocess.run(
+        [
+            sys.executable, "-c", runner, str(SCRIPTS / "tier4_bundle.py"), "ledger-row",
+            "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1", "--item", "2",
+            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", "a" * 64,
+            "--session", "fixture-session", "--model", MODEL,
+        ],
+        cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8")
+    assert "Đạt" in result.stdout.decode("utf-8")
+
+
+def test_r17_ledger_row_stdout_failure_reports_io_error(sprint, tmp_path, monkeypatch, capsys):
+    import sys
+
+    import tier4_bundle
+
+    class UnencodableStdout:
+        def write(self, value):
+            raise UnicodeEncodeError("cp1252", value, 0, 1, "stdout fixture")
+
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", UnencodableStdout())
+        status = tier4_bundle.main([
+            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
+            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", MODEL,
+            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+        ])
+    assert (status, capsys.readouterr().err.partition(":")[0]) == (3, "io_error")
+
+
+def test_r17_ledger_row_rejects_utf8_bom(sprint, tmp_path):
+    verdict = sprint / "verdict.md"
+    verdict.write_bytes("# Phán quyết mẫu\n".encode("utf-8-sig"))
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert reasons(result) == (3, "bad_value") and not result.stdout
+
+
+def test_r17_ledger_row_help_scopes_exit_three():
+    result = run_script("tier4_bundle.py", "ledger-row", "--help")
+    text = " ".join(result.stdout.split())
+    assert result.returncode == 0, result.stderr
+    assert (
+        "3 đường dẫn file phán quyết sai, lỗi đọc hoặc phân tích sổ gốc hay file phán quyết "
+        "hoặc giá trị ghi sổ không hợp lệ trong ledger-row."
+    ) in text
+    assert "verify thiếu file phán quyết thì thoát 2." in text
+
+
+def test_r17_ledger_row_print_failure_message_is_ascii(sprint, tmp_path, monkeypatch, capsys):
+    import sys
+
+    import tier4_bundle
+
+    class UnencodableStdout:
+        def write(self, value):
+            raise UnicodeEncodeError("cp1252", value, 0, 1, "stdout fixture")
+
+        def flush(self):
+            pass
+
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", UnencodableStdout())
+        status = tier4_bundle.main([
+            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
+            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", MODEL,
+            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+        ])
+    captured = capsys.readouterr()
+    assert status == 3
+    assert captured.err.isascii() and "khong in duoc" in captured.err
+    assert captured.out == ""
+
+
+def test_r17_ledger_row_pipe_with_pythonioencoding_cp1252(sprint, tmp_path):
+    import os
+    import sys
+
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "cp1252"
+    env.pop("PYTHONUTF8", None)
+    result = subprocess.run(
+        [
+            sys.executable, str(SCRIPTS / "tier4_bundle.py"), "ledger-row",
+            "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1", "--item", "2",
+            "--verdict", "Đạt", "--verdict-file", str(verdict), "--subject-sha", "a" * 64,
+            "--session", "fixture-session", "--model", MODEL,
+        ],
+        cwd=tmp_path, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    assert "Đạt" in result.stdout.decode("utf-8")

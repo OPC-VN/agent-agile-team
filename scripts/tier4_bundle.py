@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path, PurePosixPath
 from typing import Optional
 
-from _common import mask_markdown
+import _common as c
 from _tier4_ledger import (
     LedgerError,
     _MODEL,
@@ -62,6 +62,7 @@ _EXIT_HELP = (
     "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
     "3 đường dẫn file phán quyết sai, lỗi đọc hoặc phân tích sổ gốc hay file phán quyết "
     "hoặc giá trị ghi sổ không hợp lệ trong ledger-row. "
+    "Nếu verify thiếu file phán quyết thì thoát 2. "
     "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
 )
 
@@ -177,7 +178,7 @@ def normalize_doc(text: str, gate: int, *, approval_record: bool = True) -> str:
     skipping = False
     continuation_indent = None
     record_tail: list[str] = []
-    for line, visible in zip(lines[end:], mask_markdown(lines[end:])):
+    for line, visible in zip(lines[end:], c.mask_markdown(lines[end:])):
         heading = _HEADING_2.fullmatch(visible)
         if heading:
             title = re.sub(r"[ \t]+#+$", "", heading[1] or "").strip()
@@ -303,16 +304,16 @@ def _read_verdict_sha(path: Path, *, require_complete: bool = False) -> str:
     except FileNotFoundError as error:
         raise BundleError("missing_verdict", str(path)) from error
     if require_complete:
-        contents = data.decode("utf-8-sig")
-        if not contents.endswith("\n") or not contents.strip():
+        contents = data.decode("utf-8")
+        if contents.startswith("\ufeff") or not contents.endswith("\n") or not contents.strip():
             raise BundleError(
                 "bad_value", str(path),
-                "File phán quyết phải có nội dung UTF-8 và kết thúc bằng xuống dòng.",
+                "File phán quyết phải có nội dung UTF-8 không BOM và kết thúc bằng xuống dòng.",
             )
     return verdict_sha256(data)
 
 
-def _ledger_row(args: argparse.Namespace) -> int:
+def _ledger_row(args: argparse.Namespace) -> str:
     try:
         verdict = args.verdict_file.resolve()
         root = _repo_root(verdict.parent)
@@ -355,8 +356,7 @@ def _ledger_row(args: argparse.Namespace) -> int:
         raise BundleError("bad_value")
 
     _check_row_in_ledger(contents, row_text, now=now)
-    print(row_text)
-    return 0
+    return row_text
 
 
 def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None:
@@ -389,6 +389,7 @@ def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    c.utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__, epilog=_EXIT_HELP)
     commands = parser.add_subparsers(dest="command", required=True)
     hash_parser = commands.add_parser("hash", help="Tính băm hồ sơ đã ghi vào Git.", epilog=_EXIT_HELP)
@@ -422,13 +423,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     row_parser.add_argument("--verdict-file", type=Path, required=True, help="Đường dẫn file phán quyết trong kho Git.")
     row_parser.add_argument("--security-sha", help="Băm SHA-256 của bản rà bảo mật nếu có.")
     row_parser.add_argument("--ledger", type=Path, help=ledger_help)
-    row_parser.set_defaults(handler=_ledger_row)
 
     args = parser.parse_args(argv)
     is_ledger_row = args.command == "ledger-row"
     input_error_exit = 3 if is_ledger_row else 2
     try:
-        return args.handler(args)
+        if not is_ledger_row:
+            return args.handler(args)
+        row_text = _ledger_row(args)
     except (BundleError, LedgerError) as error:
         code = error.reason_code
         context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
@@ -444,6 +446,23 @@ def main(argv: Optional[list[str]] = None) -> int:
             raise
         print(f"{code}: {_ERROR_MESSAGES[code]}", file=sys.stderr)
         return input_error_exit
+
+    try:
+        print(row_text, flush=True)
+    except (UnicodeEncodeError, OSError) as error:
+        if isinstance(error, OSError) and __name__ == "__main__":
+            # A second flush at interpreter shutdown could otherwise replace exit 3.
+            sys.stdout = None
+        try:
+            print(
+                "io_error: khong in duoc ket qua ra dau ra chuan "
+                "(loi ghi dau ra, so va file phan quyet khong bi anh huong)",
+                file=sys.stderr,
+            )
+        except (UnicodeEncodeError, OSError, ValueError):
+            pass
+        return 3
+    return 0
 
 
 if __name__ == "__main__":
