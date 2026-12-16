@@ -41,7 +41,7 @@ cổng rút gọn) và **không** ghi `gate_N*` · mục "Không đánh giá".
 - Giữ vai thực thi (Analyst, Architect, Implementer, QA, Researcher) hay vai Advisor cho cùng sprint; nhãn trùng trong cùng file → `self-review`, khác file thì
   điều phối tự kiểm trước khi giao.
 - Duyệt thay khi lời cấp thiếu cổng, sprint hay hạn, đã hết hạn hay bị thu hồi.
-- Duyệt thay khi `risk_tags` có `secret` hoặc `auth`.
+- Duyệt thay khi `risk_tags` có `secret` hoặc `auth` — trừ cổng của sprint mang `auth` mà không mang `secret` khi máy có Duyệt Tier 4 còn hiệu lực (OpcOS core `S8`), theo `<OPCOS_ROOT>/system/governance/references/tier4-approval.md`.
 - Duyệt thay việc sửa file luật mà lời cấp không nêu đích danh file đó — trừ file luật ngoài Vùng khoá do Người duyệt Tier 4 duyệt riêng theo OpcOS core `S8` (`<OPCOS_ROOT>/system/governance/references/tier4-approval.md`); Gate Delegate không tự duyệt việc đó.
 - Sửa SPEC, PLAN, mã hay tài liệu; tự chạy push, gộp, tag (điều phối thi hành theo kết luận). Số version và lựa chọn nhánh thì **quyết** ở `gate-2-verdict.md`.
 - Coi lời "ok" hay "theo khuyến nghị" của người dùng là lời cấp duyệt thay.

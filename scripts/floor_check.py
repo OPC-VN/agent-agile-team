@@ -13,14 +13,19 @@ Mã thoát: 0 = không chạm sàn, hoặc `bootstrap`, hoặc `--mode report`; 
 `floor-zone-changed`, `floor-marker-moved`, `floor-file-added|removed|renamed|changed`.
 `--mode report` (chỉ cho PR cổng người có nhãn `floor-approved` do Đức gắn) liệt kê mọi thay đổi sàn là
 `floor-changed — cần Đức xác nhận ở Cổng 2` và thoát 0: phát hiện chạm sàn và việc người duyệt cho phép là hai việc tách bạch.
+Khi có vi phạm sàn, phán quyết Tier 4 xuất hiện dưới dạng ghi chú (`notes` trong JSON), không đổi mã thoát.
 """
 
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import subprocess
 import sys
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as ReadTimeout
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,6 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _agile_rules import FLOOR_FILES, FLOOR_MARKER_END, FLOOR_MARKER_START, FLOOR_ZONES, zone_spans  # noqa: E402
 
 BOOTSTRAP = "bootstrap — chưa kiểm so base"
+TIER4_PREFIXES = ("duyệt tier 4:", "tier 4 approval:")
+_TIER4_READ_LIMIT = 4096
 
 
 @dataclass
@@ -137,6 +144,56 @@ def check_files(root: Path, base: str, head: str) -> list[Violation]:
     return found
 
 
+def _norm_quote(text: str) -> str:
+    # Giữ cùng cách chuẩn hoá với sổ Tier 4 để chạy được cả từ bản base của CI.
+    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
+    words = unicodedata.normalize("NFKC", text).split()
+    return " ".join(words).replace(" :", ":").casefold()
+
+
+def _show_tier4_prefix(root: Path, head: str, path: str) -> bytes | None:
+    command = ["git", "-C", str(root), "show", "--no-textconv", f"{head}:{path}"]
+    try:
+        with ThreadPoolExecutor(max_workers=1) as reader, subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            bufsize=_TIER4_READ_LIMIT,
+        ) as process:
+            try:
+                prefix = reader.submit(process.stdout.read, _TIER4_READ_LIMIT).result(timeout=60)
+                if len(prefix) == _TIER4_READ_LIMIT:
+                    process.kill()
+                    return prefix
+                return prefix if process.wait(timeout=60) == 0 else None
+            except (ReadTimeout, subprocess.TimeoutExpired):
+                process.kill()
+                raise GitError(f"hết thời gian đọc {path} ở head") from None
+    except (OSError, subprocess.SubprocessError) as error:
+        raise GitError(f"không chạy được git: {error}") from error
+
+
+def tier4_notes(root: Path, base: str, head: str) -> list[Violation]:
+    done = git(root, "diff", "--name-only", "-z", "--diff-filter=d", base, head)
+    if done.returncode != 0:
+        raise GitError("git diff lỗi: " + done.stderr.decode("utf-8", "replace").strip())
+    notes: list[Violation] = []
+    for raw_path in done.stdout.split(b"\0")[:-1]:
+        try:
+            path = raw_path.decode("utf-8")
+            prefix = _show_tier4_prefix(root, head, path)
+            if prefix is None:
+                continue
+            # Giữ kiểm UTF-8 nghiêm ngặt, trừ ký tự dở dang tại ranh giới 4 KiB.
+            text = codecs.getincrementaldecoder("utf-8")().decode(prefix, final=len(prefix) < _TIER4_READ_LIMIT)
+        except UnicodeDecodeError:
+            continue
+        lines = (_norm_quote(line) for line in text.splitlines())
+        first_line = next((line for line in lines if line), "")
+        if first_line.startswith(TIER4_PREFIXES):
+            notes.append(Violation("floor-tier4-not-sufficient", path,
+                                   "phán quyết Tier 4 không thay nhãn floor-approved (Vùng khoá S8)"))
+    return notes
+
+
 def main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -161,14 +218,24 @@ def main(argv=None) -> int:
     except GitError as error:
         print(f"floor_check: {error}", file=sys.stderr)
         return 2
-    return emit(args, "violations" if violations else "ok", violations, "")
+    if not violations:
+        return emit(args, "ok", [], "")
+    try:
+        notes = tier4_notes(root, args.base, args.head)
+    except GitError as error:
+        print(f"floor_check: không đọc được ghi chú Tier 4: {error}", file=sys.stderr)
+        notes = []
+    return emit(args, "violations", violations, "", notes)
 
 
-def emit(args, status: str, violations: list[Violation], note: str) -> int:
+def emit(args, status: str, violations: list[Violation], note: str, notes: list[Violation] | None = None) -> int:
     if args.as_json:
-        print(json.dumps({"status": status, "mode": args.mode, "note": note,
-                          "violations": [{"code": v.code, "path": v.path, "line": v.line, "reason": v.reason}
-                                         for v in violations]}, ensure_ascii=False, indent=2))
+        data = {"status": status, "mode": args.mode, "note": note,
+                "violations": [{"code": v.code, "path": v.path, "line": v.line, "reason": v.reason}
+                               for v in violations]}
+        if notes is not None:
+            data["notes"] = [{"code": v.code, "path": v.path, "line": v.line, "reason": v.reason} for v in notes]
+        print(json.dumps(data, ensure_ascii=False, indent=2))
     elif status == "bootstrap":
         print(note)
     elif violations:
@@ -176,6 +243,8 @@ def emit(args, status: str, violations: list[Violation], note: str) -> int:
             print(f"floor-changed — cần Đức xác nhận ở Cổng 2 ({len(violations)} thay đổi sàn)")
         for violation in violations:
             print(violation.render())
+        for tier4_note in notes or ():
+            print(tier4_note.render())
     else:
         print("floor_check: không chạm sàn cứng")
     if status == "violations" and args.mode == "strict":

@@ -17,6 +17,7 @@ VALID = FIXTURES / "valid"
 PRODUCT_CODES = FIXTURES / "product-codes"  # anh em của valid/, không phải một sprint sạch cho test khác
 CASES = json.loads((FIXTURES / "broken.json").read_text(encoding="utf-8"))["cases"]
 SPECIAL_CASES = {
+    "gate-tier4-invalid",  # tests/test_check_tier4.py (hồ sơ cổng và sổ S8 tạm)
     "leak-denylist", "agents-md-budget", "hard-floor-marker", "root-junk",
     "routing-invalid", "routing-unknown", "routing-manifest-invalid", "routing-missing", "routing-duplicate",
     "locale-invalid", "locale-differs", "locale-label-mixed",  # tests/test_check_locale_rules.py (need the `locale` key)

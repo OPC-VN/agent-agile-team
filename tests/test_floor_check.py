@@ -6,6 +6,7 @@ File này thuộc sàn cứng (`FLOOR_FILES`). Mỗi ca dựng repo thử (`git 
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -172,9 +173,67 @@ def test_json_output(lab):
     commit(root, "head")
     code, out = run(root, base, "--json")
     assert code == 1
-    import json
     data = json.loads(out)
     assert data["status"] == "violations" and data["violations"][0]["code"] == "floor-file-changed"
+
+
+TIER4_VERDICT = "docs/plans/x/evidence/GATE-2-VERDICT.md"
+TIER4_CODE = "floor-tier4-not-sufficient"
+
+
+def test_tier4_verdict_does_not_flip_strict(lab):
+    root, base = lab
+    line = zone_line(root, "method/agile.md")
+    edit(root, "method/agile.md", line, line + " (đã sửa)")
+    put(root, TIER4_VERDICT, "duyệt Tier 4: xác nhận\n")
+    commit(root, "head")
+    code, out = run(root, base, "--mode", "strict")
+    assert code == 1, out
+    assert "floor-zone-changed method/agile.md" in out, out
+    assert f"{TIER4_CODE} {TIER4_VERDICT}" in out, out
+    assert out.index("floor-zone-changed") < out.index(TIER4_CODE), out
+
+
+def test_tier4_line_in_report_mode(lab):
+    root, base = lab
+    put(root, "hooks/hooks.json", "# hooks đã sửa\n")
+    put(root, TIER4_VERDICT, "\n \t\nTier 4 approval: confirmed\n")
+    put(root, "late.md", "\n" * 4096 + "Tier 4 approval: ngoài giới hạn\n")
+    put(root, "second.md", "Lời dẫn\nTier 4 approval: dòng thứ hai\n")
+    (root / "invalid.md").write_bytes(b"Tier 4 approval: \xff\n")
+    commit(root, "head")
+    code, out = run(root, base, "--mode", "report")
+    assert code == 0, out
+    assert f"{TIER4_CODE} {TIER4_VERDICT}" in out, out
+    code, out = in_process(root, base, "--mode", "report", "--json")
+    assert code == 0, out
+    data = json.loads(out)
+    assert [item["code"] for item in data["violations"]] == ["floor-file-changed"]
+    assert data["notes"] == [{
+        "code": TIER4_CODE,
+        "path": TIER4_VERDICT,
+        "line": 0,
+        "reason": "phán quyết Tier 4 không thay nhãn floor-approved (Vùng khoá S8)",
+    }]
+
+
+def test_no_floor_change_no_tier4_line(lab):
+    root, base = lab
+    put(root, TIER4_VERDICT, "duyệt Tier 4: xác nhận\n")
+    commit(root, "head")
+    code, out = run(root, base)
+    assert code == 0 and TIER4_CODE not in out, out
+    code, out = run(root, base, "--json")
+    assert code == 0 and "notes" not in json.loads(out), out
+
+
+def test_tier4_variant_quote_detected(lab):
+    root, base = lab
+    put(root, "hooks/hooks.json", "# hooks đã sửa\n")
+    put(root, TIER4_VERDICT, " \tDuyệt  Ti\u200ber ４ : xác nhận\n" + "x" * 10000)
+    commit(root, "head")
+    code, out = run(root, base)
+    assert code == 1 and f"{TIER4_CODE} {TIER4_VERDICT}" in out, out
 
 
 def test_base_without_script_is_bootstrap(lab):
