@@ -1,0 +1,606 @@
+[
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-14T23:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "not_yet",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-15",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "not_yet",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-15T00:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2026-12-16",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-13T23:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-13T17:00:00+00:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "ok.md",
+    "at": "2027-01-14",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T09:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T10:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20T10:00:01+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-2.md",
+    "at": "2026-12-21",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "expired.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18T08:59:59+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "revoked",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoked.md",
+    "at": "2026-12-18",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "revoked",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspended.md",
+    "at": "2026-12-18",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-18T12:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-19",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "suspended",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-19T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-resume.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2026-12-22",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2026-12-23",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-narrow.md",
+    "at": "2027-01-21",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "row-bad-cols.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 1
+  },
+  {
+    "ledger": "marker-outside-list.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "prose-markers.md",
+    "at": "2026-12-21",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "malformed-marker.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "unknown-kind.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "unknown_kind",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "dup-grant.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "duplicate_grant",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "no-grant.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "no_grant",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "model-mismatch.md",
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "grant_model_mismatch",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": null,
+    "at": "2026-12-16T09:00:00+07:00",
+    "error": "missing",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-unknown.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-star.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-indented.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "marker-trailing-comment.md",
+    "at": "2026-12-21",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "effective-zone-date.md",
+    "at": "2026-12-20",
+    "error": null,
+    "state": {
+      "valid": true,
+      "reason_code": "ok",
+      "items": [
+        3,
+        4,
+        5
+      ]
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "regrant-expiry-zone.md",
+    "at": "2027-01-14",
+    "error": null,
+    "state": {
+      "valid": false,
+      "reason_code": "expired",
+      "items": []
+    },
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-unknown-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "suspend-unknown-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-grant.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-placeholder-time-suffix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-bracketed-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-outside-placeholder-field.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-outside-spaced-kind.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-outside-hidden-prefix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Ký tự U+200B thuộc nhóm Cf khiến cả tệp bị từ chối."
+  },
+  {
+    "ledger": "suspend-outside-nfkc-prefix.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Chữ số và dấu hai chấm toàn chiều rộng nằm ngoài bộ ký tự được phép."
+  },
+  {
+    "ledger": "suspend-outside-without-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-outside-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-hidden-prefix-placeholder-time.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-comment-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-inline-code-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Dòng ví dụ trong mục dấu máy không khớp dòng hướng dẫn nguyên văn."
+  },
+  {
+    "ledger": "revoke-inline-code-no-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Dòng ví dụ trong mục dấu máy không khớp dòng hướng dẫn nguyên văn."
+  },
+  {
+    "ledger": "revoke-inline-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  },
+  {
+    "ledger": "revoke-fenced-code-all-placeholders.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0,
+    "reason": "Hàng rào mã không thuộc danh sách dòng cho phép trong mục dấu máy."
+  },
+  {
+    "ledger": "revoke-fenced-code-mixed-fields.md",
+    "at": "2026-12-20T00:00:00+00:00",
+    "error": "bad_value",
+    "state": null,
+    "warnings": 0
+  }
+]

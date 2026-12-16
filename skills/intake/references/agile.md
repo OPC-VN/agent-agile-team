@@ -19,7 +19,7 @@
 
 Chi tiết và bảng ví dụ: [method/agile.md](../../../method/agile.md) mục 2–5. Chỉ giữ ở đây thứ cần ngay lúc mở sprint:
 
-1. **Chỉ khi agile BẬT.** Công tắc TẮT (mặc định) thì intake không mở sprint, không `RQ-`, không tin mở, không viết hồ sơ: làm việc thường. Đọc dòng `agile: ON|OFF` của hook `SessionStart` trước; chưa thấy dòng thì nhờ skill `agile` báo trạng thái, không tự bật. Khi BẬT, mọi sprint từ rất nhỏ tới lớn mở với agile; việc làm thẳng không cần. Sprint có `risk_tags` `secret` hoặc `auth` → không duyệt thay, cổng về người (nói trong tin mở).
+1. **Chỉ khi agile BẬT.** Công tắc TẮT (mặc định) thì intake không mở sprint, không `RQ-`, không tin mở, không viết hồ sơ: làm việc thường. Đọc dòng `agile: ON|OFF` của hook `SessionStart` trước; chưa thấy dòng thì nhờ skill `agile` báo trạng thái, không tự bật. Khi BẬT, mọi sprint từ rất nhỏ tới lớn mở với agile; việc làm thẳng không cần. Sprint có `risk_tags` `secret` hoặc `auth` → không duyệt thay, cổng về người (nói trong tin mở). Ngoại lệ duy nhất: sprint chỉ mang `auth` khi có Duyệt Tier 4 còn hiệu lực (OpcOS core `S8`); sprint mang `secret` vẫn về người.
 2. **Ghi** (khi mở sprint) khối `delegation` trong frontmatter, giá trị cụ thể:
    - `grant`: lời cấp thường trực — trích lời Đức, chat 13/11/2026 · `grant_at`: thời điểm mở sprint, khuôn `YYYY-MM-DD HH:MM +TZ` (vd `2026-11-20 09:00 +07`), không dạng ISO có `T`.
    - `level: gate_1_2` · `scope: [gate_1, gate_2]` · `expires: sprint_end` · `tier: T1` · `revoked_at: null` · `channel: chat`.
