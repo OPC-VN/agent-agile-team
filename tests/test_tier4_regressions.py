@@ -1095,3 +1095,82 @@ def test_r17_ledger_row_pipe_with_pythonioencoding_cp1252(sprint, tmp_path):
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
     assert "Đạt" in result.stdout.decode("utf-8")
+
+
+def test_r18_verify_rejects_verdict_bom(sprint, tmp_path):
+    from hashlib import sha256
+
+    verdict = tmp_path / VERDICT
+    ledger = signed_ledger(sprint, tmp_path)
+    original = verdict.read_bytes()
+    with_bom = b"\xef\xbb\xbf" + original
+    verdict.write_bytes(with_bom)
+    replace(ledger, sha256(original).hexdigest(), sha256(with_bom).hexdigest())
+    result = cli(tmp_path, "verify", str(sprint), "--gate", "1", "--ledger", str(ledger))
+    assert reasons(result) == (2, "verdict_bom"), result.stderr
+
+
+def test_r18_check_reports_verdict_bom(dossier):
+    sprint_dir, plan, ledger = dossier
+    append_row(sprint_dir, ledger)
+    verdict = sprint_dir / CHECK_VERDICT
+    verdict.write_bytes(b"\xef\xbb\xbf" + verdict.read_bytes())
+    assert_invalid(plan, "file phán quyết có BOM")
+
+
+def test_r18_ledger_row_reports_verdict_bom(sprint, tmp_path):
+    verdict = sprint / "verdict.md"
+    verdict.write_bytes("# Phán quyết mẫu\n".encode("utf-8-sig"))
+    result = ledger_row(tmp_path, verdict, "a" * 64)
+    assert result.returncode == 3 and not result.stdout
+    assert "verdict_bom" in result.stderr and "file phán quyết có BOM" in result.stderr
+
+
+@pytest.mark.parametrize("command", ["ledger-lint", "hash", "verify"])
+def test_r18_closed_output_pipe_keeps_exit_two(sprint, tmp_path, command):
+    import sys
+
+    if command == "ledger-lint":
+        args = ["--ledger", str(FIXTURES / "tier4" / "stop-outside-section.md")]
+    else:
+        args = [str(sprint), "--gate", "1"]
+        if command == "verify":
+            args += ["--ledger", str(signed_ledger(sprint, tmp_path))]
+    # The child waits on stdin until the parent has closed the output pipe's reader.
+    runner = (
+        "import runpy, sys; from pathlib import Path; sys.stdin.read(); "
+        "sys.argv.pop(0); sys.path.insert(0, str(Path(sys.argv[0]).parent)); "
+        "runpy.run_path(sys.argv[0], run_name='__main__')"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-X", "utf8", "-c", runner, str(SCRIPTS / "tier4_bundle.py"), command, *args],
+        cwd=tmp_path, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    ) as process:
+        process.stdout.close()
+        process.stdout = None
+        _, stderr = process.communicate(timeout=30)
+    assert process.returncode == 2, stderr
+    assert stderr.isascii() and stderr.startswith(b"io_error:"), stderr
+
+
+@pytest.mark.parametrize("missing_stream", ["stdout", "stderr"])
+def test_r18_ledger_row_missing_stream(sprint, tmp_path, missing_stream, monkeypatch, capsys):
+    import sys
+
+    import tier4_bundle
+
+    verdict = sprint / "verdict.md"
+    write_lf(verdict, "# Phán quyết mẫu\n")
+    model = MODEL if missing_stream == "stdout" else f"{MODEL}[1m]"
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, missing_stream, None)
+        status = tier4_bundle.main([
+            "ledger-row", "--at", "2020-01-01T00:00:00Z", "--task", "Cổng 1",
+            "--item", "2", "--verdict", "Đạt", "--verdict-file", str(verdict),
+            "--subject-sha", "a" * 64, "--session", "fixture-session", "--model", model,
+            "--ledger", str(tmp_path / "docs/plans/TIER4-APPROVALS.md"),
+        ])
+    captured = capsys.readouterr()
+    assert status == 3 and captured.out == ""
+    if missing_stream == "stdout":
+        assert captured.err.isascii() and captured.err.startswith("io_error:")

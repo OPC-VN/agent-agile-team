@@ -6,6 +6,7 @@ import argparse
 import re
 import subprocess
 import sys
+from codecs import BOM_UTF8
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -63,8 +64,11 @@ _EXIT_HELP = (
     "3 đường dẫn file phán quyết sai, lỗi đọc hoặc phân tích sổ gốc hay file phán quyết "
     "hoặc giá trị ghi sổ không hợp lệ trong ledger-row. "
     "Nếu verify thiếu file phán quyết thì thoát 2. "
+    "File phán quyết có BOM UTF-8 bị từ chối (verdict_bom). "
+    "Lỗi in kết quả (io_error) thoát 3 với ledger-row và 2 với các lệnh khác. "
     "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
 )
+_OUTPUT_ERROR_MESSAGE = "io_error: khong in duoc ket qua ra dau ra chuan"
 
 
 _BRACKETED_MODEL_MESSAGE = (
@@ -81,6 +85,43 @@ class BundleError(Exception):
         self.reason_code = reason_code
         self.context = context
         self.message = message
+
+
+class _OutputError(Exception):
+    """The command could not write its result to stdout."""
+
+
+def _print_result(text: str) -> None:
+    stream = sys.stdout
+    if stream is None:
+        raise _OutputError
+    try:
+        print(text, file=stream, flush=True)
+    except (OSError, ValueError) as error:
+        # UnicodeEncodeError also inherits from ValueError.
+        if __name__ == "__main__" or stream is sys.__stdout__:
+            # A second flush at interpreter shutdown could replace the command's exit code.
+            sys.stdout = None
+        raise _OutputError from error
+
+
+def _print_error(text: str) -> None:
+    stream = sys.stderr
+    if stream is None:
+        return
+    try:
+        print(text, file=stream, flush=True)
+    except (OSError, ValueError):
+        if __name__ == "__main__" or stream is sys.__stderr__:
+            sys.stderr = None
+
+
+class _ArgumentParser(argparse.ArgumentParser):
+    """Keep argument diagnostics on stderr even when that stream is unavailable."""
+
+    def error(self, message: str) -> None:
+        _print_error(f"{self.format_usage()}{self.prog}: error: {message}")
+        self.exit(2)
 
 
 def _git(directory: Path, *args: str, reason: str = "dirty_bundle") -> bytes:
@@ -249,10 +290,10 @@ def bundle_hash(sprint_dir: Path, gate: int) -> tuple[str, list[tuple[str, str]]
 
 def _print_hash(args: argparse.Namespace) -> int:
     digest, manifest = bundle_hash(args.directory, args.gate)
-    print(digest)
+    _print_result(digest)
     if args.manifest:
         for path, file_digest in manifest:
-            print(f"{file_digest}  {path}")
+            _print_result(f"{file_digest}  {path}")
     return 0
 
 
@@ -265,12 +306,12 @@ def _resolve_ledger(path: Optional[Path]) -> Path:
 
 def _verify(args: argparse.Namespace) -> int:
     path = _resolve_ledger(args.ledger)
-    print(path)
+    _print_result(str(path))
     now = datetime.now(timezone.utc)
     ledger = load(path, now=now)
     root, sprint = _repo_sprint(args.directory)
     verdict = sprint / "evidence" / f"GATE-{args.gate}-VERDICT.md"
-    verdict_sha = _read_verdict_sha(root / verdict)
+    _, verdict_sha = read_verdict(root / verdict)
     rows = ledger.rows_for(2, verdict.as_posix())
     row = next((row for row in reversed(rows) if row.verdict_sha.lower() == verdict_sha), None)
     if row is None:
@@ -281,36 +322,38 @@ def _verify(args: argparse.Namespace) -> int:
 
     digest, _ = bundle_hash(args.directory, args.gate)
     if row.subject_sha.lower() != digest:
-        print(f"expected={row.subject_sha} actual={digest}")
-        print("bundle_mismatch: Băm hồ sơ hiện tại lệch băm ghi trong sổ.", file=sys.stderr)
+        _print_result(f"expected={row.subject_sha} actual={digest}")
+        _print_error("bundle_mismatch: Băm hồ sơ hiện tại lệch băm ghi trong sổ.")
         return 1
-    print(row.verdict)
+    _print_result(row.verdict)
     return 0
 
 
 def _ledger_lint(args: argparse.Namespace) -> int:
     path = _resolve_ledger(args.ledger)
-    print(path)
+    _print_result(str(path))
     ledger = load(path, now=datetime.now(timezone.utc))
-    print(f"Số cảnh báo: {len(ledger.warnings)}")
+    _print_result(f"Số cảnh báo: {len(ledger.warnings)}")
     for warning in ledger.warnings:
-        print(warning)
+        _print_result(warning)
     return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
-def _read_verdict_sha(path: Path, *, require_complete: bool = False) -> str:
+def read_verdict(path: Path) -> tuple[str, str]:
+    """Read a UTF-8 verdict and return its text and line-ending-normalized hash."""
     try:
         data = path.read_bytes()
     except FileNotFoundError as error:
         raise BundleError("missing_verdict", str(path)) from error
-    if require_complete:
+    except OSError as error:
+        raise BundleError("io_error", str(path)) from error
+    if data.startswith(BOM_UTF8):
+        raise BundleError("verdict_bom", str(path), "file phán quyết có BOM UTF-8")
+    try:
         contents = data.decode("utf-8")
-        if contents.startswith("\ufeff") or not contents.endswith("\n") or not contents.strip():
-            raise BundleError(
-                "bad_value", str(path),
-                "File phán quyết phải có nội dung UTF-8 không BOM và kết thúc bằng xuống dòng.",
-            )
-    return verdict_sha256(data)
+    except UnicodeDecodeError as error:
+        raise BundleError("bad_value", str(path), "file phán quyết có dữ liệu UTF-8 không hợp lệ") from error
+    return contents, verdict_sha256(data)
 
 
 def _ledger_row(args: argparse.Namespace) -> str:
@@ -326,7 +369,9 @@ def _ledger_row(args: argparse.Namespace) -> str:
     if not _MODEL.fullmatch(args.model):
         raise BundleError("bad_value")
 
-    verdict_sha = _read_verdict_sha(verdict, require_complete=True)
+    verdict_text, verdict_sha = read_verdict(verdict)
+    if not verdict_text.endswith("\n") or not verdict_text.strip():
+        raise BundleError("bad_value", str(verdict), "File phán quyết phải có nội dung và kết thúc bằng xuống dòng.")
     contents = read_ledger_text(_resolve_ledger(args.ledger))
     if not contents.endswith("\n"):
         raise BundleError("bad_value", message="Sổ duyệt phải kết thúc bằng xuống dòng.")
@@ -389,8 +434,12 @@ def _check_row_in_ledger(contents: str, row_text: str, *, now: datetime) -> None
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    c.utf8_stdio()
-    parser = argparse.ArgumentParser(description=__doc__, epilog=_EXIT_HELP)
+    try:
+        c.utf8_stdio()
+    except (OSError, ValueError):
+        # Let the result and diagnostic writers handle unavailable streams separately.
+        pass
+    parser = _ArgumentParser(description=__doc__, epilog=_EXIT_HELP)
     commands = parser.add_subparsers(dest="command", required=True)
     hash_parser = commands.add_parser("hash", help="Tính băm hồ sơ đã ghi vào Git.", epilog=_EXIT_HELP)
     verify_parser = commands.add_parser("verify", help="Đối chiếu hồ sơ với dòng sổ đã ký.", epilog=_EXIT_HELP)
@@ -428,15 +477,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     is_ledger_row = args.command == "ledger-row"
     input_error_exit = 3 if is_ledger_row else 2
     try:
-        if not is_ledger_row:
-            return args.handler(args)
-        row_text = _ledger_row(args)
+        if is_ledger_row:
+            _print_result(_ledger_row(args))
+            return 0
+        return args.handler(args)
+    except _OutputError:
+        _print_error(_OUTPUT_ERROR_MESSAGE)
+        return input_error_exit
     except (BundleError, LedgerError) as error:
         code = error.reason_code
         context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
         message = getattr(error, "message", "") or _ERROR_MESSAGES[code]
-        print(f"{code}: {message}{context}", file=sys.stderr)
-        return 3 if isinstance(error, BundleError) and code in {"bad_path", "bad_value"} else input_error_exit
+        if is_ledger_row and code == "verdict_bom":
+            # Keep the ledger-row input error category and include the specific verdict error.
+            message = f"{message} ({code})"
+            code = "bad_value"
+        _print_error(f"{code}: {message}{context}")
+        return input_error_exit
     except (OSError, ValueError) as error:
         if is_ledger_row and isinstance(error, ValueError):
             code = "bad_value"
@@ -444,25 +501,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             code = "io_error"
         else:
             raise
-        print(f"{code}: {_ERROR_MESSAGES[code]}", file=sys.stderr)
+        _print_error(f"{code}: {_ERROR_MESSAGES[code]}")
         return input_error_exit
-
-    try:
-        print(row_text, flush=True)
-    except (UnicodeEncodeError, OSError) as error:
-        if isinstance(error, OSError) and __name__ == "__main__":
-            # A second flush at interpreter shutdown could otherwise replace exit 3.
-            sys.stdout = None
-        try:
-            print(
-                "io_error: khong in duoc ket qua ra dau ra chuan "
-                "(loi ghi dau ra, so va file phan quyet khong bi anh huong)",
-                file=sys.stderr,
-            )
-        except (UnicodeEncodeError, OSError, ValueError):
-            pass
-        return 3
-    return 0
 
 
 if __name__ == "__main__":

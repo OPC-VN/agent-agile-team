@@ -2267,10 +2267,14 @@ class Engine:
             # So tên phân biệt hoa thường trên cả Windows.
             if name not in os.listdir(verdict.parent):
                 return bad(f"thiếu {EVIDENCE_DIR}/{name}")
-            verdict_bytes = verdict.read_bytes()
-            first_line = verdict_bytes.partition(b"\n")[0].decode("utf-8").strip()
-        except (OSError, UnicodeError):
+            verdict_text, digest = tier4_bundle.read_verdict(verdict)
+        except tier4_bundle.BundleError as error:
+            if error.reason_code == "verdict_bom":
+                return bad(f"{EVIDENCE_DIR}/{name} — {error.message} ({error.reason_code})")
+            return bad(f"không đọc được {EVIDENCE_DIR}/{name} ({error.reason_code})")
+        except OSError:
             return bad(f"không đọc được {EVIDENCE_DIR}/{name}")
+        first_line = verdict_text.partition("\n")[0].strip()
         if first_line != quote.strip():
             return bad(f"dòng đầu {EVIDENCE_DIR}/{name} lệch {quote_key}")
 
@@ -2283,7 +2287,6 @@ class Engine:
         except tier4_ledger.LedgerError as exc:
             return bad(f"không đọc được sổ S8 ({exc.reason_code})")
         rel_tail = _tier4_verdict_tail(verdict)
-        digest = tier4_ledger.verdict_sha256(verdict_bytes)
         row = next((row for row in reversed(ledger.rows_for(2, rel_tail))
                     if row.verdict_sha.lower() == digest and re.fullmatch(r"[0-9a-fA-F]{64}", row.subject_sha)), None)
         if row is None:

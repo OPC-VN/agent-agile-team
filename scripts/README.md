@@ -25,6 +25,8 @@ Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3
 | `_labels.py` | Label tables loader (`labels/vi.json`, `labels/en.json`), matchers, `translate()` and `resolve_locale()` (SPR-33); not run directly |
 | `_common.py` | Thư viện chung: đọc frontmatter tập con YAML, che mã trong Markdown, đọc `.agile.json`; không chạy trực tiếp |
 
+File phán quyết phải là UTF-8 không BOM (`verdict_bom`), và lỗi in kết quả của `tier4_bundle.py` báo `io_error` trên luồng lỗi khi còn ghi được, rồi thoát 3 với `ledger-row` hoặc 2 với các lệnh khác.
+
 Mục dấu máy chỉ nhận dòng trống, dòng hướng dẫn cố định một lần và dòng danh sách khớp trọn mẫu dấu máy. Viết phần văn xuôi trước dấu máy bằng tiếng Việt, vì từ dừng tiếng Anh cách chuỗi tám chữ số tối đa 40 ký tự chữ-số có thể làm cả sổ bị từ chối. Sau khi chuẩn hoá để dò, phần văn xuôi bị từ chối với `bad_value` nếu chứa `tier4` liền với một trong năm loại dấu, khớp mẫu dừng bên dưới, hoặc chứa từ dừng khác loại dấu máy trên dòng đó. Chẳng hạn, chữ `suspension` trước dấu `revoke` bị từ chối. Văn xuôi «tạm ngừng» trước dấu `suspend` hợp lệ.
 Một ký tự ngoài dải ASCII in được (`0x20`–`0x7E`) trong đoạn từ `<!-- tier4:` đến `-->` khiến `load` và `ledger-lint` trả về `bad_value`.
 
