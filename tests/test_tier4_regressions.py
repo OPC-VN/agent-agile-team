@@ -891,3 +891,66 @@ def test_r15_guard_dated_vietnamese_grant_prose_remains_ok():
     path = FIXTURES / "tier4" / "ok.md"
     state = load(path, now=SIGNING).state_at(SIGNING)
     assert (state.valid, state.reason_code, state.grant_id) == (True, "ok", "G1")
+
+
+@pytest.mark.parametrize("lines", [
+    (
+        f"- ghi chu revoke <!-- tier4:revoke grant=G2 at={STOP_AT} -->\n"
+        f"- grant:G1 at:{STOP_AT} <!-- tier4:grant id=G2 model={MODEL} "
+        "granted=2026-12-14T12:00:00Z expires=2027-01-13T00:00:00Z items=3 -->"
+    ),
+    (
+        f"- ghi chu suspend <!-- tier4:suspend at={STOP_AT} -->\n"
+        f"- at:{STOP_AT} <!-- tier4:resume at=2026-12-16T00:01:00Z -->"
+    ),
+], ids=["revoke-grant", "suspend-resume"])
+def test_r16_adjacent_machine_prose_cannot_hide_stop(tmp_path, lines):
+    assert_bad_value(write_ledger_with(tmp_path, lines))
+
+
+@pytest.mark.parametrize("prose", ["revoke", "revoke grant G2"], ids=["bare", "with-grant"])
+def test_r16_matching_stop_word_in_machine_prose_is_bad_value(tmp_path, prose):
+    line = f"- {prose} <!-- tier4:revoke grant=G2 at={STOP_AT} -->"
+    grant = (
+        f"- Lời cấp mới. <!-- tier4:grant id=G2 model={MODEL} "
+        "granted=2026-12-15T12:00:00Z expires=2027-01-13T00:00:00Z items=3 -->"
+    )
+    assert_bad_value(write_ledger_with(tmp_path, grant + "\n" + line))
+
+
+@pytest.mark.parametrize(("target", "damage", "reason"), [
+    ("ledger", "missing", "missing"),
+    ("ledger", "directory", "bad_value"),
+    ("ledger", "permission", "bad_value"),
+    ("ledger", "non-utf8", "bad_value"),
+    ("ledger", "utf16-bom", "bad_value"),
+    ("ledger", "empty", "bad_value"),
+    ("ledger", "truncated", "bad_value"),
+    ("verdict", "missing", "missing_verdict"),
+    ("verdict", "directory", "io_error"),
+    ("verdict", "permission", "io_error"),
+    ("verdict", "non-utf8", "bad_value"),
+    ("verdict", "utf16-bom", "bad_value"),
+    ("verdict", "empty", "bad_value"),
+    ("verdict", "truncated", "bad_value"),
+], ids=[
+    "ledger-missing", "ledger-directory", "ledger-permission", "ledger-non-utf8",
+    "ledger-utf16-bom", "ledger-empty", "ledger-truncated", "verdict-missing",
+    "verdict-directory", "verdict-permission", "verdict-non-utf8", "verdict-utf16-bom",
+    "verdict-empty", "verdict-truncated",
+])
+def test_r16_ledger_row_broken_inputs_exit_three(sprint, tmp_path, monkeypatch, target, damage, reason):
+    from test_tier4_bundle import run_ledger_row_with_broken_file
+
+    result = run_ledger_row_with_broken_file(tmp_path, target, damage, monkeypatch)
+    assert reasons(result) == (3, reason) and not result.stdout
+
+
+@pytest.mark.parametrize(("line", "reason"), [
+    (f"- tạm ngừng <!-- tier4:suspend at={STOP_AT} -->", "suspended"),
+    (f"- thu hồi <!-- tier4:revoke grant=G1 at={STOP_AT} -->", "revoked"),
+], ids=["suspend", "revoke"])
+def test_r16_guard_vietnamese_machine_prose_preserves_stop(tmp_path, line, reason):
+    ledger = load(write_ledger_with(tmp_path, line), now=SIGNING)
+    state = ledger.state_at(SIGNING)
+    assert (state.valid, state.reason_code) == (False, reason)

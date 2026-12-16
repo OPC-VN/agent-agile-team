@@ -545,15 +545,29 @@ def test_stop_noun_in_different_marker_prose_is_bad_value(tmp_path: Path) -> Non
         load(write_ledger_with(tmp_path, line))
 
 
-def test_revocation_prose_with_revoke_marker_is_allowed(tmp_path: Path) -> None:
+def test_revocation_prose_with_revoke_marker_is_bad_value(tmp_path: Path) -> None:
+    """Vòng 17: bỏ phép che chữ dừng cùng loại (Fable 2026-12-16)
+    — sổ vẫn đóng, chỉ đổi mã từ revoked/suspended sang bad_value.
+    """
     line = f"- revocation <!-- tier4:revoke grant=G1 at={STOP_AT} -->"
-    assert load(write_ledger_with(tmp_path, line)).state_at(date(2026, 12, 21)).reason_code == "revoked"
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
 
 
-@pytest.mark.parametrize("prose", ["tạm ngừng", "suspend", "suspension"])
+@pytest.mark.parametrize("prose", ["tạm ngừng"])
 def test_suspend_prose_with_suspend_marker_is_allowed(tmp_path: Path, prose: str) -> None:
     line = f"- {prose} <!-- tier4:suspend at={STOP_AT} -->"
     assert load(write_ledger_with(tmp_path, line)).state_at(date(2026, 12, 21)).reason_code == "suspended"
+
+
+@pytest.mark.parametrize("prose", ["suspend", "suspension"])
+def test_suspend_prose_with_suspend_marker_is_bad_value(tmp_path: Path, prose: str) -> None:
+    """Vòng 17: bỏ phép che chữ dừng cùng loại (Fable 2026-12-16)
+    — sổ vẫn đóng, chỉ đổi mã từ revoked/suspended sang bad_value.
+    """
+    line = f"- {prose} <!-- tier4:suspend at={STOP_AT} -->"
+    with pytest.raises(LedgerError, match="^bad_value$"):
+        load(write_ledger_with(tmp_path, line))
 
 
 @pytest.mark.parametrize("kind", ["grant", "effective", "revoke", "suspend", "resume"])

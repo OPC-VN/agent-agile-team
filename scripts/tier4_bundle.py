@@ -44,6 +44,7 @@ _ERROR_MESSAGES = {
     "empty_bundle": "Git chưa theo dõi tài liệu chính của cổng trong hồ sơ.",
     "expired": "Lời cấp đã hết hạn tại giờ ký hoặc giờ đối chiếu.",
     "grant_model_mismatch": "Model ghi trong sổ khác model trong dấu máy của lời cấp tương ứng.",
+    "io_error": "Không đọc hoặc ghi được dữ liệu kiểm.",
     "item2_not_effective": "Việc (2) không có hiệu lực trong lời cấp tại giờ ký hoặc giờ đối chiếu.",
     "missing": "Không tìm được sổ duyệt. Kiểm tra --ledger hoặc OPCOS_ROOT.",
     "missing_key": "Dấu máy trong sổ thiếu trường bắt buộc.",
@@ -59,7 +60,8 @@ _ERROR_MESSAGES = {
 }
 _EXIT_HELP = (
     "Mã thoát: 0 thành công, 1 băm hồ sơ lệch dòng sổ, 2 lỗi tham số hoặc dữ liệu kiểm, "
-    "3 đường dẫn file phán quyết hoặc giá trị ghi sổ của ledger-row không hợp lệ. "
+    "3 đường dẫn file phán quyết sai, lỗi đọc hoặc phân tích sổ gốc hay file phán quyết "
+    "hoặc giá trị ghi sổ không hợp lệ trong ledger-row. "
     "dirty_bundle bao gồm mục Bản ghi duyệt thay có nội dung ngoài khuôn."
 )
 
@@ -295,11 +297,19 @@ def _ledger_lint(args: argparse.Namespace) -> int:
     return 2 if ledger.has_stray_stop_marker or ledger.has_future_stop_marker else 0
 
 
-def _read_verdict_sha(path: Path) -> str:
+def _read_verdict_sha(path: Path, *, require_complete: bool = False) -> str:
     try:
-        return verdict_sha256(path.read_bytes())
+        data = path.read_bytes()
     except FileNotFoundError as error:
         raise BundleError("missing_verdict", str(path)) from error
+    if require_complete:
+        contents = data.decode("utf-8-sig")
+        if not contents.endswith("\n") or not contents.strip():
+            raise BundleError(
+                "bad_value", str(path),
+                "File phán quyết phải có nội dung UTF-8 và kết thúc bằng xuống dòng.",
+            )
+    return verdict_sha256(data)
 
 
 def _ledger_row(args: argparse.Namespace) -> int:
@@ -315,7 +325,11 @@ def _ledger_row(args: argparse.Namespace) -> int:
     if not _MODEL.fullmatch(args.model):
         raise BundleError("bad_value")
 
-    verdict_sha = _read_verdict_sha(verdict)
+    verdict_sha = _read_verdict_sha(verdict, require_complete=True)
+    contents = read_ledger_text(_resolve_ledger(args.ledger))
+    if not contents.endswith("\n"):
+        raise BundleError("bad_value", message="Sổ duyệt phải kết thúc bằng xuống dòng.")
+
     cells = [
         args.at, args.task, args.item, args.verdict, rel,
         verdict_sha, args.subject_sha,
@@ -340,7 +354,6 @@ def _ledger_row(args: argparse.Namespace) -> int:
     if not valid_ledger_text(row_text) or has_reserved_markup(row_text):
         raise BundleError("bad_value")
 
-    contents = read_ledger_text(_resolve_ledger(args.ledger))
     _check_row_in_ledger(contents, row_text, now=now)
     print(row_text)
     return 0
@@ -412,6 +425,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     row_parser.set_defaults(handler=_ledger_row)
 
     args = parser.parse_args(argv)
+    is_ledger_row = args.command == "ledger-row"
+    input_error_exit = 3 if is_ledger_row else 2
     try:
         return args.handler(args)
     except (BundleError, LedgerError) as error:
@@ -419,10 +434,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         context = f" {error.context}" if isinstance(error, BundleError) and error.context else ""
         message = getattr(error, "message", "") or _ERROR_MESSAGES[code]
         print(f"{code}: {message}{context}", file=sys.stderr)
-        return 3 if isinstance(error, BundleError) and code in {"bad_path", "bad_value"} else 2
-    except (OSError, UnicodeError):
-        print("io_error: Không đọc hoặc ghi được dữ liệu kiểm.", file=sys.stderr)
-        return 2
+        return 3 if isinstance(error, BundleError) and code in {"bad_path", "bad_value"} else input_error_exit
+    except (OSError, ValueError) as error:
+        if is_ledger_row and isinstance(error, ValueError):
+            code = "bad_value"
+        elif isinstance(error, (OSError, UnicodeError)):
+            code = "io_error"
+        else:
+            raise
+        print(f"{code}: {_ERROR_MESSAGES[code]}", file=sys.stderr)
+        return input_error_exit
 
 
 if __name__ == "__main__":

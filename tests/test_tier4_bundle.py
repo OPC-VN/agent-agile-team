@@ -446,12 +446,65 @@ def test_ledger_row_rejects_invalid_cell_or_context(sprint: Path, tmp_path: Path
 
 @pytest.mark.parametrize("use_default", [True, False])
 def test_ledger_row_requires_existing_ledger(sprint: Path, tmp_path: Path, use_default: bool) -> None:
+    """Vòng 17: lỗi đọc/phân tích sổ gốc và file phán quyết của ledger-row thoát 3 (Fable 2026-12-16)."""
     ledger = tmp_path / "docs/plans/TIER4-APPROVALS.md"
     ledger.unlink()
     extra = () if use_default else ("--ledger", str(ledger))
     result = ledger_row(tmp_path, tmp_path / VERDICT, "a" * 64, *extra)
-    assert (result.returncode, result.stderr.partition(":")[0]) == (2, "missing")
+    assert (result.returncode, result.stderr.partition(":")[0]) == (3, "missing")
     assert not result.stdout
+
+
+def run_ledger_row_with_broken_file(repo: Path, target: str, damage: str, monkeypatch):
+    ledger = repo / "docs/plans/TIER4-APPROVALS.md"
+    verdict = repo / VERDICT
+    sound_path = ledger if target == "ledger" else verdict
+    broken_path = sound_path.with_name(f"broken-{target}.md")
+    if damage == "directory":
+        broken_path.mkdir()
+    elif damage == "permission":
+        broken_path.write_bytes(sound_path.read_bytes())
+        read_bytes = Path.read_bytes
+
+        def read_with_denied_path(path: Path) -> bytes:
+            if path == broken_path:
+                raise PermissionError("fixture: access denied")
+            return read_bytes(path)
+
+        # Inject only the failing read so the case also runs on Windows.
+        monkeypatch.setattr(Path, "read_bytes", read_with_denied_path)
+    elif damage == "non-utf8":
+        broken_path.write_bytes(b"# Dang d\xff\xfe\x80\n")
+    elif damage == "utf16-bom":
+        broken_path.write_bytes(sound_path.read_text(encoding="utf-8").encode("utf-16"))
+    elif damage == "empty":
+        broken_path.write_bytes(b"")
+    elif damage == "truncated":
+        broken_path.write_bytes(sound_path.read_bytes().rstrip(b"\r\n")[:-3])
+    if target == "ledger":
+        ledger = broken_path
+    else:
+        verdict = broken_path
+    return ledger_row(repo, verdict, "a" * 64, "--ledger", str(ledger))
+
+
+@pytest.mark.parametrize(("damage", "ledger_reason", "verdict_reason"), [
+    ("missing", "missing", "missing_verdict"),
+    ("directory", "bad_value", "io_error"),
+    ("permission", "bad_value", "io_error"),
+    ("non-utf8", "bad_value", "bad_value"),
+    ("utf16-bom", "bad_value", "bad_value"),
+    ("empty", "bad_value", "bad_value"),
+    ("truncated", "bad_value", "bad_value"),
+], ids=["missing", "directory", "permission", "non-utf8", "utf16-bom", "empty", "truncated"])
+@pytest.mark.parametrize("target", ["ledger", "verdict"])
+def test_ledger_row_rejects_broken_input_file(
+    sprint: Path, tmp_path: Path, monkeypatch, target: str, damage: str,
+    ledger_reason: str, verdict_reason: str,
+) -> None:
+    result = run_ledger_row_with_broken_file(tmp_path, target, damage, monkeypatch)
+    reason = ledger_reason if target == "ledger" else verdict_reason
+    assert (result.returncode, result.stderr.partition(":")[0], result.stdout) == (3, reason, "")
 
 
 def test_ledger_row_preserves_explicit_ledger_bytes(sprint: Path, tmp_path: Path) -> None:

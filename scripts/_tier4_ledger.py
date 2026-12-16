@@ -340,22 +340,13 @@ def load_text(contents: str, now: Optional[datetime] = None) -> Ledger:
             if marker is None or not marker["prose"].strip():
                 raise LedgerError("bad_value")
             prose = _squeeze(marker["prose"])
-            kind = marker["body"].split(maxsplit=1)[0]
             if (
                 _has_reserved_key_value(marker["prose"])
                 or any(f"tier4{marker_kind}" in prose for marker_kind in _REQUIRED_KEYS)
-                or any(pattern.search(prose) for pattern in _STOP_PATTERNS.values())
-                or any(
-                    word in prose
-                    for stop_kind, words in STOP_WORDS.items() if stop_kind != kind
-                    for word in words
-                )
+                or any(word in prose for words in STOP_WORDS.values() for word in words)
             ):
                 raise LedgerError("bad_value")
             ledger._add_marker(marker["body"], now=now, line_number=number)
-            if kind in STOP_WORDS:
-                # Hide the row's own stop words without shortening the scan window.
-                prose = re.sub("|".join(STOP_WORDS[kind]), lambda word: "x" * len(word[0]), prose)
             stop_lines.append((number, prose))
             continue
 
