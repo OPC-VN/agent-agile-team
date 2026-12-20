@@ -29,16 +29,20 @@ không chụp được thì ghi `missing_reason` (vì sao, ai chụp sau); ảnh
 
 1. **Lấy ảnh.** Đã có ảnh từ skill `web-qa` (`qa/<ngày>/screenshots/`) đúng cây vừa gộp → dùng lại, không chụp lại.
    Chưa có → chạy app trên cây vừa gộp rồi chụp:
-   `python scripts/summary_build.py shoot --url <URL> --name <tên-màn> --out-dir <thư mục sprint>/evidence/summary --viewports desktop,ipad,mobile`
-   (thêm `--full-page` khi trang dài). Cần thao tác mới tới màn hình (đăng nhập, mở hộp thoại) → chụp bằng `web-qa`.
+   `python scripts/summary_build.py shoot --url <URL> --name <tên-màn> --out-dir .tmp/<SPR-NN>/summary --viewports desktop,ipad,mobile`
+   (thêm `--full-page` khi trang dài; mặc định chờ `load`, trang tải dữ liệu chậm thì `--wait networkidle`, trừ app giữ kết nối mở). Cần thao tác mới tới màn hình (đăng nhập, mở hộp thoại) → chụp bằng `web-qa`.
 2. **Xem từng ảnh** rồi viết nhận xét và kết luận.
-3. **Viết manifest** `<thư mục sprint>/evidence/summary/summary.json` theo khuôn mục 4; mục 1–5 vào `sections.before`, mục
+3. **Viết manifest** `.tmp/<SPR-NN>/summary/summary.json` theo khuôn mục 4; mục 1–5 vào `sections.before`, mục
    6–8 vào `sections.after` (HTML ngắn: `<h2>`, `<p>`, `<table>`).
-4. **Dựng:** `python scripts/summary_build.py build <thư mục sprint>/evidence/summary/summary.json --out <thư mục sprint>/SUMMARY.html`.
+4. **Dựng:** `python scripts/summary_build.py build .tmp/<SPR-NN>/summary/summary.json --out <thư mục sprint>/SUMMARY.html`.
    Script dừng (mã 1, không ghi tệp) khi thiếu nhận xét, thiếu cỡ mà không có lý do, ảnh mất, kết luận lạ, hay có thứ tải từ mạng:
    sửa manifest, không sửa script hay hạ điều kiện.
 5. **Mở tệp trong trình duyệt** một lần: ảnh hiện, bấm một ảnh mở toàn màn hình, Esc đóng. Rồi gửi bằng thẻ file
    (nền tảng không có thẻ file: đường dẫn tuyệt đối).
+6. **Ghi vào git** chỉ `SUMMARY.html`, một commit riêng (`docs: SUMMARY.html SPR-NN`). Hồ sơ sprint nằm ở repo hồ sơ riêng
+   → commit ở đó như mọi tài liệu sprint. Hồ sơ nằm trong repo mã → commit lên nhánh gốc sau lần push của mục 4.1; đẩy
+   commit này là một lượt push mới, theo đúng mục 4.1 (người dùng duyệt sha mới); chưa được duyệt thì để chưa đẩy và ghi `CO`.
+   Ảnh gốc và manifest ở `.tmp/<SPR-NN>/summary/` không commit (ảnh đã nhúng trong tệp), dọn cùng `.tmp/<SPR-NN>/` (SKILL.md mục 6).
 
 ## 4. Khuôn manifest
 

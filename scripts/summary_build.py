@@ -38,8 +38,15 @@ VP_LABEL = {"desktop": "Máy tính", "ipad": "iPad", "mobile": "Điện thoại"
 BADGE = {"Đạt": "b-dat", "Lệch": "b-lech", "Đạt có điều kiện": "b-dk", "Chưa chạy": "b-chua"}
 MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
         ".svg": "image/svg+xml"}
-# Thứ trình duyệt tự tải: src=, <link href=, url() và @import trỏ ra mạng. Link <a href> để người bấm thì không tính.
-NET_LINK = re.compile(r"""(?:\bsrc\s*=|<link\b[^>]*\bhref\s*=|url\(|@import)\s*["']?\s*(?:https?:)?//""", re.I)
+# Tự chứa = không địa chỉ mạng nào ngoài thẻ mở <a ...> (link để người bấm) và khai báo xmlns của SVG nhúng.
+# Chặn theo kiểu "mọi địa chỉ còn lại" thay vì liệt kê thuộc tính (src, srcset, poster, data, meta refresh, fetch...).
+_ALLOWED_URL_SPOTS = re.compile(r"""<a\b[^>]*>|\bxmlns(?::[\w-]+)?\s*=\s*(?:"[^"]*"|'[^']*')""", re.I)
+_ANY_URL = re.compile(r"""(?:https?:)?//[\w-]+(?:\.[\w-]+)+""", re.I)
+
+
+def net_links(text: str) -> list[str]:
+    """Các địa chỉ mạng còn lại sau khi bỏ thẻ <a> và xmlns: rỗng nghĩa là tự chứa."""
+    return _ANY_URL.findall(_ALLOWED_URL_SPOTS.sub("", text))
 
 
 class ManifestError(Exception):
@@ -133,13 +140,21 @@ def render(m: dict, base: pathlib.Path, template: str) -> tuple[str, int]:
                 parts.append(f'<p class="missing">Không chụp: {e(s["missing_reason"])}</p>')
             parts.append("</section>")
             n_shots += len(shots)
-        if m.get("not_captured"):
+        if n_shots == 0:
+            raise ManifestError("việc có giao diện mà cả báo cáo không có ảnh nào: chụp ít nhất các màn hình chạy được, "
+                                "hoặc nếu thật không có màn hình thì đặt `ui`: false kèm `no_ui_reason`")
+        nc = m.get("not_captured") or []
+        if not isinstance(nc, list):
+            raise ManifestError("`not_captured` phải là danh sách chuỗi")
+        if nc:
             parts.append('<p class="missing"><b>Không chụp:</b></p><ul class="missing">'
-                         + "".join(f"<li>{e(x)}</li>" for x in m["not_captured"]) + "</ul>")
+                         + "".join(f"<li>{e(x)}</li>" for x in nc) + "</ul>")
     parts.append(sections["after"])
     out = template.replace("{{TITLE}}", e(m["title"])).replace("{{BODY}}", "\n".join(p for p in parts if p))
-    if NET_LINK.search(out):
-        raise ManifestError("báo cáo có `src`/`href` trỏ ra mạng — phải tự chứa, đọc được khi không có mạng")
+    found = net_links(out)
+    if found:
+        raise ManifestError(f"báo cáo có địa chỉ mạng ngoài thẻ <a> ({', '.join(sorted(set(found))[:3])}) — phải tự chứa, "
+                            "đọc được khi không có mạng; link cho người bấm thì đặt trong <a href>")
     return out, n_shots
 
 
@@ -152,6 +167,9 @@ def cmd_build(a) -> int:
     except (ManifestError, json.JSONDecodeError, OSError) as exc:
         sys.stderr.write(f"LỖI: {exc}\n")
         return 1
+    except (TypeError, AttributeError, KeyError) as exc:
+        sys.stderr.write(f"LỖI: manifest sai kiểu dữ liệu ({type(exc).__name__}: {exc}); đối chiếu khuôn manifest\n")
+        return 1
     dest = pathlib.Path(a.out) if a.out else mp.parent / "SUMMARY.html"
     dest.write_text(out, encoding="utf-8", newline="\n")
     size_kb = len(out.encode("utf-8")) // 1024
@@ -160,34 +178,41 @@ def cmd_build(a) -> int:
 
 
 def cmd_shoot(a) -> int:
+    names = [v.strip() for v in a.viewports.split(",") if v.strip()]
+    bad = [v for v in names if v not in VIEWPORTS]
+    if bad or not names:
+        sys.stderr.write(f"LỖI: cỡ lạ {bad} (chỉ nhận {sorted(VIEWPORTS)})\n")
+        return 1
     try:
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import Error as PlaywrightError, sync_playwright
     except ImportError:
         sys.stderr.write("LỖI: thiếu Playwright cho Python: pip install playwright && "
                          "python -m playwright install chromium\n")
         return 1
-    names = [v.strip() for v in a.viewports.split(",") if v.strip()]
-    bad = [v for v in names if v not in VIEWPORTS]
-    if bad:
-        sys.stderr.write(f"LỖI: cỡ lạ {bad} (chỉ nhận {sorted(VIEWPORTS)})\n")
-        return 1
     out_dir = pathlib.Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        try:
-            for vp in names:
-                w, h, scale, mobile = VIEWPORTS[vp]
-                ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale,
-                                          is_mobile=mobile, has_touch=mobile)
-                page = ctx.new_page()
-                page.goto(a.url, wait_until="networkidle")
-                dest = out_dir / f"{a.name}-{vp}.jpg"
-                page.screenshot(path=str(dest), type="jpeg", quality=80, full_page=a.full_page)
-                print(f"OK {dest} ({w}x{h})")
-                ctx.close()
-        finally:
-            browser.close()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                for vp in names:
+                    w, h, scale, mobile = VIEWPORTS[vp]
+                    ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale,
+                                              is_mobile=mobile, has_touch=mobile)
+                    try:
+                        page = ctx.new_page()
+                        page.goto(a.url, wait_until=a.wait)
+                        dest = out_dir / f"{a.name}-{vp}.jpg"
+                        page.screenshot(path=str(dest), type="jpeg", quality=80, full_page=a.full_page)
+                        print(f"OK {dest} ({w}x{h})")
+                    finally:
+                        ctx.close()
+            finally:
+                browser.close()
+    except PlaywrightError as exc:
+        first = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
+        sys.stderr.write(f"LỖI: Playwright: {first}\n")
+        return 1
     return 0
 
 
@@ -204,6 +229,8 @@ def main(argv=None) -> int:
     s.add_argument("--out-dir", required=True)
     s.add_argument("--viewports", default="desktop")
     s.add_argument("--full-page", action="store_true")
+    s.add_argument("--wait", default="load", choices=["load", "domcontentloaded", "networkidle"],
+                   help="mốc chờ trước khi chụp (mặc định load; networkidle treo với app mở kết nối lâu)")
     a = ap.parse_args(argv)
     return cmd_build(a) if a.cmd == "build" else cmd_shoot(a)
 

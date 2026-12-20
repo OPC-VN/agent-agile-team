@@ -1,6 +1,6 @@
 # scripts/
 
-Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3.9+), chạy được trên Windows và macOS. Hợp
+Ba công cụ cho dự án áp dụng, chỉ dùng thư viện chuẩn Python (3.9+; riêng `summary_build.py shoot` cần Playwright), chạy được trên Windows và macOS. Hợp
 đồng đầy đủ (tập con YAML, khoá, tiêu đề, sổ gốc, cấu hình) ở [`templates/README.md`](../templates/README.md).
 
 | Script | Việc |

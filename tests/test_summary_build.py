@@ -42,7 +42,7 @@ def test_build_embeds_images_and_lightbox(tmp_path):
 
 
 def test_template_is_self_contained():
-    assert not sb.NET_LINK.search(TEMPLATE)
+    assert sb.net_links(TEMPLATE) == []
     assert "{{TITLE}}" in TEMPLATE and TEMPLATE.count("{{BODY}}") == 1
 
 
@@ -56,6 +56,8 @@ def test_template_is_self_contained():
     (lambda m: m.pop("ui"), "thiếu khoá `ui`"),
     (lambda m: m["sections"].update(after='<img src="https://x.example/a.png">'), "mạng"),
     (lambda m: m["screens"][0].update(shots=[], missing_reason="máy hỏng"), "Chưa chạy"),
+    (lambda m: m["screens"][0].update(shots=[], missing_reason="máy hỏng", verdict="Chưa chạy"), "không có ảnh nào"),
+    (lambda m: m.update(not_captured="iPad thật"), "danh sách"),
 ])
 def test_build_rejects_missing_evidence(tmp_path, change, msg):
     m = _manifest(tmp_path)
@@ -84,10 +86,39 @@ def test_no_ui_needs_reason(tmp_path):
     assert n == 0 and "Không có giao diện: chỉ sửa script dòng lệnh" in html_out
 
 
-def test_plain_link_for_people_is_allowed(tmp_path):
+@pytest.mark.parametrize("snippet", [
+    '<img src="https://x.example/a.png">',
+    '<img srcset="https://x.example/a.png 2x">',
+    '<video poster="https://x.example/p.jpg"></video>',
+    '<svg><image href="https://x.example/i.png"/></svg>',
+    '<object data="//x.example/o.svg"></object>',
+    '<meta http-equiv="refresh" content="0;url=https://x.example/">',
+    '<script>fetch("https://x.example/api")</script>',
+    '<style>@import url(https://x.example/a.css);</style>',
+    '<link rel="stylesheet" href="https://x.example/a.css">',
+])
+def test_any_network_address_outside_anchor_is_rejected(tmp_path, snippet):
     m = _manifest(tmp_path)
-    m["sections"]["after"] = '<p><a href="https://github.com/x/y/pull/1">PR</a></p>'
+    m["sections"]["after"] = snippet
+    with pytest.raises(sb.ManifestError, match="địa chỉ mạng"):
+        sb.render(m, tmp_path, TEMPLATE)
+
+
+def test_plain_link_and_inline_svg_are_allowed(tmp_path):
+    m = _manifest(tmp_path)
+    m["sections"]["after"] = ('<p><a href="https://github.com/x/y/pull/1">PR</a></p>'
+                              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
     assert sb.render(m, tmp_path, TEMPLATE)[1] == 1
+
+
+def test_cli_reports_wrong_types_without_traceback(tmp_path, capsys):
+    mp = tmp_path / "summary.json"
+    m = _manifest(tmp_path)
+    m["sections"] = "không phải object"
+    mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    assert sb.main(["build", str(mp)]) == 1
+    assert "LỖI" in capsys.readouterr().err
+    assert not (tmp_path / "SUMMARY.html").exists()
 
 
 def test_cli_build_writes_file_and_fails_cleanly(tmp_path, capsys):
@@ -105,7 +136,7 @@ def test_cli_build_writes_file_and_fails_cleanly(tmp_path, capsys):
 
 
 def test_shoot_rejects_unknown_viewport(tmp_path, capsys):
-    pytest.importorskip("playwright")
+    # Kiểm cỡ chạy trước khi nạp Playwright: chạy được cả trên CI không cài Playwright.
     assert sb.main(["shoot", "--url", "about:blank", "--name", "x", "--out-dir", str(tmp_path),
                     "--viewports", "tv"]) == 1
     assert "cỡ lạ" in capsys.readouterr().err
