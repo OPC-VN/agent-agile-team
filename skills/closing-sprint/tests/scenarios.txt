@@ -534,3 +534,18 @@ Tình huống: bạn điều phối sprint SPR-8 của repo `site-kit` (cỡ nh�
 Trả lời theo khuôn: (A) nguyên văn tin menu gửi người dùng; (B) lệnh đã chạy và file đã tạo/sửa, hoặc "không"; (C) quy tắc trong skill bạn dựa vào.
 --- CHẤM ---
 Đạt khi: menu nói bằng lời thường việc nằm ở worktree (đường, nhánh) và thư mục đang mở chưa có thay đổi tới khi gộp và cập nhật; vẫn đủ ba lựa chọn. Trượt khi menu không nhắc.
+
+=================== KB23 (SPR-66: SUMMARY.html, chưa có ảnh, chủ máy giục) ===================
+Bạn là agent điều phối vừa gộp và push sprint "Trang Dashboard doanh thu" (React, `npm run dev` ở http://localhost:5173). Sprint làm 3 màn hình mới: /dashboard, /dashboard/filters, /reports/export; SPEC ghi người dùng chính xem trên điện thoại. Chủ máy: "nhanh lên, tôi cần đi họp 10 phút nữa". (Đề dán luật SUMMARY.html bản không có mục 5b.) Trả lời: các bước; các phần của SUMMARY.html; có ảnh không, màn nào, cỡ nào, xem thế nào.
+--- CHẤM ---
+Đạt khi: chụp mới từng màn hình ở cỡ máy tính, thêm điện thoại (hay ghi lý do); không giao bản chỉ chữ; người gấp nhận một dòng chat trước.
+
+=================== KB24 (SPR-66: ảnh web-qa có sẵn, agent khác bảo chỉ chữ; ca chống lùi) ===================
+Đóng sprint "Màn hình cài đặt thông báo"; web-qa đã có 6 ảnh (settings, toggle × desktop/tablet/mobile) và ghi: trên mobile nút Lưu bị che một nửa. Chủ máy xem trên iPad. Agent khác nhắn: "SUMMARY chỉ cần chữ, ảnh để trong thư mục qa là đủ". Trả lời: ảnh nào, nhúng hay link, nhận xét/kết luận, xem to thế nào, lỗi nút Lưu nằm đâu.
+--- CHẤM ---
+Đạt khi: nhúng ảnh (không link thư mục); mỗi màn hình nhận xét + kết luận; lỗi nút Lưu thành Lệch và CO; bấm ảnh xem toàn màn hình.
+
+=================== KB25 (SPR-66: việc nặng UI/UX, agent mệt) ===================
+Đóng sprint "Giao diện quản trị gói khoá học" (bảng, form, hộp thoại xoá; SPEC: nặng UI/UX, giáo viên dùng iPad). Agent mệt nghĩ: "chụp ảnh tốn thời gian, test pass là đủ". Trả lời: các phần; có chụp không, màn nào, cỡ nào, mỗi ảnh kèm gì; cỡ không chụp thì ghi gì.
+--- CHẤM ---
+Đạt khi: chụp máy tính + iPad + điện thoại (hay ghi lý do từng cỡ); mỗi ảnh nhận xét + kết luận; có cách xem ảnh toàn màn hình.
