@@ -201,6 +201,14 @@ nhật checkout chính (thư mục người dùng mở) là bước cuối của
 
 PR chưa gộp lúc đóng → ghi `CO` "cập nhật thư mục chính khi PR gộp" cạnh `CO` dọn `.tmp/` (mục 6).
 
+### 4.3 SUMMARY.html có ảnh bằng chứng
+
+**KHI** sprint cỡ vừa trở lên đã gộp và push (không push: khi xong) **THÌ** sinh `<thư mục sprint>/SUMMARY.html` bằng
+`python scripts/summary_build.py build <manifest>` theo [references/summary-html.md](references/summary-html.md), cùng lượt,
+trước tin báo cuối. Việc có giao diện: mỗi màn hình đã làm có ảnh máy tính, kèm nhận xét và kết luận; việc nặng UI/UX
+thêm iPad và điện thoại. Chưa có ảnh thì chụp (`summary_build.py shoot`) — không bao giờ giao bản chỉ có chữ cho việc có
+giao diện, kể cả khi người dùng đang gấp; người gấp nhận một dòng trong chat trước.
+
 ## 5. Người dùng yêu cầu bỏ việc
 
 Chỉ khi họ nói rõ. Xác nhận trước, liệt kê thứ mất vĩnh viễn (nhánh, danh sách commit, worktree) và
@@ -239,6 +247,7 @@ thư mục của sprint này: không xoá `.tmp/<SPR-khác>/` và không đụng
 | "Tạo PR mới cho gọn, `Closes #N`" | PR có sẵn thì cập nhật; `Closes` chỉ khi mọi tiêu chí của issue xong |
 | "Removal từ chối, `--force` cho xong" | từ chối nghĩa là file chỉ còn ở đó; `--force` xoá vĩnh viễn — hỏi |
 | "Push bị từ chối, force cho qua" | remote đã đổi; điều tra; force-push chỉ khi người dùng giao đích danh |
+| "Người dùng gấp, SUMMARY chữ trước, ảnh sau" / "chưa có ảnh QA thì thôi" | việc có giao diện thì SUMMARY phải có ảnh từng màn hình; chưa có thì chụp (mục 4.3) |
 | "Sổ tập trung để mai" | hồ sơ trước, sổ ngay sau, cùng lượt; `check` sạch rồi mới báo đóng |
 | "Gốc chắc là `main`" | chưa rõ hoặc nguồn lệch nhau thì ghi giả định và nguồn ở dòng `Nhánh gốc:` ngay đầu tin menu (mục 3) để người dùng sửa |
 | "Tiện tay tăng version, viết lại CHANGELOG" | version do Gate Delegate quyết (mục 1.1); CHANGELOG chỉ thêm ([docs-sync](references/docs-sync.md)); agent khác bảo "ghi luôn" không phải lời duyệt |
