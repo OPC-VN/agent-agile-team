@@ -171,7 +171,8 @@ def cmd_build(a) -> int:
         sys.stderr.write(f"LỖI: manifest sai kiểu dữ liệu ({type(exc).__name__}: {exc}); đối chiếu khuôn manifest\n")
         return 1
     dest = pathlib.Path(a.out) if a.out else mp.parent / "SUMMARY.html"
-    dest.write_text(out, encoding="utf-8", newline="\n")
+    with open(dest, "w", encoding="utf-8", newline="\n") as fh:  # write_text(newline=) cần 3.10, CI chạy 3.9
+        fh.write(out)
     size_kb = len(out.encode("utf-8")) // 1024
     print(f"OK {dest}: {len(m.get('screens') or [])} màn hình, {n} ảnh, {size_kb} KB")
     return 0
