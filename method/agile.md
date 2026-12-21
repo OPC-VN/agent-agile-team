@@ -151,7 +151,7 @@ chỉ được chọn hoãn, bỏ hay đổi cách làm; việc vào mục "Vi�
 | `rules_unlisted` | sửa file luật không nêu đích danh trong `delegation.files` (và chưa có 5 ý được gật) | hành vi |
 | `user_soul` | ghi USER hoặc SOUL | hành vi |
 | `license` | đổi giấy phép | hành vi |
-| `network_fetch` | tải dữ liệu thật từ mạng khi chưa có phép từng URL | hành vi |
+| `network_fetch` | tải dữ liệu thật từ mạng ngoài phạm vi chủ máy đã cấp theo từng URL hoặc theo lớp nguồn công khai và loại tra cứu nêu rõ | hành vi |
 | `irreversible_delete` | xoá không đảo ngược | máy một phần (mục 5.1) + hành vi |
 
 Đẩy, PR, gộp `main`, tag, phát hành **không** nằm ở đây: chỉ khi PLAN có **lời cấp** (mặc định lời Đức 13/11/2026, trích nguyên văn từ chat thật vào PLAN của sprint) và Cổng 2 **Đạt**, theo [git-conventions.md](git-conventions.md) (PR, tag sao lưu trước khi gộp, version do Gate Delegate quyết). Trước khi đẩy: kiểm ruleset của `main` (không có → cảnh báo đầu báo cuối, không chặn) và quét secret trên **toàn bộ diff sẽ đẩy** bằng công cụ có sẵn trên máy; máy không có công cụ chuyên dụng thì agent tự quét bằng skill `security-review`/agent `security-reviewer`, kèm dò mẫu khoá (khoá API, token, khoá riêng, URL có thông tin đăng nhập, `.env*`, `*.pem`, `*.key`) và tên file nhạy cảm. Ghi kết quả quét (lệnh hoặc phiên, số phát hiện) vào báo cáo cuối. Nghi ngờ có secret, hoặc không chạy được quét → **không đẩy** (secret đã đẩy không rút lại được, thuộc điều kiện dừng (b)): bước đẩy dừng, ghi `BR`, vào "Việc cần người"; không bịa kết quả quét.
