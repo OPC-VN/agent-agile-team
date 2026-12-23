@@ -131,6 +131,13 @@ claude plugin install agent-agile-team@agent-agile-team
 rồi thêm dòng `@~/agent-agile-team/AGENTS.md` vào `~/.claude/CLAUDE.md` để luật lõi nạp ở mọi phiên. Kiểm:
 `python scripts/check.py --self` kết thúc bằng `Đạt`. Lỗi hay gặp: [docs/troubleshooting.md](docs/troubleshooting.md).
 
+## Trạm dữ liệu
+
+Hồ sơ sprint và sổ gốc vẫn nằm trong dự án dùng plugin. Sản phẩm kỹ thuật khác (tài liệu, hạ tầng, hỗ trợ, bảo mật, sự cố, báo cáo) đặt ở trạm `09_ENGINEERING` khai trong `workspace.station.json`; thêm `--client <tên>` thì nằm dưới `_PROJECTS/<tên>/`.
+
+- **Cài trong OpcOS** (đã đặt `OPCOS_ROOT` hoặc `OPCOS_WORKSPACES`): từ gốc plugin chạy `python scripts/station_resolve.py slot docs`.
+- **Cài riêng lẻ:** chạy `python scripts/station_resolve.py init --station "<đường dẫn tuyệt đối>"`, rồi `slot <ô>` với cùng `--station`, hoặc đặt `WS_AGENT_AGILE_TEAM`. Bản cài từ cache chưa chỉ trạm thì báo `WS_STATION_UNSET`.
+
 ## Sprint đầu tiên
 
 [docs/GUIDE.vi.md](docs/GUIDE.vi.md) dẫn người mới đi một sprint. Vai ba tài liệu: README này là cửa vào (giới thiệu và cài), `docs/GUIDE.md` đi một sprint đầu tiên từng bước, `docs/OVERVIEW.md` là toàn cảnh và tra cứu; [`samples/order-desk/`](samples/README.md) là một dự án

@@ -181,7 +181,7 @@ def write_doc(path: Path, doc: dict) -> Path:
 
 
 def m_schema_unsupported(doc):
-    doc["schema_version"] = 2
+    doc["schema_version"] = 3
 
 
 def m_node_field_doc(doc):
@@ -486,7 +486,7 @@ def test_fr2_1_schema_error_code_and_node(tmp_path, case):
 
 def test_fr2_1_schema_reports_first_error_only(tmp_path):
     def two_faults(doc):
-        doc["schema_version"] = 2
+        doc["schema_version"] = 3
         doc["entry"] = "nope"
 
     doc = mutated(tmp_path, two_faults)
@@ -861,6 +861,8 @@ def orbit_results(tmp_path_factory) -> dict:
         doc = copy.deepcopy(base)
         fn(doc)
         docs[f"schema:{name}"] = doc
+    docs["gap:schema_v2"] = copy.deepcopy(base)
+    docs["gap:schema_v2"]["schema_version"] = 2
     for name, (fn, _code, _node) in AGILE_CASES.items():
         doc = copy.deepcopy(base)
         fn(doc)
@@ -897,6 +899,22 @@ def test_sc3_schema_case_same_reason_and_node_as_orbit(tmp_path_factory, case):
     assert theirs["code"] == "workflow_invalid"
     assert (theirs["reason"], theirs["node"]) == expected
     assert tool().validate_schema(_ORBIT_CACHE["docs"][f"schema:{case}"]) == (theirs["reason"], theirs["node"])
+
+
+def test_sc3_known_gap_orbit_accepts_schema_v2_tool_refuses(tmp_path_factory):
+    """Giới hạn đã biết: Orbit nhận lược đồ 2 từ SPR-193 TK5a; công cụ của plugin mới chỉ nhận lược đồ 1.
+
+    Đỏ nghĩa là một bên đã đổi: cập nhật công cụ hoặc bỏ ca này.
+    """
+    results = orbit_results(tmp_path_factory)
+    assert results["gap:schema_v2"] == {"ok": True}
+    assert tool().validate_schema(_ORBIT_CACHE["docs"]["gap:schema_v2"]) == ("workflow_schema_unsupported", None)
+
+
+def test_known_gap_tool_refuses_schema_v2(tmp_path):
+    """Giới hạn đã biết (vế công cụ, không cần node): lược đồ 2 bị từ chối."""
+    doc = mutated(tmp_path, lambda d: d.update(schema_version=2))
+    assert tool().validate_schema(doc) == ("workflow_schema_unsupported", None)
 
 
 @pytest.mark.parametrize("case", sorted(AGILE_CASES))

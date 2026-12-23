@@ -40,3 +40,4 @@ desktop.ini
 /.claude/worktrees/
 /.idea/
 /.vscode/
+/studio.local.json

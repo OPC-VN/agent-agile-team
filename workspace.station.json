@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "repo_key": "agent-agile-team",
+  "station_env": "WS_AGENT_AGILE_TEAM",
+  "area_id": "engineering_workspace",
+  "station_kind": "department",
+  "clients": true,
+  "slots": {
+    "docs": {"path": "01_DOCUMENTATION"},
+    "infrastructure": {"path": "02_INFRASTRUCTURE"},
+    "projects": {"path": "03_PROJECT_PRODUCT"},
+    "support": {"path": "04_TECHNICAL_SUPPORT"},
+    "security": {"path": "05_SECURITY_ROUTINES"},
+    "incidents": {"path": "06_MAJOR_INCIDENTS"},
+    "reports": {"path": "07_ANALYTICS_REPORT"},
+    "strategy": {"path": "08_TECHNOLOGY_STRATEGY"},
+    "meetings": {"path": "99_MEETING_NOTES"},
+    "state": {"path": ".station"}
+  },
+  "standalone_scaffold": [
+    "01_DOCUMENTATION",
+    "02_INFRASTRUCTURE",
+    "03_PROJECT_PRODUCT",
+    "04_TECHNICAL_SUPPORT",
+    "05_SECURITY_ROUTINES",
+    "06_MAJOR_INCIDENTS",
+    "07_ANALYTICS_REPORT",
+    "08_TECHNOLOGY_STRATEGY",
+    "99_MEETING_NOTES"
+  ]
+}
