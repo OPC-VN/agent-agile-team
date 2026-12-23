@@ -7,6 +7,7 @@ version kiểm điều này).
 
 - Trạm dữ liệu v2: `workspace.station.json` (phòng `09_ENGINEERING`), `scripts/station_resolve.py` chép khuôn `create-repo`, `tests/test_station_contract.py`; README hai ngôn ngữ, `docs/standardization.md` dòng `A1` (SPR-245, `RQ-938`).
 - Số bản mới để bản cài chép lại mã nguồn: bản `0.21.0` đã cài lệch nguồn cùng số (`RQ-900`).
+- Giới hạn đã biết: `scripts/orbit_workflow.py` mới nhận lược đồ workflow bản 1, Orbit nhận cả bản 2.
 - **Số đo:** `AGENTS.md` 89 dòng, 8955 → 8955 byte (không đổi; đếm byte sau khi chuẩn hóa CRLF thành LF).
 
 ## 0.21.0 (2026-12-15)

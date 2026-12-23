@@ -911,6 +911,12 @@ def test_sc3_known_gap_orbit_accepts_schema_v2_tool_refuses(tmp_path_factory):
     assert tool().validate_schema(_ORBIT_CACHE["docs"]["gap:schema_v2"]) == ("workflow_schema_unsupported", None)
 
 
+def test_known_gap_tool_refuses_schema_v2(tmp_path):
+    """Giới hạn đã biết (vế công cụ, không cần node): lược đồ 2 bị từ chối."""
+    doc = mutated(tmp_path, lambda d: d.update(schema_version=2))
+    assert tool().validate_schema(doc) == ("workflow_schema_unsupported", None)
+
+
 @pytest.mark.parametrize("case", sorted(AGILE_CASES))
 def test_sc3_agile_case_orbit_accepts_and_tool_flags(tmp_path_factory, case):
     """Ca hỏng agile qua lược đồ: kỳ vọng «Orbit nhận» (Orbit chưa có luật agile), công cụ phải báo mã agile."""
