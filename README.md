@@ -146,6 +146,13 @@ then add `@~/agent-agile-team/AGENTS.md` to `~/.claude/CLAUDE.md` so the core ru
 Check: `python scripts/check.py --self` ends with `Đạt` (pass). Common problems:
 [docs/troubleshooting.md](docs/troubleshooting.md).
 
+## Data station
+
+Sprint documents and registers stay in the adopting project. Other engineering deliverables (documentation, infrastructure, support, security, incident and report files) go to the `09_ENGINEERING` station declared in `workspace.station.json`; `--client <name>` files them under `_PROJECTS/<name>/`.
+
+- **Inside OpcOS** (`OPCOS_ROOT` or `OPCOS_WORKSPACES` is set): from the plugin root run `python scripts/station_resolve.py slot docs`.
+- **Standalone:** run `python scripts/station_resolve.py init --station "<absolute path>"`, then `slot <name>` with the same `--station`, or set `WS_AGENT_AGILE_TEAM`. A cached install with no station set reports `WS_STATION_UNSET`.
+
 ## Usage: your first sprint
 
 [docs/GUIDE.md](docs/GUIDE.md) walks a newcomer through one sprint. Roles of the three documents: this README is the entry point (intro and install), `docs/GUIDE.md` is one first sprint step by step, `docs/OVERVIEW.md` is the overview and lookup; [`samples/order-desk/`](samples/README.md) shows
